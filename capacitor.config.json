@@ -1,0 +1,7 @@
+{
+  "appId": "uz.sanalar.app",
+  "appName": "Sanalar",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#0a1622" }
+}

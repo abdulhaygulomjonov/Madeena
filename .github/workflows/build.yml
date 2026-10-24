@@ -15,6 +15,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Web fayllarni tayyorlash
         run: |
           mkdir www
@@ -23,14 +26,16 @@ jobs:
       - run: npx cap add android
       - name: Ikonka
         run: |
-          R=android/app/src/main/res
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert icon-512.png -resize ${s}x${s} $R/mipmap-$n/$f.png
-            done
-          done
-          rm -rf $R/mipmap-anydpi-v26
+          pip install pillow
+          python3 -c "
+          from PIL import Image
+          R = 'android/app/src/main/res'
+          for n, s in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              im = Image.open('icon-512.png').convert('RGBA').resize((s, s), Image.LANCZOS)
+              for f in ('ic_launcher','ic_launcher_round','ic_launcher_foreground'):
+                  im.save(R + '/mipmap-' + n + '/' + f + '.png')
+          "
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
       - run: npx cap sync android
       - name: Doimiy imzo kaliti
         run: |

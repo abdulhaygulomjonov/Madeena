@@ -997,6 +997,39 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
  </div>
 </div>
 
+<style>
+.fxnav.tm{justify-content:center;gap:30px;padding-top:14px}.fxnav.tm>button{flex:none;width:130px;font-size:14px}
+.fxnav>button.hot{color:var(--ac)}
+.fxsx.ctr{align-items:center;padding:0 20px}.fxsx.ctr .fxsp{border-radius:28px;padding:18px 14px 16px}
+.fxsp .fxdt{text-align:center;font-size:24px;font-weight:700;margin:0 0 8px;color:var(--tx)}
+.fxsp button.fxsm{display:flex;align-items:center;gap:14px;font-size:19px;padding:13px 10px;border-radius:14px}
+.fxsp button.fxsm.on{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.fxsm svg{width:26px;height:26px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fxsm .t{flex:1;min-width:0}.fxsm .t small{display:block;font-size:14px;color:var(--mu);margin-top:2px}.fxsm .t small.w{color:var(--rd)}
+.fxsm .ck{color:var(--ac);font-size:22px;width:24px;text-align:center}
+.fxsp .fxbt{display:flex;gap:12px;margin-top:10px}.fxsp .fxbt button{flex:1;text-align:center;border-radius:99px;padding:15px;font-size:19px;font-weight:600;background:var(--bd)}
+.fxsp .fxbt button.ok{background:var(--ac);color:var(--onac)}
+.fxmodes{color:var(--mu);font-size:15px;margin-top:6px}
+.fxfs{position:fixed;inset:0;z-index:58;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.fxfs[hidden]{display:none}
+.fxft{display:flex;align-items:center;justify-content:space-between}
+.fxft div{display:flex;gap:10px}
+.fxfs button.fxfi{width:48px;height:48px;border-radius:50%;padding:0;background:transparent;color:#fff;display:grid;place-items:center;min-height:0}
+.fxfs button.fxfi.x{background:#fff;color:#000}
+.fxfs button.fxfi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fxfg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:30px 4px 20px;align-content:center}
+.fxfc{position:relative;border-radius:22px;background:var(--fc,#202020);display:grid;place-items:center;overflow:hidden;min-height:0;max-height:300px;aspect-ratio:3/4;width:100%;justify-self:center}
+.fxfc::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:#000}
+.fxfc b{font-family:"Bebas Neue","Oswald","Arial Narrow",Impact,sans-serif;font-size:min(46vw,300px);line-height:1;font-weight:700;color:var(--fd,#bcbcbc);font-stretch:condensed;transform:scaleX(.82)}
+.fxfc.fl b{animation:fxfl .35s ease-out}
+@keyframes fxfl{0%{transform:scaleX(.82) rotateX(80deg);opacity:.3}100%{transform:scaleX(.82) rotateX(0);opacity:1}}
+.fxfp{display:grid;place-items:center}
+.fxfs button.fxfpb{width:170px;height:78px;border-radius:99px;background:#22222c;color:#fff;display:grid;place-items:center;padding:0;min-height:0}
+.fxfpb i{width:52px;height:52px;border-radius:50%;background:#f3f3f3;color:#222;display:grid;place-items:center}
+.fxfpb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(orientation:landscape){.fxfg{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.fxfc b{font-size:min(30vh,200px)}}
+</style>
+<div class="fxfs" id="fxFS" hidden></div>
 <div class="fx" id="fx" hidden><div class="fxb" id="fxB"></div><nav class="fxnav" id="fxN"></nav><div class="fxsx" id="fxS" hidden></div></div>
 <div class="mdl" id="mdl" hidden onclick="if(event.target===this)mclose()"><div class="mc" id="mdc"></div></div>
 <script>
@@ -2684,7 +2717,24 @@ var LDATA={
  en:{mo:'January,February,March,April,May,June,July,August,September,October,November,December',wd:'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'},
  ru:{mo:'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря',wd:'воскресенье,понедельник,вторник,среда,четверг,пятница,суббота'},
  tr:{mo:'Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık',wd:'Pazar,Pazartesi,Salı,Çarşamba,Perşembe,Cuma,Cumartesi'}};
-var LRAW=`Focus|Focus|Фокус|Odak
+var LRAW=`Strict mode|Strict mode|Строгий режим|Sıkı mod
+Full screen|Full screen|Во весь экран|Tam ekran
+Strict mode yoqilgan|Strict mode is on|Строгий режим включён|Sıkı mod açık
+Strict mode yoqilgan. Sessiyani to’xtatasizmi?|Strict mode is on. Stop the session?|Строгий режим включён. Остановить сессию?|Sıkı mod açık. Oturum durdurulsun mu?
+O’chirilgan|Off|Выключено|Kapalı
+Telefonni qulflash|Lock phone|Блокировка телефона|Telefonu kilitle
+Ilovalarni bloklash|Block apps|Блокировка приложений|Uygulamaları engelle
+Telefonni ag’darish|Flip phone|Перевернуть телефон|Telefonu ters çevir
+Ilovadan chiqishni bloklash|Block app exit|Запретить выход из приложения|Uygulamadan çıkışı engelle
+Bildirishnomalarni bloklash|Block notifications|Блокировка уведомлений|Bildirimleri engelle
+Ruxsatlar|Permissions|Разрешения|İzinler
+Ruxsatlar yetishmaydi|Permissions are missing|Не хватает разрешений|İzinler eksik
+Tasdiqlash|Confirm|Подтвердить|Onayla
+Karta rangi|Card color|Цвет карточек|Kart rengi
+Avval loyiha yarating|Create a project first|Сначала создайте проект|Önce bir proje oluşturun
+Telefon ag’darilgan — sessiya ketmoqda|Phone is face down — session running|Телефон перевёрнут — сессия идёт|Telefon ters — oturum sürüyor
+Telefonni ekran pastga qaratib qo’ying|Place the phone face down|Положите телефон экраном вниз|Telefonu ekranı aşağı bakacak şekilde koyun
+Focus|Focus|Фокус|Odak
 Loyihalar · taymer · statistika|Projects · timer · stats|Проекты · таймер · статистика|Projeler · zamanlayıcı · istatistik
 Barcha loyihalar|All projects|Все проекты|Tüm projeler
 Filtr|Filter|Фильтр|Filtre
@@ -3534,11 +3584,12 @@ function fxDelS(id){if(!confirm('Sessiya o’chirilsinmi?'))return;var d=fxD();d
 function fxTM(){var r=fxD().run,p=r&&fxP(r.p);if(!p){FX.v='pj';return fxPJ();}
  var ic=function(a,s){return '<button onclick="'+a+'" aria-label="x"><svg viewBox="0 0 24 24">'+s+'</svg></button>';};
  return '<div class="fxtop">'+ic("fxGo('pj')",'<path d="M6 9l6 6 6-6"/>')+'<div style="display:flex;gap:10px">'+ic('FX.mute=!FX.mute;fxR()',FX.mute?'<path d="M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3M19 16a3 3 0 1 1-3-3M4 4l16 16"/>':'<path d="M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3M19 16a3 3 0 1 1-3-3"/>')
- +ic("fxEdit("+p.id+",'tm')",'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.4l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.4-1.4L14 3h-4l-.3 2.3a7 7 0 0 0-2.4 1.4l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.8l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.4 1.4L10 21h4l.3-2.3a7 7 0 0 0 2.4-1.4l2.3 1 2-3.4-2-1.5c.1-.5.1-.9.1-1.4z"/>')+ic('fxStop()','<path d="M6 6l12 12M18 6L6 18"/>')+'</div></div>'
+ +ic("fxEdit("+p.id+",'tm')",'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.4l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.4-1.4L14 3h-4l-.3 2.3a7 7 0 0 0-2.4 1.4l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.8l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.4 1.4L10 21h4l.3-2.3a7 7 0 0 0 2.4-1.4l2.3 1 2-3.4-2-1.5c.1-.5.1-.9.1-1.4z"/>')+ic('fxGiveUp()','<path d="M6 6l12 12M18 6L6 18"/>')+'</div></div>'
  +'<div class="fxtm"><h2 style="color:'+p.c+'">'+esc(p.n)+'</h2><div style="color:var(--mu);font-size:30px;margin-top:6px" id="fxTt"></div>'
  +'<div class="fxring"><svg class="r" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#343744" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="207.3 276.5" transform="rotate(135 50 50)"/><circle id="fxRg" cx="50" cy="50" r="44" fill="none" stroke="'+p.c+'" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 276.5" transform="rotate(135 50 50)"/><circle id="fxKn" r="5" fill="'+p.c+'" stroke="#fff" stroke-width="1.6"/></svg>'
  +'<div class="fxrc"><div class="fxph" id="fxPh"></div><div class="fxclk" id="fxCk"></div><div style="color:var(--mu);font-size:26px" id="fxSb"></div><div class="fxrn" id="fxRn"></div></div></div>'
- +'<button class="fxplay" onclick="fxToggle()">'+(r.on?FXPA:FXPL)+'</button></div>';}
+ +(fxHard()&&r.on&&r.ph==='f'?'<div class="fxmodes" style="margin-top:22px;font-size:19px">🔒 '+tl('Strict mode yoqilgan')+'</div>':'<button class="fxplay" onclick="fxToggle()">'+(r.on?FXPA:FXPL)+'</button>')
+ +(fxModesLab()?'<div class="fxmodes">'+fxModesLab()+'</div>':'')+(fxSM().m.flip?'<div class="fxmodes" id="fxFl"></div>':'')+'</div>';}
 function fxPaintT(){var r=fxD().run,p=r&&fxP(r.p);if(!p||!$('fxCk'))return;var e=fxEl(r),t=fxTg(r),pr=t?Math.min(1,e/t):Math.min(1,(e%36e5)/36e5);
  $('fxCk').textContent=fxCl(p.md==='dn'&&t?t-e:e);$('fxSb').textContent=t?(p.md==='dn'?fxCl(e):fxCl(t)):'';
  $('fxPh').textContent=r.ph==='f'?'Focus':(r.ph==='s'?'Qisqa tanaffus':'Uzoq tanaffus');$('fxRn').textContent=r.cnt;
@@ -3561,7 +3612,7 @@ function fxEx(){FX.ed=null;FX.v=FX.from||'pj';fxR();}
 function fxSv(){var e=FX.ed;if(!e.n.trim()){alert('Loyiha nomini yozing');return;}e.n=e.n.trim();var d=fxD();
  if(e.id){d.p=d.p.map(function(p){return p.id===e.id?e:p;});}else{e.id=uid();d.p.push(e);}
  save();FX.ed=null;FX.v=FX.from==='tm'&&d.run?'tm':(e.id&&FX.from==='dt'?'dt':'pj');fxR();}
-function fxSheet(h){$('fxS').innerHTML='<div class="fxsb" onclick="$(\'fxS\').hidden=true"></div><div class="fxsp">'+h+'</div>';$('fxS').hidden=false;}
+function fxSheet(h){$('fxS').className='fxsx';$('fxS').innerHTML='<div class="fxsb" onclick="$(\'fxS\').hidden=true"></div><div class="fxsp">'+h+'</div>';$('fxS').hidden=false;}
 function fxMenu(){var p=fxP(FX.pid);if(!p)return;fxSheet('<button onclick="fxEdit('+p.id+')">✎ Tahrirlash</button><button onclick="fxMv(-1)">↑ Yuqoriga ko’chirish</button><button onclick="fxMv(1)">↓ Pastga ko’chirish</button><button onclick="fxAr()">'+(p.ar?'Arxivdan chiqarish':'Arxivlash')+'</button><button class="dg" onclick="fxDel()">O’chirish</button>');}
 function fxMv(n){var d=fxD(),i=d.p.findIndex(function(p){return p.id===FX.pid;}),j=i+n;if(j<0||j>=d.p.length){$('fxS').hidden=true;return;}var t=d.p[i];d.p[i]=d.p[j];d.p[j]=t;save();$('fxS').hidden=true;fxR();}
 function fxAr(){var p=fxP(FX.pid);p.ar=p.ar?0:1;save();$('fxS').hidden=true;FX.v='pj';FX.flt='all';fxR();}
@@ -3571,10 +3622,93 @@ function fxR(){if(!FX.open)return;var v=FX.v,h=v==='pj'?fxPJ():v==='dt'?fxDT():v
  var b=$('fxB'),st=b.scrollTop;b.innerHTML=h;b.scrollTop=(v===FX.lv)?st:0;FX.lv=v;
  var so=b.querySelector('.fxs .on'),sp=b.querySelector('.fxs');if(so&&sp)sp.scrollLeft=so.offsetLeft-sp.clientWidth+so.offsetWidth+16;
  var n=$('fxN'),r=fxD().run,ic=function(k,l,s){return '<button class="'+(k===v||(k==='pj'&&v==='dt')?'on':'')+'" onclick="fxGo(\''+k+'\')"><svg viewBox="0 0 24 24">'+s+'</svg>'+l+'</button>';};
- n.hidden=(v==='tm'||v==='ed');
- n.innerHTML=ic('pj','Loyihalar','<path d="M4 8l2-4h12l2 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 8h16M9 13h6"/>')+ic('ss','Sessiyalar','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>')
+ n.hidden=(v==='ed');n.className='fxnav'+(v==='tm'?' tm':'');
+ n.innerHTML=v==='tm'?fxSB():ic('pj','Loyihalar','<path d="M4 8l2-4h12l2 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 8h16M9 13h6"/>')+ic('ss','Sessiyalar','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>')
  +'<button class="mid" onclick="fxCenter()" aria-label="Start">'+(r&&r.on?FXPA:FXPL)+'</button>'+ic('st','Statistika','<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>')+'<button onclick="fxClose()"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Chiqish</button>';
  if(v==='tm')fxPaintT();}
+
+/* ===== FOKUS: Strict mode va Full screen ===== */
+var FXI={
+ lock:'<rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M10 10l4 4"/>',
+ apps:'<rect x="6" y="4" width="12" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M9.8 14.2l4.4-4.4"/>',
+ flip:'<path d="M4 6h8M4 6l3-3M4 6l3 3M20 18h-8M20 18l-3-3M20 18l-3 3"/><rect x="9" y="9" width="6" height="6" rx="1.5"/>',
+ exit:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
+ notif:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0M4 4l16 16"/>'};
+var FXN=[['lock','Telefonni qulflash'],['apps','Ilovalarni bloklash'],['flip','Telefonni ag’darish'],['exit','Ilovadan chiqishni bloklash'],['notif','Bildirishnomalarni bloklash']];
+function fxSM(){var d=fxD();if(!d.sm)d.sm={m:{lock:0,apps:0,exit:0,flip:0,notif:0},p:[]};return d.sm;}
+function fxHard(){var m=fxSM().m;return !!(m.lock||m.apps||m.exit);}
+function fxModesLab(){var m=fxSM().m,a=FXN.filter(function(x){return m[x[0]];}).map(function(x){return tl(x[1]);});return a.length?'⚙ '+a.join(' · '):'';}
+function fxSB(){var any=FXN.some(function(x){return fxSM().m[x[0]];});
+ return '<button class="'+(any?'hot':'')+'" onclick="fxStrict()"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.3"/><path d="M12 8.5v3.5M6 20l3.5-5.5h5L18 20M5 11.5h14"/></svg>Strict mode</button>'
+ +'<button onclick="fxFull()"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>';}
+function fxActive(){var r=fxD().run;return !!(r&&r.on&&r.ph==='f');}
+function fxSync(){if(!window.AndroidAlarm||!AndroidAlarm.focusSet)return;var a=fxActive(),sm=fxSM(),m=sm.m,until=0;
+ if(a){var r=fxD().run,t=fxTg(r);until=Date.now()+(t?Math.max(5000,t-fxEl(r))+20000:10*60000);}
+ try{AndroidAlarm.focusSet(a&&(m.lock||m.apps||m.exit||m.notif)?1:0,JSON.stringify(m),JSON.stringify(sm.p),until);}catch(e){}}
+function fxPerm(){var o={a11y:true,overlay:true,dnd:true};try{if(window.AndroidAlarm&&AndroidAlarm.focusPerm)o=JSON.parse(AndroidAlarm.focusPerm());}catch(e){}return o;}
+function fxNeed(k,pm){var sm=fxSM(),L={lock:[['a11y',pm.a11y],['overlay',pm.overlay]],apps:[['a11y',pm.a11y],['overlay',pm.overlay],['pick',sm.p.length>0]],exit:[['a11y',pm.a11y]],flip:[],notif:[['dnd',pm.dnd]]}[k];return L;}
+var FXD=null;
+function fxStrict(){FXD=JSON.parse(JSON.stringify(fxSM().m));fxStrictR();$('fxS').className='fxsx ctr';$('fxS').hidden=false;}
+function fxStrictR(){var pm=fxPerm(),none=!FXN.some(function(x){return FXD[x[0]];});
+ var h='<div class="fxdt">Strict mode</div><button class="fxsm'+(none?' on':'')+'" onclick="fxSOff()"><span class="t">O’chirilgan</span><span class="ck">'+(none?'✓':'')+'</span></button>';
+ FXN.forEach(function(x){var k=x[0],on=FXD[k],nd=fxNeed(k,pm),miss=nd.filter(function(y){return !y[1];}),w='';
+  if(on&&miss.length)w='<small class="w">⚠ '+tl('Ruxsatlar')+' ('+(nd.length-miss.length)+'/'+nd.length+')</small>';
+  else if(k==='apps'&&on)w='<small>'+tl('Ilovalarni tanlash')+' ('+fxSM().p.length+')</small>';
+  h+='<button class="fxsm'+(on?' on':'')+'" onclick="fxSTog(\''+k+'\')"><svg viewBox="0 0 24 24">'+FXI[k]+'</svg><span class="t">'+tl(x[1])+w+'</span><span class="ck">'+(on?'✓':'')+'</span></button>';});
+ h+='<div class="fxbt"><button onclick="$(\'fxS\').hidden=true">'+tl('Bekor qilish')+'</button><button class="ok" onclick="fxSOk()">'+tl('Tasdiqlash')+'</button></div>';
+ $('fxS').innerHTML='<div class="fxsb" onclick="$(\'fxS\').hidden=true"></div><div class="fxsp">'+h+'</div>';}
+function fxSOff(){for(var k in FXD)FXD[k]=0;fxStrictR();}
+function fxSTog(k){FXD[k]=FXD[k]?0:1;fxStrictR();if(FXD[k])fxAsk(k);}
+function fxAsk(k){var pm=fxPerm(),miss=fxNeed(k,pm).filter(function(y){return !y[1];});if(!miss.length)return;var w=miss[0][0];
+ if(w==='pick'){fxPick();return;}try{AndroidAlarm.focusReq(w);}catch(e){}}
+function fxSOk(){var pm=fxPerm(),bad=[];FXN.forEach(function(x){if(FXD[x[0]]&&fxNeed(x[0],pm).some(function(y){return !y[1];}))bad.push(tl(x[1]));});
+ if(bad.length){alert(tl('Ruxsatlar yetishmaydi')+': '+bad.join(', '));return;}
+ fxSM().m=FXD;save();$('fxS').hidden=true;fxSync();fxFlipWatch();fxR();}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&FX.open&&!$('fxS').hidden&&FXD&&$('fxS').className.indexOf('ctr')>=0)fxStrictR();});
+/* ilovalarni tanlash (Focus uchun) */
+var FXP={sel:null,apps:[],q:''};
+function fxPick(){FXP.sel={};fxSM().p.forEach(function(x){FXP.sel[x]=1;});FXP.q='';try{FXP.apps=JSON.parse(AndroidAlarm.blkApps());}catch(e){FXP.apps=[];}
+ mdl('<div class="mh"><h2>Ilovalarni tanlang</h2></div><input type="text" class="full" placeholder="Ilova qidirish" aria-label="Ilova qidirish" oninput="FXP.q=this.value;fxPList()"><div id="fxPL" style="max-height:60vh;overflow:auto"></div><div class="btns" style="margin-top:10px"><button onclick="fxPDone()">Tayyor</button></div>',true);fxPList();}
+function fxPList(){var q=FXP.q.toLowerCase(),el=$('fxPL');if(!el)return;
+ el.innerHTML=FXP.apps.filter(function(x){return !q||x.n.toLowerCase().indexOf(q)>=0;}).map(function(x){return '<label class="ck"><input type="checkbox" data-p="'+esc(x.p)+'" '+(FXP.sel[x.p]?'checked ':'')+'onchange="if(this.checked)FXP.sel[this.dataset.p]=1;else delete FXP.sel[this.dataset.p]"> '+esc(x.n)+'</label>';}).join('');}
+function fxPDone(){fxSM().p=Object.keys(FXP.sel);save();mclose();if(FXD&&!$('fxS').hidden)fxStrictR();fxSync();}
+function fxGiveUp(){if(fxHard()&&fxActive()&&!confirm(tl('Strict mode yoqilgan. Sessiyani to’xtatasizmi?')))return;fxStop();}
+/* telefonni ag'darish */
+var FXF={on:0,up:0};
+function fxFlipWatch(){var r=fxD().run,want=!!(fxSM().m.flip&&r&&r.ph==='f');
+ if(want&&!FXF.on){FXF.on=1;FXF.up=0;window.addEventListener('devicemotion',fxMot);}else if(!want&&FXF.on){FXF.on=0;window.removeEventListener('devicemotion',fxMot);FX.fp=0;}}
+function fxMot(e){var g=e.accelerationIncludingGravity;if(!g||g.z==null)return;var dn=g.z<-6,r=fxD().run;FXF.dn=dn;if(!r)return;
+ if(!dn){if(r.on&&r.ph==='f'){if(!FXF.up)FXF.up=Date.now();else if(Date.now()-FXF.up>1500){FX.fp=1;FXF.up=0;fxToggle();}}}
+ else{FXF.up=0;if(FX.fp&&!r.on&&r.ph==='f'){FX.fp=0;fxToggle();}}
+ var el=$('fxFl');if(el)el.textContent='📱 '+tl(dn?'Telefon ag’darilgan — sessiya ketmoqda':'Telefonni ekran pastga qaratib qo’ying');}
+['fxStart','fxToggle','fxStop','fxNext'].forEach(function(n){var o=window[n];window[n]=function(){var r=o.apply(this,arguments);try{fxSync();fxFlipWatch();}catch(e){}return r;};});
+var _fxC=fxClose;fxClose=function(){fsClose();_fxC();};
+setInterval(function(){if(FX.fs)fsPaint();if(fxActive()&&Date.now()-(FX.sy||0)>60000){FX.sy=Date.now();fxSync();}},250);
+/* to'liq ekran (flip-soat) */
+var FSC=[['#202020','#bcbcbc'],['#0f3d3a','#7fe3d6'],['#2a1f45','#cbb8ff'],['#f1f1f1','#222222']];
+function fsI(a){return '<svg viewBox="0 0 24 24">'+a+'</svg>';}
+function fxFull(){FX.fs=1;FX.fm='t';var c=FSC[(fxD().fsc||0)%FSC.length];$('fxFS').style.setProperty('--fc',c[0]);$('fxFS').style.setProperty('--fd',c[1]);
+ $('fxFS').innerHTML='<div class="fxft"><button class="fxfi x" onclick="history.back()" aria-label="Yopish">'+fsI('<path d="M6 6l12 12M18 6L6 18"/>')+'</button><div>'
+ +'<button class="fxfi" id="fsSn" onclick="FX.mute=!FX.mute;fsPaint()" aria-label="Ovoz"></button><button class="fxfi" onclick="FX.fm=FX.fm===\'t\'?\'c\':\'t\';fsPaint()" aria-label="Soat">'+fsI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'</button>'
+ +'<button class="fxfi" onclick="fsSet()" aria-label="Sozlamalar">'+fsI('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><circle cx="12" cy="12" r="2.6"/>')+'</button></div></div>'
+ +'<div class="fxfg"><div class="fxfc"><b></b></div><div class="fxfc"><b></b></div><div class="fxfc"><b></b></div><div class="fxfc"><b></b></div></div>'
+ +'<div class="fxfp"><button class="fxfpb" onclick="fsPlay()" aria-label="Start"><i id="fsPl"></i></button></div>';
+ $('fxFS').hidden=false;FX.fl=['','','',''];try{AndroidAlarm.immersive(true);}catch(e){}
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){FX.wl=w;},function(){});}catch(e){}
+ try{history.pushState({fs:1},'');}catch(e){}fsPaint();}
+function fsClose(){if(!FX.fs)return;FX.fs=0;$('fxFS').hidden=true;try{AndroidAlarm.immersive(false);}catch(e){}try{if(FX.wl){FX.wl.release();FX.wl=null;}}catch(e){}}
+window.addEventListener('popstate',function(){if(FX.fs)fsClose();else if(FX.open&&fxHard()&&fxActive()){try{history.pushState({fx:1},'');}catch(e){}}});
+function fsTxt(){var d=fxD(),r=d.run,p=r&&fxP(r.p),ms,s;
+ if(FX.fm==='c'){var n=new Date();return p2(n.getHours())+p2(n.getMinutes());}
+ if(r&&p){var e=fxEl(r),t=fxTg(r);ms=(p.md==='dn'&&t)?Math.max(0,t-e):e;}else{var q=fxP(d.last)||d.p.filter(function(x){return !x.ar;})[0];ms=q&&q.po?q.f*60000:(q&&q.md==='dn'&&q.go?q.go*60000:0);}
+ s=Math.floor(ms/1000);if(s>=3600)return p2(Math.floor(s/3600))+p2(Math.floor(s%3600/60));return p2(Math.floor(s/60))+p2(s%60);}
+function fsPaint(){if(!FX.fs)return;var t=fsTxt(),cs=document.querySelectorAll('#fxFS .fxfc'),r=fxD().run;
+ for(var i=0;i<4;i++){if(FX.fl[i]!==t.charAt(i)){FX.fl[i]=t.charAt(i);cs[i].firstChild.textContent=t.charAt(i);cs[i].classList.remove('fl');void cs[i].offsetWidth;cs[i].classList.add('fl');}}
+ $('fsPl').innerHTML=fsI(r&&r.on?'<path d="M8 5v14M16 5v14" stroke-width="3.4"/>':'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>');
+ $('fsSn').innerHTML=fsI(FX.mute?'<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>':'<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>');}
+function fsPlay(){var d=fxD(),r=d.run;if(r){if(r.on&&fxHard()&&r.ph==='f'){return;}fxToggle();}else{var p=fxP(d.last)||d.p.filter(function(x){return !x.ar;})[0];if(!p){alert(tl('Avval loyiha yarating'));return;}fxStart(p.id);}fsPaint();}
+function fsSet(){fxSheet('<div class="fxdt" style="text-align:center;font-size:20px;padding:6px">'+tl('Karta rangi')+'</div><div style="display:flex;gap:14px;justify-content:center;padding:10px 0 16px">'+FSC.map(function(c,i){return '<button onclick="fsCol('+i+')" style="width:54px;height:54px;border-radius:14px;padding:14px;background:'+c[0]+';color:'+c[1]+';border:2px solid '+((fxD().fsc||0)===i?'var(--ac)':'transparent')+';text-align:center;font-size:22px;font-weight:700;display:block">8</button>';}).join('')+'</div>');}
+function fsCol(i){fxD().fsc=i;save();$('fxS').hidden=true;var c=FSC[i];$('fxFS').style.setProperty('--fc',c[0]);$('fxFS').style.setProperty('--fd',c[1]);}
 setInterval(function(){var r=S.fx&&S.fx.run;if(!r||!r.on)return;var t=fxTg(r);if(t&&fxEl(r)>=t){fxNext();fxR();return;}if(FX.open&&FX.v==='tm')fxPaintT();},250);
 
 </script>

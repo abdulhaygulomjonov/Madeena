@@ -2107,13 +2107,16 @@ function sbTxt(e){var m=(e&&e.message)||String(e);
  if(/not confirmed/i.test(m))return 'Email hali tasdiqlanmagan. Xatdagi havolani bosing';
  if(/password.*(short|least|weak)/i.test(m))return 'Parol juda oddiy yoki qisqa';
  if(/rate limit|too many/i.test(m))return 'Juda ko’p urinish. Birozdan keyin qayta urining';
+ if(/timeout|aborted/i.test(m))return 'Javob kelmadi: internet juda sekin yoki ulanish yo’q. Qayta urinib ko’ring';
  if(/failed to fetch|networkerror|load failed/i.test(m))return 'Internetga ulanib bo’lmadi';
  return m;}
 function sbErr(m){sbBusy=false;sbMsg=m;renderSb();alert(m);}
 async function sbReq(path,o){o=o||{};
  var h=Object.assign({apikey:sbKey(),'Content-Type':'application/json'},o.headers||{});
- var r=await fetch(sbUrl()+path,Object.assign({},o,{headers:h})),j=null;
- try{j=await r.json();}catch(e){}
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},25000),r,j=null;
+ try{r=await fetch(sbUrl()+path,Object.assign({},o,{headers:h,signal:ctl?ctl.signal:undefined}));
+  try{j=await r.json();}catch(e){}
+ }catch(e){if(e&&e.name==='AbortError')throw new Error('timeout');throw e;}finally{clearTimeout(tm);}
  if(!r.ok){var er=new Error((j&&(j.error_description||j.msg||j.message||j.error))||('Xato '+r.status));er.status=r.status;throw er;}
  return j;}
 function sbFromAuth(j,em){if(!j||!j.access_token)return null;var u=j.user||{};
@@ -2134,7 +2137,7 @@ async function sbAuthDo(kind){var em=$('sbE').value.trim().toLowerCase(),pw=$('s
  if(!sbUrl()||!sbKey()){alert('Email orqali kirish hali sozlanmagan');return;}
  if(!/^\S+@\S+\.\S+$/.test(em)){alert('Email noto’g’ri');return;}
  if(pw.length<6){alert('Parol kamida 6 belgi bo’lsin');return;}
- if(sbBusy)return;sbBusy=true;sbMsg='Kutilmoqda…';renderSb();
+ if(sbBusy&&Date.now()-(window.sbT0||0)<40000)return;sbBusy=true;window.sbT0=Date.now();sbMsg='Kutilmoqda…';renderSb();
  try{var j;
   if(kind==='up'){j=await sbReq('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:em,password:pw})});
    if(!j||!j.access_token){sbBusy=false;sbMsg='';renderSb();sbCodeDlg(em);return;}}
@@ -2247,6 +2250,8 @@ var nT=null,NN=0;
 function nSchedule(){clearTimeout(nT);nT=setTimeout(function(){var L=nBuild();NN=L.length;try{if(window.AndroidAlarm)AndroidAlarm.notifSync(JSON.stringify(L));}catch(e){}var c=document.getElementById('ntCnt');if(c)c.textContent=NN;},900);}
 function ntC(k,lb){return '<label class="ck"><input type="checkbox" '+(nset()[k]?'checked ':'')+'onchange="setN(\''+k+'\',this.checked?1:0)"> '+lb+'</label>';}
 function setN(k,v){nset()[k]=v;save();renderNt();}
+function newsHTML(){if(!window.AndroidAlarm||!AndroidAlarm.newsGet)return '';var on=true;try{on=AndroidAlarm.newsGet();}catch(e){}
+ return '<label class="ck"><input type="checkbox" '+(on?'checked ':'')+'onchange="try{AndroidAlarm.newsSet(this.checked)}catch(e){}"> Madeena yangiliklari va xabarlari</label>';}
 function renderNt(){var el=document.getElementById('ntBox');if(!el)return;var N=nset(),lead=[0,10,30,60,180,1440];
  el.innerHTML=ntC('on','Bildirishnomalar yoqilgan')+
  ntC('dates','Sanalar eslatmalari (har bir sanada belgilangan vaqtda)')+
@@ -2255,7 +2260,7 @@ function renderNt(){var el=document.getElementById('ntBox');if(!el)return;var N=
  ntC('virds','Virdlar uchun kunlik eslatma')+
  '<div class="ntr"><label class="lb">Virdlar eslatmasi vaqti<input type="time" value="'+(N.vt||'20:00')+'" onchange="setN(\'vt\',this.value)"></label></div>'+
  '<div class="note">Rejalashtirilgan eslatmalar: <b id="ntCnt">'+NN+'</b> ta</div>'+
- '<div id="ntPerm"></div>'+
+ newsHTML()+'<div id="ntPerm"></div>'+
  '<div class="btns"><button onclick="ntTest()">Sinov bildirishnomasi</button><button class="g" onclick="ntSet()">Android sozlamalari</button></div>';
  paintPerms();}
 function ntTest(){if(window.AndroidAlarm){try{AndroidAlarm.notifTest();}catch(e){}return;}
@@ -2717,7 +2722,9 @@ var LDATA={
  en:{mo:'January,February,March,April,May,June,July,August,September,October,November,December',wd:'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'},
  ru:{mo:'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря',wd:'воскресенье,понедельник,вторник,среда,четверг,пятница,суббота'},
  tr:{mo:'Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık',wd:'Pazar,Pazartesi,Salı,Çarşamba,Perşembe,Cuma,Cumartesi'}};
-var LRAW=`Strict mode|Strict mode|Строгий режим|Sıkı mod
+var LRAW=`Madeena yangiliklari va xabarlari|Madeena news and announcements|Новости и объявления Madeena|Madeena haberleri ve duyuruları
+Javob kelmadi: internet juda sekin yoki ulanish yo’q. Qayta urinib ko’ring|No response: the internet is very slow or there is no connection. Please try again|Нет ответа: интернет очень медленный или нет соединения. Попробуйте ещё раз|Yanıt gelmedi: internet çok yavaş veya bağlantı yok. Tekrar deneyin
+Strict mode|Strict mode|Строгий режим|Sıkı mod
 Full screen|Full screen|Во весь экран|Tam ekran
 Strict mode yoqilgan|Strict mode is on|Строгий режим включён|Sıkı mod açık
 Strict mode yoqilgan. Sessiyani to’xtatasizmi?|Strict mode is on. Stop the session?|Строгий режим включён. Остановить сессию?|Sıkı mod açık. Oturum durdurulsun mu?

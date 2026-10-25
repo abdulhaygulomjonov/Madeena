@@ -378,7 +378,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <button class="ib" id="backBtn" onclick="backApp()" aria-label="Orqaga" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <h1 id="pageT">Statistika</h1>
   <button class="ib" onclick="lockNow()" aria-label="Qulflash"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-  
+  <button class="ib" onclick="aOpen()" aria-label="AI yordamchi"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></button>
  </div>
 </header>
 
@@ -600,6 +600,31 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 .pgv .pb{flex:1;overflow:auto;padding:6px max(14px,env(safe-area-inset-left,0px)) calc(30px + env(safe-area-inset-bottom,0px))}
 </style>
 <div class="pgv" id="pgv" hidden><div class="ph"><button class="ib" onclick="history.back()" aria-label="Orqaga"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pgT"></h2></div><div class="pb" id="pgB"></div></div>
+<style>
+#aiPanel{position:fixed;inset:0;z-index:66;background:var(--bg);display:flex;flex-direction:column}
+#aiPanel[hidden]{display:none}
+#aiPanel .ph{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;border-bottom:1px solid var(--bd)}
+#aiPanel .ph h2{margin:0;font-size:21px;color:var(--ac);flex:1;min-width:0}
+#aiPanel .ph small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+#aiMsgs{flex:1;min-height:0;overflow:auto;padding:14px 12px;overscroll-behavior:contain}
+.ai-r{display:flex;margin:0 0 11px}.ai-r.u{justify-content:flex-end}
+.ai-b{max-width:90%;padding:11px 13px;border:1px solid var(--bd);border-radius:18px 18px 18px 5px;background:var(--card);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px}
+.ai-r.u .ai-b{background:var(--ac);color:var(--onac,#fff);border-color:transparent;border-radius:18px 18px 5px 18px}
+.ai-c{margin-top:9px;padding-top:9px;border-top:1px dashed var(--bd);white-space:normal}
+.ai-c .btns{margin-top:10px}.ai-s{margin-top:8px;font-weight:600;color:var(--mu)}
+#aiChips{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 8px}
+#aiChips button{flex:none;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:99px;font-size:14px;padding:8px 13px;min-height:38px;white-space:nowrap}
+#aiSt{padding:0 14px 4px;font-size:12px;color:var(--mu)}
+#aiForm{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--card)}
+#aiIn{flex:1;min-width:0}
+#aiForm button{min-width:46px;height:46px;padding:0 14px}
+</style>
+<section id="aiPanel" hidden role="dialog" aria-label="AI yordamchi">
+ <div class="ph"><button class="ib" onclick="history.back()" aria-label="Orqaga"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2>AI yordamchi<small id="aiSt"></small></h2><button class="ib" onclick="aClear()" aria-label="Suhbatni tozalash"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+ <div id="aiMsgs" aria-live="polite"></div>
+ <div id="aiChips"></div>
+ <form id="aiForm"><button type="button" class="g" onclick="aMic()" aria-label="Ovoz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input type="text" id="aiIn" placeholder="Buyruq yoki savol yozing…" autocomplete="off" aria-label="Xabar"><button type="submit" aria-label="Yuborish">➤</button></form>
+</section>
 <section class="view" id="vs">
  <div class="grp">
   <div class="gt">Afzalliklar</div>
@@ -652,6 +677,11 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 
  <div class="grp">
   <div class="gt">Qo’shimcha sozlamalar</div>
+  <button class="sr" onclick="openPg('aiBox','AI yordamchi')">
+   <span class="tile" style="--c:#7c5cff"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+   <span class="l">AI yordamchi</span><span class="v" id="vAi"></span>
+   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
  <button class="sr" onclick="openPg('lkBox','Parol ekrani fon rasmi')">
    <span class="tile" style="--c:#c06bd1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></span>
    <span class="l">Parol ekrani fon rasmi</span>
@@ -674,6 +704,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   </button>
  </div>
  <div id="pgHold" hidden>
+  <div class="panel" id="aiBox"></div>
   <div class="panel" id="lkBox"></div>
   <div class="panel" id="blBox"></div>
   <div class="panel" id="ntBox"></div>
@@ -1966,13 +1997,289 @@ renderBl();
 var PGO='';
 function openPg(id,t){var e=document.getElementById(id);if(!e)return;PGO=id;document.getElementById('pgT').textContent=tl(t);document.getElementById('pgB').appendChild(e);document.getElementById('pgv').hidden=false;
  try{history.pushState({pg:1},'');}catch(x){}try{document.getElementById('pgB').scrollTop=0;}catch(x){}
- if(id==='blBox')renderBl();if(id==='ntBox')renderNt();}
+ if(id==='blBox')renderBl();if(id==='ntBox')renderNt();if(id==='aiBox')renderAiSet();}
 function closePg(){if(!PGO)return;var e=document.getElementById(PGO);if(e)document.getElementById('pgHold').appendChild(e);PGO='';document.getElementById('pgv').hidden=true;pgVals();}
 window.addEventListener('popstate',closePg);
-function pgVals(){var a=document.getElementById('vBl'),b=document.getElementById('vNt');
+function pgVals(){var a=document.getElementById('vBl'),b=document.getElementById('vNt'),ai=document.getElementById('vAi');if(ai&&typeof aReady==='function')ai.textContent=aReady()?(AIP[aCfg().prov]||AIP.custom).n:'Offline';
  if(a){var on=false;try{on=window.AndroidAlarm&&blState().on;}catch(e){}a.textContent=tl(on?'Yoqilgan':'O’chiq');}
  if(b)b.textContent=tl(nset().on?'Yoqilgan':'O’chiq');}
 var _rn5=render;render=function(){_rn5.apply(this,arguments);pgVals();};pgVals();
+/* ===== MADEENA AI YORDAMCHI (offline buyruqlar + online AI) ===== */
+var AIK='madeena-ai',AICH='madeena-chat';
+var AIP={
+ anthropic:{n:'Claude (Anthropic)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',fmt:'a'},
+ openai:{n:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini',fmt:'o'},
+ gemini:{n:'Google Gemini',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.0-flash',fmt:'o'},
+ groq:{n:'Groq',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',fmt:'o'},
+ openrouter:{n:'OpenRouter',url:'https://openrouter.ai/api/v1/chat/completions',model:'openrouter/auto',fmt:'o'},
+ custom:{n:'Boshqa (OpenAI uslubida)',url:'',model:'',fmt:'o'}};
+function aCfg(){var c={mode:'auto',prov:'anthropic',key:'',model:'',url:''};try{var x=JSON.parse(lget(AIK)||'null');if(x)for(var k in x)c[k]=x[k];}catch(e){}return c;}
+function aiSave(c){lset(AIK,JSON.stringify(c));}
+function aReady(){var c=aCfg();return c.mode!=='local'&&!!c.key&&(c.prov!=='custom'||!!c.url);}
+
+/* --- matn lug'ati (4 til) --- */
+var AT={
+uz:{hi:'Assalomu alaykum! Men Madeena yordamchisiman. Budilnik, vazifa, sana, zikr, mavzu va tilni boshqara olaman. Masalan: “ertaga 7:00 ga budilnik qo’y”.',
+ help:'Quyidagilarni qila olaman:\n• Budilnik: “ertaga 6:30 ga budilnik qo’y”, “budilnik 7:00 ni o’chir”\n• Vazifa: “vazifa qo’sh: kitob o’qish ertaga 18:00”, “kitob o’qish vazifasi bajarildi”\n• Sana: “25 dekabr sanasi qo’sh: Tug’ilgan kun”\n• Zikr: “zikrni 99 ga qo’y”, “zikrga 33 qo’sh”, “zikrni nolga tushir”\n• Mavzu va til: “qorong’i mavzu”, “tilni ruscha qil”\n• Ochish: “sozlamalarni och”, “zikr hisoblagichni och”\n• Savol: “keyingi budilnik qachon?”, “bugun nima rejada?”',
+ run:'Bajarish',no:'Bekor qilish',done:'Bajarildi ✓',canc:'Bekor qilindi',ask:'Quyidagilarni bajaraymi?',
+ needT:'Qaysi vaqtga? Masalan: “ertaga 7:00 ga budilnik qo’y”.',needN:'Nomini ayting. Masalan: “vazifa qo’sh: kitob o’qish”.',needD:'Sanani ayting. Masalan: “25 dekabr sanasi qo’sh: Tug’ilgan kun”.',
+ unk:'Buni tushunmadim. “yordam” deb yozing, nimalarni qila olishimni ko’rsatib beraman.',offl:'Internet yo’q yoki AI ulanmagan, shuning uchun faqat oddiy buyruqlarni bajara olaman. “yordam” deb yozing.',
+ noai:'Bu buyruq oddiy qoidalarga to’g’ri kelmadi. AI uchun Sozlamalar → AI yordamchi bo’limida kalitni kiriting.',
+ think:'O’ylayapman…',err:'AI bilan ulanishda xato: ',nores:'Topilmadi.',
+ aAl:'Budilnik: {t}{l} ({r})',aTk:'Vazifa: {t}{e}',aDt:'Sana: {t} — {d}',aTh:'Mavzu: {m}',aLg:'Til: {m}',aOp:'Ochish: {m}',aZt:'Zikr: har {n} martada yangilansin',aZa:'Zikrga {n} ta qo’shish',aZr:'Zikrni nolga tushirish',aTd:'Vazifani bajarilgan deb belgilash: {t}',aDa:'Budilnikni o’chirish: {t}',
+ r:{daily:'har kuni',weekdays:'ish kunlari',once:'bir marta'},th:{auto:'avto',dark:'qorong’i',light:'yorug’'},
+ qNext:'Keyingi budilnik: {x}',qNone:'Yoqilgan budilnik yo’q.',qDay:'Bugun: {a} ta budilnik, {t} ta bajarilmagan vazifa, {d} ta yaqin sana (7 kun ichida). Zikr: {z}.',
+ notf:'Mos vazifa topilmadi.',notal:'Bunday budilnik topilmadi.',tested:'Ulanish ishladi ✓',
+ w:{home:'Bosh sahifa',stats:'Statistika',apps:'Ilovalar',set:'Sozlamalar',f40:'40',time:'Time',tracker:'Tracker',zikr:'Zikr hisoblagich',lib:'Library',acts:'Activities',cal:'Taqvim'}},
+en:{hi:'Hello! I’m the Madeena assistant. I can manage alarms, tasks, dates, dhikr, theme and language. For example: “set an alarm for 7:00 tomorrow”.',
+ help:'I can do these:\n• Alarm: “set an alarm for 6:30 tomorrow”, “delete the 7:00 alarm”\n• Task: “add task: read a book tomorrow 18:00”, “task read a book is done”\n• Date: “add date 25 December: Birthday”\n• Dhikr: “set dhikr to 99”, “add 33 to dhikr”, “reset dhikr”\n• Theme and language: “dark theme”, “change language to Russian”\n• Open: “open settings”, “open dhikr counter”\n• Questions: “when is the next alarm?”, “what’s on today?”',
+ run:'Do it',no:'Cancel',done:'Done ✓',canc:'Cancelled',ask:'Shall I do the following?',
+ needT:'For what time? For example: “set an alarm for 7:00 tomorrow”.',needN:'Tell me the name. For example: “add task: read a book”.',needD:'Tell me the date. For example: “add date 25 December: Birthday”.',
+ unk:'I didn’t understand that. Type “help” to see what I can do.',offl:'No internet or AI isn’t connected, so I can only do simple commands. Type “help”.',
+ noai:'That command didn’t match the simple rules. For AI, enter a key in Settings → AI assistant.',
+ think:'Thinking…',err:'AI connection error: ',nores:'Not found.',
+ aAl:'Alarm: {t}{l} ({r})',aTk:'Task: {t}{e}',aDt:'Date: {t} — {d}',aTh:'Theme: {m}',aLg:'Language: {m}',aOp:'Open: {m}',aZt:'Dhikr: reset every {n}',aZa:'Add {n} to dhikr',aZr:'Reset dhikr to zero',aTd:'Mark task as done: {t}',aDa:'Delete alarm: {t}',
+ r:{daily:'every day',weekdays:'weekdays',once:'once'},th:{auto:'auto',dark:'dark',light:'light'},
+ qNext:'Next alarm: {x}',qNone:'No alarms are on.',qDay:'Today: {a} alarms, {t} open tasks, {d} upcoming dates (within 7 days). Dhikr: {z}.',
+ notf:'No matching task found.',notal:'No such alarm found.',tested:'Connection works ✓',
+ w:{home:'Home',stats:'Statistics',apps:'Apps',set:'Settings',f40:'40',time:'Time',tracker:'Tracker',zikr:'Dhikr counter',lib:'Library',acts:'Activities',cal:'Calendar'}},
+ru:{hi:'Здравствуйте! Я помощник Madeena. Могу управлять будильниками, задачами, датами, зикром, темой и языком. Например: «поставь будильник на 7:00 завтра».',
+ help:'Я умею:\n• Будильник: «поставь будильник на 6:30 завтра», «удали будильник 7:00»\n• Задача: «добавь задачу: читать книгу завтра 18:00», «задача читать книгу выполнена»\n• Дата: «добавь дату 25 декабря: День рождения»\n• Зикр: «зикр на 99», «добавь 33 к зикру», «сбрось зикр»\n• Тема и язык: «тёмная тема», «язык русский»\n• Открыть: «открой настройки», «открой зикр»\n• Вопросы: «когда следующий будильник?», «что на сегодня?»',
+ run:'Выполнить',no:'Отмена',done:'Готово ✓',canc:'Отменено',ask:'Выполнить следующее?',
+ needT:'На какое время? Например: «поставь будильник на 7:00 завтра».',needN:'Назовите задачу. Например: «добавь задачу: читать книгу».',needD:'Назовите дату. Например: «добавь дату 25 декабря: День рождения».',
+ unk:'Не понял. Напишите «помощь», чтобы увидеть, что я умею.',offl:'Нет интернета или ИИ не подключён, поэтому я выполняю только простые команды. Напишите «помощь».',
+ noai:'Эта команда не подошла под простые правила. Для ИИ введите ключ в Настройки → AI-помощник.',
+ think:'Думаю…',err:'Ошибка подключения к ИИ: ',nores:'Не найдено.',
+ aAl:'Будильник: {t}{l} ({r})',aTk:'Задача: {t}{e}',aDt:'Дата: {t} — {d}',aTh:'Тема: {m}',aLg:'Язык: {m}',aOp:'Открыть: {m}',aZt:'Зикр: обновлять каждые {n}',aZa:'Добавить {n} к зикру',aZr:'Сбросить зикр',aTd:'Отметить задачу выполненной: {t}',aDa:'Удалить будильник: {t}',
+ r:{daily:'каждый день',weekdays:'по будням',once:'один раз'},th:{auto:'авто',dark:'тёмная',light:'светлая'},
+ qNext:'Следующий будильник: {x}',qNone:'Включённых будильников нет.',qDay:'Сегодня: будильников {a}, невыполненных задач {t}, ближайших дат {d} (в течение 7 дней). Зикр: {z}.',
+ notf:'Подходящая задача не найдена.',notal:'Такой будильник не найден.',tested:'Соединение работает ✓',
+ w:{home:'Главная',stats:'Статистика',apps:'Приложения',set:'Настройки',f40:'40',time:'Time',tracker:'Tracker',zikr:'Счётчик зикра',lib:'Library',acts:'Activities',cal:'Календарь'}},
+tr:{hi:'Merhaba! Ben Madeena asistanıyım. Alarm, görev, tarih, zikir, tema ve dili yönetebilirim. Örneğin: “yarın 7:00 için alarm kur”.',
+ help:'Şunları yapabilirim:\n• Alarm: “yarın 6:30 için alarm kur”, “7:00 alarmını sil”\n• Görev: “görev ekle: kitap oku yarın 18:00”, “kitap oku görevi tamamlandı”\n• Tarih: “25 Aralık tarihi ekle: Doğum günü”\n• Zikir: “zikri 99 yap”, “zikre 33 ekle”, “zikri sıfırla”\n• Tema ve dil: “koyu tema”, “dili Rusça yap”\n• Aç: “ayarları aç”, “zikir sayacını aç”\n• Sorular: “sonraki alarm ne zaman?”, “bugün ne var?”',
+ run:'Yap',no:'İptal',done:'Tamam ✓',canc:'İptal edildi',ask:'Şunları yapayım mı?',
+ needT:'Saat kaçta? Örneğin: “yarın 7:00 için alarm kur”.',needN:'Adını söyleyin. Örneğin: “görev ekle: kitap oku”.',needD:'Tarihi söyleyin. Örneğin: “25 Aralık tarihi ekle: Doğum günü”.',
+ unk:'Bunu anlamadım. Neler yapabildiğimi görmek için “yardım” yazın.',offl:'İnternet yok ya da yapay zekâ bağlı değil; yalnızca basit komutları yapabilirim. “yardım” yazın.',
+ noai:'Bu komut basit kurallara uymadı. Yapay zekâ için Ayarlar → AI asistanı bölümüne anahtar girin.',
+ think:'Düşünüyorum…',err:'Yapay zekâ bağlantı hatası: ',nores:'Bulunamadı.',
+ aAl:'Alarm: {t}{l} ({r})',aTk:'Görev: {t}{e}',aDt:'Tarih: {t} — {d}',aTh:'Tema: {m}',aLg:'Dil: {m}',aOp:'Aç: {m}',aZt:'Zikir: her {n} sayıda yenilensin',aZa:'Zikre {n} ekle',aZr:'Zikri sıfırla',aTd:'Görevi tamamlandı işaretle: {t}',aDa:'Alarmı sil: {t}',
+ r:{daily:'her gün',weekdays:'hafta içi',once:'bir kez'},th:{auto:'otomatik',dark:'koyu',light:'açık'},
+ qNext:'Sonraki alarm: {x}',qNone:'Açık alarm yok.',qDay:'Bugün: {a} alarm, {t} açık görev, {d} yaklaşan tarih (7 gün içinde). Zikir: {z}.',
+ notf:'Uygun görev bulunamadı.',notal:'Böyle bir alarm bulunamadı.',tested:'Bağlantı çalışıyor ✓',
+ w:{home:'Ana sayfa',stats:'İstatistik',apps:'Uygulamalar',set:'Ayarlar',f40:'40',time:'Time',tracker:'Tracker',zikr:'Zikir sayacı',lib:'Library',acts:'Activities',cal:'Takvim'}}};
+function aL(){return AT[P.lang]||AT.uz;}
+function aF(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o&&o[k]!=null?o[k]:'';});}
+
+/* --- offline buyruq tushunuvchi --- */
+function aNorm(s){return String(s||'').toLowerCase().replace(/[ʻ’‘`´]/g,"'").replace(/\s+/g,' ').trim();}
+var LB='(?<![\\p{L}\\d])';
+function RX(s){return new RegExp(LB+'(?:'+s+')','u');}
+var R_AL=RX("budilnik|будильник|alarm|çalar ?saat|uyand[iı]r|uyg'ot|razbudi|разбуди"),
+ R_TK=RX("vazifa|topshiriq|task|todo|to-do|задач|görev|gorev"),
+ R_DT=RX("sana\\b|sanani|sanasi|date\\b|event\\b|дат[ауы]|событи|tarih|etkinlik|eslat|remind|напомни|hat[iı]rlat"),
+ R_ZK=RX("zikr|zikir|dhikr|зикр|tasbeh|tasbih"),
+ R_TH=RX("mavzu|tema\\b|theme|тем[ауые]\\b|qorong|yorug|dark|light|тёмн|темн|светл|koyu|karanl|a[cç][iı]k tema"),
+ R_DEL=RX("o'chir|delete|remove|удал|убери|sil\\b|kald[iı]r|olib tashla"),
+ R_DONE=RX("bajarildi|bajardim|tugadi|tugatdim|done|complete|finished|выполнен|выполни|заверш|сделан|tamamland|tamamla|bitti|bitir"),
+ R_RES=RX("nolga|reset|clear|сброс|обнул|s[iı]f[iı]rla|tozala"),
+ R_LG=RX("til\\b|tilni|tilga|language|язык|\\bdil\\b|dili|lang\\b"),
+ R_HELP=RX("yordam|help|помощь|помоги|yard[iı]m|nima qila olasan|what can you"),
+ R_OPEN=RX("och\\b|ochish|ochib|open|открой|открыть|göster|aç\\b|goster|ko'rsat|show");
+var LGN=[['uz',RX("o'zbek|uzbek|узбек|özbek|ozbek")],['en',RX("ingliz|english|английск|ingilizce|инглиз")],['ru',RX("rus\\b|ruscha|russian|русск|rusça|rusca")],['tr',RX("turk|türk|турецк|turkcha|turkiy|turkish")]];
+var SEC=[['cal',RX("taqvim|calendar|календар|takvim|hijri")],['zikr',R_ZK],['tracker',RX("tracker|jadval|таблиц|трекер|tablo")],['lib',RX("library|kutubxona|библиот|kütüphane")],['acts',RX("activities|faoliyat|активност|aktivite")],['time',RX("time\\b|taymer|timer|sekundomer|stopwatch|секундомер|таймер")],['stats',RX("statistika|stats|statistic|статистик|istatistik")],['apps',RX("ilovalar|apps|приложен|uygulamalar")],['set',RX("sozlama|settings|настройк|ayarlar")],['home',RX("bosh sahifa|home|главн|домой|ana sayfa")],['f40',RX("40\\b")]];
+var MON=[["yanvar|january|январ|ocak"],["fevral|february|феврал|[şs]ubat"],["mart|march|март"],["aprel|april|апрел|nisan"],["may\\b|ma[yя]\\b|mayıs|mayis"],["iyun|june|июн|haziran"],["iyul|july|июл|temmuz"],["avgust|august|август|a[ğg]ustos"],["sentabr|september|сентябр|eyl[üu]l"],["oktabr|october|октябр|ekim"],["noyabr|november|ноябр|kas[iı]m"],["dekabr|december|декабр|aral[iı]k"]].map(function(a){return a[0];});
+var WDR=[["yakshanba|sunday|воскресень|pazar\\b"],["dushanba|monday|понедельник|pazartesi"],["seshanba|tuesday|вторник|sal[iı]\\b"],["chorshanba|wednesday|сред[ауы]?\\b|[çc]ar[şs]amba"],["payshanba|thursday|четверг|per[şs]embe"],["juma\\b|friday|пятниц|cuma\\b"],["(?<![\\p{L}])shanba|saturday|суббот|cumartesi"]].map(function(a){return a[0];});
+function aMkDate(y,m,d){var x=new Date(y,m,d);return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d?x:null;}
+function aParseDate(w,intentAl){var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),m,r=null;
+ function out(d,rx){return {d:d,w:w.replace(rx,' ')};}
+ var x=/(?<![\p{L}\d])(послезавтра|indinga|indin\b|day after tomorrow|[öo]bür gün|obur gun)/u;if(m=x.exec(w))return out(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+2),x);
+ x=/(?<![\p{L}\d])(ertaga\w*|tomorrow|завтра|yar[iı]n)/u;if(m=x.exec(w))return out(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1),x);
+ x=/(?<![\p{L}\d])(bugun\w*|today|сегодня|bug[üu]n)/u;if(m=x.exec(w))return out(t0,x);
+ x=/(?:(?:in|через)\s+(\d+)\s*(?:days?|дн\p{L}*|дней)|(\d+)\s*(?:kundan keyin|kun keyin|g[üu]n sonra))/u;if(m=x.exec(w))return out(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+(+(m[1]||m[2]))),x);
+ x=/(\d{4})-(\d{1,2})-(\d{1,2})/;if(m=x.exec(w)){var d1=aMkDate(+m[1],m[2]-1,+m[3]);if(d1)return out(d1,x);}
+ for(var i=0;i<12;i++){var mr=MON[i];
+  x=new RegExp('(\\d{1,2})\\s*(?:-?(?:chi|inchi|nchi))?\\s*(?:'+mr+')\\p{L}*(?:\\s+(\\d{4}))?','u');m=x.exec(w);
+  if(!m){x=new RegExp('(?:'+mr+')\\p{L}*\\s+(\\d{1,2})(?!\\d)(?:\\s*,?\\s*(\\d{4}))?','u');m=x.exec(w);}
+  if(m){var y=m[2]?+m[2]:t0.getFullYear(),d2=aMkDate(y,i,+m[1]);if(d2){if(!m[2]&&d2<t0)d2=aMkDate(y+1,i,+m[1]);return out(d2,x);}}}
+ x=/(?<![\d:])(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?(?![\d:])/;m=x.exec(w);
+ if(m&&+m[2]<=12&&+m[1]<=31&&!(intentAl&&!m[3]&&!/:/.test(w))){var y2=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):t0.getFullYear(),d3=aMkDate(y2,m[2]-1,+m[1]);if(d3){if(!m[3]&&d3<t0)d3=aMkDate(y2+1,m[2]-1,+m[1]);return out(d3,x);}}
+ for(var j=0;j<7;j++){x=new RegExp(LB+'(?:'+WDR[j]+')\\p{L}*','u');if(m=x.exec(w)){var k=(j-t0.getDay()+7)%7;if(k===0)k=7;return out(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),x);}}
+ return {d:null,w:w};}
+function aParseTime(w){var m,x,h=null,mi=0;
+ x=/(?<![\d:.])(\d{1,2})\s*:\s*(\d{2})(?!\d)\s*(am|pm)?/;if(m=x.exec(w)){h=+m[1];mi=+m[2];if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;w=w.replace(x,' ');}
+ else if(m=/(?<![\d:])(\d{1,2})\s*(am|pm)(?![\p{L}])/u.exec(w)){h=+m[1];if(m[2]==='pm'&&h<12)h+=12;if(m[2]==='am'&&h===12)h=0;w=w.replace(m[0],' ');}
+ else if(m=/(?:soat|saat|в|at|ровно|ob)\s*(\d{1,2})(?:[.](\d{2}))?(?![\d])/u.exec(w)){h=+m[1];mi=m[2]?+m[2]:0;w=w.replace(m[0],' ');}
+ else if(m=/(?<![\d:.])(\d{1,2})(?:[.](\d{2}))?\s*(?:-?(?:da|ga|dan|de|da|ta|te|ya|ye)\b|utra|утра|вечера|ночи|дня)/u.exec(w)){h=+m[1];mi=m[2]?+m[2]:0;w=w.replace(m[0],' ');}
+ else if(m=/(?<![\d:.])(\d{1,2})[.](\d{2})(?![\d.])/.exec(w)){if(+m[1]<24&&+m[2]<60){h=+m[1];mi=+m[2];w=w.replace(m[0],' ');}}
+ if(h==null||h>23||mi>59)return {t:null,w:w};
+ if(h<12&&/kechqurun|kechki|kechasi|kechqurunga|evening|tonight|вечера|вечером|akşam|aksam|gece|tushdan keyin|afternoon|дня|öğleden sonra/.test(w+' '+m[0])&&!/tong|ertalab|утра|morning|sabah/.test(w))h+=12;
+ w=w.replace(/kechqurun\w*|kechki|kechasi|evening|tonight|вечера|вечером|akşam|aksam|gece|tushdan keyin|afternoon|утра|ertalab\w*|tongda|morning|sabah\w*|дня|öğleden sonra/g,' ');
+ return {t:p2(h)+':'+p2(mi),w:w};}
+var STOP=/(?<![\p{L}\d])(qo'sh\p{L}*|qo'y\p{L}*|yarat\p{L}*|yoz\p{L}*|ber\b|add|create|set|put|make|please|iltimos|добав\p{L}*|постав\p{L}*|созда\p{L}*|установ\p{L}*|пожалуйста|мне|ekle\p{L}*|kur\b|olu[şs]tur\p{L}*|ayarla\p{L}*|yeni|new|yangi|uchun|bir|для|на|ga|da|dan|için|icin|for|to|me|my|the|a|an|и|va|bilan|and|with|kerak|kerakli|qil\w*|bo'lsin|bol|hozir|menga|bana|beni|mening)(?![\p{L}\d])/gu;
+function aTitle(w,kw){w=w.replace(new RegExp(kw.source+'\\p{L}*','gu'),' ');var c=w.indexOf(':');if(c>=0&&w.slice(c+1).replace(/[\s\W]/g,'').length>1)w=w.slice(c+1);w=w.replace(/[:;,!?"«»“”]/g,' ').replace(STOP,' ').replace(/\s+/g,' ').replace(/^[\s\-–—.]+|[\s\-–—.]+$/g,'').trim();return w?w.charAt(0).toUpperCase()+w.slice(1):'';}
+function aOrig(txt,norm,title){return title;}
+function aKey(d){return keyOf(d);}
+function aLocal(txt){var L=aL(),w=aNorm(txt),m;if(!w)return null;
+ if(R_HELP.test(w))return {reply:L.help};
+ /* savollar */
+ if(/(keyingi|next|следующ|sonraki).{0,15}(budilnik|alarm|будильник)|(budilnik|alarm|будильник).{0,15}(qachon|when|когда|ne zaman)/u.test(w)){var x=nextAlarmStr();return {reply:x==='yo’q'?L.qNone:aF(L.qNext,{x:x})};}
+ if(/(bugun|today|сегодня|bugün|bugun).{0,14}(nima|reja|plan|what|что|ne var|holat|vazifa)|(reja|plan|план|rejam|summary|xulosa|holat)\b/u.test(w)&&!/qo'sh|add|добав|ekle/.test(w)){
+  var tk=todayKey(),a=S.alarms.filter(function(x){return x.on;}).length,t=S.tasks.filter(function(x){return !x.x;}).length,d=S.dates.filter(function(x){var n=days(x.d);return n>=0&&n<=7;}).length,c=S.zk?zkCur():null;
+  return {reply:aF(L.qDay,{a:a,t:t,d:d,z:c?c.n+' '+(c.c||0)+'/'+c.t+', '+zkTotAll():'—'})};}
+ /* til */
+ if(R_LG.test(w)){for(var i=0;i<LGN.length;i++)if(LGN[i][1].test(w))return {acts:[{type:'lang',v:LGN[i][0]}]};}
+ /* mavzu */
+ if(R_TH.test(w)&&!R_AL.test(w)&&!R_TK.test(w)){var th=/qorong|dark|тёмн|темн|koyu|karanl/.test(w)?'dark':/yorug|light|светл|a[cç][iı]k/.test(w)?'light':/avto|auto|авто|otomatik/.test(w)?'auto':null;if(th)return {acts:[{type:'theme',v:th}]};}
+ /* zikr */
+ if(R_ZK.test(w)&&!R_OPEN.test(w)){
+  if(R_RES.test(w))return {acts:[{type:'zk_reset'}]};
+  var av=/qo'sh|\badd\b|добав|ekle|\+/.test(w),mn=/(\d{1,5})/.exec(w);
+  if(mn&&+mn[1]>0&&+mn[1]<100000)return {acts:[{type:av?'zk_add':'zk_target',n:+mn[1]}]};}
+ /* budilnik */
+ if(R_AL.test(w)){
+  if(R_DEL.test(w)){var tm0=aParseTime(w);if(tm0.t){var f=S.alarms.filter(function(a){return a.t===tm0.t||m2(a.t)===m2(tm0.t);});if(!f.length)return {reply:L.notal,soft:1};return {acts:[{type:'al_del',t:tm0.t}]};}return {reply:L.needT,soft:1};}
+  var dd=aParseDate(w,true),tt=aParseTime(dd.w);if(!tt.t)return {reply:L.needT,soft:1};
+  var rep=/har kuni|every ?day|daily|ежедневно|каждый день|her gün|her gun/.test(w)?'daily':/ish kunlari|weekdays|будни|hafta içi|hafta ici/.test(w)?'weekdays':'once';
+  var lab=aTitle(tt.w.replace(/har kuni|every ?day|daily|ежедневно|каждый день|her gün|her gun|ish kunlari|weekdays|будни|hafta içi|hafta ici/g,' '),R_AL);
+  return {acts:[{type:'al_add',t:tt.t,l:lab,rep:rep}]};}
+ /* vazifa */
+ if(R_TK.test(w)){
+  if(R_DONE.test(w)){var ti=aTitle(w.replace(R_DONE,' '),R_TK);if(!ti)return {reply:L.needN,soft:1};var ft=aFindTask(ti);if(!ft)return {reply:L.notf,soft:1};return {acts:[{type:'tk_done',t:ft.t}]};}
+  var d4=aParseDate(w,false),t4=aParseTime(d4.w),tl2=aTitle(t4.w,R_TK);if(!tl2)return {reply:L.needN,soft:1};
+  var e='';if(d4.d||t4.t){var dk=d4.d?aKey(d4.d):todayKey();e=dk+'T'+(t4.t||'23:59');}
+  return {acts:[{type:'tk_add',t:tl2,e:e}]};}
+ /* sana */
+ var d5=aParseDate(w,false);
+ if(R_DT.test(w)||(d5.d&&/qo'sh|add|добав|ekle|yarat|create/.test(w))){
+  if(!d5.d)return {reply:L.needD,soft:1};var t5=aParseTime(d5.w),ti5=aTitle(t5.w,R_DT);if(!ti5)return {reply:L.needN,soft:1};
+  var rem=/eslat|remind|напомни|hat[iı]rlat/.test(w);
+  return {acts:[{type:'dt_add',t:ti5,d:aKey(d5.d),r:rem?0:null,rt:t5.t||'09:00'}]};}
+ /* ochish */
+ if(R_OPEN.test(w)||SEC.some(function(s){return s[1].test(w)&&w.split(' ').length<=3;})){for(var k=0;k<SEC.length;k++)if(SEC[k][1].test(w))return {acts:[{type:'open',v:SEC[k][0]}]};}
+ return null;}
+function aFindTask(q){q=aNorm(q);var best=null,bs=0;S.tasks.forEach(function(t){if(t.x)return;var n=aNorm(t.t),s=n===q?3:(n.indexOf(q)>=0||q.indexOf(n)>=0?2:0);if(!s){var qa=q.split(' '),c=0;qa.forEach(function(x){if(x.length>2&&n.indexOf(x)>=0)c++;});s=c?c/qa.length:0;}if(s>bs){bs=s;best=t;}});return bs>=.5?best:null;}
+
+/* --- amallarni tekshirish, tavsiflash, bajarish --- */
+function aClean(a){if(!a||typeof a!=='object')return null;var t=String(a.type||''),s=function(x,n){return String(x==null?'':x).slice(0,n);};
+ if(t==='al_add'){if(!/^\d{1,2}:\d{2}$/.test(a.t||''))return null;var p=a.t.split(':');if(+p[0]>23||+p[1]>59)return null;return {type:t,t:p2(+p[0])+':'+p[1],l:s(a.l,60),rep:['daily','weekdays','once'].indexOf(a.rep)>=0?a.rep:'once'};}
+ if(t==='al_del'){if(!/^\d{1,2}:\d{2}$/.test(a.t||''))return null;return {type:t,t:a.t};}
+ if(t==='tk_add'){if(!s(a.t,200).trim())return null;var e=/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(a.e||'')?(a.e.length===10?a.e+'T23:59':a.e):'';return {type:t,t:s(a.t,200).trim(),e:e};}
+ if(t==='tk_done'){if(!s(a.t,200).trim())return null;return {type:t,t:s(a.t,200)};}
+ if(t==='dt_add'){if(!s(a.t,200).trim()||!/^\d{4}-\d{2}-\d{2}$/.test(a.d||''))return null;var r=(a.r===0||a.r===1||a.r===3||a.r===7)?a.r:null;return {type:t,t:s(a.t,200).trim(),d:a.d,r:r,rt:/^\d{1,2}:\d{2}$/.test(a.rt||'')?a.rt:'09:00'};}
+ if(t==='theme'){if(['auto','dark','light'].indexOf(a.v)<0)return null;return {type:t,v:a.v};}
+ if(t==='lang'){if(['uz','en','ru','tr'].indexOf(a.v)<0)return null;return {type:t,v:a.v};}
+ if(t==='open'){if(['home','stats','apps','set','f40','time','tracker','zikr','lib','acts','cal'].indexOf(a.v)<0)return null;return {type:t,v:a.v};}
+ if(t==='zk_target'||t==='zk_add'){var n=Math.floor(+a.n);if(!(n>0&&n<100000))return null;return {type:t,n:n};}
+ if(t==='zk_reset')return {type:t};
+ return null;}
+function aDesc(a){var L=aL();
+ if(a.type==='al_add')return aF(L.aAl,{t:a.t,l:a.l?' · '+a.l:'',r:L.r[a.rep]});
+ if(a.type==='al_del')return aF(L.aDa,{t:a.t});
+ if(a.type==='tk_add')return aF(L.aTk,{t:a.t,e:a.e?' · '+a.e.replace('T',' '):''});
+ if(a.type==='tk_done')return aF(L.aTd,{t:a.t});
+ if(a.type==='dt_add')return aF(L.aDt,{t:a.t,d:fmt(a.d)+(a.r!=null?' ⏰':'')});
+ if(a.type==='theme')return aF(L.aTh,{m:L.th[a.v]});
+ if(a.type==='lang')return aF(L.aLg,{m:(LANGS.filter(function(x){return x[0]===a.v;})[0]||[0,a.v])[1]});
+ if(a.type==='open')return aF(L.aOp,{m:L.w[a.v]});
+ if(a.type==='zk_target')return aF(L.aZt,{n:a.n});
+ if(a.type==='zk_add')return aF(L.aZa,{n:a.n});
+ if(a.type==='zk_reset')return L.aZr;return '';}
+function aRun(a){var L=aL();
+ if(a.type==='al_add'){S.alarms.push({id:uid(),t:a.t,l:a.l||'',rep:a.rep,on:true,last:''});S.alarms.sort(function(x,y){return m2(x.t)-m2(y.t);});askNotif();save();render();wake();syncNative();}
+ else if(a.type==='al_del'){S.alarms=S.alarms.filter(function(x){return m2(x.t)!==m2(a.t);});save();render();syncNative();}
+ else if(a.type==='tk_add'){S.tasks.unshift({id:Date.now(),t:a.t,s:'',e:a.e||'',d:a.e?a.e.slice(0,10):'',x:false});save();render();}
+ else if(a.type==='tk_done'){var f=aFindTask(a.t);if(f){f.x=true;save();render();}}
+ else if(a.type==='dt_add'){var it={id:Date.now(),t:a.t,d:a.d};if(a.r!=null){it.r=a.r;it.rt=a.rt||'09:00';askNotif();}S.dates.push(it);S.dates.sort(function(x,y){return x.d<y.d?-1:1;});save();render();try{dateTick();}catch(e){}}
+ else if(a.type==='theme'){P.theme=a.v;savePrefs();applyTheme();renderSettings();}
+ else if(a.type==='lang'){setLang(a.v);}
+ else if(a.type==='open'){if(a.v==='cal')openCal();else if(['time','tracker','zikr','lib','acts'].indexOf(a.v)>=0)openApp(a.v);else showTab(a.v);aClose();}
+ else if(a.type==='zk_target'){var c=zkCur();c.t=a.n;if(c.c>=a.n)c.c=0;save();render();}
+ else if(a.type==='zk_add'){var c2=zkCur(),k=todayKey();for(var i=0;i<a.n;i++){c2.c++;c2.tot=(c2.tot||0)+1;S.zk.day[k]=(S.zk.day[k]||0)+1;if(c2.c>=c2.t){c2.c=0;c2.r=(c2.r||0)+1;}}save();render();}
+ else if(a.type==='zk_reset'){var c3=zkCur();c3.c=0;c3.r=0;save();render();}}
+
+/* --- online AI --- */
+function aCtx(){var now=new Date(),L=aL();
+ var al=S.alarms.map(function(a){return a.t+(a.l?' '+a.l:'')+' ['+a.rep+(a.on?'':',off')+']';}).join('; ')||'none';
+ var tk=S.tasks.filter(function(t){return !t.x;}).slice(0,15).map(function(t){return t.t+(t.e?' (due '+t.e+')':'');}).join('; ')||'none';
+ var dt=S.dates.filter(function(i){return days(i.d)>=0;}).slice(0,10).map(function(i){return i.t+' '+i.d;}).join('; ')||'none';
+ var z='';try{var c=zkCur();z=c.n+' '+c.c+'/'+c.t+' total '+zkTotAll();}catch(e){}
+ return 'Now: '+keyOf(now)+' '+p2(now.getHours())+':'+p2(now.getMinutes())+' ('+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()]+'). Theme: '+P.theme+'. Alarms: '+al+'. Open tasks: '+tk+'. Upcoming dates: '+dt+'. Dhikr: '+z+'.';}
+function aSys(){var lang={uz:'Uzbek (Latin)',en:'English',ru:'Russian',tr:'Turkish'}[P.lang]||'Uzbek (Latin)';
+ return 'You are the assistant inside the Madeena app (dates, tasks, daily virds, alarms, dhikr counter, themes). Reply in '+lang+' unless the user writes in another language. Be brief and kind.\n'
+ +'Always answer with ONLY one JSON object: {"reply":"text for the user","actions":[...]}. "actions" may be empty. Allowed actions (use exactly these fields):\n'
+ +'{"type":"al_add","t":"HH:MM","l":"label","rep":"once|daily|weekdays"} add alarm (alarms ring at the next HH:MM; there is no date)\n'
+ +'{"type":"al_del","t":"HH:MM"} delete alarms at that time\n'
+ +'{"type":"tk_add","t":"title","e":"YYYY-MM-DDTHH:MM or empty"} add task with optional deadline\n'
+ +'{"type":"tk_done","t":"task title"} mark an open task done\n'
+ +'{"type":"dt_add","t":"title","d":"YYYY-MM-DD","r":null|0|1|3|7,"rt":"HH:MM"} add a date (r = remind N days before, null = no reminder)\n'
+ +'{"type":"theme","v":"auto|dark|light"} {"type":"lang","v":"uz|en|ru|tr"} {"type":"open","v":"home|stats|apps|set|f40|time|tracker|zikr|lib|acts|cal"}\n'
+ +'{"type":"zk_target","n":33} set dhikr cycle length; {"type":"zk_add","n":10} add counts; {"type":"zk_reset"}\n'
+ +'You cannot touch passwords, app blocking, backups or accounts: refuse politely. The user confirms actions before they run. Never invent data. App state: '+aCtx();}
+function aFetch(url,opt){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},45000);opt.signal=ctl&&ctl.signal;return fetch(url,opt).then(function(r){clearTimeout(tm);return r;},function(e){clearTimeout(tm);throw e;});}
+function aAsk(hist){var c=aCfg(),p=AIP[c.prov]||AIP.custom,url=c.url||p.url,model=c.model||p.model,sys=aSys();
+ if(!url)return Promise.reject(new Error('URL?'));
+ var msgs=hist.slice(-10).map(function(m){return {role:m.r==='u'?'user':'assistant',content:m.t};});
+ var req;
+ if(p.fmt==='a')req={headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:1024,system:sys,messages:msgs})};
+ else req={headers:{'content-type':'application/json','authorization':'Bearer '+c.key},body:JSON.stringify({model:model,messages:[{role:'system',content:sys}].concat(msgs)})};
+ return aFetch(url,{method:'POST',headers:req.headers,body:req.body}).then(function(r){return r.text().then(function(tx){if(!r.ok){var m=tx;try{var j=JSON.parse(tx);m=(j.error&&(j.error.message||j.error))||m;}catch(e){}throw new Error(r.status+' '+String(m).slice(0,160));}
+  var j=JSON.parse(tx),out=p.fmt==='a'?(j.content&&j.content[0]&&j.content[0].text):(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content);if(!out)throw new Error('empty');return String(out);});});}
+function aParseOut(s){var i=s.indexOf('{'),j=s.lastIndexOf('}');if(i>=0&&j>i){try{var o=JSON.parse(s.slice(i,j+1));if(o&&typeof o==='object'){var acts=(Array.isArray(o.actions)?o.actions:[]).map(aClean).filter(Boolean).slice(0,6);return {reply:typeof o.reply==='string'?o.reply:'',acts:acts};}}catch(e){}}return {reply:s.trim(),acts:[]};}
+
+/* --- chat oynasi --- */
+var CH=[];try{CH=JSON.parse(lget(AICH)||'[]');if(!Array.isArray(CH))CH=[];}catch(e){CH=[];}
+var aBusy=false;
+function aSv(){try{lset(AICH,JSON.stringify(CH.slice(-40)));}catch(e){}}
+function aPaint(){var el=$('aiMsgs');if(!el)return;var L=aL();el.innerHTML='';
+ if(!CH.length){CH.push({r:'a',t:L.hi});}
+ CH.slice(-40).forEach(function(m,i){var row=document.createElement('div');row.className='ai-r '+(m.r==='u'?'u':'a');var b=document.createElement('div');b.className='ai-b';
+  if(m.t){var tx=document.createElement('div');tx.textContent=m.t;b.appendChild(tx);}
+  if(m.acts&&m.acts.length){var cd=document.createElement('div');cd.className='ai-c';m.acts.forEach(function(a){var d=document.createElement('div');d.textContent='• '+aDesc(a);cd.appendChild(d);});
+   if(m.st==='p'){var bt=document.createElement('div');bt.className='btns';var ok=document.createElement('button');ok.textContent=L.run;ok.onclick=function(){aDo(m,true);};var no=document.createElement('button');no.className='g';no.textContent=L.no;no.onclick=function(){aDo(m,false);};bt.appendChild(ok);bt.appendChild(no);cd.appendChild(bt);}
+   else{var s=document.createElement('div');s.className='ai-s';s.textContent=m.st==='d'?L.done:L.canc;cd.appendChild(s);}b.appendChild(cd);}
+  row.appendChild(b);el.appendChild(row);});
+ if(aBusy){var w=document.createElement('div');w.className='ai-r a';w.innerHTML='<div class="ai-b">…</div>';el.appendChild(w);}
+ el.scrollTop=el.scrollHeight;aStatus();}
+function aStatus(){var s=$('aiSt');if(!s)return;var L=aL();s.textContent=aReady()?(navigator.onLine===false?'Offline':'AI ✓ · '+(AIP[aCfg().prov]||AIP.custom).n):'Offline';}
+function aDo(m,ok){if(m.st!=='p')return;m.st=ok?'d':'x';if(ok){m.acts.forEach(function(a){try{aRun(a);}catch(e){}});}aSv();aPaint();}
+function aOpen(){$('aiPanel').hidden=false;aPaint();try{history.pushState({ai:1},'');}catch(e){}}
+function aClose(){var p=$('aiPanel');if(p&&!p.hidden){p.hidden=true;}}
+window.addEventListener('popstate',function(){aClose();});
+function aSend(txt){txt=String(txt==null?$('aiIn').value:txt).trim();if(!txt||aBusy)return;var L=aL();
+ $('aiIn').value='';CH.push({r:'u',t:txt});
+ var loc=aLocal(txt);
+ if(loc&&loc.acts){CH.push({r:'a',t:L.ask,acts:loc.acts,st:'p'});aSv();aPaint();return;}
+ if(loc&&loc.reply&&(!loc.soft||!aReady()||navigator.onLine===false)){CH.push({r:'a',t:loc.reply});aSv();aPaint();return;}
+ if(!aReady()||navigator.onLine===false){CH.push({r:'a',t:aReady()?L.offl:(aCfg().key?L.offl:L.noai)});aSv();aPaint();return;}
+ aBusy=true;aPaint();
+ aAsk(CH.filter(function(m){return m.t;})).then(function(o){var p=aParseOut(o);CH.push({r:'a',t:p.reply||(p.acts.length?L.ask:'…'),acts:p.acts.length?p.acts:undefined,st:p.acts.length?'p':undefined});},
+  function(e){CH.push({r:'a',t:L.err+(e&&e.message?e.message:'')});}).then(function(){aBusy=false;aSv();aPaint();});}
+function aClear(){CH=[];aSv();aPaint();}
+function aChips(){var L=aL(),c={uz:['Ertaga 7:00 ga budilnik qo’y','Bugun nima rejada?','Zikrni 99 ga qo’y','Qorong’i mavzu'],en:['Set an alarm for 7:00 tomorrow','What’s on today?','Set dhikr to 99','Dark theme'],ru:['Поставь будильник на 7:00 завтра','Что на сегодня?','Зикр на 99','Тёмная тема'],tr:['Yarın 7:00 için alarm kur','Bugün ne var?','Zikri 99 yap','Koyu tema']}[P.lang||'uz'];
+ $('aiChips').innerHTML=c.map(function(x,i){return '<button type="button" data-i="'+i+'">'+esc(x)+'</button>';}).join('');
+ Array.prototype.forEach.call($('aiChips').children,function(b){b.onclick=function(){aSend(c[+b.getAttribute('data-i')]);};});}
+function aMic(){var Sp=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Sp){$('aiSt').textContent=({uz:'Bu qurilmada ovozli kiritish yo’q',en:'Voice input is not available on this device',ru:'Голосовой ввод недоступен на этом устройстве',tr:'Bu cihazda sesli giriş yok'})[P.lang||'uz'];return;}
+ try{var r=new Sp();r.lang={uz:'uz-UZ',en:'en-US',ru:'ru-RU',tr:'tr-TR'}[P.lang||'uz'];r.onresult=function(e){$('aiIn').value=e.results[0][0].transcript;};r.onerror=function(){};r.start();}catch(e){}}
+/* --- sozlamalar: AI yordamchi --- */
+function renderAiSet(){var el=$('aiBox');if(!el)return;var a=document.activeElement;if(a&&a.closest&&a.closest('#aiBox')&&/INPUT/.test(a.tagName))return;
+ var c=aCfg(),p=AIP[c.prov]||AIP.custom;
+ el.innerHTML='<label class="lb">Rejim<select onchange="aiSet(\'mode\',this.value)"><option value="auto"'+(c.mode!=='local'?' selected':'')+'>Offline buyruqlar + AI</option><option value="local"'+(c.mode==='local'?' selected':'')+'>Faqat offline buyruqlar</option></select></label>'
+ +'<label class="lb">AI xizmati<select onchange="aiSet(\'prov\',this.value)">'+Object.keys(AIP).map(function(k){return '<option value="'+k+'"'+(c.prov===k?' selected':'')+'>'+AIP[k].n+'</option>';}).join('')+'</select></label>'
+ +'<label class="lb">API kalit<input type="password" id="aiKey" value="'+esc(c.key||'')+'" placeholder="sk-…" autocomplete="off" onchange="aiSet(\'key\',this.value.trim())"></label>'
+ +'<label class="lb">Model<input type="text" value="'+esc(c.model||'')+'" placeholder="'+esc(p.model||'')+'" onchange="aiSet(\'model\',this.value.trim())"></label>'
+ +(c.prov==='custom'?'<label class="lb">Manzil (chat/completions)<input type="text" value="'+esc(c.url||'')+'" placeholder="https://…/v1/chat/completions" onchange="aiSet(\'url\',this.value.trim())"></label>':'')
+ +'<div class="btns"><button onclick="aiTest()">Ulanishni tekshirish</button><button class="g" onclick="aClear();alert(tl(\'Suhbat tozalandi\'))">Suhbatni tozalash</button></div><div class="note" id="aiTst"></div>'
+ +'<div class="note">Kalit faqat shu telefonda saqlanadi (zaxira nusxaga kirmaydi). AI yoqilganda xabarlaringiz va qisqa reja ma’lumoti tanlangan AI xizmatiga yuboriladi. Parol, bloklash va akkaunt sozlamalariga AI tegmaydi. Har bir amal bajarilishidan oldin sizdan tasdiq so’raladi.</div>'
+ +'<div class="note">Offline buyruqlar internetsiz ishlaydi: budilnik, vazifa, sana, zikr, mavzu, til, bo’limlarni ochish. Chatda “yordam” deb yozing.</div>';}
+function aiSet(k,v){var c=aCfg();c[k]=v;if(k==='prov'){c.model='';c.url='';}aiSave(c);renderAiSet();aStatus();pgVals();}
+function aiTest(){var t=$('aiTst'),L=aL();if(!aReady()){t.textContent=tl('Avval kalitni kiriting');return;}t.textContent='…';
+ aAsk([{r:'u',t:'ping'}]).then(function(){t.textContent=L.tested;},function(e){t.textContent=L.err+(e&&e.message?e.message:'');});}
+var _rn6=render;render=function(){_rn6.apply(this,arguments);renderAiSet();};
+document.addEventListener('DOMContentLoaded',function(){});
+window.addEventListener('online',aStatus);window.addEventListener('offline',aStatus);
+function aInit(){aChips();renderAiSet();var f=$('aiForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();aSend();});
+ var i=$('aiIn');if(i)i.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aSend();}});}
+aInit();
 /* ===== TILLAR (uz / en / ru / tr) ===== */
 var LANGS=[['uz','O’zbekcha'],['en','English'],['ru','Русский'],['tr','Türkçe']];
 var LDATA={
@@ -2569,6 +2876,21 @@ Ilova qidirish|Search apps|Поиск приложений|Uygulama ara
 Bu ilova bloklangan|This app is blocked|Это приложение заблокировано|Bu uygulama engellendi
 Hozir bu ilovadan foydalana olmaysiz|You can’t use this app right now|Сейчас вы не можете пользоваться этим приложением|Şu anda bu uygulamayı kullanamazsınız
 Tayyor|Done|Готово|Tamam
+AI yordamchi|AI assistant|AI-помощник|AI asistanı
+Rejim|Mode|Режим|Mod
+Offline buyruqlar + AI|Offline commands + AI|Офлайн-команды + ИИ|Çevrimdışı komutlar + yapay zekâ
+Faqat offline buyruqlar|Offline commands only|Только офлайн-команды|Yalnızca çevrimdışı komutlar
+AI xizmati|AI service|Сервис ИИ|Yapay zekâ hizmeti
+API kalit|API key|API-ключ|API anahtarı
+Model|Model|Модель|Model
+Manzil (chat/completions)|Address (chat/completions)|Адрес (chat/completions)|Adres (chat/completions)
+Ulanishni tekshirish|Test connection|Проверить соединение|Bağlantıyı test et
+Suhbatni tozalash|Clear chat|Очистить чат|Sohbeti temizle
+Suhbat tozalandi|Chat cleared|Чат очищен|Sohbet temizlendi
+Avval kalitni kiriting|Enter the key first|Сначала введите ключ|Önce anahtarı girin
+Kalit faqat shu telefonda saqlanadi (zaxira nusxaga kirmaydi). AI yoqilganda xabarlaringiz va qisqa reja ma’lumoti tanlangan AI xizmatiga yuboriladi. Parol, bloklash va akkaunt sozlamalariga AI tegmaydi. Har bir amal bajarilishidan oldin sizdan tasdiq so’raladi.|The key is stored only on this phone (not in backups). When AI is on, your messages and a short summary of your plans are sent to the chosen AI service. The AI cannot touch password, blocking or account settings. Every action asks for your confirmation first.|Ключ хранится только на этом телефоне (в резервные копии не попадает). Когда ИИ включён, ваши сообщения и краткая сводка планов отправляются выбранному сервису ИИ. ИИ не имеет доступа к паролю, блокировке и аккаунту. Каждое действие требует вашего подтверждения.|Anahtar yalnızca bu telefonda saklanır (yedeğe girmez). Yapay zekâ açıkken mesajlarınız ve kısa plan özeti seçilen hizmete gönderilir. Yapay zekâ parola, engelleme ve hesap ayarlarına dokunamaz. Her işlemden önce onayınız istenir.
+Offline buyruqlar internetsiz ishlaydi: budilnik, vazifa, sana, zikr, mavzu, til, bo’limlarni ochish. Chatda “yordam” deb yozing.|Offline commands work without internet: alarms, tasks, dates, dhikr, theme, language, opening sections. Type “help” in the chat.|Офлайн-команды работают без интернета: будильники, задачи, даты, зикр, тема, язык, открытие разделов. Напишите в чате «помощь».|Çevrimdışı komutlar internetsiz çalışır: alarm, görev, tarih, zikir, tema, dil, bölümleri açma. Sohbette “yardım” yazın.
+Buyruq yoki savol yozing…|Type a command or question…|Введите команду или вопрос…|Komut veya soru yazın…
 O’chiq|Off|Выключено|Kapalı
 Qo’shimcha sozlamalar|More settings|Дополнительные настройки|Ek ayarlar
 Orqaga|Back|Назад|Geri
@@ -2615,7 +2937,7 @@ function tSetCal(L){var d=LDATA[L];
  HM0.forEach(function(x,i){HM[i]=(L&&L!=='uz'&&TD[L][x])||x;});}
 function langName(){var r=LANGS.filter(function(x){return x[0]===P.lang;})[0];return r?r[1]:LANGS[0][1];}
 function langDlg(){mdl('<div class="mh"><h2>Tilni tanlang</h2></div>'+LANGS.map(function(x){return '<button class="mi'+(x[0]===P.lang?' on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+(x[0]===P.lang?' ✓':'')+'</button>';}).join(''));}
-function setLang(L){if(L===P.lang){mclose();return;}tRestore();P.lang=L;savePrefs();tSetCal(L);document.documentElement.lang=L;mclose();render();paintNav();tTree(document.body);try{syncNative();nSchedule();wSchedule();}catch(e){}}
+function setLang(L){if(L===P.lang){mclose();return;}tRestore();P.lang=L;savePrefs();tSetCal(L);document.documentElement.lang=L;mclose();render();paintNav();tTree(document.body);try{aChips();aStatus();if(!$('aiPanel').hidden)aPaint();pgVals();}catch(e){}try{syncNative();nSchedule();wSchedule();}catch(e){}}
 function langInit(){if(!P.lang)P.lang='uz';tSetCal(P.lang);document.documentElement.lang=P.lang;tObserve();if(P.lang!=='uz')tTree(document.body);}
 
 eyes();migrate();applyTheme();langInit();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});

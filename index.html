@@ -1,6 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e88e5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sanalar"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e88e5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Madeena"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Sanalar va vazifalar</title>
+<title>Madeena</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -251,6 +251,23 @@ textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;b
 .tc b{font-size:19px;display:block;padding-right:30px;word-break:break-word}
 .tc small{display:block;color:var(--mu);font-size:13px;margin-top:6px}
 .tc .mb{position:absolute;right:4px;top:6px;width:34px;height:34px;min-height:34px;border:0;font-size:20px}
+/* sozlamalar paneli */
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+.ntr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ntr .lb{flex:1;min-width:130px}
+.hlc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 2px}
+.hlc button{min-height:40px;padding:0 16px}
+.hlc button.on{background:var(--ac);color:var(--onac)}
+.pmr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
+.pmr span{flex:1;min-width:0}
+.pmr b.ok{color:var(--ac)}
+.wrow2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.wrow2 select{flex:1.2;min-width:140px}.wrow2 input{flex:1;min-width:120px}
+.wpv{border-radius:20px;padding:14px;margin:10px 0;background:#102233;color:#e8f1f2}
+.wpv.light{background:#f7fafa;color:#0f2233}.wpv.glass{background:#4a5560;color:#fff}
+.wpv{background-size:cover;background-position:center}
+.wpv .wt{font-size:12px;font-weight:700;opacity:.65;margin-bottom:4px}
+.wpv div.wl{padding:2px 0}
 /* zoom + no long-press menu */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
@@ -491,6 +508,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
    <input type="text" id="alL" placeholder="Nomi (masalan: Bomdod)" aria-label="Budilnik nomi">
    <button onclick="addAlarm()">Budilnik qo’shish</button>
   </div>
+  <div class="panel" id="permBox" hidden></div>
   <div id="alList"></div>
   <div class="panel">
    <div class="gt">O’chirish sharti</div>
@@ -553,6 +571,15 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
    <span class="tile" style="--c:#1fb5a6"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
    <span class="l">Xotira</span><span class="v" id="vSt"></span>
   </div>
+ </div>
+
+ <div class="grp">
+  <div class="gt">Bildirishnomalar</div>
+  <div class="panel" id="ntBox"></div>
+ </div>
+ <div class="grp">
+  <div class="gt">Vidjet (bosh ekran)</div>
+  <div class="panel" id="wgBox"></div>
  </div>
 
  <div class="grp">
@@ -771,8 +798,8 @@ function remLab(i){return (i.r===0?'shu kuni':i.r+' kun oldin')+', '+i.rt;}
 function askNotif(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}}
 function showN(i){var n=days(i.d),o={body:(n===0?'Bugun!':n+' kun qoldi')+' · '+fmt(i.d),icon:'icon-192.png',tag:'d'+i.id};
  try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification(i.t,o);}).catch(function(){new Notification(i.t,o);});}else new Notification(i.t,o);}catch(e){}}
-function syncNative(){try{if(window.AndroidAlarm){var a=S.alset||{};AndroidAlarm.sync(JSON.stringify(S.alarms),+a.need||3,+a.lvl||2);}}catch(e){}}
-function nativeInit(){if(!window.AndroidAlarm)return;try{var f=JSON.parse(AndroidAlarm.popFired()||'[]');
+function syncNative(){try{if(window.AndroidAlarm){var a=S.alset||{};AndroidAlarm.sync(JSON.stringify(S.alarms),+a.need||3,+a.lvl||2);AndroidAlarm.cfg(a.mode||'math',JSON.stringify(S.qs||[]));}}catch(e){}}
+function nativeInit(){if(!window.AndroidAlarm)return;try{paintPerms();}catch(e){}try{var f=JSON.parse(AndroidAlarm.popFired()||'[]');
  if(f.length){S.alarms.forEach(function(a){if(f.indexOf(a.id)>=0)a.on=false;});save();render();}}catch(e){}syncNative();}
 function dateTick(){try{if(!('Notification' in window)||Notification.permission!=='granted')return;}catch(e){return;}
  var now=new Date(),ch=false;S.dates.forEach(function(i){if(i.r==null||i.fired)return;var d=pk(i.d),p=i.rt.split(':');
@@ -1075,6 +1102,15 @@ var HF=null;try{HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{d
 function hijI(d){if(!HF)return null;var o={};try{HF.formatToParts(d).forEach(function(p){if(p.type==='day'||p.type==='month')o[p.type]=parseInt(p.value,10);else if(p.type==='year'||p.type==='relatedYear')o.year=parseInt(p.value,10);});}catch(e){return null;}
  return o.day&&o.month&&o.year?o:null;}
 var HS=["2024-07-07", "2024-08-05", "2024-09-04", "2024-10-04", "2024-11-03", "2024-12-02", "2025-01-01", "2025-01-31", "2025-03-01", "2025-03-30", "2025-04-29", "2025-05-28", "2025-06-26", "2025-07-26", "2025-08-24", "2025-09-23", "2025-10-23", "2025-11-22", "2025-12-21", "2026-01-20", "2026-02-18", "2026-03-20", "2026-04-18", "2026-05-18", "2026-06-16", "2026-07-15", "2026-08-14", "2026-09-12", "2026-10-12", "2026-11-11", "2026-12-10", "2027-01-09", "2027-02-08", "2027-03-10", "2027-04-08", "2027-05-08", "2027-06-06", "2027-07-05", "2027-08-03", "2027-09-02", "2027-10-01", "2027-10-31", "2027-11-29", "2027-12-29", "2028-01-28", "2028-02-26", "2028-03-27", "2028-04-26", "2028-05-25", "2028-06-24", "2028-07-23", "2028-08-22", "2028-09-20", "2028-10-19", "2028-11-18", "2028-12-17", "2029-01-16", "2029-02-14", "2029-03-16", "2029-04-15", "2029-05-14"].map(function(x){var p=x.split('-');return Date.UTC(+p[0],p[1]-1,+p[2])/864e5;});
+var HS0=HS.slice(),HOV={};try{HOV=JSON.parse(localStorage.getItem('tracker-hov')||'{}')||{};}catch(e){HOV={};}
+function hApply(){HS[0]=HS0[0];for(var i=0;i<HS0.length-1;i++){var l=HOV[i]||(HS0[i+1]-HS0[i]);HS[i+1]=HS[i]+l;}}
+hApply();
+function hSaveOv(){try{localStorage.setItem('tracker-hov',JSON.stringify(HOV));}catch(e){}}
+function hIdx(d){var n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5,L=HS.length-1;if(n<HS[0]||n>=HS[L])return -1;var i=0;while(i<L-1&&HS[i+1]<=n)i++;return i;}
+function setHL(len){var i=hIdx(CS);if(i<0)return;if(len===HS0[i+1]-HS0[i])delete HOV[i];else HOV[i]=len;hSaveOv();hApply();renderCal();}
+function resetHL(all){var i=hIdx(CS);if(all)HOV={};else if(i>=0)delete HOV[i];hSaveOv();hApply();renderCal();}
+function hlCtl(len){var i=hIdx(CS),m=i>=0&&HOV[i],any=Object.keys(HOV).length;
+ return '<div class="hlc"><span>Oy kunlari:</span><button class="g'+(len===29?' on':'')+'" onclick="setHL(29)">29</button><button class="g'+(len===30?' on':'')+'" onclick="setHL(30)">30</button>'+(m?'<button class="g" onclick="resetHL(0)">Bu oyni asliga</button>':'')+(any?'<button class="g" onclick="resetHL(1)">Hammasini asliga</button>':'')+'</div><div class="note" style="margin:4px 0 8px">'+(m?'Bu oy qo’lda o’zgartirilgan. ':'')+'Oy 29 yoki 30 kun bo’lishini o’zingiz belgilang, keyingi oylar shunga qarab siljiydi.</div>';}
 function hij(d){var n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5,L=HS.length-1;
  if(n>=HS[0]&&n<HS[L]){var i=0;while(i<L-1&&HS[i+1]<=n)i++;return {day:n-HS[i]+1,month:i%12+1,year:1446+Math.floor(i/12)};}
  return hijI(d);}
@@ -1100,7 +1136,7 @@ function calGrid(title,nav,first,len,selDay,todayD,dateOf){
  return h+'</div>';}
 function renderCal(){var g=CS,td=new Date(),h=hij(g),y=g.getFullYear(),m=g.getMonth();
  if(h){var st=addD(g,-(h.day-1)),len=hij(addD(st,29)).month===h.month?30:29;
-  $('calH').innerHTML=calGrid(HM[h.month-1]+' '+h.year+' · '+len+' kun','calHM',st,len,h.day,td,function(k){return addD(st,k-1);});}
+  $('calH').innerHTML=calGrid(HM[h.month-1]+' '+h.year+' · '+len+' kun','calHM',st,len,h.day,td,function(k){return addD(st,k-1);})+hlCtl(len);}
  else $('calH').innerHTML='<div class="cinfo">Bu brauzer hijriy taqvimni qo’llamaydi</div>';
  $('calG').innerHTML=calGrid(MO[m]+' '+y,'calGM',mkD(y,m,1),new Date(y,m+1,0).getDate(),g.getDate(),td,function(k){return mkD(y,m,k);});
  $('calI').innerHTML='<b>'+g.getDate()+' '+MO[m]+' '+y+', '+WD[g.getDay()]+'</b>'+(h?h.day+' '+HM[h.month-1].toLowerCase()+' '+h.year+' hijriy':'');}
@@ -1583,6 +1619,99 @@ function gRecoverDone(em,restored){lset('g-email',em);lset('g-last',String(Date.
  try{localStorage.removeItem(AUTH_KEY);localStorage.removeItem(NOAUTH_KEY);}catch(e){}
  showLock('setup');$('lkT').textContent='Yangi parol o’rnating';$('lkP').textContent='Google tasdiqlandi'+(restored?' va ma’lumotlar tiklandi':'')+'. Endi yangi parol tanlang.';}
 
+
+/* ===== ruxsatlar, bildirishnomalar, vidjet ===== */
+var PL=[['notif','Bildirishnomalar'],['overlay','Boshqa ilovalar ustida ko’rsatish (budilnik uchun)'],['fsi','To’liq ekranli bildirishnoma'],['exact','Aniq vaqtli signal'],['battery','Batareya cheklovisiz ishlash']];
+function permHTML(){if(!window.AndroidAlarm)return '<div class="note">Ruxsatlar Android ilovada ko’rinadi.</div>';
+ var st={};try{st=JSON.parse(AndroidAlarm.permState());}catch(e){}
+ return PL.map(function(x){var ok=st[x[0]]!==false;return '<div class="pmr"><span>'+x[1]+'</span>'+(ok?'<b class="ok">Berilgan</b>':'<button class="g" onclick="AndroidAlarm.perm(\''+x[0]+'\')">Ruxsat berish</button>')+'</div>';}).join('');}
+function paintPerms(){var h=permHTML();var a=document.getElementById('permBox'),b=document.getElementById('ntPerm');
+ if(a){a.hidden=!window.AndroidAlarm;a.innerHTML='<div class="gt">Budilnik ruxsatlari</div><div class="note">Budilnik hamma ilova ustidan chiqishi uchun hammasiga ruxsat bering.</div>'+h;}
+ if(b)b.innerHTML=h;}
+function nset(){if(!S.nset)S.nset={on:1,dates:1,tstart:1,tend:1,lead:30,virds:0,vt:'20:00'};return S.nset;}
+function nBuild(){var N=nset(),L=[],now=Date.now(),H=60*24*3600e3;if(!N.on)return L;
+ if(N.dates)S.dates.forEach(function(i){if(i.r==null)return;var d=pk(i.d),p=(i.rt||'09:00').split(':'),t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i.r,+p[0],+p[1]).getTime();
+  if(t>now&&t<now+H)L.push({id:'d'+i.id,ts:t,ch:'dates',title:i.t,body:(i.r===0?'Bugun! ':i.r+' kun qoldi · ')+fmt(i.d)});});
+ S.tasks.forEach(function(i){if(i.x)return;
+  if(N.tstart&&i.s){var t=new Date(i.s).getTime();if(t>now&&t<now+H)L.push({id:'ts'+i.id,ts:t,ch:'tasks',title:i.t,body:'Vazifa boshlanish vaqti: '+fmtDT(i.s)});}
+  if(N.tend&&i.e){var t2=new Date(i.e).getTime()-(+N.lead||0)*60000;if(t2>now&&t2<now+H)L.push({id:'te'+i.id,ts:t2,ch:'tasks',title:i.t,body:(+N.lead?'Tugashiga '+(N.lead>=1440?'1 kun':N.lead>=60?N.lead/60+' soat':N.lead+' daqiqa')+' qoldi · ':'Tugash vaqti · ')+fmtDT(i.e)});}});
+ if(N.virds&&S.daily.length){var vp=(N.vt||'20:00').split(':');
+  for(var k=0;k<14;k++){var d2=new Date();d2.setDate(d2.getDate()+k);var t3=new Date(d2.getFullYear(),d2.getMonth(),d2.getDate(),+vp[0],+vp[1]).getTime();if(t3<=now)continue;
+   if(k===0){var lg=S.log[todayKey()]||[];if(S.daily.every(function(x){return lg.indexOf(x.id)>=0;}))continue;}
+   L.push({id:'v'+k,ts:t3,ch:'virds',title:'Virdlar',body:'Bugungi virdlaringizni bajarishni unutmang'});}}
+ L.sort(function(a,b){return a.ts-b.ts;});return L.slice(0,300);}
+var nT=null,NN=0;
+function nSchedule(){clearTimeout(nT);nT=setTimeout(function(){var L=nBuild();NN=L.length;try{if(window.AndroidAlarm)AndroidAlarm.notifSync(JSON.stringify(L));}catch(e){}var c=document.getElementById('ntCnt');if(c)c.textContent=NN;},900);}
+function ntC(k,lb){return '<label class="ck"><input type="checkbox" '+(nset()[k]?'checked ':'')+'onchange="setN(\''+k+'\',this.checked?1:0)"> '+lb+'</label>';}
+function setN(k,v){nset()[k]=v;save();renderNt();}
+function renderNt(){var el=document.getElementById('ntBox');if(!el)return;var N=nset(),lead=[0,10,30,60,180,1440];
+ el.innerHTML=ntC('on','Bildirishnomalar yoqilgan')+
+ ntC('dates','Sanalar eslatmalari (har bir sanada belgilangan vaqtda)')+
+ ntC('tstart','Vazifa boshlanganda')+ntC('tend','Vazifa tugashidan oldin')+
+ '<div class="ntr"><label class="lb">Tugashdan qancha oldin<select onchange="setN(\'lead\',+this.value)">'+lead.map(function(m){return '<option value="'+m+'"'+(+N.lead===m?' selected':'')+'>'+(m===0?'Aynan tugaganda':m>=1440?'1 kun oldin':m>=60?m/60+' soat oldin':m+' daqiqa oldin')+'</option>';}).join('')+'</select></label></div>'+
+ ntC('virds','Virdlar uchun kunlik eslatma')+
+ '<div class="ntr"><label class="lb">Virdlar eslatmasi vaqti<input type="time" value="'+(N.vt||'20:00')+'" onchange="setN(\'vt\',this.value)"></label></div>'+
+ '<div class="note">Rejalashtirilgan eslatmalar: <b id="ntCnt">'+NN+'</b> ta</div>'+
+ '<div id="ntPerm"></div>'+
+ '<div class="btns"><button onclick="ntTest()">Sinov bildirishnomasi</button><button class="g" onclick="ntSet()">Android sozlamalari</button></div>';
+ paintPerms();}
+function ntTest(){if(window.AndroidAlarm){try{AndroidAlarm.notifTest();}catch(e){}return;}
+ try{if('Notification' in window){Notification.requestPermission().then(function(r){if(r==='granted')new Notification('Sinov bildirishnomasi',{body:'Bildirishnomalar ishlayapti.'});});}}catch(e){}}
+function ntSet(){if(window.AndroidAlarm){try{AndroidAlarm.notifSettings();}catch(e){}}}
+
+/* vidjet */
+var WT=[['none','— bo’sh —'],['text','Matn (o’zim yozaman)'],['date_g','Milodiy sana'],['date_h','Hijriy sana'],['alarm','Keyingi budilnik'],['nextdate','Eng yaqin sana'],['tasks_open','Bajarilmagan vazifalar soni'],['tasks_done','Bajarilgan vazifalar'],['virds','Bugungi virdlar']];
+function wset(){if(!S.wg)S.wg={title:'Madeena',theme:'dark',size:14,lines:[{k:'date_h',lb:'',v:''},{k:'date_g',lb:'',v:''},{k:'virds',lb:'Virdlar',v:''},{k:'tasks_open',lb:'Vazifalar',v:''},{k:'none',lb:'',v:''},{k:'none',lb:'',v:''}]};
+ while(S.wg.lines.length<6)S.wg.lines.push({k:'none',lb:'',v:''});return S.wg;}
+function nextAlarmStr(){var best=null,now=new Date();
+ S.alarms.forEach(function(a){if(!a.on)return;var p=a.t.split(':');for(var k=0;k<8;k++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,+p[0],+p[1]);if(d<=now)continue;if(a.rep==='weekdays'&&(d.getDay()===0||d.getDay()===6))continue;if(!best||d<best)best=d;break;}});
+ if(!best)return 'yo’q';var k=Math.round((new Date(best.getFullYear(),best.getMonth(),best.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+ return p2(best.getHours())+':'+p2(best.getMinutes())+(k===0?' (bugun)':k===1?' (ertaga)':'');}
+function wDate(d,h){return h?hijStr(d):d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear();}
+function wVal(l){var k=l.k;
+ if(k==='text')return l.v||'';
+ if(k==='date_g')return wDate(new Date(),0);
+ if(k==='date_h')return wDate(new Date(),1);
+ if(k==='alarm')return nextAlarmStr();
+ if(k==='nextdate'){var n=null;S.dates.forEach(function(i){if(days(i.d)>=0&&(!n||i.d<n.d))n=i;});return n?n.t+' — '+(days(n.d)===0?'bugun':days(n.d)+' kun'):'yo’q';}
+ if(k==='tasks_open')return String(S.tasks.filter(function(i){return !i.x;}).length);
+ if(k==='tasks_done')return S.tasks.filter(function(i){return i.x;}).length+'/'+S.tasks.length;
+ if(k==='virds'){var lg=S.log[todayKey()]||[];return S.daily.filter(function(x){return lg.indexOf(x.id)>=0;}).length+'/'+S.daily.length;}
+ return '';}
+function wLines(){return wset().lines.filter(function(l){return l.k!=='none';}).map(function(l){
+ if(l.k==='text')return {k:'text',lb:'',v:l.v||''};
+ if(l.k==='date_g'||l.k==='date_h')return {k:l.k,lb:l.lb||'',v:''};
+ return {k:'static',lb:l.lb||'',v:wVal(l)};});}
+function wBuild(){var W=wset(),dt={};for(var i=0;i<14;i++){var d=new Date();d.setDate(d.getDate()+i);dt[keyOf(d)]={g:wDate(d,0),h:wDate(d,1)};}
+ return {title:W.title,theme:W.theme,size:W.size,lines:wLines(),dates:dt,bg:W.bg||'',dim:+W.dim||0};}
+var wT=null;
+function wSchedule(){clearTimeout(wT);wT=setTimeout(function(){try{if(window.AndroidAlarm)AndroidAlarm.widgetSet(JSON.stringify(wBuild()));}catch(e){}wPrev();},900);}
+function wPrev(){var el=document.getElementById('wgPv');if(!el)return;var W=wset();
+ el.className='wpv '+W.theme;el.style.fontSize=W.size+'px';el.style.backgroundImage=W.bg?'linear-gradient(rgba(0,0,0,'+((+W.dim||0)/100)+'),rgba(0,0,0,'+((+W.dim||0)/100)+')),url('+W.bg+')':'';if(W.bg)el.style.color='#fff';else el.style.color='';
+ el.innerHTML=(W.title?'<div class="wt">'+esc(W.title)+'</div>':'')+wset().lines.filter(function(l){return l.k!=='none';}).map(function(l){var v=wVal(l),t=(l.k==='text'||!l.lb)?v:l.lb+': '+v;return '<div class="wl">'+esc(t)+'</div>';}).join('');}
+function wSetK(k,v){wset()[k]=v;save();wPrev();}
+function wSetL(i,k,v,re){wset().lines[i][k]=v;save();if(re)renderWg();else wPrev();}
+function renderWg(){var el=document.getElementById('wgBox');if(!el)return;var W=wset();
+ var rows=W.lines.map(function(l,i){return '<div class="wrow2"><select onchange="wSetL('+i+',\'k\',this.value,1)" aria-label="Qator turi">'+WT.map(function(t){return '<option value="'+t[0]+'"'+(l.k===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>'+
+  (l.k==='none'?'':'<input type="text" value="'+esc(l.k==='text'?l.v:l.lb)+'" placeholder="'+(l.k==='text'?'Matn':'Yozuv (ixtiyoriy)')+'" oninput="wSetL('+i+',\''+(l.k==='text'?'v':'lb')+'\',this.value,0)" aria-label="Qator matni">')+'</div>';}).join('');
+ el.innerHTML='<div class="note">Bosh ekran vidjetida ko’rinadigan qatorlarni o’zingiz tanlang.</div><div id="wgPv"></div>'+
+ '<div class="wrow2"><input type="text" value="'+esc(W.title)+'" placeholder="Sarlavha" oninput="wSetK(\'title\',this.value)" aria-label="Vidjet sarlavhasi"></div>'+
+ '<div class="wrow2"><select onchange="wSetK(\'theme\',this.value)" aria-label="Rang"><option value="dark"'+(W.theme==='dark'?' selected':'')+'>To’q fon</option><option value="light"'+(W.theme==='light'?' selected':'')+'>Och fon</option><option value="glass"'+(W.theme==='glass'?' selected':'')+'>Shaffof fon</option></select>'+
+ '<select onchange="wSetK(\'size\',+this.value)" aria-label="Matn o’lchami">'+[12,14,16,18,20].map(function(z){return '<option value="'+z+'"'+(+W.size===z?' selected':'')+'>Matn '+z+'</option>';}).join('')+'</select></div>'+rows+
+ '<div class="gt" style="margin-top:8px">Fon rasmi</div><div class="wrow2"><input type="file" id="wgImg" accept="image/*" onchange="wImg(this)" aria-label="Fon rasmi"></div><div class="wrow2"><select onchange="wSetK(\'dim\',+this.value)" aria-label="Qorong’ilik">'+[0,20,35,50,65].map(function(z){return '<option value="'+z+'"'+(+W.dim===z?' selected':'')+'>Rasm ustidan qorong’ilik '+z+'%</option>';}).join('')+'</select>'+(W.bg?'<button class="g" onclick="wImgDel()">Rasmni olib tashlash</button>':'')+'</div>'+
+ '<div class="btns"><button onclick="wSchedule();wMsg(\'Vidjet yangilandi\')">Vidjetni yangilash</button><button class="g" onclick="wPin()">Bosh ekranga qo’shish</button></div><div class="note" id="wgMsg"></div>';
+ wPrev();}
+function wImg(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=520,sc=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+ wset().bg=cv.toDataURL('image/jpeg',.8);save();renderWg();wMsg('Fon rasmi qo’yildi');};im.src=r.result;};r.readAsDataURL(f);}
+function wImgDel(){delete wset().bg;save();renderWg();}
+function wMsg(t){var e=document.getElementById('wgMsg');if(e)e.textContent=t;}
+function wPin(){wSchedule();if(!window.AndroidAlarm){wMsg('Vidjet faqat Android ilovada ishlaydi.');return;}
+ var ok=false;try{ok=AndroidAlarm.widgetPin();}catch(e){}
+ wMsg(ok?'Telefon vidjet qo’shishni so’radi, tasdiqlang.':'Bosh ekranda bo’sh joyni uzoq bosing, Vidjetlar bo’limidan shu ilovani tanlang.');}
+var _sv=save;save=function(){_sv.apply(this,arguments);nSchedule();wSchedule();};
+var _rn=render;render=function(){_rn.apply(this,arguments);var a=document.activeElement;if(!(a&&a.closest&&a.closest('#ntBox,#wgBox'))){renderNt();renderWg();}};
+
+renderNt();renderWg();nSchedule();wSchedule();try{if(window.AndroidAlarm)paintPerms();}catch(e){}
 eyes();migrate();applyTheme();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}

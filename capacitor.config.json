@@ -1,6 +1,6 @@
 {
   "appId": "uz.sanalar.app",
-  "appName": "Sanalar",
+  "appName": "Madeena",
   "webDir": "www",
   "server": { "androidScheme": "https" },
   "android": { "backgroundColor": "#0a1622" }

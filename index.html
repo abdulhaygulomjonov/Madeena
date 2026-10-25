@@ -647,6 +647,10 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <div class="panel" id="lkBox"></div>
  </div>
  <div class="grp">
+  <div class="gt">Bloklash (qattiq rejim)</div>
+  <div class="panel" id="blBox"></div>
+ </div>
+ <div class="grp">
   <div class="gt">Bildirishnomalar</div>
   <div class="panel" id="ntBox"></div>
  </div>
@@ -1888,6 +1892,53 @@ function renderSnd(){var el=document.getElementById('sndBox');if(!el)return;
   +'<div class="note">Musiqa tugagach misol hali yechilmagan bo’lsa, tanlangan vaqtdan keyin yana boshidan (ovoz yana pastdan ko’tarilib) chalinadi. “Misol yechilguncha” tanlansa, takrorlash kerak bo’lmaydi.</div>';}
 var _rn3=render;render=function(){_rn3.apply(this,arguments);var a=document.activeElement;if(!(a&&a.closest&&a.closest('#sndBox,#lkBox'))){renderSnd();renderLkb();}};
 renderSnd();renderLkb();
+/* ===== ilovalarni bloklash (qattiq rejim) ===== */
+var BL={sel:null,apps:null,q:''};
+function blState(){try{return JSON.parse(AndroidAlarm.blkState());}catch(e){return {};}}
+function blTexts(){try{AndroidAlarm.blkTexts(JSON.stringify({t:tl('Bu ilova bloklangan'),s:tl('Hozir bu ilovadan foydalana olmaysiz'),b:tl('Bosh ekranga')}));}catch(e){}}
+function blSel(st){if(!BL.sel){BL.sel={};(st.pkgs||[]).forEach(function(p){BL.sel[p]=1;});}return BL.sel;}
+function blHM(ms){var m=Math.ceil(ms/60000),h=Math.floor(m/60);return p2(h)+':'+p2(m%60);}
+function renderBl(){var el=document.getElementById('blBox');if(!el)return;
+ if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
+ var a=document.activeElement;if(a&&a.id==='blPw')return;
+ var st=blState(),n=(st.pkgs||[]).length,h='';blTexts();
+ if(!st.on){var sel=blSel(st),cnt=Object.keys(sel).length;
+  h+='<div class="pmr"><span>1. Maxsus imkoniyat (Accessibility) xizmatini yoqing</span>'+(st.a11y?'<b class="ok">Yoqilgan</b>':'<button class="g" onclick="AndroidAlarm.blkOpenA11y()">Sozlamalarni ochish</button>')+'</div>'
+  +'<div class="pmr"><span>2. Bloklanadigan ilovalarni tanlang</span><button class="g" onclick="blPick()">Ilovalarni tanlash</button></div>'
+  +'<div class="note">Tanlangan: <b>'+cnt+'</b></div>'
+  +'<div class="note">3. Parol o’rnating (blokni o’chirish uchun kerak bo’ladi)</div>'
+  +'<div class="ntr"><input type="password" id="blPw" placeholder="Parol (kamida 4 belgi)" autocomplete="new-password" aria-label="Parol" style="flex:1"></div>'
+  +'<div class="note">Qattiq rejim: blok yoqilgan paytda “Ilovani o’chirish”, “Device admin” va “Accessibility” sozlama sahifalari ochilsa, darhol orqaga qaytariladi. Bloklangan ilovalarni ro’yxatdan olib tashlab bo’lmaydi.</div>'
+  +'<div class="note">Ruxsat: bloklash yoqilganda Madeena sozlama sahifalari (masalan, bildirishnoma ruxsatlari) ham yopiladi, shuning uchun ruxsatlarni avval bering.</div>'
+  +'<div class="btns"><button onclick="blOn()">Blokni yoqish</button></div>';}
+ else{h+='<div class="pmr"><span>Blok yoqilgan</span><b class="ok">'+n+'</b></div>'
+  +'<div class="btns"><button class="g" onclick="blPick()">Ilova qo’shish</button></div>'
+  +'<div class="note">Qattiq rejim: blok yoqilgan paytda “Ilovani o’chirish”, “Device admin” va “Accessibility” sozlama sahifalari ochilsa, darhol orqaga qaytariladi. Bloklangan ilovalarni ro’yxatdan olib tashlab bo’lmaydi.</div>';
+  if(st.left<0)h+='<div class="note">Blokni o’chirish: avval parolni kiriting va 24 soat kuting. Muddat tugagach parolni yana kiritib o’chirasiz. Parolni unutsangiz blokni o’chirib bo’lmaydi!</div>'
+   +'<div class="ntr"><input type="password" id="blPw" placeholder="Parol" autocomplete="current-password" aria-label="Parol" style="flex:1"></div><div class="btns"><button class="g" onclick="blReq()">O’chirishni boshlash (24 soat kutish)</button></div>';
+  else if(st.left>0)h+='<div class="note">O’chirishga qoldi: <b>'+blHM(st.left)+'</b></div><div class="btns"><button class="g" onclick="blCancel()">Bekor qilish</button></div>';
+  else h+='<div class="note">Muddat tugadi. Parolni kiriting va blokni o’chiring.</div>'
+   +'<div class="ntr"><input type="password" id="blPw" placeholder="Parol" autocomplete="current-password" aria-label="Parol" style="flex:1"></div><div class="btns"><button onclick="blOff()">Blokni o’chirish</button><button class="g" onclick="blCancel()">Bekor qilish</button></div>';}
+ el.innerHTML=h;}
+function blMsg(r){var m={a11y:'Avval Accessibility xizmatini yoqing',pw_short:'Parol kamida 4 belgi bo’lsin',bad_pw:'Noto’g’ri parol',wait:'Avval 24 soat kutish kerak'}[r];if(m)alert(tl(m));return r==='ok';}
+function blPw(){var e=document.getElementById('blPw');return e?e.value:'';}
+function blOn(){var pwv=blPw();try{document.activeElement.blur();}catch(e){}var st=blState(),s=blSel(st);try{AndroidAlarm.blkSetPkgs(JSON.stringify(Object.keys(s)));}catch(e){}
+ if(blMsg(AndroidAlarm.blkEnable(pwv))){BL.sel=null;renderBl();}}
+function blReq(){var pwv=blPw();try{document.activeElement.blur();}catch(e){}if(blMsg(AndroidAlarm.blkRequestOff(pwv)))renderBl();}
+function blCancel(){AndroidAlarm.blkCancelOff();renderBl();}
+function blOff(){var pwv=blPw();try{document.activeElement.blur();}catch(e){}if(blMsg(AndroidAlarm.blkOff(pwv))){BL.sel=null;renderBl();}}
+function blPick(){var st=blState();blSel(st);BL.q='';
+ try{BL.apps=JSON.parse(AndroidAlarm.blkApps());}catch(e){BL.apps=[];}
+ BL.lock={};(st.on?(st.pkgs||[]):[]).forEach(function(p){BL.lock[p]=1;});
+ mdl('<div class="mh"><h2>Ilovalarni tanlang</h2></div><input type="text" class="full" placeholder="Ilova qidirish" aria-label="Ilova qidirish" oninput="BL.q=this.value;blList()"><div id="blL" style="max-height:60vh;overflow:auto"></div><div class="btns" style="margin-top:10px"><button onclick="blDone()">Tayyor</button></div>',true);blList();}
+function blList(){var q=BL.q.toLowerCase(),el=document.getElementById('blL');if(!el)return;
+ el.innerHTML=BL.apps.filter(function(x){return !q||x.n.toLowerCase().indexOf(q)>=0;}).map(function(x,i){var lk=BL.lock[x.p];
+  return '<label class="ck"><input type="checkbox" data-p="'+esc(x.p)+'" '+(BL.sel[x.p]?'checked ':'')+(lk?'disabled ':'')+'onchange="BL.sel[this.dataset.p]=this.checked?1:0;if(!this.checked)delete BL.sel[this.dataset.p]"> '+esc(x.n)+'</label>';}).join('');}
+function blDone(){var st=blState();try{AndroidAlarm.blkSetPkgs(JSON.stringify(Object.keys(BL.sel)));}catch(e){}BL.sel=null;mclose();renderBl();}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)renderBl();});
+setInterval(function(){if(!document.hidden)renderBl();},30000);
+var _rn4=render;render=function(){_rn4.apply(this,arguments);renderBl();};
+renderBl();
 /* ===== TILLAR (uz / en / ru / tr) ===== */
 var LANGS=[['uz','O’zbekcha'],['en','English'],['ru','Русский'],['tr','Türkçe']];
 var LDATA={
@@ -2454,7 +2505,37 @@ Virdlar eslatmasi vaqti|Wird reminder time|Время напоминания о 
 (almashtirish)|(replace)|(замена)|(değiştirme)
 ~kunning|of the day|дня|günün
 ~bugun|today|сегодня|bugün
-~Avto ·|Auto ·|Авто ·|Otomatik ·`;
+~Avto ·|Auto ·|Авто ·|Otomatik ·
+Bloklash (qattiq rejim)|App blocker (strict mode)|Блокировка приложений (строгий режим)|Uygulama engelleme (sıkı mod)
+Android ilovada ishlaydi.|Works in the Android app.|Работает в приложении Android.|Android uygulamasında çalışır.
+1. Maxsus imkoniyat (Accessibility) xizmatini yoqing|1. Turn on the Accessibility service|1. Включите службу специальных возможностей (Accessibility)|1. Erişilebilirlik (Accessibility) hizmetini açın
+Yoqilgan|Enabled|Включено|Açık
+Sozlamalarni ochish|Open settings|Открыть настройки|Ayarları aç
+2. Bloklanadigan ilovalarni tanlang|2. Choose apps to block|2. Выберите приложения для блокировки|2. Engellenecek uygulamaları seçin
+Ilovalarni tanlash|Choose apps|Выбрать приложения|Uygulama seç
+Tanlangan:|Selected:|Выбрано:|Seçilen:
+3. Parol o’rnating (blokni o’chirish uchun kerak bo’ladi)|3. Set a password (needed to turn the block off)|3. Задайте пароль (понадобится, чтобы отключить блок)|3. Parola belirleyin (engeli kapatmak için gerekir)
+Parol (kamida 4 belgi)|Password (at least 4 characters)|Пароль (минимум 4 символа)|Parola (en az 4 karakter)
+Blokni yoqish|Turn block on|Включить блок|Engeli aç
+Blok yoqilgan|Block is on|Блок включён|Engel açık
+Ilova qo’shish|Add apps|Добавить приложения|Uygulama ekle
+Qattiq rejim: blok yoqilgan paytda “Ilovani o’chirish”, “Device admin” va “Accessibility” sozlama sahifalari ochilsa, darhol orqaga qaytariladi. Bloklangan ilovalarni ro’yxatdan olib tashlab bo’lmaydi.|Strict mode: while the block is on, the “Uninstall app”, “Device admin” and “Accessibility” settings pages are closed immediately. Blocked apps cannot be removed from the list.|Строгий режим: пока блок включён, страницы «Удалить приложение», «Администратор устройства» и «Специальные возможности» сразу закрываются. Заблокированные приложения нельзя убрать из списка.|Sıkı mod: engel açıkken “Uygulamayı kaldır”, “Cihaz yöneticisi” ve “Erişilebilirlik” ayar sayfaları hemen kapatılır. Engellenen uygulamalar listeden çıkarılamaz.
+Ruxsat: bloklash yoqilganda Madeena sozlama sahifalari (masalan, bildirishnoma ruxsatlari) ham yopiladi, shuning uchun ruxsatlarni avval bering.|Note: while the block is on, Madeena’s own settings pages (e.g. notification permissions) are closed too, so grant permissions first.|Примечание: пока блок включён, страницы настроек Madeena (например, разрешения уведомлений) тоже закрываются, поэтому сначала выдайте разрешения.|Not: engel açıkken Madeena’nın ayar sayfaları (ör. bildirim izinleri) de kapatılır, bu yüzden izinleri önce verin.
+Blokni o’chirish: avval parolni kiriting va 24 soat kuting. Muddat tugagach parolni yana kiritib o’chirasiz. Parolni unutsangiz blokni o’chirib bo’lmaydi!|Turning off: enter the password first, then wait 24 hours. After that, enter the password again to turn it off. If you forget the password, the block cannot be turned off!|Отключение: сначала введите пароль и подождите 24 часа. После этого введите пароль снова. Если забудете пароль, блок отключить нельзя!|Kapatma: önce parolayı girin ve 24 saat bekleyin. Süre dolunca parolayı tekrar girerek kapatırsınız. Parolayı unutursanız engeli kapatamazsınız!
+O’chirishni boshlash (24 soat kutish)|Start turning off (24-hour wait)|Начать отключение (ожидание 24 часа)|Kapatmayı başlat (24 saat bekleme)
+O’chirishga qoldi:|Time left to turn off:|До отключения осталось:|Kapatmaya kalan:
+Muddat tugadi. Parolni kiriting va blokni o’chiring.|Waiting period is over. Enter the password to turn the block off.|Срок истёк. Введите пароль, чтобы отключить блок.|Süre doldu. Engeli kapatmak için parolayı girin.
+Blokni o’chirish|Turn block off|Отключить блок|Engeli kapat
+Noto’g’ri parol|Wrong password|Неверный пароль|Yanlış parola
+Avval Accessibility xizmatini yoqing|Turn on the Accessibility service first|Сначала включите службу Accessibility|Önce Accessibility hizmetini açın
+Parol kamida 4 belgi bo’lsin|Password must be at least 4 characters|Пароль — минимум 4 символа|Parola en az 4 karakter olmalı
+Avval 24 soat kutish kerak|You must wait 24 hours first|Сначала нужно подождать 24 часа|Önce 24 saat beklemelisiniz
+Ilovalarni tanlang|Choose apps|Выберите приложения|Uygulamaları seçin
+Ilova qidirish|Search apps|Поиск приложений|Uygulama ara
+Bu ilova bloklangan|This app is blocked|Это приложение заблокировано|Bu uygulama engellendi
+Hozir bu ilovadan foydalana olmaysiz|You can’t use this app right now|Сейчас вы не можете пользоваться этим приложением|Şu anda bu uygulamayı kullanamazsınız
+Tayyor|Done|Готово|Tamam
+Bosh ekranga|To home screen|На главный экран|Ana ekrana`;
 var TD={en:{},ru:{},tr:{}},TF={en:[],ru:[],tr:[]},LI={en:1,ru:2,tr:3},MO0=MO.slice(),WD0=WD.slice(),HM0=HM.slice();
 (function(){function esc2(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
  LRAW.split('\n').forEach(function(ln){if(!ln.trim())return;var p=ln.split('|'),fr=false,k=p[0];if(k.charAt(0)==='~'){fr=true;k=k.slice(1);}

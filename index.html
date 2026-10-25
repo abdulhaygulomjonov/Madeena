@@ -304,6 +304,43 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
 .pk.on .rd2::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ac)}
 @keyframes pkup{from{transform:translateY(36px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pko .mc{animation:none}}
+
+/* 40 bo’limi */
+.f40{min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--mu)}
+.f40n{font-size:120px;font-weight:800;line-height:1;letter-spacing:-.04em;background:linear-gradient(160deg,var(--hi),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.f40 p{margin:0;font-size:17px;line-height:1.45}
+/* parol ekrani */
+.lock,.lkpv{background:radial-gradient(120% 80% at 50% 0%,#1a222c 0%,#0d1218 55%,#080b0f 100%)}
+.lock{overflow-y:auto}
+.lkbg,.lkdim{position:fixed;inset:0;pointer-events:none}
+.lkbg{background-repeat:no-repeat;will-change:transform}
+.lock>.lk{position:relative;z-index:1}
+.lk{max-width:360px;padding:34px 26px 24px;border-radius:28px;gap:14px;text-align:center;color:#f2f5f7;background:rgba(14,19,26,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.10);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.lk h2{font-size:25px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.lk p{font-size:15px;line-height:1.45;color:rgba(255,255,255,.62)}
+.lkic{width:34px;height:34px;margin:0 auto 6px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lk input{height:54px;border-radius:14px;font-size:18px;text-align:center;letter-spacing:.04em;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.lk input::placeholder{color:rgba(255,255,255,.4);letter-spacing:0}
+.lk input:focus{outline:none;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.10);box-shadow:none}
+.lk .pw input{padding-left:52px;padding-right:52px}
+.lk .eye{color:rgba(255,255,255,.6)}
+.lk #lkB{height:54px;border-radius:14px;font-size:17px;font-weight:700;background:#f2f5f7;color:#0d1218;box-shadow:none}
+.lk .g{background:transparent;border:0;color:rgba(255,255,255,.55);font-size:15px}
+.lk .err{text-align:center;color:#ff9b8c}
+.lkpv{position:relative;width:176px;aspect-ratio:9/17;border-radius:26px;overflow:hidden;margin:2px auto 4px;border:1px solid var(--bd);display:grid;place-items:center}
+.lkpv .lkbg,.lkpv .lkdim{position:absolute}
+.lkpv .lkc{position:relative;z-index:1;width:78%;padding:14px 10px 12px;border-radius:16px;background:rgba(14,19,26,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:7px}
+.lkpv .lkc .ic{width:11px;height:13px;border:1.5px solid rgba(255,255,255,.85);border-radius:3px}
+.lkpv .lkc .l1{width:70%;height:6px;border-radius:4px;background:#fff}
+.lkpv .lkc .l2{width:50%;height:4px;border-radius:4px;background:rgba(255,255,255,.5)}
+.lkpv .lkc .in{width:100%;height:18px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.lkpv .lkc .bt{width:100%;height:18px;border-radius:7px;background:#f2f5f7}
+.rg{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mu)}
+.rg span{display:flex;justify-content:space-between;align-items:baseline}.rg b{color:var(--tx);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;accent-color:var(--ac)}
+.fitseg{display:flex;gap:6px}.fitseg button{flex:1}.fitseg button.on{background:var(--ac);color:var(--onac)}
+.sndn{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mu)}.sndn span{color:var(--tx);font-size:16px;font-weight:600;word-break:break-all}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:380px){.big{font-size:68px}.dn svg{width:70px;height:70px}}
 .hh{font-size:19px;font-weight:600;line-height:1.2;margin-top:2px;opacity:.92;text-transform:capitalize}
 .calh{display:flex;align-items:center;gap:6px;margin:-12px -16px 6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px 8px;background:var(--ac);color:var(--onac)}
@@ -354,6 +391,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
   <div class="hd"><div class="big"><span id="hhD"></span><small id="hhSc"></small></div><div class="hs"><b id="hhM"></b><span id="hhW"></span></div><div class="hh" id="hhH"></div></div>
  </header>
 </section>
+<section class="view" id="vf"><div class="f40"><div class="f40n">40</div><p>Bu bo’lim hozircha bo’sh.<br>Batafsil keyinroq gaplashamiz.</p></div></section>
 <section class="view" id="va"><div class="apps" id="appGrid"></div></section>
 <section class="view" id="vl">
  <div class="form"><input type="text" id="lqS" placeholder="Qidirish" class="full" oninput="renderLib()" aria-label="Qidirish"></div>
@@ -517,6 +555,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
    <label class="lb">Ketma-ket to’g’ri javoblar soni<select id="alN" onchange="setAS()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
    <button class="g" onclick="testRing()">Sinab ko’rish</button>
   </div>
+  <div class="panel" id="sndBox" hidden></div>
   <div class="panel">
    <div class="gt">Mening savollarim</div>
    <input type="text" id="qq" placeholder="Savol" aria-label="Savol">
@@ -573,6 +612,10 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
   </div>
  </div>
 
+ <div class="grp">
+  <div class="gt">Parol ekrani fon rasmi</div>
+  <div class="panel" id="lkBox"></div>
+ </div>
  <div class="grp">
   <div class="gt">Bildirishnomalar</div>
   <div class="panel" id="ntBox"></div>
@@ -671,9 +714,9 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
 <nav class="tabs" id="tabs" aria-label="Bo’limlar">
  <button data-t="home" onclick="showTab('home')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</button>
  <button data-t="stats" onclick="showTab('stats')"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Statistika</button>
+ <button data-t="f40" onclick="showTab('f40')"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><text x="12" y="16.1" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none" style="font-family:var(--font)">40</text></svg>40</button>
  <button data-t="apps" onclick="showTab('apps')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Ilovalar</button>
- <button data-t="time" onclick="showTab('time')"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/></svg>Time</button>
- <button data-t="set" onclick="showTab('set')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Sozlamalar</button>
+  <button data-t="set" onclick="showTab('set')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Sozlamalar</button>
 </nav>
 
 <div class="ov" id="ring" hidden><div class="ovi">
@@ -718,8 +761,9 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
 </div></div>
 
 <div class="lock" id="lock" hidden>
+ <div class="lkbg"></div><div class="lkdim"></div>
  <div class="lk">
-  <div class="lkbeads"><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="lkic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
   <h2 id="lkT"></h2>
   <p id="lkP"></p>
   <input type="password" id="lp" autocomplete="current-password" placeholder="Parol" aria-label="Parol">
@@ -768,12 +812,13 @@ function togglePref(k){P[k]=!P[k];savePrefs();renderSettings();}
 function testAlarm(){beep();}
 
 var TAB=lget('tracker-nav')||'home',APP=lget('tracker-app')||'',TR=lget('tracker-tr')||'vt',VT=lget('tracker-vt')||'sw';
-if(['home','stats','apps','time','set'].indexOf(TAB)<0)TAB='home';
-if(['','tracker','acts','lib'].indexOf(APP)<0)APP='';
+if(TAB==='time'){TAB='apps';APP='time';}
+if(['home','stats','f40','apps','set'].indexOf(TAB)<0)TAB='home';
+if(['','time','tracker','acts','lib'].indexOf(APP)<0)APP='';
 if(['vt','v2','v3','v4'].indexOf(TR)<0)TR='vt';
-var VIEWS=['vh','v1','v2','v3','v4','v5','v6','vs','va','vl','vt','vg'],TTL={home:'Bosh sahifa',stats:'Statistika',apps:'Ilovalar',time:'Time',set:'Sozlamalar'},ATL={tracker:'Tracker',acts:'Activities',lib:'Library'};
-function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='time')return 'v5';if(TAB==='set')return 'vs';
- if(!APP)return 'va';return APP==='tracker'?(TR==='vt'?(openT()?'vg':'vt'):TR):(APP==='acts'?'v6':'vl');}
+var VIEWS=['vf','vh','v1','v2','v3','v4','v5','v6','vs','va','vl','vt','vg'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Tracker',acts:'Activities',lib:'Library'};
+function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='f40')return 'vf';if(TAB==='set')return 'vs';
+ if(!APP)return 'va';if(APP==='time')return 'v5';return APP==='tracker'?(TR==='vt'?(openT()?'vg':'vt'):TR):(APP==='acts'?'v6':'vl');}
 function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB);});
@@ -798,7 +843,8 @@ function remLab(i){return (i.r===0?'shu kuni':i.r+' kun oldin')+', '+i.rt;}
 function askNotif(){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}}
 function showN(i){var n=days(i.d),o={body:(n===0?'Bugun!':n+' kun qoldi')+' · '+fmt(i.d),icon:'icon-192.png',tag:'d'+i.id};
  try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(r){r.showNotification(i.t,o);}).catch(function(){new Notification(i.t,o);});}else new Notification(i.t,o);}catch(e){}}
-function syncNative(){try{if(window.AndroidAlarm){var a=S.alset||{};AndroidAlarm.sync(JSON.stringify(S.alarms),+a.need||3,+a.lvl||2);AndroidAlarm.cfg(a.mode||'math',JSON.stringify(S.qs||[]));}}catch(e){}}
+function syncNative(){try{if(window.AndroidAlarm){var a=S.alset||{};AndroidAlarm.sync(JSON.stringify(S.alarms),+a.need||3,+a.lvl||2);AndroidAlarm.cfg(a.mode||'math',JSON.stringify(S.qs||[]));
+ if(AndroidAlarm.soundCfg){var q=sset();AndroidAlarm.soundCfg(JSON.stringify({vol:+q.vol,ramp:+q.ramp,dur:+q.dur,gap:+q.gap}));}}}catch(e){}}
 function nativeInit(){if(!window.AndroidAlarm)return;try{paintPerms();}catch(e){}try{var f=JSON.parse(AndroidAlarm.popFired()||'[]');
  if(f.length){S.alarms.forEach(function(a){if(f.indexOf(a.id)>=0)a.on=false;});save();render();}}catch(e){}syncNative();}
 function dateTick(){try{if(!('Notification' in window)||Notification.permission!=='granted')return;}catch(e){return;}
@@ -1149,10 +1195,11 @@ function renderHome(){tickClock();}
 function renderApps(){
  var tk=todayKey(),ids=S.daily.map(function(i){return i.id;}),l=(S.log[tk]||[]).filter(function(x){return ids.indexOf(x)>=0;}).length;
  var T=[
+  ['time','Time','Sekundomer · taymer · budilnik','#0e8c86','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/>'],
   ['tracker','Tracker','Jadvallar · virdlar · vazifalar','#c98a0b','<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>'],
   ['lib','Library',S.lib.length+' ta yozuv','#9b5de5','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 8h6"/>'],
   ['acts','Activities','Bugun '+daySegs(tk).length+' ta blok','#e5594f','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>']];
- $('appGrid').innerHTML=T.map(function(a){return '<button class="app" style="--c:'+a[3]+'" onclick="'+(a[0]==='time'?'showTab(\'time\')':'openApp(\''+a[0]+'\')')+'"><span class="ab"><svg viewBox="0 0 24 24">'+a[4]+'</svg></span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>';}).join('');}
+ $('appGrid').innerHTML=T.map(function(a){return '<button class="app" style="--c:'+a[3]+'" onclick="'+'openApp(\''+a[0]+'\')'+'"><span class="ab"><svg viewBox="0 0 24 24">'+a[4]+'</svg></span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>';}).join('');}
 var LF='',EL=0;
 function libCats(){var c=[];S.lib.forEach(function(x){if(x.k&&c.indexOf(x.k)<0)c.push(x.k);});return c.sort();}
 function setLF(k){LF=k;renderLib();}
@@ -1283,7 +1330,7 @@ function showLock(m){mode=m;var s=m==='setup';
  $('lkP').textContent=s?'Ilovani faqat siz ochishingiz uchun. Parolni eslab qoling.':'Davom etish uchun parolni yozing.';
  $('lp2').hidden=!s;$('lkS').hidden=!s;$('lkR').hidden=s;$('lkG').hidden=!gcid();
  $('lkB').textContent=s?'Parolni saqlash':'Ochish';
- $('lp').value='';$('lp2').value='';$('lkE').textContent='';hidePw();$('lp').focus();}
+ $('lp').value='';$('lp2').value='';$('lkE').textContent='';hidePw();lkPaint($('lock'));$('lp').focus();}
 function unlock(){$('lock').hidden=true;document.body.classList.add('ready');paintNav();render();askPersist();}
 function lockSubmit(){var p=$('lp').value;
  if(mode==='setup'){
@@ -1712,6 +1759,62 @@ var _sv=save;save=function(){_sv.apply(this,arguments);nSchedule();wSchedule();}
 var _rn=render;render=function(){_rn.apply(this,arguments);var a=document.activeElement;if(!(a&&a.closest&&a.closest('#ntBox,#wgBox'))){renderNt();renderWg();}};
 
 renderNt();renderWg();nSchedule();wSchedule();try{if(window.AndroidAlarm)paintPerms();}catch(e){}
+
+/* ---- parol ekrani fon rasmi ---- */
+var LKB_KEY='tracker-lkbg',LKI_KEY='tracker-lkbg-img',LKT=0;
+var LKB=(function(){var d={fit:'cover',zoom:100,x:50,y:50,dim:35,blur:0},o={};try{o=JSON.parse(lget(LKB_KEY)||'{}')||{};}catch(e){}for(var k in o)d[k]=o[k];return d;})();
+var LKI=lget(LKI_KEY)||'';
+function lkPaint(root){if(!root)return;var bg=root.querySelector('.lkbg'),dm=root.querySelector('.lkdim');if(!bg||!dm)return;
+ if(!LKI){bg.style.cssText='';dm.style.cssText='';return;}
+ var b=+LKB.blur||0;
+ bg.style.cssText='background-image:url('+LKI+');background-size:'+(LKB.fit==='contain'?'contain':'cover')+';background-position:'+LKB.x+'% '+LKB.y+'%;transform:scale('+(LKB.zoom/100)+');transform-origin:'+LKB.x+'% '+LKB.y+'%;filter:blur('+b+'px);inset:-'+(b*2)+'px';
+ dm.style.cssText='background:rgba(0,0,0,'+(LKB.dim/100)+')';}
+function lkSave(){clearTimeout(LKT);LKT=setTimeout(function(){lset(LKB_KEY,JSON.stringify(LKB));},250);}
+function lkRepaint(){lkPaint($('lkPv'));if(!$('lock').hidden)lkPaint($('lock'));}
+function lkSet(k,v){LKB[k]=v;var u={zoom:'%',x:'%',y:'%',dim:'%',blur:' px'},e=$('lkv_'+k);if(e)e.textContent=v+u[k];lkRepaint();lkSave();}
+function lkFit(f){LKB.fit=f;lkSave();lkRepaint();renderLkb();}
+function lkReset(){LKB.fit='cover';LKB.zoom=100;LKB.x=50;LKB.y=50;LKB.dim=35;LKB.blur=0;lkSave();renderLkb();}
+function lkClear(){LKI='';try{localStorage.removeItem(LKI_KEY);}catch(e){}lkRepaint();renderLkb();}
+function lkPick(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){var im=new Image();im.onload=function(){
+  var M=1500,w=im.width,h=im.height,sc=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  var d=c.toDataURL('image/jpeg',.82);
+  if(!lset(LKI_KEY,d)){alert('Rasm xotiraga sig’madi. Kichikroq rasm tanlang');return;}
+  LKI=d;LKB.x=50;LKB.y=50;LKB.zoom=100;LKB.fit='cover';lset(LKB_KEY,JSON.stringify(LKB));renderLkb();lkRepaint();};
+  im.onerror=function(){alert('Rasmni o’qib bo’lmadi');};im.src=r.result;};
+ r.readAsDataURL(f);inp.value='';}
+function rgH(k,lab,mn,mx,st,u){return '<label class="rg"><span>'+lab+' <b id="lkv_'+k+'">'+LKB[k]+u+'</b></span><input type="range" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+LKB[k]+'" oninput="lkSet(\''+k+'\',+this.value)" aria-label="'+lab+'"></label>';}
+function renderLkb(){var el=document.getElementById('lkBox');if(!el)return;
+ var h='<div class="lkpv" id="lkPv"><div class="lkbg"></div><div class="lkdim"></div><div class="lkc"><div class="ic"></div><div class="l1"></div><div class="l2"></div><div class="in"></div><div class="bt"></div></div></div>'
+  +'<div class="rowb" style="justify-content:center"><button onclick="document.getElementById(\'lkFile\').click()">'+(LKI?'Rasmni almashtirish':'Rasm tanlash')+'</button>'+(LKI?'<button class="g" onclick="lkClear()">Olib tashlash</button>':'')+'</div>'
+  +'<input type="file" id="lkFile" accept="image/*" hidden onchange="lkPick(this)">';
+ if(LKI){h+='<div class="fitseg"><button class="g'+(LKB.fit==='cover'?' on':'')+'" onclick="lkFit(\'cover\')">To’ldirish</button><button class="g'+(LKB.fit==='contain'?' on':'')+'" onclick="lkFit(\'contain\')">Sig’dirish</button></div>'
+  +rgH('zoom','Kattalashtirish',100,300,5,'%')+rgH('x','Gorizontal joylashuv',0,100,1,'%')+rgH('y','Vertikal joylashuv',0,100,1,'%')+rgH('dim','Qoraytirish',0,90,1,'%')+rgH('blur','Xiralashtirish',0,20,1,' px')
+  +'<button class="g" onclick="lkReset()">Asl holatiga qaytarish</button>';}
+ else h+='<div class="note" style="text-align:center">Rasm tanlanmasa, standart go’zal fon ishlatiladi.</div>';
+ el.innerHTML=h;lkPaint($('lkPv'));}
+
+/* ---- budilnik ovozi (Android ilovada) ---- */
+function sset(){var a=S.alset=S.alset||{};if(a.vol==null)a.vol=100;if(a.ramp==null)a.ramp=20;if(a.dur==null)a.dur=0;if(a.gap==null)a.gap=0;return a;}
+function sndSet(k,v){sset()[k]=v;save();syncNative();if(k==='vol'){var e=$('sndv');if(e)e.textContent=v+'%';}}
+function sndClear(){try{AndroidAlarm.soundClear();}catch(e){}renderSnd();}
+window.onSoundPicked=function(name,ok){alert(ok?'Musiqa tanlandi: '+name:'Faylni o’qib bo’lmadi');renderSnd();};
+function renderSnd(){var el=document.getElementById('sndBox');if(!el)return;
+ var ok=!!(window.AndroidAlarm&&AndroidAlarm.soundCfg);el.hidden=!ok;if(!ok)return;
+ var s=sset(),info={};try{info=JSON.parse(AndroidAlarm.soundInfo()||'{}');}catch(e){}
+ var nm=info.has&&info.name?info.name:'Standart budilnik ovozi';
+ function op(a,v){return a.map(function(x){return '<option value="'+x[0]+'"'+(+v===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('');}
+ el.innerHTML='<div class="gt">Budilnik ovozi</div>'
+  +'<div class="sndn">Musiqa<span>'+esc(nm)+'</span></div>'
+  +'<div class="rowb"><button onclick="AndroidAlarm.soundPick()">Musiqa tanlash</button>'+(info.has?'<button class="g" onclick="sndClear()">Standart ovoz</button>':'')+'<button class="g" onclick="AndroidAlarm.soundPreview()">Eshitib ko’rish</button></div>'
+  +'<label class="rg"><span>Ovoz balandligi <b id="sndv">'+s.vol+'%</b></span><input type="range" min="10" max="100" step="5" value="'+s.vol+'" oninput="sndSet(\'vol\',+this.value)" aria-label="Ovoz balandligi"></label>'
+  +'<label class="lb">Maksimal ovozga chiqish vaqti<select onchange="sndSet(\'ramp\',+this.value)">'+op([[0,'Darrov'],[10,'10 soniya'],[30,'30 soniya'],[60,'1 daqiqa'],[120,'2 daqiqa'],[300,'5 daqiqa']],s.ramp)+'</select></label>'
+  +'<label class="lb">Musiqa qancha davom etadi<select onchange="sndSet(\'dur\',+this.value)">'+op([[30,'30 soniya'],[60,'1 daqiqa'],[120,'2 daqiqa'],[300,'5 daqiqa'],[600,'10 daqiqa'],[0,'Misol yechilguncha']],s.dur)+'</select></label>'
+  +'<label class="lb">Takrorlanish<select onchange="sndSet(\'gap\',+this.value)">'+op([[0,'Takrorlanmasin'],[60,'1 daqiqadan keyin'],[120,'2 daqiqadan keyin'],[300,'5 daqiqadan keyin'],[600,'10 daqiqadan keyin'],[900,'15 daqiqadan keyin']],s.gap)+'</select></label>'
+  +'<div class="note">Musiqa tugagach misol hali yechilmagan bo’lsa, tanlangan vaqtdan keyin yana boshidan (ovoz yana pastdan ko’tarilib) chalinadi. “Misol yechilguncha” tanlansa, takrorlash kerak bo’lmaydi.</div>';}
+var _rn3=render;render=function(){_rn3.apply(this,arguments);var a=document.activeElement;if(!(a&&a.closest&&a.closest('#sndBox,#lkBox'))){renderSnd();renderLkb();}};
+renderSnd();renderLkb();
 eyes();migrate();applyTheme();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}

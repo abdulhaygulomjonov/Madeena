@@ -232,6 +232,7 @@ textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;b
 .mc h2{margin:0;font-size:22px;font-weight:600}
 .mh{display:flex;align-items:center;gap:8px}.mh h2{flex:1}
 .mc .lb{min-width:0;width:100%}
+.mi.on{color:var(--ac);font-weight:700}
 .mi{width:100%;text-align:left;background:transparent;color:var(--tx);border:0;border-bottom:1px solid var(--bd);border-radius:0;min-height:52px;font-size:17px;font-weight:500;padding:10px 4px}
 .mi.dn{color:var(--rd)}
 .tpill{display:block;border-radius:99px;padding:14px 20px;font-weight:600;font-size:17px;border:0;flex:1;text-align:left;min-height:48px}
@@ -341,6 +342,18 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 .fitseg{display:flex;gap:6px}.fitseg button{flex:1}.fitseg button.on{background:var(--ac);color:var(--onac)}
 .sndn{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mu)}.sndn span{color:var(--tx);font-size:16px;font-weight:600;word-break:break-all}
 .rowb{display:flex;gap:8px;flex-wrap:wrap}
+.zk-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.zk-chips button,.zk-row button{min-height:38px;padding:0 14px;border-radius:19px;font-size:14px}
+.zk-chips button.on,.zk-row button.on{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+.zk-st{display:flex;gap:8px;margin-bottom:14px}
+.zk-st div{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px 6px;text-align:center}
+.zk-st b{display:block;font-size:22px}.zk-st small{color:var(--mu);font-size:12px}
+.zk-big{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:6px auto 16px;display:block;border-radius:50%;padding:0;background:var(--card);border:1px solid var(--bd);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.zk-big:active{transform:scale(.97)}
+.zk-big svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.zk-big .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.zk-big .n b{font-size:64px;line-height:1;font-weight:800;color:var(--tx)}.zk-big .n small{font-size:15px;color:var(--mu)}
+.zk-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 @media (max-width:380px){.big{font-size:68px}.dn svg{width:70px;height:70px}}
 .hh{font-size:19px;font-weight:600;line-height:1.2;margin-top:2px;opacity:.92;text-transform:capitalize}
 .calh{display:flex;align-items:center;gap:6px;margin:-12px -16px 6px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 12px 8px;background:var(--ac);color:var(--onac)}
@@ -393,6 +406,14 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 </section>
 <section class="view" id="vf"><div class="f40"><div class="f40n">40</div><p>Bu bo’lim hozircha bo’sh.<br>Batafsil keyinroq gaplashamiz.</p></div></section>
 <section class="view" id="va"><div class="apps" id="appGrid"></div></section>
+<section class="view" id="vz">
+ <div class="zk-chips" id="zkL"></div>
+ <div class="zk-st"><div><b id="zkR">0</b><small>Tur</small></div><div><b id="zkT">0</b><small>Jami</small></div><div><b id="zkD">0</b><small>Bugun</small></div></div>
+ <button class="zk-big" id="zkB" onclick="zkTap()" aria-label="Sanash"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke-width="3" style="stroke:var(--bd)"/><circle id="zkRing" cx="50" cy="50" r="46" fill="none" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--ac)" stroke-dasharray="0 289"/></svg><span class="n"><b id="zkN">0</b><small id="zkG"></small></span></button>
+ <div class="zk-row" id="zkTg"></div>
+ <div class="zk-row"><button class="g" onclick="zkUndo()">− Orqaga</button><button class="g" onclick="zkReset()">Nolga</button><button class="g" onclick="zkEdit()">Tahrirlash</button></div>
+</section>
+
 <section class="view" id="vl">
  <div class="form"><input type="text" id="lqS" placeholder="Qidirish" class="full" oninput="renderLib()" aria-label="Qidirish"></div>
  <div class="chips" id="lcats" style="justify-content:flex-start;margin-bottom:12px"></div>
@@ -579,6 +600,15 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
    <span class="l">Mavzu</span><span class="v" id="vTheme"></span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
+  <button class="sr" onclick="langDlg()">
+   <span class="tile" style="--c:#3b82f6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span>
+   <span class="l">Til</span><span class="v" id="vLang"></span>
+   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div class="pwp" id="thAuto" hidden>
+   <label class="lb">Shu vaqtdan qorong’i<input type="time" id="thDk" onchange="setAutoT('dk',this.value)"></label>
+   <label class="lb">Shu vaqtdan yorug’<input type="time" id="thLt" onchange="setAutoT('lt',this.value)"></label>
+  </div>
   <button class="sr" onclick="togglePw()">
    <span class="tile" style="--c:#e5594f"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
    <span class="l">Parol</span><span class="v" id="vPw"></span>
@@ -803,10 +833,16 @@ function pill(k){var n=days(k),t=n<0?Math.abs(n)+' kun o’tdi':(n===0?'Bugun':n
 var V=todayKey();
 
 /* afzalliklar va bo'limlar */
-var PK='tracker-prefs', P={theme:'auto',sound:true,vibe:true,gsync:true};
-try{var pr=JSON.parse(lget(PK)||'null');if(pr){for(var pk0 in pr)P[pk0]=pr[pk0];}}catch(e){}
-function applyTheme(){var r=document.documentElement;if(P.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',P.theme);}
-function savePrefs(){lset(PK,JSON.stringify(P));}
+var PREFK='tracker-prefs', P={theme:'auto',sound:true,vibe:true,gsync:true,dk:'19:00',lt:'06:00',lang:'uz'};
+try{var pr=JSON.parse(lget(PREFK)||'null');if(pr){for(var pk0 in pr)P[pk0]=pr[pk0];}}catch(e){}
+function tmin(v){var m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?(+m[1])*60+(+m[2]):0;}
+function autoDark(){var n=new Date(),now=n.getHours()*60+n.getMinutes(),a=tmin(P.dk),b=tmin(P.lt);
+ if(a===b)return false;return a<b?(now>=a&&now<b):(now>=a||now<b);}
+function applyTheme(){var r=document.documentElement;r.setAttribute('data-theme',P.theme==='auto'?(autoDark()?'dark':'light'):P.theme);}
+function setAutoT(k,v){if(!v)return;P[k]=v;savePrefs();applyTheme();renderSettings();}
+setInterval(function(){if(P.theme==='auto')applyTheme();},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&P.theme==='auto')applyTheme();});
+function savePrefs(){lset(PREFK,JSON.stringify(P));}
 function cycleTheme(){P.theme=P.theme==='auto'?'light':(P.theme==='light'?'dark':'auto');savePrefs();applyTheme();renderSettings();}
 function togglePref(k){P[k]=!P[k];savePrefs();renderSettings();}
 function testAlarm(){beep();}
@@ -814,11 +850,11 @@ function testAlarm(){beep();}
 var TAB=lget('tracker-nav')||'home',APP=lget('tracker-app')||'',TR=lget('tracker-tr')||'vt',VT=lget('tracker-vt')||'sw';
 if(TAB==='time'){TAB='apps';APP='time';}
 if(['home','stats','f40','apps','set'].indexOf(TAB)<0)TAB='home';
-if(['','time','tracker','acts','lib'].indexOf(APP)<0)APP='';
+if(['','time','tracker','acts','lib','zikr'].indexOf(APP)<0)APP='';
 if(['vt','v2','v3','v4'].indexOf(TR)<0)TR='vt';
-var VIEWS=['vf','vh','v1','v2','v3','v4','v5','v6','vs','va','vl','vt','vg'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Tracker',acts:'Activities',lib:'Library'};
+var VIEWS=['vf','vh','v1','v2','v3','v4','v5','v6','vs','va','vl','vt','vg','vz'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Tracker',acts:'Activities',lib:'Library',zikr:'Zikr'};
 function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='f40')return 'vf';if(TAB==='set')return 'vs';
- if(!APP)return 'va';if(APP==='time')return 'v5';return APP==='tracker'?(TR==='vt'?(openT()?'vg':'vt'):TR):(APP==='acts'?'v6':'vl');}
+ if(!APP)return 'va';if(APP==='time')return 'v5';if(APP==='zikr')return 'vz';return APP==='tracker'?(TR==='vt'?(openT()?'vg':'vt'):TR):(APP==='acts'?'v6':'vl');}
 function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB);});
@@ -957,7 +993,8 @@ function uid(){return ++UID;}
 function ico(i,col,z){return '<svg viewBox="0 0 24 24" width="'+(z||20)+'" height="'+(z||20)+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="'+(IC[i]||IC.dot)+'"/></svg>';}
 function pillH(a,sel,fn){return '<button class="apill'+(sel?' sel':'')+'" style="background:'+a.c+'"'+(fn?' onclick="'+fn+'"':'')+'>'+ico(a.i)+esc(a.n)+'</button>';}
 function actOf(id){for(var i=0;i<S.acts.length;i++)if(S.acts[i].id===id)return S.acts[i];return {id:0,n:'Noma’lum',i:'dot',c:'#607d8b'};}
-function migrate(){if(!S.tb||!S.tb.tables)S.tb={tags:[],tables:[],open:0};S.tb.tags=S.tb.tags||[];
+function migrate(){if(!S.zk||!S.zk.items||!S.zk.items.length)S.zk={sel:1,items:[{id:1,n:'Zikr',t:33,c:0,r:0,tot:0}],day:(S.zk&&S.zk.day)||{}};S.zk.day=S.zk.day||{};
+ if(!S.tb||!S.tb.tables)S.tb={tags:[],tables:[],open:0};S.tb.tags=S.tb.tags||[];
  if(!S.acts.length){[['Uyqu','moon',0],['Dars','book',4],['IELTS','head',1],['Ovqat','food',2],['Sport','gym',7],['Ibodat','star',6]].forEach(function(x){S.acts.push({id:uid(),n:x[0],i:x[1],c:COLS[x[2]]});});}
  S.blocks.forEach(function(b){if(b.a)return;
   var a=S.acts.filter(function(x){return x.n===b.t;})[0];
@@ -1060,7 +1097,7 @@ function renderBlocks(){
  if(isT){var n=new Date(),an=(n.getHours()*60+n.getMinutes())/4,p1=pt(R+3,an).split(' ');
   now='<path d="M'+pt(r-3,an)+'L'+pt(R+3,an)+'" style="stroke:var(--tx)" stroke-width="1" stroke-linecap="round"/><circle cx="'+p1[0]+'" cy="'+p1[1]+'" r="1.6" style="fill:var(--tx)"/>';}
  var lab='<g font-size="4" text-anchor="middle" dominant-baseline="central" style="fill:var(--mu)"><text x="50" y="2.5">00</text><text x="97.5" y="50">06</text><text x="50" y="97.5">12</text><text x="2.5" y="50">18</text></g>';
- var mid='<text x="50" y="45.5" text-anchor="middle" font-size="4.6" style="fill:var(--mu)">Bo’sh vaqt</text><text x="50" y="53" text-anchor="middle" font-size="7.2" font-weight="700" style="fill:var(--tx)">'+Math.floor(free/60)+' s '+(free%60)+' d</text><text x="50" y="59" text-anchor="middle" font-size="4" style="fill:var(--mu)">kunning '+Math.round(free/14.4)+'%</text>';
+ var mid='<text x="50" y="45.5" text-anchor="middle" font-size="4.6" style="fill:var(--mu)">Bo’sh vaqt</text><text x="50" y="53" text-anchor="middle" font-size="7.2" font-weight="700" style="fill:var(--tx)">'+Math.floor(free/60)+' '+({en:'h',ru:'ч',tr:'sa'}[P.lang]||'s')+' '+(free%60)+' '+({en:'min',ru:'мин',tr:'dk'}[P.lang]||'d')+'</text><text x="50" y="59" text-anchor="middle" font-size="4" style="fill:var(--mu)">kunning '+Math.round(free/14.4)+'%</text>';
  var svg='<svg class="dchart" viewBox="-2 -2 104 104" role="img" aria-label="24 soatlik kun taqsimoti"><circle cx="50" cy="50" r="'+((R+r)/2)+'" fill="none" stroke-width="'+(R-r)+'" style="stroke:var(--bg)"/>'+g+ic+now+lab+mid+'</svg>';
  var rows=segs.map(function(q){var a=actOf(q.b.a),m=q.e-q.s;
   return '<div class="it"><span class="dot" style="background:'+a.c+'"></span><div class="t">'+esc(q.b.title||a.n)+'<small>'+hm(q.s)+' – '+hm(q.e)+' · '+dur(m)+' · '+(m/14.4).toFixed(m%144?1:0)+'%</small></div></div>';}).join('');
@@ -1197,9 +1234,44 @@ function renderApps(){
  var T=[
   ['time','Time','Sekundomer · taymer · budilnik','#0e8c86','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/>'],
   ['tracker','Tracker','Jadvallar · virdlar · vazifalar','#c98a0b','<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>'],
+  ['zikr','Zikr hisoblagich',zkSub(),'#2f9e5b','<circle cx="12" cy="4.5" r="2"/><circle cx="18.5" cy="8.5" r="2"/><circle cx="18.5" cy="15.5" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="5.5" cy="15.5" r="2"/><circle cx="5.5" cy="8.5" r="2"/>'],
   ['lib','Library',S.lib.length+' ta yozuv','#9b5de5','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 8h6"/>'],
   ['acts','Activities','Bugun '+daySegs(tk).length+' ta blok','#e5594f','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>']];
  $('appGrid').innerHTML=T.map(function(a){return '<button class="app" style="--c:'+a[3]+'" onclick="'+'openApp(\''+a[0]+'\')'+'"><span class="ab"><svg viewBox="0 0 24 24">'+a[4]+'</svg></span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>';}).join('');}
+/* ===== ZIKR HISOBLAGICH ===== */
+function zkCur(){var z=S.zk,r=z.items.filter(function(i){return i.id===z.sel;})[0];if(!r){r=z.items[0];z.sel=r.id;}return r;}
+function zkTotAll(){var n=0;S.zk.items.forEach(function(i){n+=i.tot||0;});return n;}
+function zkSub(){var d=(S.zk&&S.zk.day&&S.zk.day[todayKey()])||0;return 'Bugun '+d+' · jami '+(S.zk?zkTotAll():0);}
+var zkTm=0;
+function zkSaveSoon(){clearTimeout(zkTm);zkTm=setTimeout(function(){zkTm=0;save();renderApps();},600);}
+function zkFlush(){if(zkTm){clearTimeout(zkTm);zkTm=0;save();}}
+addEventListener('pagehide',zkFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)zkFlush();});
+function zkVib(a){if(P.vibe){try{if(navigator.vibrate)navigator.vibrate(a);}catch(e){}}}
+function zkTap(){var c=zkCur(),k=todayKey();c.c++;c.tot=(c.tot||0)+1;S.zk.day[k]=(S.zk.day[k]||0)+1;
+ if(c.c>=c.t){c.c=0;c.r=(c.r||0)+1;zkVib([70,50,70]);}else zkVib(12);
+ zkPaint();zkSaveSoon();}
+function zkUndo(){var c=zkCur(),k=todayKey();if(!(c.tot>0))return;
+ if(c.c>0)c.c--;else if(c.r>0){c.r--;c.c=c.t-1;}else return;
+ c.tot--;if(S.zk.day[k]>0)S.zk.day[k]--;zkPaint();zkSaveSoon();}
+function zkReset(){ask('“'+esc(zkCur().n)+'” hisoblagichi nolga tushirilsinmi? (Jami son saqlanadi)','Nolga',function(){var c=zkCur();c.c=0;c.r=0;save();render();});}
+function zkSel(id){S.zk.sel=id;save();renderZk();}
+function zkTarget(t){var c=zkCur();c.t=t;if(c.c>=t)c.c=0;save();renderZk();}
+function zkCustom(){var v=parseInt(prompt(tl('Nechta martada yangilansin?'),''),10);if(v>0&&v<100000)zkTarget(v);}
+function zkPaint(){var c=zkCur();if(!$('zkN'))return;
+ $('zkN').textContent=c.c;$('zkG').textContent='/ '+c.t;
+ $('zkRing').setAttribute('stroke-dasharray',(289*c.c/c.t)+' 289');
+ $('zkR').textContent=c.r||0;$('zkT').textContent=c.tot||0;$('zkD').textContent=S.zk.day[todayKey()]||0;}
+function renderZk(){if(!$('zkL'))return;var z=S.zk,c=zkCur();
+ $('zkL').innerHTML=z.items.map(function(i){return '<button class="g'+(i.id===c.id?' on':'')+'" onclick="zkSel('+i.id+')">'+esc(i.n)+'</button>';}).join('')+'<button class="g" onclick="zkAdd()" aria-label="Yangi zikr">+</button>';
+ var tg=[33,99,100];
+ $('zkTg').innerHTML=tg.map(function(t){return '<button class="g'+(c.t===t?' on':'')+'" onclick="zkTarget('+t+')">'+t+'</button>';}).join('')+'<button class="g'+(tg.indexOf(c.t)<0?' on':'')+'" onclick="zkCustom()">'+(tg.indexOf(c.t)<0?c.t:'Boshqa')+'</button>';
+ zkPaint();}
+function zkAdd(){mdl('<div class="mh"><h2>Yangi zikr</h2><button onclick="zkAddOk()">Qo’shish</button></div><label class="lb">Nomi<input type="text" id="zk_n" placeholder="Masalan: Subhanalloh"></label>');$('zk_n').focus();}
+function zkAddOk(){var n=$('zk_n').value.trim();if(!n)return;var id=uid();S.zk.items.push({id:id,n:n,t:33,c:0,r:0,tot:0});S.zk.sel=id;mclose();save();render();}
+function zkEdit(){var c=zkCur();mdl('<div class="mh"><h2>Zikrni tahrirlash</h2><button onclick="zkEditOk()">Saqlash</button></div><label class="lb">Nomi<input type="text" id="zk_n" value="'+esc(c.n)+'"></label>'+(S.zk.items.length>1?'<button class="g" style="margin-top:12px;color:var(--rd)" onclick="zkDel()">Bu zikrni o’chirish</button>':''));}
+function zkEditOk(){var n=$('zk_n').value.trim();if(!n)return;zkCur().n=n;mclose();save();render();}
+function zkDel(){var id=zkCur().id;mclose();ask('Zikr o’chirilsinmi? Uning hisobi ham o’chadi.','O’chirish',function(){S.zk.items=S.zk.items.filter(function(i){return i.id!==id;});S.zk.sel=S.zk.items[0].id;save();render();});}
+
 var LF='',EL=0;
 function libCats(){var c=[];S.lib.forEach(function(x){if(x.k&&c.indexOf(x.k)<0)c.push(x.k);});return c.sort();}
 function setLF(k){LF=k;renderLib();}
@@ -1257,7 +1329,7 @@ function render(){
  h=list.map(function(i){if(i.id===EDIT)return editForm(i);return '<div class="it '+(i.x?'done':'')+'"><input type="checkbox" '+(i.x?'checked':'')+' onchange="tog('+i.id+')" aria-label="Bajarildi"><div class="t">'+esc(i.t)+taskTime(i)+'</div>'+(i.d&&!i.x?pill(i.d):'')+'<button class="g x" onclick="editTask('+i.id+')" aria-label="Tahrirlash">✎</button><button class="g x" onclick="delTask('+i.id+')" aria-label="O’chirish">✕</button></div>';}).join('');
  $('tasks').innerHTML=h||'<div class="empty">Vazifa yo’q. Yuqoridagi maydondan qo’shing.</div>';
  Array.prototype.forEach.call($('seg').children,function(b){b.classList.toggle('on',b.getAttribute('data-f')===F);});
- renderDaily();renderStats();renderBlocks();renderSched();renderActs();renderAlarms();renderHome();renderApps();renderLib();renderSettings();renderTb();}
+ renderDaily();renderStats();renderBlocks();renderSched();renderActs();renderAlarms();renderHome();renderApps();renderLib();renderZk();renderSettings();renderTb();}
 
 /* sekundomer va taymer */
 var TK='tracker-timers', T={sw:{run:false,start:0,acc:0,laps:[]},tm:{dur:300000,run:false,end:0,left:300000,done:false}}, tickH=null, AC=null;
@@ -1384,7 +1456,8 @@ function restore(inp){var f=inp.files&&inp.files[0];if(!f)return;
  r.readAsText(f);}
 function renderSettings(){renderG();
  var th={auto:'Avto',light:'Yorug’',dark:'Qorong’i'};
- $('vTheme').textContent=th[P.theme]||'Avto';
+ $('vTheme').textContent=P.theme==='auto'?'Avto · '+P.dk+' – '+P.lt:(th[P.theme]||'Avto');
+ $('vLang').textContent=langName();$('thAuto').hidden=P.theme!=='auto';$('thDk').value=P.dk;$('thLt').value=P.lt;
  $('vPw').textContent=getAuth()?'O’rnatilgan':'Yo’q';
  $('pwRm').hidden=!getAuth();
  var lb=lget(LASTB_KEY);
@@ -1686,7 +1759,7 @@ function nBuild(){var N=nset(),L=[],now=Date.now(),H=60*24*3600e3;if(!N.on)retur
   for(var k=0;k<14;k++){var d2=new Date();d2.setDate(d2.getDate()+k);var t3=new Date(d2.getFullYear(),d2.getMonth(),d2.getDate(),+vp[0],+vp[1]).getTime();if(t3<=now)continue;
    if(k===0){var lg=S.log[todayKey()]||[];if(S.daily.every(function(x){return lg.indexOf(x.id)>=0;}))continue;}
    L.push({id:'v'+k,ts:t3,ch:'virds',title:'Virdlar',body:'Bugungi virdlaringizni bajarishni unutmang'});}}
- L.sort(function(a,b){return a.ts-b.ts;});return L.slice(0,300);}
+ L.sort(function(a,b){return a.ts-b.ts;});L.forEach(function(x){x.body=tl(x.body);if(x.ch==='virds')x.title=tl(x.title);});return L.slice(0,300);}
 var nT=null,NN=0;
 function nSchedule(){clearTimeout(nT);nT=setTimeout(function(){var L=nBuild();NN=L.length;try{if(window.AndroidAlarm)AndroidAlarm.notifSync(JSON.stringify(L));}catch(e){}var c=document.getElementById('ntCnt');if(c)c.textContent=NN;},900);}
 function ntC(k,lb){return '<label class="ck"><input type="checkbox" '+(nset()[k]?'checked ':'')+'onchange="setN(\''+k+'\',this.checked?1:0)"> '+lb+'</label>';}
@@ -1815,7 +1888,614 @@ function renderSnd(){var el=document.getElementById('sndBox');if(!el)return;
   +'<div class="note">Musiqa tugagach misol hali yechilmagan bo’lsa, tanlangan vaqtdan keyin yana boshidan (ovoz yana pastdan ko’tarilib) chalinadi. “Misol yechilguncha” tanlansa, takrorlash kerak bo’lmaydi.</div>';}
 var _rn3=render;render=function(){_rn3.apply(this,arguments);var a=document.activeElement;if(!(a&&a.closest&&a.closest('#sndBox,#lkBox'))){renderSnd();renderLkb();}};
 renderSnd();renderLkb();
-eyes();migrate();applyTheme();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
+/* ===== TILLAR (uz / en / ru / tr) ===== */
+var LANGS=[['uz','O’zbekcha'],['en','English'],['ru','Русский'],['tr','Türkçe']];
+var LDATA={
+ en:{mo:'January,February,March,April,May,June,July,August,September,October,November,December',wd:'Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday'},
+ ru:{mo:'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря',wd:'воскресенье,понедельник,вторник,среда,четверг,пятница,суббота'},
+ tr:{mo:'Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık',wd:'Pazar,Pazartesi,Salı,Çarşamba,Perşembe,Cuma,Cumartesi'}};
+var LRAW=`+ Blok|+ Block|+ Блок|+ Blok
++ Jadval|+ Table|+ Таблица|+ Tablo
++ Yangi|+ New|+ Новый|+ Yeni
++ Yangi faoliyat|+ New activity|+ Новая активность|+ Yeni etkinlik
++ Yozuv|+ Note|+ Запись|+ Not
+, bugun|, today|, сегодня|, bugün
+0 daq|0 min|0 мин|0 dk
+24 soatlik kun taqsimoti|24-hour day breakdown|Распределение 24 часов|24 saatlik gün dağılımı
+~daq|min|мин|dk
+~daqiqa|min|мин|dk
+~soniya|sec|сек|sn
+~ta qoldi|left|осталось|kaldı
+~ta vird|wirds|вирдов|vird
+~ta blok|blocks|блоков|blok
+~ta yozuv|notes|записей|not
+1 daqiqa|1 min|1 мин|1 dk
+1 daqiqadan keyin|in 1 minute|через 1 минуту|1 dakika sonra
+1 hafta oldin|1 week before|за 1 неделю|1 hafta önce
+1 kun|1 day|1 день|1 gün
+1 kun oldin|1 day before|за 1 день|1 gün önce
+10 daqiqa|10 min|10 мин|10 dk
+10 daqiqadan keyin|in 10 minutes|через 10 минут|10 dakika sonra
+10 soniya|10 sec|10 сек|10 sn
+15 daqiqadan keyin|in 15 minutes|через 15 минут|15 dakika sonra
+2 daqiqa|2 min|2 мин|2 dk
+2 daqiqadan keyin|in 2 minutes|через 2 минуты|2 dakika sonra
+3 kun oldin|3 days before|за 3 дня|3 gün önce
+30 soniya|30 sec|30 сек|30 sn
+5 daqiqa|5 min|5 мин|5 dk
+5 daqiqadan keyin|in 5 minutes|через 5 минут|5 dakika sonra
+A variant|Option A|Вариант A|A şıkkı
+B variant|Option B|Вариант B|B şıkkı
+C variant|Option C|Вариант C|C şıkkı
+D variant|Option D|Вариант D|D şıkkı
+Activities|Activities|Активности|Etkinlikler
+Afzalliklar|Preferences|Предпочтения|Tercihler
+Akkaunt|Account|Аккаунт|Hesap
+Akkauntni uzish|Disconnect account|Отключить аккаунт|Hesabı bağlantıdan çıkar
+Allohumma solli a’laa sayyidina Muhammad|Allahumma salli ala sayyidina Muhammad|Аллахумма солли аля сайидина Мухаммад|Allahümme salli ala seyyidina Muhammed
+Almashtirish|Replace|Заменить|Değiştir
+Android sozlamalari|Android settings|Настройки Android|Android ayarları
+Aniq vaqtli signal|Exact-time alarm|Точный сигнал|Tam zamanlı alarm
+Aralash|Mixed|Смешанный|Karışık
+Asl holatiga qaytarish|Restore default|Вернуть по умолчанию|Varsayılana döndür
+Avto|Auto|Авто|Otomatik
+Avto ·|Auto ·|Авто ·|Otomatik ·
+Avto-sinxron|Auto-sync|Автосинхронизация|Otomatik eşitleme
+Avval Google Client ID kiriting|Enter the Google Client ID first|Сначала введите Google Client ID|Önce Google Client ID girin
+Avval faoliyat tanlang|Choose an activity first|Сначала выберите активность|Önce bir etkinlik seçin
+Aylanish|Rotation|Поворот|Döndürme
+Aynan tugaganda|Exactly at the end|Точно по окончании|Tam bittiğinde
+Bajarildi|Done|Выполнено|Tamamlandı
+Bajarilgan|Done|Выполнено|Tamamlanan
+Bajarilgan vazifalar|Completed tasks|Выполненные задачи|Tamamlanan görevler
+Bajarilgan:|Done:|Выполнено:|Tamamlanan:
+Bajarilmagan|Not done|Не выполнено|Tamamlanmayan
+Bajarilmagan vazifalar soni|Number of open tasks|Количество невыполненных задач|Tamamlanmamış görev sayısı
+Barcha belgi ustunlaridagi belgilar olib tashlansinmi?|Remove the checks from all check columns?|Снять отметки во всех столбцах с флажками?|Tüm onay sütunlarındaki işaretler kaldırılsın mı?
+Barcha kunlar|All days|Все дни|Tüm günler
+Batafsil keyinroq gaplashamiz.|We will discuss the details later.|Подробности обсудим позже.|Ayrıntıları sonra konuşacağız.
+Batareya cheklovisiz ishlash|Run without battery restrictions|Работа без ограничений батареи|Pil kısıtlaması olmadan çalıştır
+Bekor|Cancel|Отмена|İptal
+Bekor qilish|Cancel|Отмена|İptal
+Belgi|Check|Флажок|İşaret
+Belgilarni olib tashlash|Clear checks|Снять отметки|İşaretleri kaldır
+Berilgan|Granted|Разрешено|Verildi
+Bildirishnomalar|Notifications|Уведомления|Bildirimler
+Bildirishnomalar ishlayapti.|Notifications are working.|Уведомления работают.|Bildirimler çalışıyor.
+Bildirishnomalar yoqilgan|Notifications enabled|Уведомления включены|Bildirimler açık
+Bir marta|Once|Один раз|Bir kez
+Blok|Block|Блок|Blok
+Blokni o’chirish|Delete block|Удалить блок|Bloğu sil
+Blokni tahrirlash|Edit block|Редактировать блок|Bloğu düzenle
+Bosh ekran vidjetida ko’rinadigan qatorlarni o’zingiz tanlang.|Choose the lines shown in the home screen widget.|Выберите строки, которые будут в виджете на главном экране.|Ana ekran widget’ında görünecek satırları seçin.
+Bosh ekranda bo’sh joyni uzoq bosing, Vidjetlar bo’limidan shu ilovani tanlang.|Long-press an empty spot on the home screen and pick this app in Widgets.|Нажмите и удерживайте пустое место на главном экране и выберите это приложение в разделе «Виджеты».|Ana ekranda boş bir yere uzun basın ve Widget’lar bölümünden bu uygulamayı seçin.
+Bosh ekranga qo’shish|Add to home screen|Добавить на главный экран|Ana ekrana ekle
+Bosh sahifa|Home|Главная|Ana sayfa
+Boshlanish|Start|Начало|Başlangıç
+Boshlanish:|Start:|Начало:|Başlangıç:
+Boshlash|Start|Старт|Başlat
+Boshqa|Other|Другое|Diğer
+Boshqa ilovalar ustida ko’rsatish (budilnik uchun)|Display over other apps (for alarm)|Отображать поверх других приложений (для будильника)|Diğer uygulamaların üzerinde göster (alarm için)
+Boshqa virdlar|Other wirds|Другие вирды|Diğer virdler
+Bo’lim|Section|Раздел|Bölüm
+Bo’lim (masalan: Oila)|Section (e.g. Family)|Раздел (например: Семья)|Bölüm (örn: Aile)
+Bo’limlar|Sections|Разделы|Bölümler
+Bo’sh joyni bossangiz, shu vaqtga blok qo’shiladi|Tap an empty slot to add a block at that time|Нажмите на свободное место, чтобы добавить блок на это время|Boş bir yere dokunursanız o saate blok eklenir
+Bo’sh qatorlar qo’shish|Add blank rows|Добавить пустые строки|Boş satırlar ekle
+Bo’sh vaqt|Free time|Свободное время|Boş zaman
+Brauzer xotirasiga yozib bo’lmadi|Could not write to browser storage|Не удалось записать в память браузера|Tarayıcı belleğine yazılamadı
+Bu akkaunt ilovaga ulangan akkaunt emas|This is not the account linked to the app|Это не тот аккаунт, который привязан к приложению|Bu hesap uygulamaya bağlı hesap değil
+Bu akkauntda zaxira topilmadi|No backup found in this account|В этом аккаунте резервная копия не найдена|Bu hesapta yedek bulunamadı
+Bu boshqa akkaunt. Avval hozirgisini uzing|This is a different account. Disconnect the current one first|Это другой аккаунт. Сначала отключите текущий|Bu farklı bir hesap. Önce mevcut olanı çıkarın
+Bu bo’lim hozircha bo’sh.|This section is empty for now.|Этот раздел пока пуст.|Bu bölüm şimdilik boş.
+Bu brauzer hijriy taqvimni qo’llamaydi|This browser does not support the Hijri calendar|Этот браузер не поддерживает календарь хиджры|Bu tarayıcı Hicri takvimi desteklemiyor
+Bu faoliyat bloklarda ishlatilgan. Avval o’sha bloklarni o’chiring|This activity is used in blocks. Delete those blocks first|Эта активность используется в блоках. Сначала удалите эти блоки|Bu etkinlik bloklarda kullanılıyor. Önce o blokları silin
+Bu fayl zaxira nusxa emas yoki buzilgan|This file is not a backup or is corrupted|Этот файл не является резервной копией или повреждён|Bu dosya bir yedek değil veya bozuk
+Bu kunda blok yo’q. “Jadval” bo’limidan blok qo’shing.|No blocks on this day. Add one from the “Schedule” section.|В этот день нет блоков. Добавьте блок в разделе «Расписание».|Bu günde blok yok. “Program” bölümünden blok ekleyin.
+Bu oy qo’lda o’zgartirilgan.|This month was changed manually.|Этот месяц изменён вручную.|Bu ay elle değiştirildi.
+Bu oyni asliga|Reset this month|Сбросить этот месяц|Bu ayı sıfırla
+Bu yerda hali vird yo’q. Yuqoridagi maydondan qo’shing.|No wirds here yet. Add one using the field above.|Здесь пока нет вирдов. Добавьте через поле выше.|Burada henüz vird yok. Yukarıdaki alandan ekleyin.
+Bu zikrni o’chirish|Delete this dhikr|Удалить этот зикр|Bu zikri sil
+Budilnik|Alarm|Будильник|Alarm
+Budilnik chalmoqda. Ilovani ochib savolga javob bering|The alarm is ringing. Open the app and answer the question|Будильник звонит. Откройте приложение и ответьте на вопрос|Alarm çalıyor. Uygulamayı açıp soruyu yanıtlayın
+Budilnik faqat ilova ochiq turganda va ekran yoniq bo’lganda chalinadi. Telefon ovozi o’chiq bo’lsa yoki ilova yopilgan bo’lsa, ishlamaydi. Muhim uyg’onish uchun telefonning oddiy budilnigini ham qo’ying.|The alarm only rings while the app is open and the screen is on. It will not work if the phone is muted or the app is closed. For important wake-ups, also set the phone’s regular alarm.|Будильник звонит, только пока приложение открыто и экран включён. Он не сработает, если звук телефона выключен или приложение закрыто. Для важного пробуждения поставьте ещё и обычный будильник телефона.|Alarm yalnızca uygulama açıkken ve ekran açıkken çalar. Telefon sessizdeyse veya uygulama kapalıysa çalışmaz. Önemli uyanışlar için telefonun normal alarmını da kurun.
+Budilnik hamma ilova ustidan chiqishi uchun hammasiga ruxsat bering.|Grant all permissions so the alarm can appear over every app.|Дайте все разрешения, чтобы будильник отображался поверх всех приложений.|Alarmın tüm uygulamaların üzerinde görünmesi için tüm izinleri verin.
+Budilnik nomi|Alarm name|Название будильника|Alarm adı
+Budilnik ovozi|Alarm sound|Звук будильника|Alarm sesi
+Budilnik qo’shish|Add alarm|Добавить будильник|Alarm ekle
+Budilnik ruxsatlari|Alarm permissions|Разрешения будильника|Alarm izinleri
+Budilnik yo’q. Yuqoridan qo’shing.|No alarms. Add one above.|Будильников нет. Добавьте выше.|Alarm yok. Yukarıdan ekleyin.
+Budilnik:|Alarm:|Будильник:|Alarm:
+Bugun|Today|Сегодня|Bugün
+Bugun!|Today!|Сегодня!|Bugün!
+Bugunga qaytish|Back to today|Вернуться к сегодняшнему дню|Bugüne dön
+Bugungi virdlar|Today’s wirds|Вирды на сегодня|Bugünkü virdler
+Bugungi virdlaringizni bajarishni unutmang|Don’t forget today’s wirds|Не забудьте выполнить сегодняшние вирды|Bugünkü virdlerinizi yapmayı unutmayın
+CSV fayldan import|Import from CSV file|Импорт из CSV-файла|CSV dosyasından içe aktar
+CSV faylni o’qib bo’lmadi|Could not read the CSV file|Не удалось прочитать CSV-файл|CSV dosyası okunamadı
+CSV sifatida yuklab olish|Download as CSV|Скачать как CSV|CSV olarak indir
+Client ID noto’g’ri ko’rinadi|The Client ID looks invalid|Client ID выглядит неверным|Client ID geçersiz görünüyor
+D|D|D|D
+Daqiqa|Minute|Минута|Dakika
+Darrov|Immediately|Сразу|Hemen
+Dars|Study|Учёба|Ders
+Davom etish uchun parolni yozing.|Enter your password to continue.|Введите пароль, чтобы продолжить.|Devam etmek için parolanızı yazın.
+Davom ettirish|Resume|Продолжить|Devam
+Davomiyligi:|Duration:|Длительность:|Süre:
+Davomiyligi: 0 daq|Duration: 0 min|Длительность: 0 мин|Süre: 0 dk
+Doimiy|Constant|Постоянный|Sabit
+Dushanba–Juma|Monday–Friday|Понедельник–пятница|Pazartesi–Cuma
+Dush–Juma|Mon–Fri|Пн–Пт|Pzt–Cum
+~· Dush–Juma|· Mon–Fri|· Пн–Пт|· Pzt–Cum
+Email aniqlanmadi|Could not determine the email|Не удалось определить email|E-posta belirlenemedi
+Eng yaqin sana|Nearest date|Ближайшая дата|En yakın tarih
+Eshitib ko’rish|Preview|Прослушать|Dinle
+Eshitish|Listen|Слушать|Dinle
+Eslatma (ixtiyoriy)|Reminder (optional)|Напоминание (необязательно)|Hatırlatma (isteğe bağlı)
+Eslatma vaqti|Reminder time|Время напоминания|Hatırlatma zamanı
+Faoliyat|Activity|Активность|Etkinlik
+Faoliyat nomi|Activity name|Название активности|Etkinlik adı
+Faoliyat yo’q. Pastdagi tugma bilan qo’shing.|No activities. Add one with the button below.|Активностей нет. Добавьте кнопкой ниже.|Etkinlik yok. Aşağıdaki düğmeyle ekleyin.
+Faoliyatlar|Activities|Активности|Etkinlikler
+Faoliyatni o’chirish|Delete activity|Удалить активность|Etkinliği sil
+Faoliyatni tahrirlash|Edit activity|Редактировать активность|Etkinliği düzenle
+Faqat belgilanganlar|Checked only|Только отмеченные|Yalnızca işaretliler
+Faqat belgilanmaganlar|Unchecked only|Только неотмеченные|Yalnızca işaretsizler
+Fayl yaratib bo’lmadi|Could not create the file|Не удалось создать файл|Dosya oluşturulamadı
+Faylni o’qib bo’lmadi|Could not read the file|Не удалось прочитать файл|Dosya okunamadı
+Filtr|Filter|Фильтр|Filtre
+Filtr va saralashni tozalash|Clear filter and sorting|Сбросить фильтр и сортировку|Filtre ve sıralamayı temizle
+Filtr yoqilgan ·|Filter on ·|Фильтр включён ·|Filtre açık ·
+Filtrni o’chirish|Remove filter|Убрать фильтр|Filtreyi kaldır
+Fon rasmi|Background image|Фоновое изображение|Arka plan resmi
+Fon rasmi qo’yildi|Background image set|Фоновое изображение установлено|Arka plan resmi ayarlandı
+Forma orqali kiritish|Enter via form|Ввод через форму|Form ile giriş
+Google Client ID|Google Client ID|Google Client ID|Google Client ID
+Google akkaunt (zaxira va sinxron)|Google account (backup & sync)|Аккаунт Google (резервная копия и синхронизация)|Google hesabı (yedek ve eşitleme)
+Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.|Disconnect the Google account? Data stays in Google, but sync stops.|Отключить аккаунт Google? Данные останутся в Google, но синхронизация прекратится.|Google hesabı bağlantısı kesilsin mi? Veriler Google’da kalır ama eşitleme durur.
+Google bilan kirish|Sign in with Google|Войти через Google|Google ile giriş yap
+Google kirishi rad etildi|Google sign-in was denied|Вход через Google отклонён|Google girişi reddedildi
+Google kirishini boshlab bo’lmadi|Could not start Google sign-in|Не удалось начать вход через Google|Google girişi başlatılamadı
+Google orqali tiklash|Recover with Google|Восстановить через Google|Google ile kurtar
+Google tasdiqlandi|Google verified|Google подтвердил|Google doğruladı
+Google xatosi:|Google error:|Ошибка Google:|Google hatası:
+Google xizmatiga ulanib bo’lmadi. Internetni tekshiring|Could not reach Google. Check your internet|Не удалось подключиться к Google. Проверьте интернет|Google’a bağlanılamadı. İnternetinizi kontrol edin
+Google’da zaxira topilmadi|No backup found in Google|Резервная копия в Google не найдена|Google’da yedek bulunamadı
+Google’dagi nusxa yuklandi|The Google copy was loaded|Копия из Google загружена|Google’daki kopya yüklendi
+Google’dagini olish (shu qurilmadagi almashadi)|Use Google’s copy (replaces this device’s)|Взять копию из Google (заменит данные на этом устройстве)|Google’daki kopyayı al (bu cihazdakinin yerine geçer)
+Google’dan qayta yuklash|Reload from Google|Загрузить из Google заново|Google’dan yeniden yükle
+Google’dan tiklandi|Restored from Google|Восстановлено из Google|Google’dan geri yüklendi
+Gorizontal joylashuv|Horizontal layout|Горизонтальная раскладка|Yatay yerleşim
+Hali yo’q|None yet|Пока нет|Henüz yok
+Hamma belgilarni olib tashlash|Clear all checks|Снять все отметки|Tüm işaretleri kaldır
+Hamma jadvallar|All tables|Все таблицы|Tüm tablolar
+Hamma ma’lumot zaxirasi (JSON)|Full data backup (JSON)|Полная резервная копия (JSON)|Tüm veri yedeği (JSON)
+Hammasi|All|Все|Hepsi
+Hammasini asliga|Reset all|Сбросить всё|Hepsini sıfırla
+Har hafta shu kuni|Weekly on this day|Каждую неделю в этот день|Her hafta bu gün
+Har kuni|Every day|Каждый день|Her gün
+Har kuni takrorlanadigan vird|Daily repeating wird|Ежедневный вирд|Her gün tekrarlanan vird
+Hech narsa topilmadi|Nothing found|Ничего не найдено|Hiçbir şey bulunamadı
+Hijriy sana|Hijri date|Дата хиджры|Hicri tarih
+Hijriy/Milodiy konvertor|Hijri/Gregorian converter|Конвертер хиджры/григорианского календаря|Hicri/Miladi çevirici
+Hijriy/Milodiy taqvim|Hijri/Gregorian calendar|Календарь хиджры/григорианский|Hicri/Miladi takvim
+Hozir sinxronlash|Sync now|Синхронизировать сейчас|Şimdi eşitle
+Hozircha parolsiz|No password for now|Пока без пароля|Şimdilik parolasız
+Hozircha qoldirish|Leave for now|Пока оставить|Şimdilik bırak
+Hozircha sana yo’q. Imtihon yoki muhim kunni qo’shing.|No dates yet. Add an exam or an important day.|Дат пока нет. Добавьте экзамен или важный день.|Henüz tarih yok. Bir sınav veya önemli bir gün ekleyin.
+Hozirgi ma’lumotlar zaxiradagisi bilan almashtiriladi. Davom etasizmi?|Current data will be replaced with the backup. Continue?|Текущие данные будут заменены данными из резервной копии. Продолжить?|Mevcut veriler yedektekilerle değiştirilecek. Devam edilsin mi?
+IELTS|IELTS|IELTS|IELTS
+Ibodat|Worship|Ибадат|İbadet
+Ikkala parol bir xil emas|The two passwords don’t match|Пароли не совпадают|İki parola aynı değil
+Ilovalar|Apps|Приложения|Uygulamalar
+Ilovani faqat siz ochishingiz uchun. Parolni eslab qoling.|So that only you can open the app. Remember your password.|Чтобы приложение открывали только вы. Запомните пароль.|Uygulamayı yalnızca sizin açabilmeniz için. Parolanızı unutmayın.
+Import|Import|Импорт|İçe aktar
+Import qilindi:|Imported:|Импортировано:|İçe aktarıldı:
+Ixcham|Compact|Компактный|Kompakt
+Izoh|Note|Заметка|Not
+Izoh (ixtiyoriy)|Note (optional)|Заметка (необязательно)|Not (isteğe bağlı)
+Jadval|Table|Таблица|Tablo
+Jadval nomi|Table name|Название таблицы|Tablo adı
+Jadval qidirish|Search tables|Поиск таблиц|Tablo ara
+Jadval sozlamalari|Table settings|Настройки таблицы|Tablo ayarları
+Jadval yo’q. “+ Jadval” tugmasi bilan yarating.|No tables. Create one with the “+ Table” button.|Таблиц нет. Создайте кнопкой «+ Таблица».|Tablo yok. “+ Tablo” düğmesiyle oluşturun.
+Jadvalda qidirish|Search in table|Поиск в таблице|Tabloda ara
+Jadvallar|Tables|Таблицы|Tablolar
+Jadvallar · virdlar · vazifalar|Tables · wirds · tasks|Таблицы · вирды · задачи|Tablolar · virdler · görevler
+Jadvalni o’chirish|Delete table|Удалить таблицу|Tabloyu sil
+Jami|Total|Всего|Toplam
+Jumadul avval|Jumada al-awwal|Джумада аль-уля|Cemaziyelevvel
+Jumadul oxir|Jumada al-thani|Джумада ас-сани|Cemaziyelahir
+Kamaytirish|Decrease|Уменьшить|Azalt
+Kattalashtirish|Increase|Увеличить|Büyüt
+Kerak emas|Not needed|Не нужно|Gerekmez
+Ketma-ket to’g’ri javoblar soni|Number of consecutive correct answers|Количество правильных ответов подряд|Art arda doğru cevap sayısı
+Keyingi budilnik|Next alarm|Следующий будильник|Sonraki alarm
+Keyingi kun|Next day|Следующий день|Sonraki gün
+Keyingi oy|Next month|Следующий месяц|Sonraki ay
+Kirish bekor qilindi yoki oyna bloklandi|Sign-in was cancelled or the window was blocked|Вход отменён или окно заблокировано|Giriş iptal edildi veya pencere engellendi
+Kiritilgan|Entered|Введено|Girildi
+Ko’proq|More|Ещё|Daha fazla
+Ko’rinib turgan qatorlarni belgilash|Check visible rows|Отметить видимые строки|Görünen satırları işaretle
+Ko’rsatish|Show|Показать|Göster
+Kun jadvali|Day schedule|Расписание дня|Gün programı
+Kunlik tracker|Daily tracker|Ежедневный трекер|Günlük takipçi
+Kunlik tracker shabloni|Daily tracker template|Шаблон ежедневного трекера|Günlük takipçi şablonu
+Kutubxona bo’sh. “+ Yozuv” tugmasi bilan qo’shing.|The library is empty. Add with the “+ Note” button.|Библиотека пуста. Добавьте кнопкой «+ Запись».|Kütüphane boş. “+ Not” düğmesiyle ekleyin.
+Library|Library|Библиотека|Kütüphane
+Madeena|Madeena|Madeena|Medine
+Maksimal ovozga chiqish vaqti|Time to reach maximum volume|Время до максимальной громкости|Maksimum sese ulaşma süresi
+Manba|Source|Источник|Kaynak
+Manba (ixtiyoriy)|Source (optional)|Источник (необязательно)|Kaynak (isteğe bağlı)
+Masalan: 1.0 Zikrlar|e.g. 1.0 Dhikrs|Например: 1.0 Зикры|Örn: 1.0 Zikirler
+Masalan: Subhanalloh|e.g. Subhanallah|Например: Субханаллах|Örn: Sübhanallah
+Matematik masala|Math problem|Математическая задача|Matematik problemi
+Matn|Text|Текст|Metin
+Matn (o’zim yozaman)|Text (I’ll write it)|Текст (напишу сам)|Metin (kendim yazacağım)
+Matn o’lchami|Text size|Размер текста|Metin boyutu
+Mavzu|Theme|Тема|Tema
+Ma’lumot shu telefonda saqlanadi. Vaqti-vaqti bilan zaxira nusxa oling.|Data is stored on this phone. Make a backup from time to time.|Данные хранятся на этом телефоне. Периодически делайте резервную копию.|Veriler bu telefonda saklanır. Zaman zaman yedek alın.
+Ma’lumotlar|Data|Данные|Veriler
+Ma’lumotlar farq qiladi|The data differs|Данные различаются|Veriler farklı
+Ma’lumotlar tiklandi|Data restored|Данные восстановлены|Veriler geri yüklendi
+Mening savollarim|My questions|Мои вопросы|Sorularım
+Menyu|Menu|Меню|Menü
+Milodiy sana|Gregorian date|Григорианская дата|Miladi tarih
+Misol yechilguncha|Until the problem is solved|Пока задача не решена|Problem çözülene kadar
+Muddat:|Due:|Срок:|Süre:
+Muharram|Muharram|Мухаррам|Muharrem
+Murakkablik (matematika)|Difficulty (math)|Сложность (математика)|Zorluk (matematik)
+Musiqa|Music|Музыка|Müzik
+Musiqa qancha davom etadi|How long the music plays|Как долго играет музыка|Müzik ne kadar sürer
+Musiqa tanlandi:|Music selected:|Музыка выбрана:|Müzik seçildi:
+Musiqa tanlash|Choose music|Выбрать музыку|Müzik seç
+Musiqa tugagach misol hali yechilmagan bo’lsa, tanlangan vaqtdan keyin yana boshidan (ovoz yana pastdan ko’tarilib) chalinadi. “Misol yechilguncha” tanlansa, takrorlash kerak bo’lmaydi.|If the problem is still unsolved when the music ends, it restarts after the chosen time (volume rising again from low). If “Until the problem is solved” is chosen, no repeat is needed.|Если после окончания музыки задача не решена, она запустится заново через выбранное время (громкость снова нарастает). При выборе «Пока задача не решена» повтор не нужен.|Müzik bittiğinde problem hâlâ çözülmediyse, seçilen süre sonra baştan çalar (ses yine düşükten yükselir). “Problem çözülene kadar” seçilirse tekrar gerekmez.
+Nechta martada yangilansin?|Reset after how many counts?|Через сколько повторений обнулять?|Kaç seferde sıfırlansın?
+Nolga|Reset|Обнулить|Sıfırla
+Nolga qaytarish|Reset to zero|Вернуть к нулю|Sıfıra döndür
+Noma’lum|Unknown|Неизвестно|Bilinmiyor
+Nomi|Name|Название|Ad
+Nomi (masalan: Bomdod)|Name (e.g. Fajr)|Название (например: Фаджр)|Ad (örn: Sabah)
+Nomi (masalan: imtihon)|Name (e.g. exam)|Название (например: экзамен)|Ad (örn: sınav)
+Nomi bo’yicha|By name|По названию|Ada göre
+Nomsiz|Untitled|Без названия|Adsız
+Noto’g’ri. Boshidan boshlang|Wrong. Start over|Неверно. Начните сначала|Yanlış. Baştan başlayın
+Nusxa olish|Duplicate|Дублировать|Kopyala
+Nusxadan tiklash|Restore from backup|Восстановить из копии|Yedekten geri yükle
+Och fon|Light background|Светлый фон|Açık arka plan
+Ochish|Open|Открыть|Aç
+Oddiy|Normal|Обычный|Normal
+Oldingi kun|Previous day|Предыдущий день|Önceki gün
+Oldingi oy|Previous month|Предыдущий месяц|Önceki ay
+Olib tashlash|Remove|Убрать|Kaldır
+Olinmagan|Not made|Не создана|Alınmadı
+Orqaga|Back|Назад|Geri
+Oshirish|Increase|Увеличить|Artır
+Oson|Easy|Лёгкий|Kolay
+Ovoz|Sound|Звук|Ses
+Ovoz balandligi|Volume|Громкость|Ses seviyesi
+Ovqat|Food|Еда|Yemek
+Oxirgi 7 kun|Last 7 days|Последние 7 дней|Son 7 gün
+Oy 29 yoki 30 kun bo’lishini o’zingiz belgilang, keyingi oylar shunga qarab siljiydi.|Choose whether the month has 29 or 30 days; following months shift accordingly.|Выберите, сколько дней в месяце — 29 или 30; следующие месяцы сдвинутся соответственно.|Ayın 29 mu 30 gün mü olacağını siz belirleyin; sonraki aylar buna göre kayar.
+Oy kunlari:|Days in month:|Дней в месяце:|Ayın günleri:
+O’chirilgan|Off|Выключено|Kapalı
+O’chirish|Delete|Удалить|Sil
+O’chirish sharti|Delete condition|Условие удаления|Silme koşulu
+O’rnatilgan|Set|Установлен|Ayarlı
+O’rnatish|Set|Установить|Ayarla
+O’rta|Medium|Средний|Orta
+O’zgartirilgan vaqti|Modified|Время изменения|Değiştirilme zamanı
+Parol|Password|Пароль|Parola
+Parol ekrani fon rasmi|Lock screen background|Фон экрана пароля|Parola ekranı arka planı
+Parol kamida 4 ta belgidan iborat bo’lsin|The password must be at least 4 characters|Пароль должен содержать не менее 4 символов|Parola en az 4 karakter olmalı
+Parol noto’g’ri|Wrong password|Неверный пароль|Parola yanlış
+Parol olib tashlansinmi? Ilova parolsiz ochiladi.|Remove the password? The app will open without one.|Удалить пароль? Приложение будет открываться без пароля.|Parola kaldırılsın mı? Uygulama parolasız açılır.
+Parol o’rnating|Set a password|Установите пароль|Parola belirleyin
+Parol saqlandi|Password saved|Пароль сохранён|Parola kaydedildi
+Parol unutilsa, faqat barcha ma’lumotni o’chirib qaytadan boshlash mumkin. Zaxira nusxangiz bo’lsa, keyin tiklab olasiz. Hammasi o’chirilsinmi?|If the password is forgotten, the only option is to erase all data and start over. If you have a backup you can restore it afterwards. Erase everything?|Если пароль забыт, можно только стереть все данные и начать заново. Если есть резервная копия, потом её можно восстановить. Удалить всё?|Parola unutulursa tek yol tüm verileri silip baştan başlamaktır. Yedeğiniz varsa sonra geri yükleyebilirsiniz. Her şey silinsin mi?
+Parolni kiriting|Enter password|Введите пароль|Parolayı girin
+Parolni ko’rsatish|Show password|Показать пароль|Parolayı göster
+Parolni olib tashlash|Remove password|Удалить пароль|Parolayı kaldır
+Parolni saqlash|Save password|Сохранить пароль|Parolayı kaydet
+Parolni takrorlang|Repeat password|Повторите пароль|Parolayı tekrarlayın
+Parolni unutdim|I forgot my password|Я забыл пароль|Parolamı unuttum
+Parolni yashirish|Hide password|Скрыть пароль|Parolayı gizle
+Pastdagi maydondan birinchi virdni qo’shing|Add your first wird using the field below|Добавьте первый вирд через поле ниже|İlk virdinizi aşağıdaki alandan ekleyin
+Pastiga bo’sh qator qo’shish|Add a blank row below|Добавить пустую строку ниже|Altına boş satır ekle
+Qator|Row|Строка|Satır
+Qator balandligi|Row height|Высота строки|Satır yüksekliği
+Qator matni|Row text|Текст строки|Satır metni
+Qator o’chirilsinmi?|Delete this row?|Удалить эту строку?|Bu satır silinsin mi?
+Qator qo’shish|Add row|Добавить строку|Satır ekle
+Qator qo’shish / forma|Add row / form|Добавить строку / форма|Satır ekle / form
+Qator turi|Row type|Тип строки|Satır türü
+Qatorni o’chirish|Delete row|Удалить строку|Satırı sil
+Qaytadan boshlash|Start over|Начать заново|Baştan başla
+Qidirish|Search|Поиск|Ara
+Qiyin|Hard|Сложный|Zor
+Qoraytirish|Darken|Затемнить|Koyulaştır
+Qorong’i|Dark|Тёмная|Koyu
+Qorong’ilik|Darkness|Затемнение|Karartma
+Qo’llash|Apply|Применить|Uygula
+Qo’shish|Add|Добавить|Ekle
+Qulflash|Lock|Заблокировать|Kilitle
+Rabiul avval|Rabi al-awwal|Рабиъ аль-авваль|Rebiülevvel
+Rabiul oxir|Rabi al-thani|Рабиъ ас-сани|Rebiülahir
+Rajab|Rajab|Раджаб|Recep
+Ramazon|Ramadan|Рамадан|Ramazan
+Rang|Color|Цвет|Renk
+Rasm|Image|Изображение|Resim
+Rasm tanlanmasa, standart go’zal fon ishlatiladi.|If no image is chosen, the default background is used.|Если изображение не выбрано, используется стандартный фон.|Resim seçilmezse varsayılan güzel arka plan kullanılır.
+Rasm tanlash|Choose image|Выбрать изображение|Resim seç
+Rasm ustidan qorong’ilik|Dim over image|Затемнение поверх изображения|Resim üzerinde karartma
+Rasm xotiraga sig’madi. Kichikroq rasm tanlang|The image doesn’t fit in storage. Choose a smaller one|Изображение не помещается в память. Выберите меньшее|Resim belleğe sığmadı. Daha küçük bir resim seçin
+Rasm yo’q|No image|Нет изображения|Resim yok
+Rasmni almashtirish|Change image|Сменить изображение|Resmi değiştir
+Rasmni olib tashlash|Remove image|Удалить изображение|Resmi kaldır
+Rasmni o’qib bo’lmadi|Could not read the image|Не удалось прочитать изображение|Resim okunamadı
+Rejalashtirilgan eslatmalar:|Scheduled reminders:|Запланированные напоминания:|Planlanmış hatırlatmalar:
+Ruxsat berish|Grant|Разрешить|İzin ver
+Ruxsatlar Android ilovada ko’rinadi.|Permissions appear in the Android app.|Разрешения отображаются в приложении Android.|İzinler Android uygulamasında görünür.
+SANA|DATE|ДАТА|TARİH
+SANA ustuni, “No” ustuni va 10 ta belgi ustuni bilan, bugundan 30 kunlik qator yaratiladi.|Creates 30 days of rows from today, with a DATE column, a “No” column and 10 check columns.|Создаётся 30 строк, начиная с сегодняшнего дня, со столбцом ДАТА, столбцом «No» и 10 столбцами с флажками.|Bugünden itibaren 30 günlük satır oluşturulur: TARİH sütunu, “No” sütunu ve 10 işaret sütunu ile.
+Safar|Safar|Сафар|Safer
+Sana|Date|Дата|Tarih
+Sana nomi|Date name|Название даты|Tarih adı
+Sana qo’shish|Add date|Добавить дату|Tarih ekle
+Sana va vaqtni to’g’ri kiriting|Enter a valid date and time|Введите корректные дату и время|Geçerli bir tarih ve saat girin
+Sanalar|Dates|Даты|Tarihler
+Sanalar eslatmalari (har bir sanada belgilangan vaqtda)|Date reminders (at the time set for each date)|Напоминания о датах (в назначенное для каждой даты время)|Tarih hatırlatmaları (her tarih için belirlenen saatte)
+Sanash|Count|Счёт|Say
+Saqlandi|Saved|Сохранено|Kaydedildi
+Saqlash|Save|Сохранить|Kaydet
+Saqlash va yana qo’shish|Save and add another|Сохранить и добавить ещё|Kaydet ve yenisini ekle
+Saralash|Sort|Сортировка|Sırala
+Saralash: A → Z / kichikdan kattaga|Sort: A → Z / small to large|Сортировка: А → Я / по возрастанию|Sırala: A → Z / küçükten büyüğe
+Saralash: Z → A / kattadan kichikka|Sort: Z → A / large to small|Сортировка: Я → А / по убыванию|Sırala: Z → A / büyükten küçüğe
+Saralashni olib tashlash|Remove sorting|Убрать сортировку|Sıralamayı kaldır
+Sarlavha|Title|Заголовок|Başlık
+Sarlavha (ixtiyoriy)|Title (optional)|Заголовок (необязательно)|Başlık (isteğe bağlı)
+Sarlavha yoki matn yozing|Write a title or text|Напишите заголовок или текст|Başlık veya metin yazın
+Savol|Question|Вопрос|Soru
+Savol qo’shish|Add question|Добавить вопрос|Soru ekle
+Savol turi|Question type|Тип вопроса|Soru türü
+Savol va 4 ta variantni to’ldiring|Fill in the question and 4 options|Заполните вопрос и 4 варианта|Soruyu ve 4 şıkkı doldurun
+Sekundomer|Stopwatch|Секундомер|Kronometre
+Sekundomer · taymer · budilnik|Stopwatch · timer · alarm|Секундомер · таймер · будильник|Kronometre · zamanlayıcı · alarm
+Sessiya tugadi, qayta kiring|Session expired, sign in again|Сессия истекла, войдите снова|Oturum sona erdi, tekrar giriş yapın
+Shaffof fon|Transparent background|Прозрачный фон|Şeffaf arka plan
+Shavvol|Shawwal|Шавваль|Şevval
+Sha’bon|Sha’ban|Шаабан|Şaban
+Shu kuni|On that day|В этот день|O gün
+Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almashtirilsinmi?|Replace this device’s data with the copy from Google?|Заменить данные на этом устройстве копией из Google?|Bu cihazdaki veriler Google’daki kopyayla değiştirilsin mi?
+Shu qurilmadagini saqlash (Google’ni almashtirish)|Keep this device’s copy (replace Google’s)|Оставить копию этого устройства (заменить копию в Google)|Bu cihazdakini koru (Google’dakinin yerine geçir)
+Shu telefonda|On this phone|На этом телефоне|Bu telefonda
+Shu ustun bo’yicha filtr|Filter by this column|Фильтр по этому столбцу|Bu sütuna göre filtrele
+Shu vaqtdan qorong’i|Dark from|Тёмная с|Koyu başlangıcı
+Shu vaqtdan yorug’|Light from|Светлая с|Açık başlangıcı
+Signalni sinash|Test the alarm|Проверить сигнал|Alarmı dene
+Sinab ko’rish|Try it|Попробовать|Dene
+Sinov|Test|Проверка|Test
+Sinov bildirishnomasi|Test notification|Тестовое уведомление|Test bildirimi
+Sinxron uchun qayta kirish kerak (bir marta bosing)|Sign in again for sync (tap once)|Для синхронизации нужно войти снова (нажмите один раз)|Eşitleme için yeniden giriş gerekli (bir kez dokunun)
+Sinxronlanmoqda…|Syncing…|Синхронизация…|Eşitleniyor…
+Soniya|Second|Секунда|Saniye
+Sozlamalar|Settings|Настройки|Ayarlar
+Sozlamalar (nomi, teglar)|Settings (name, tags)|Настройки (название, теги)|Ayarlar (ad, etiketler)
+Sport|Sport|Спорт|Spor
+Standart budilnik ovozi|Default alarm sound|Стандартный звук будильника|Varsayılan alarm sesi
+Standart ovoz|Default sound|Стандартный звук|Varsayılan ses
+Statistika|Statistics|Статистика|İstatistikler
+Sub kategoriya|Subcategory|Подкатегория|Alt kategori
+Sub kategoriya nomi|Subcategory name|Название подкатегории|Alt kategori adı
+Sub kategoriya o’chirilsinmi? Ichidagi virdlar “Boshqa virdlar”ga o’tadi.|Delete the subcategory? Its wirds will move to “Other wirds”.|Удалить подкатегорию? Вирды из неё перейдут в «Другие вирды».|Alt kategori silinsin mi? İçindeki virdler “Diğer virdler”e taşınır.
+Sub kategoriya qo’shish|Add subcategory|Добавить подкатегорию|Alt kategori ekle
+Sub kategoriyani o’chirish|Delete subcategory|Удалить подкатегорию|Alt kategoriyi sil
+Summa|Sum|Сумма|Toplam
+Tahrirlash|Edit|Редактировать|Düzenle
+Takrorlanish|Repeat|Повтор|Tekrar
+Takrorlanmasin|No repeat|Не повторять|Tekrarlanmasın
+Takrorlash|Repeat|Повторять|Tekrarla
+Tanlang|Choose|Выберите|Seçin
+Tanlangan kun|Selected day|Выбранный день|Seçilen gün
+Tartib:|Order:|Порядок:|Sıra:
+Taymer|Timer|Таймер|Zamanlayıcı
+Taymer ishlamoqda|Timer is running|Таймер работает|Zamanlayıcı çalışıyor
+Taymer signali|Timer alarm|Сигнал таймера|Zamanlayıcı alarmı
+Tebranish|Vibration|Вибрация|Titreşim
+Teg bo’yicha filtr|Filter by tag|Фильтр по тегу|Etikete göre filtre
+Teg nomi|Tag name|Название тега|Etiket adı
+Teg yo’q|No tag|Нет тега|Etiket yok
+Teg yo’q. Ro’yxatdagi “Hamma jadvallar” tugmasi orqali yarating.|No tags. Create one via the “All tables” button in the list.|Тегов нет. Создайте через кнопку «Все таблицы» в списке.|Etiket yok. Listedeki “Tüm tablolar” düğmesiyle oluşturun.
+Teglar|Tags|Теги|Etiketler
+Teglarni boshqarish|Manage tags|Управление тегами|Etiketleri yönet
+Teglarni qidirish|Search tags|Поиск тегов|Etiket ara
+Tegni o’chirish|Delete tag|Удалить тег|Etiketi sil
+Tegni tahrirlash|Edit tag|Редактировать тег|Etiketi düzenle
+Telefon taqvimiga qo’shish|Add to phone calendar|Добавить в календарь телефона|Telefon takvimine ekle
+Telefon vidjet qo’shishni so’radi, tasdiqlang.|The phone asked to add the widget, please confirm.|Телефон запросил добавление виджета, подтвердите.|Telefon widget eklemeyi istedi, onaylayın.
+Telefondagi va Google’dagi nusxa ikkalasi ham o’zgargan. Qaysi biri saqlansin?|Both the phone’s copy and Google’s copy have changed. Which should be kept?|Изменились обе копии — на телефоне и в Google. Какую сохранить?|Hem telefondaki hem Google’daki kopya değişti. Hangisi saklansın?
+Time|Time|Время|Zaman
+Tozalash|Clear|Очистить|Temizle
+To’g’ri javob|Correct answer|Правильный ответ|Doğru cevap
+To’g’ri! Yana|Correct! Again|Верно! Ещё|Doğru! Bir daha
+To’g’ri:|Correct:|Верно:|Doğru:
+To’liq ekranli bildirishnoma|Full-screen notification|Полноэкранное уведомление|Tam ekran bildirim
+To’q fon|Dark background|Тёмный фон|Koyu arka plan
+To’xtatish|Stop|Остановить|Durdur
+Tracker|Tracker|Трекер|Takipçi
+Tugash|End|Конец|Bitiş
+Tugash vaqti boshlanishdan oldin bo’lishi mumkin emas|The end time cannot be before the start|Время окончания не может быть раньше начала|Bitiş zamanı başlangıçtan önce olamaz
+Tugash vaqti ·|End time ·|Время окончания ·|Bitiş zamanı ·
+Tugash:|End:|Конец:|Bitiş:
+Tugashdan qancha oldin|How long before the end|За сколько до окончания|Bitişten ne kadar önce
+Tugashiga|Until the end|До окончания|Bitişe
+Tur|Round|Круг|Tur
+USTUN KENGLIGI|COLUMN WIDTH|ШИРИНА СТОЛБЦА|SÜTUN GENİŞLİĞİ
+USTUN TURI|COLUMN TYPE|ТИП СТОЛБЦА|SÜTUN TÜRÜ
+Ulanmagan|Not connected|Не подключено|Bağlı değil
+Ulashish|Share|Поделиться|Paylaş
+Ulashish qo’llab-quvvatlanmaydi, fayl yuklab olindi|Sharing isn’t supported, the file was downloaded|Отправка не поддерживается, файл скачан|Paylaşım desteklenmiyor, dosya indirildi
+Ustun|Column|Столбец|Sütun
+Ustun 1|Column 1|Столбец 1|Sütun 1
+Ustun qo’shish|Add column|Добавить столбец|Sütun ekle
+Ustunni o’chirish|Delete column|Удалить столбец|Sütunu sil
+Ustunni tahrirlash|Edit column|Редактировать столбец|Sütunu düzenle
+Uyqu|Sleep|Сон|Uyku
+Uzish|Disconnect|Отключить|Bağlantıyı kes
+Vaqt|Time|Время|Zaman
+Vaqt tugadi|Time is up|Время вышло|Süre doldu
+Vaqtni kiriting|Enter the time|Введите время|Saati girin
+Vazifa boshlanganda|When the task starts|При начале задачи|Görev başladığında
+Vazifa boshlanish vaqti:|Task start time:|Время начала задачи:|Görev başlangıç zamanı:
+Vazifa nomi|Task name|Название задачи|Görev adı
+Vazifa qo’shish|Add task|Добавить задачу|Görev ekle
+Vazifa tugashidan oldin|Before the task ends|Перед окончанием задачи|Görev bitmeden önce
+Vazifa yo’q. Yuqoridagi maydondan qo’shing.|No tasks. Add one using the field above.|Задач нет. Добавьте через поле выше.|Görev yok. Yukarıdaki alandan ekleyin.
+Vazifalar|Tasks|Задачи|Görevler
+Vertikal joylashuv|Vertical layout|Вертикальная раскладка|Dikey yerleşim
+Vidjet (bosh ekran)|Widget (home screen)|Виджет (главный экран)|Widget (ana ekran)
+Vidjet faqat Android ilovada ishlaydi.|The widget only works in the Android app.|Виджет работает только в приложении Android.|Widget yalnızca Android uygulamasında çalışır.
+Vidjet sarlavhasi|Widget title|Заголовок виджета|Widget başlığı
+Vidjetni yangilash|Update widget|Обновить виджет|Widget’ı güncelle
+Vird nomi|Wird name|Название вирда|Vird adı
+Vird qo’shish|Add wird|Добавить вирд|Vird ekle
+Virdlar|Wirds|Вирды|Virdler
+Virdlar qo’shsangiz, shu yerda ko’rinadi|Add wirds and they will show up here|Добавьте вирды, и они появятся здесь|Vird eklerseniz burada görünür
+Virdlar uchun kunlik eslatma|Daily reminder for wirds|Ежедневное напоминание о вирдах|Virdler için günlük hatırlatma
+Xato:|Error:|Ошибка:|Hata:
+Xiralashtirish|Blur|Размытие|Bulanıklaştır
+Xotira|Storage|Память|Depolama
+Yangi blok|New block|Новый блок|Yeni blok
+Yangi budilnik|New alarm|Новый будильник|Yeni alarm
+Yangi faoliyat|New activity|Новая активность|Yeni etkinlik
+Yangi jadval|New table|Новая таблица|Yeni tablo
+Yangi parol|New password|Новый пароль|Yeni parola
+Yangi parol (kamida 4 belgi)|New password (at least 4 characters)|Новый пароль (не менее 4 символов)|Yeni parola (en az 4 karakter)
+Yangi parol o’rnating|Set a new password|Установите новый пароль|Yeni parola belirleyin
+Yangi qator|New row|Новая строка|Yeni satır
+Yangi sub kategoriya nomi|New subcategory name|Название новой подкатегории|Yeni alt kategori adı
+Yangi teg|New tag|Новый тег|Yeni etiket
+Yangi teg yaratish|Create new tag|Создать новый тег|Yeni etiket oluştur
+Yangi vazifa|New task|Новая задача|Yeni görev
+Yangi yozuv|New note|Новая запись|Yeni not
+Yangi zikr|New dhikr|Новый зикр|Yeni zikir
+Yaratilgan vaqti|Created|Время создания|Oluşturulma zamanı
+Yaratish|Create|Создать|Oluştur
+Yopish|Close|Закрыть|Kapat
+Yoqilgan|On|Включено|Açık
+Yoqish|Enable|Включить|Aç
+Yorug’|Light|Светлая|Açık
+Yozuv (ixtiyoriy)|Note (optional)|Запись (необязательно)|Not (isteğe bağlı)
+Yozuvni o’chirish|Delete note|Удалить запись|Notu sil
+Yozuvni tahrirlash|Edit note|Редактировать запись|Notu düzenle
+Yo’q|None|Нет|Yok
+Zaxira nusxa olish|Back up|Создать резервную копию|Yedek al
+Zikr|Dhikr|Зикр|Zikir
+Zikr hisoblagich|Dhikr counter|Счётчик зикра|Zikir sayacı
+Zikr o’chirilsinmi? Uning hisobi ham o’chadi.|Delete this dhikr? Its count will be deleted too.|Удалить зикр? Его счёт тоже будет удалён.|Zikir silinsin mi? Sayacı da silinir.
+Zikrlar|Dhikrs|Зикры|Zikirler
+Zikrni tahrirlash|Edit dhikr|Редактировать зикр|Zikiri düzenle
+Zoom:|Zoom:|Масштаб:|Yakınlaştırma:
+Zulhijja|Dhu al-Hijjah|Зу-ль-хиджа|Zilhicce
+Zulqa’da|Dhu al-Qa’dah|Зу-ль-каада|Zilkade
+daqiqa oldin|minutes before|мин. до|dakika önce
+kamayish ▼|decreasing ▼|убывание ▼|azalan ▼
+kun oldin|days before|дн. до|gün önce
+kun o’tdi|days ago|дн. назад|gün geçti
+kun qoldi|days left|дн. осталось|gün kaldı
+kun qoldi ·|days left ·|дн. осталось ·|gün kaldı ·
+kuniga o’rtacha|average per day|в среднем в день|günlük ortalama
+o’chirish uchun|to delete|для удаления|silmek için
+o’sish ▲|increasing ▲|возрастание ▲|artan ▲
+qator ·|rows ·|строк ·|satır ·
+qoldi ·|left ·|осталось ·|kaldı ·
+shu kuni|on that day|в этот день|o gün
+soat oldin|hours before|ч. до|saat önce
+ta qoldi|left|осталось|kaldı
+ta savolga ketma-ket to’g’ri javob bering|questions correct in a row required|правильных ответов подряд|soruyu art arda doğru yanıtlayın
+va ma’lumotlar tiklandi|and data restored|и данные восстановлены|ve veriler geri yüklendi
+vird bajarildi|wirds done|вирдов выполнено|vird tamamlandı
+yo’q|none|нет|yok
+· har hafta|· weekly|· каждую неделю|· her hafta
+· har kuni|· every day|· каждый день|· her gün
+· jami|· total|· всего|· toplam
+· oldingi kundan davom|· continues from the previous day|· продолжение с предыдущего дня|· önceki günden devam
+Σ yig’indi qatorini ko’rsatish|Σ Show the totals row|Σ Показывать строку итогов|Σ Toplam satırını göster
+— bo’sh —|— empty —|— пусто —|— boş —
+” hisoblagichi nolga tushirilsinmi? (Jami son saqlanadi)|” — reset this counter to zero? (The total is kept)|” — обнулить этот счётчик? (Общее число сохранится)|” — bu sayaç sıfırlansın mı? (Toplam korunur)
+” jadvali o’chirilsinmi?|” — delete this table?|” — удалить эту таблицу?|” — bu tablo silinsin mi?
+” ustuni va undagi ma’lumot o’chirilsinmi?|” — delete this column and its data?|” — удалить этот столбец и данные в нём?|” — bu sütun ve içindeki veriler silinsin mi?
+− Orqaga|− Undo|− Отменить|− Geri al
+▶ O’ngga surish|▶ Move right|▶ Сдвинуть вправо|▶ Sağa kaydır
+◀ Chapga surish|◀ Move left|◀ Сдвинуть влево|◀ Sola kaydır
+Du|Mo|Пн|Pt
+Se|Tu|Вт|Sa
+Ch|We|Ср|Ça
+Pa|Th|Чт|Pe
+Ju|Fr|Пт|Cu
+Sh|Sa|Сб|Ct
+Ya|Su|Вс|Pz
+Bugungi|Today’s|Сегодняшние|Bugünkü
+Sinov|Test|Проверка|Test
+Shu telefonda saqlanadi|Stored on this phone|Хранится на этом телефоне|Bu telefonda saklanır
+Til|Language|Язык|Dil
+Tilni tanlang|Choose language|Выберите язык|Dili seçin
+~Bugun|Today|Сегодня|Bugün
+~Zikrlar|Dhikrs|Зикры|Zikirler
+~Matn|Text|Текст|Metin
+~Muddat:|Due:|Срок:|Süre:
+~Virdlar:|Wirds:|Вирды:|Virdler:
+Virdlar eslatmasi vaqti|Wird reminder time|Время напоминания о вирдах|Vird hatırlatma saati
+~soat|h|ч|sa
+(bugun)|(today)|(сегодня)|(bugün)
+(ertaga)|(tomorrow)|(завтра)|(yarın)
+(nusxa)|(copy)|(копия)|(kopya)
+(almashtirish)|(replace)|(замена)|(değiştirme)
+~kunning|of the day|дня|günün
+~bugun|today|сегодня|bugün
+~Avto ·|Auto ·|Авто ·|Otomatik ·`;
+var TD={en:{},ru:{},tr:{}},TF={en:[],ru:[],tr:[]},LI={en:1,ru:2,tr:3},MO0=MO.slice(),WD0=WD.slice(),HM0=HM.slice();
+(function(){function esc2(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+ LRAW.split('\n').forEach(function(ln){if(!ln.trim())return;var p=ln.split('|'),fr=false,k=p[0];if(k.charAt(0)==='~'){fr=true;k=k.slice(1);}
+  ['en','ru','tr'].forEach(function(L){var v=p[LI[L]];if(!fr)TD[L][k]=v;
+   if(fr||k.length>=8){var re=new RegExp((/^[\p{L}]/u.test(k)?'(?<![\\p{L}’\'])':'')+esc2(k)+(/[\p{L}]$/u.test(k)?'(?![\\p{L}’\'])':''),'gu');TF[L].push({k:k,re:re,v:v});}});});
+ ['en','ru','tr'].forEach(function(L){TF[L].sort(function(a,b){return b.k.length-a.k.length;});});})();
+function tl(s){var L=P.lang;if(!L||L==='uz'||!s||typeof s!=='string')return s;
+ var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),c=m[2];if(!c||!/[A-Za-zʻ’]/.test(c))return s;
+ var d=TD[L][c];if(d!==undefined)return m[1]+d+m[3];
+ var r=c,ch=false,F=TF[L];
+ for(var i=0;i<F.length;i++){if(r.indexOf(F[i].k)>=0){F[i].re.lastIndex=0;var n=r.replace(F[i].re,F[i].v);if(n!==r){r=n;ch=true;}}}
+ if(ch){r=r.replace(/(\d)\s+ta(?![\p{L}’'])/gu,'$1');return m[1]+r+m[3];}
+ return s;}
+var TN=new Map(),TAT=new Map(),TATTR=['placeholder','aria-label','title'];
+function tNode(n){if(P.lang==='uz')return;var p=n.parentNode;if(!p)return;var g=p.nodeName;if(g==='SCRIPT'||g==='STYLE'||g==='TEXTAREA'||g==='TITLE')return;
+ var rec=TN.get(n);if(rec&&n.data===rec.t)return;var o=n.data,t=tl(o);if(t!==o){TN.set(n,{o:o,t:t});n.data=t;}else if(rec)TN.delete(n);}
+function tAttr(el,a){if(P.lang==='uz')return;var v=el.getAttribute(a);if(!v)return;var rs=TAT.get(el)||{},rec=rs[a];if(rec&&v===rec.t)return;var t=tl(v);if(t!==v){rs[a]={o:v,t:t};TAT.set(el,rs);el.setAttribute(a,t);}else if(rec){delete rs[a];}}
+function tTree(root){if(P.lang==='uz'||!root)return;
+ if(root.nodeType===3){tNode(root);return;}if(root.nodeType!==1)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))tNode(n);
+ var els=root.querySelectorAll('[placeholder],[aria-label],[title]');for(var i=0;i<els.length;i++)TATTR.forEach(function(a){if(els[i].hasAttribute(a))tAttr(els[i],a);});
+ TATTR.forEach(function(a){if(root.hasAttribute&&root.hasAttribute(a))tAttr(root,a);});}
+function tRestore(){TN.forEach(function(r,n){if(n.isConnected&&n.data===r.t)n.data=r.o;});TN.clear();
+ TAT.forEach(function(rs,el){for(var a in rs){if(el.isConnected&&el.getAttribute(a)===rs[a].t)el.setAttribute(a,rs[a].o);}});TAT.clear();}
+var TOB=null;
+function tObserve(){if(TOB||!window.MutationObserver)return;
+ TOB=new MutationObserver(function(ms){if(P.lang==='uz')return;ms.forEach(function(m){
+  if(m.type==='characterData')tNode(m.target);
+  else if(m.type==='attributes')tAttr(m.target,m.attributeName);
+  else m.addedNodes.forEach(function(n){tTree(n);});});});
+ TOB.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TATTR});}
+function tSetCal(L){var d=LDATA[L];
+ var mo=d?d.mo.split(','):MO0,wd=d?d.wd.split(','):WD0;
+ mo.forEach(function(x,i){MO[i]=x;});wd.forEach(function(x,i){WD[i]=x;});
+ HM0.forEach(function(x,i){HM[i]=(L&&L!=='uz'&&TD[L][x])||x;});}
+function langName(){var r=LANGS.filter(function(x){return x[0]===P.lang;})[0];return r?r[1]:LANGS[0][1];}
+function langDlg(){mdl('<div class="mh"><h2>Tilni tanlang</h2></div>'+LANGS.map(function(x){return '<button class="mi'+(x[0]===P.lang?' on':'')+'" onclick="setLang(\''+x[0]+'\')">'+x[1]+(x[0]===P.lang?' ✓':'')+'</button>';}).join(''));}
+function setLang(L){if(L===P.lang){mclose();return;}tRestore();P.lang=L;savePrefs();tSetCal(L);document.documentElement.lang=L;mclose();render();paintNav();tTree(document.body);try{syncNative();nSchedule();wSchedule();}catch(e){}}
+function langInit(){if(!P.lang)P.lang='uz';tSetCal(P.lang);document.documentElement.lang=P.lang;tObserve();if(P.lang!=='uz')tTree(document.body);}
+
+eyes();migrate();applyTheme();langInit();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}
 </script>

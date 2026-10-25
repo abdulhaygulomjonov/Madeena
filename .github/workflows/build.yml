@@ -24,6 +24,10 @@ jobs:
           cp index.html manifest.webmanifest icon-192.png icon-512.png www/
       - run: npm install
       - run: npx cap add android
+      - name: Native kod
+        run: |
+          unzip -o native.zip -d native
+          python3 native/inject.py
       - name: Ikonka
         run: |
           pip install pillow

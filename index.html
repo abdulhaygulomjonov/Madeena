@@ -2443,15 +2443,17 @@ var _rn5=render;render=function(){_rn5.apply(this,arguments);pgVals();};pgVals()
 /* ===== MADEENA AI YORDAMCHI (offline buyruqlar + online AI) ===== */
 var AIK='madeena-ai',AICH='madeena-chat';
 var AIP={
+ fb:{n:'Madeena AI (kalitsiz)',model:'gemini-3.8-flash',fmt:'f'},
  anthropic:{n:'Claude (Anthropic)',url:'https://api.anthropic.com/v1/messages',model:'claude-haiku-5-5',fmt:'a'},
  openai:{n:'OpenAI',url:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini',fmt:'o'},
  gemini:{n:'Google Gemini',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-2.0-flash',fmt:'o'},
  groq:{n:'Groq',url:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile',fmt:'o'},
  openrouter:{n:'OpenRouter',url:'https://openrouter.ai/api/v1/chat/completions',model:'openrouter/auto',fmt:'o'},
  custom:{n:'Boshqa (OpenAI uslubida)',url:'',model:'',fmt:'o'}};
-function aCfg(){var c={mode:'auto',prov:'anthropic',key:'',model:'',url:''};try{var x=JSON.parse(lget(AIK)||'null');if(x)for(var k in x)c[k]=x[k];}catch(e){}return c;}
+function aNat(){return !!(window.AndroidAlarm&&window.AndroidAlarm.aiAsk);}
+function aCfg(){var c={mode:'auto',prov:aNat()?'fb':'anthropic',key:'',model:'',url:''};try{var x=JSON.parse(lget(AIK)||'null');if(x)for(var k in x)c[k]=x[k];}catch(e){}return c;}
 function aiSave(c){lset(AIK,JSON.stringify(c));}
-function aReady(){var c=aCfg();return c.mode!=='local'&&!!c.key&&(c.prov!=='custom'||!!c.url);}
+function aReady(){var c=aCfg();if(c.prov==='fb')return c.mode!=='local'&&aNat();return c.mode!=='local'&&!!c.key&&(c.prov!=='custom'||!!c.url);}
 
 /* --- matn lug'ati (4 til) --- */
 var AT={
@@ -2652,7 +2654,13 @@ function aSys(){var lang={uz:'Uzbek (Latin)',en:'English',ru:'Russian',tr:'Turki
  +'{"type":"zk_target","n":33} set dhikr cycle length; {"type":"zk_add","n":10} add counts; {"type":"zk_reset"}\n'
  +'You cannot touch passwords, app blocking, backups or accounts: refuse politely. The user confirms actions before they run. Never invent data. App state: '+aCtx();}
 function aFetch(url,opt){var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},45000);opt.signal=ctl&&ctl.signal;return fetch(url,opt).then(function(r){clearTimeout(tm);return r;},function(e){clearTimeout(tm);throw e;});}
+var FBQ={};window.onFbAi=function(id,ok,t){var q=FBQ[id];if(!q)return;delete FBQ[id];clearTimeout(q.tm);ok?q.ok(String(t)):q.no(new Error(String(t).slice(0,160)));};
+function aAskFb(hist,model,sys){return new Promise(function(ok,no){var id='q'+Date.now()+Math.random().toString(36).slice(2,6);
+ var pr=sys+'\n\nConversation:\n'+hist.slice(-10).map(function(m){return (m.r==='u'?'User: ':'Assistant: ')+m.t;}).join('\n')+'\n\nReply now as Assistant with ONLY the JSON object.';
+ FBQ[id]={ok:ok,no:no,tm:setTimeout(function(){delete FBQ[id];no(new Error('timeout'));},45000)};
+ try{AndroidAlarm.aiAsk(id,model,pr);}catch(e){clearTimeout(FBQ[id].tm);delete FBQ[id];no(e);}});}
 function aAsk(hist){var c=aCfg(),p=AIP[c.prov]||AIP.custom,url=c.url||p.url,model=c.model||p.model,sys=aSys();
+ if(p.fmt==='f')return aAskFb(hist,model,sys);
  if(!url)return Promise.reject(new Error('URL?'));
  var msgs=hist.slice(-10).map(function(m){return {role:m.r==='u'?'user':'assistant',content:m.t};});
  var req;
@@ -2700,15 +2708,15 @@ function aMic(){var Sp=window.SpeechRecognition||window.webkitSpeechRecognition;
 function renderAiSet(){var el=$('aiBox');if(!el)return;var a=document.activeElement;if(a&&a.closest&&a.closest('#aiBox')&&/INPUT/.test(a.tagName))return;
  var c=aCfg(),p=AIP[c.prov]||AIP.custom;
  el.innerHTML='<label class="lb">Rejim<select onchange="aiSet(\'mode\',this.value)"><option value="auto"'+(c.mode!=='local'?' selected':'')+'>Offline buyruqlar + AI</option><option value="local"'+(c.mode==='local'?' selected':'')+'>Faqat offline buyruqlar</option></select></label>'
- +'<label class="lb">AI xizmati<select onchange="aiSet(\'prov\',this.value)">'+Object.keys(AIP).map(function(k){return '<option value="'+k+'"'+(c.prov===k?' selected':'')+'>'+AIP[k].n+'</option>';}).join('')+'</select></label>'
- +'<label class="lb">API kalit<input type="password" id="aiKey" value="'+esc(c.key||'')+'" placeholder="sk-…" autocomplete="off" onchange="aiSet(\'key\',this.value.trim())"></label>'
+ +'<label class="lb">AI xizmati<select onchange="aiSet(\'prov\',this.value)">'+Object.keys(AIP).filter(function(k){return k!=='fb'||aNat();}).map(function(k){return '<option value="'+k+'"'+(c.prov===k?' selected':'')+'>'+AIP[k].n+'</option>';}).join('')+'</select></label>'
+ +(c.prov==='fb'?'':'<label class="lb">API kalit<input type="password" id="aiKey" value="'+esc(c.key||'')+'" placeholder="sk-…" autocomplete="off" onchange="aiSet(\'key\',this.value.trim())"></label>')
  +'<label class="lb">Model<input type="text" value="'+esc(c.model||'')+'" placeholder="'+esc(p.model||'')+'" onchange="aiSet(\'model\',this.value.trim())"></label>'
  +(c.prov==='custom'?'<label class="lb">Manzil (chat/completions)<input type="text" value="'+esc(c.url||'')+'" placeholder="https://…/v1/chat/completions" onchange="aiSet(\'url\',this.value.trim())"></label>':'')
  +'<div class="btns"><button onclick="aiTest()">Ulanishni tekshirish</button><button class="g" onclick="aClear();alert(tl(\'Suhbat tozalandi\'))">Suhbatni tozalash</button></div><div class="note" id="aiTst"></div>'
  +'<div class="note">Kalit faqat shu telefonda saqlanadi (zaxira nusxaga kirmaydi). AI yoqilganda xabarlaringiz va qisqa reja ma’lumoti tanlangan AI xizmatiga yuboriladi. Parol, bloklash va akkaunt sozlamalariga AI tegmaydi. Har bir amal bajarilishidan oldin sizdan tasdiq so’raladi.</div>'
  +'<div class="note">Offline buyruqlar internetsiz ishlaydi: budilnik, vazifa, sana, zikr, mavzu, til, bo’limlarni ochish. Chatda “yordam” deb yozing.</div>';}
 function aiSet(k,v){var c=aCfg();c[k]=v;if(k==='prov'){c.model='';c.url='';}aiSave(c);renderAiSet();aStatus();pgVals();}
-function aiTest(){var t=$('aiTst'),L=aL();if(!aReady()){t.textContent=tl('Avval kalitni kiriting');return;}t.textContent='…';
+function aiTest(){var t=$('aiTst'),L=aL();if(!aReady()){t.textContent=aCfg().prov==='fb'?'Bu qurilmada Madeena AI yo’q':tl('Avval kalitni kiriting');return;}t.textContent='…';
  aAsk([{r:'u',t:'ping'}]).then(function(){t.textContent=L.tested;},function(e){t.textContent=L.err+(e&&e.message?e.message:'');});}
 var _rn6=render;render=function(){_rn6.apply(this,arguments);renderAiSet();};
 document.addEventListener('DOMContentLoaded',function(){});

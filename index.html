@@ -482,7 +482,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <button class="ib" id="backBtn" onclick="backApp()" aria-label="Orqaga" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <h1 id="pageT">Statistika</h1>
   <button class="ib" onclick="lockNow()" aria-label="Qulflash"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-   </div>
+ </div>
 </header>
 
 <div class="ov" id="calO" hidden>
@@ -507,12 +507,30 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 </section>
 <section class="view" id="vf"><div class="f40"><div class="f40n">40</div><p>Bu bo’lim hozircha bo’sh.<br>Batafsil keyinroq gaplashamiz.</p></div></section>
 <section class="view" id="va"><div class="apps" id="appGrid"></div></section>
+<style>
+#vz{--swb:#2f6df6}
+#vz .zk-chips{justify-content:center;margin-bottom:14px}
+#vz .zk-chips button{border:0;background:var(--card);color:var(--tx);box-shadow:0 3px 10px rgba(20,30,60,.1)}
+#vz .zk-chips button.on{background:var(--swb);color:#fff;box-shadow:0 4px 14px rgba(47,109,246,.35)}
+#vz .zk-st div{border:0;border-radius:20px;box-shadow:0 3px 12px rgba(20,30,60,.08)}
+#vz .zk-big{width:min(300px,80vw);margin:8px auto 18px;border:0;background:none;border-radius:50%;padding:0}
+#vz .zk-big svg{transform:rotate(-90deg)}
+#vz .zk-big .n{inset:8.5%;border-radius:50%;background:var(--card);box-shadow:0 10px 28px rgba(20,30,60,.18),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s,box-shadow .12s}
+#vz .zk-big:active{transform:none}
+#vz .zk-big:active .n{transform:scale(.95);box-shadow:0 3px 10px rgba(20,30,60,.16)}
+#vz .zk-big .n b{font-size:clamp(52px,17vw,72px);font-weight:600;font-variant-numeric:tabular-nums}
+#vz .zk-big #zkRing{transition:stroke-dasharray .18s ease}
+</style>
 <section class="view" id="vz">
  <div class="zk-chips" id="zkL"></div>
  <div class="zk-st"><div><b id="zkR">0</b><small>Tur</small></div><div><b id="zkT">0</b><small>Jami</small></div><div><b id="zkD">0</b><small>Bugun</small></div></div>
- <button class="zk-big" id="zkB" onclick="zkTap()" aria-label="Sanash"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke-width="3" style="stroke:var(--bd)"/><circle id="zkRing" cx="50" cy="50" r="46" fill="none" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--ac)" stroke-dasharray="0 289"/></svg><span class="n"><b id="zkN">0</b><small id="zkG"></small></span></button>
- <div class="zk-row" id="zkTg"></div>
- <div class="zk-row"><button class="g" onclick="zkUndo()">− Orqaga</button><button class="g" onclick="zkReset()">Nolga</button><button class="g" onclick="zkEdit()">Tahrirlash</button></div>
+ <button class="zk-big" id="zkB" onclick="zkTap()" aria-label="Sanash"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.2" fill="none" stroke-width="7" style="stroke:var(--bd);opacity:.45"/><circle id="zkRing" cx="50" cy="50" r="46.2" fill="none" stroke-width="7" style="stroke:var(--swb,#2f6df6);opacity:.62" stroke-dasharray="0 290.3"/></svg><span class="n"><b id="zkN">0</b><small id="zkG"></small></span></button>
+ <div class="tpre" id="zkTg"></div>
+ <div class="ctl">
+  <button class="cs" onclick="zkUndo()" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="cs" onclick="zkReset()" aria-label="Nolga"><svg viewBox="0 0 24 24"><path d="M5.2 8.2A8.5 8.5 0 1 1 3.6 13"/><path d="M5.2 3.5v4.9h4.9"/></svg></button>
+  <button class="cs" onclick="zkEdit()" aria-label="Tahrirlash"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+ </div>
 </section>
 
 <section class="view" id="vl">
@@ -618,44 +636,69 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 
 <section class="view" id="v5">
  <div class="seg" id="sg5">
-  <button data-v="sw" onclick="setVT('sw')">Sekundomer</button>
+  <button data-v="sw" onclick="setVT('sw')">Stopwatch</button>
   <button data-v="tm" onclick="setVT('tm')">Taymer</button>
   <button data-v="al" onclick="setVT('al')">Budilnik</button>
  </div>
- <div id="pSW">
-  <div class="panel">
-   <div class="digits" id="swT">00:00.00</div>
-   <div class="btns">
-    <button class="g" id="swR" onclick="swReset()">Nolga qaytarish</button>
-    <button class="g" id="swL" onclick="swLap()">Aylanish</button>
-    <button id="swB" onclick="swToggle()">Boshlash</button>
-   </div>
+ <style>
+#v5{--swb:#2f6df6}
+.swd{position:relative;width:min(310px,82vw);aspect-ratio:1;margin:10px auto 0}
+.swd svg{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 20px rgba(20,30,60,.14))}
+.swdig{text-align:center;font-size:30px;font-weight:700;margin:18px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ctl{display:flex;align-items:center;justify-content:space-around;margin:18px 0 8px}
+.ctl .cs{width:52px;height:52px;min-height:52px;padding:0;border:0;background:none;color:var(--tx);display:grid;place-items:center;border-radius:50%}
+.ctl .cs svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl .cs:disabled{opacity:.3}
+.ctl .cp{width:78px;height:78px;min-height:78px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,30,60,.16)}
+.ctl .cp svg{width:34px;height:34px;fill:currentColor;stroke:none}
+.ctl .cp:disabled{opacity:.4}
+#pSW .lapl{margin-top:6px}
+.tmd2{position:relative;width:min(250px,68vw);aspect-ratio:1;margin:6px auto 0}
+.tmd2 svg{position:absolute;inset:0;width:100%;height:100%}
+.tmd2 .tmin{position:absolute;inset:8.5%;border-radius:50%;background:var(--card);box-shadow:0 8px 26px rgba(20,30,60,.16),inset 0 1px 0 rgba(255,255,255,.6);display:grid;place-items:center}
+.tmd2 .tmin b{font-size:clamp(26px,8.4vw,38px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;font-variation-settings:"wdth" 100}
+#tmN{min-height:20px;margin-top:6px}
+.tpre{display:flex;justify-content:space-around;margin:16px 0 4px}
+.tpre button{position:relative;width:min(76px,21vw);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:19px;font-weight:500;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px rgba(20,30,60,.1)}
+.tpre button::before{content:"";position:absolute;inset:3px;border-radius:50%;background:repeating-conic-gradient(var(--bd) 0 .8deg,transparent .8deg 6deg);-webkit-mask:radial-gradient(circle,transparent 80%,#000 82%);mask:radial-gradient(circle,transparent 80%,#000 82%)}
+.tpre button.on{border-color:var(--swb);color:var(--swb)}
+.tmw{position:relative;display:flex;height:156px;margin:6px 0 0}
+.tmw .hl{position:absolute;left:0;right:0;top:52px;height:52px;border-radius:18px;background:var(--card);box-shadow:0 1px 4px rgba(20,30,60,.06)}
+.tmw .wc{position:relative;flex:1;height:156px;box-sizing:border-box;padding:52px 0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tmw .wc::-webkit-scrollbar{display:none}
+.tmw .wc div{height:52px;line-height:52px;text-align:center;scroll-snap-align:center;font-size:22px;color:var(--mu);font-variant-numeric:tabular-nums;user-select:none}
+.tmw .wc div.cur{color:var(--swb);font-size:32px;font-weight:600}
+.tmw.off{opacity:.45;pointer-events:none}
+#tmSet2[hidden]{display:none}
+</style>
+<div id="pSW">
+  <div class="swd"><svg viewBox="-100 -100 200 200" id="swDial" role="img" aria-label="Stopwatch"></svg></div>
+  <div class="swdig" id="swT">00:00.00</div>
+  <div class="ctl">
+   <button class="cs" id="swR" onclick="swReset()" aria-label="Nolga qaytarish"><svg viewBox="0 0 24 24"><path d="M5.2 8.2A8.5 8.5 0 1 1 3.6 13"/><path d="M5.2 3.5v4.9h4.9"/></svg></button>
+   <button class="cp" id="swB" onclick="swToggle()" aria-label="Boshlash"></button>
+   <button class="cs" id="swL" onclick="swLap()" aria-label="Aylanish"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8"/><path d="M9.5 2.5h5M12 2.5V5.5M12 13.5V9.5M18.5 6l1.5-1.5"/></svg></button>
   </div>
-  <div id="laps"></div>
+  <div id="laps" class="lapl"></div>
  </div>
  <div id="pTM" hidden>
-  <div class="panel">
-   <div class="tmr">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke-width="6" style="stroke:var(--bg)"/><circle id="tmRing" cx="50" cy="50" r="44" fill="none" stroke-width="6" stroke-linecap="round" style="stroke:var(--ac)" transform="rotate(-90 50 50)"/></svg>
-    <div class="digits tmd" id="tmT">05:00</div>
+  <div class="tmd2">
+   <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.2" fill="none" stroke-width="7" style="stroke:var(--bd);opacity:.45"/><circle id="tmRing" cx="50" cy="50" r="46.2" fill="none" stroke-width="7" style="stroke:var(--swb);opacity:.62" transform="rotate(-90 50 50)"/></svg>
+   <div class="tmin"><b id="tmT">00:05:00</b></div>
+  </div>
+  <div class="note ctr" id="tmN" role="status"></div>
+  <div id="tmSet2">
+   <div class="tpre" id="tmP">
+    <button data-ms="150000" onclick="tmSet(+this.dataset.ms,1)">02:30</button>
+    <button data-ms="1500000" onclick="tmSet(+this.dataset.ms,1)">25:00</button>
+    <button data-ms="300000" onclick="tmSet(+this.dataset.ms,1)">05:00</button>
    </div>
-   <div class="note ctr" id="tmN" role="status"></div>
-   <div class="chips" id="tmP">
-    <button class="g" data-ms="60000" onclick="tmSet(+this.dataset.ms)">1 daq</button>
-    <button class="g" data-ms="300000" onclick="tmSet(+this.dataset.ms)">5 daq</button>
-    <button class="g" data-ms="600000" onclick="tmSet(+this.dataset.ms)">10 daq</button>
-    <button class="g" data-ms="900000" onclick="tmSet(+this.dataset.ms)">15 daq</button>
-    <button class="g" data-ms="1800000" onclick="tmSet(+this.dataset.ms)">30 daq</button>
-   </div>
-   <div class="cust">
-    <label class="lb">Daqiqa<input type="number" id="tmM" min="0" max="999" inputmode="numeric" placeholder="0"></label>
-    <label class="lb">Soniya<input type="number" id="tmS" min="0" max="59" inputmode="numeric" placeholder="0"></label>
-    <button class="g" onclick="tmCustom()">O’rnatish</button>
-   </div>
-   <div class="btns">
-    <button class="g" onclick="tmReset()">Nolga qaytarish</button>
-    <button id="tmB" onclick="tmToggle()">Boshlash</button>
-   </div>
+   <div class="tmw" id="tmW"><div class="hl"></div><div class="wc" id="wH"></div><div class="wc" id="wM"></div><div class="wc" id="wS"></div></div>
+  </div>
+  <div class="ctl">
+   <button class="cs" onclick="tmReset()" aria-label="Nolga qaytarish"><svg viewBox="0 0 24 24"><path d="M5.2 8.2A8.5 8.5 0 1 1 3.6 13"/><path d="M5.2 3.5v4.9h4.9"/></svg></button>
+   <button class="cp" id="tmB" onclick="tmToggle()" aria-label="Boshlash"></button>
+   <button class="cs" id="tmBell" onclick="tmBell()" aria-label="Signal"></button>
   </div>
  </div>
 <div id="pAL" hidden>
@@ -694,86 +737,14 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 </section>
 
 <style>
-.sbcard{display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin-bottom:14px;background:var(--card);border:1px solid var(--bd);border-radius:26px;color:var(--tx);text-align:left}
-.sbav{width:60px;height:60px;border-radius:50%;background:var(--bd);color:var(--mu);display:grid;place-items:center;flex:none}
-.sbav svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sbav.big{width:96px;height:96px;margin:10px auto 8px}.sbav.big svg{width:54px;height:54px}
-.sbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.sbtx b{font-size:19px;font-weight:600;word-break:break-all}.sbtx small{color:var(--mu);font-size:14px;font-weight:400}
-.sbcard .ch{width:20px;height:20px;fill:none;stroke:var(--mu);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sbov{position:fixed;inset:0;z-index:66;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
-.sbov[hidden]{display:none}
-.sbtop{padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0}
-.sbbody{flex:1;width:100%;max-width:460px;margin:0 auto;padding:0 24px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center}
-.sblogo{width:104px;height:104px;border-radius:30px;margin:26px 0 54px;background:linear-gradient(155deg,var(--hi),var(--ac));color:var(--onac);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-.sblogo svg{width:60px;height:60px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sbf{width:100%;display:flex;flex-direction:column;gap:6px}
-.sbrow{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--bd);padding:12px 2px;margin-bottom:8px}
-.sbrow>svg{width:26px;height:26px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sbf input.sbi{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:8px 0;font-size:19px;color:var(--tx);outline:none}
-.sbeye{background:none;border:0;padding:6px;min-height:0;color:var(--mu);display:grid;place-items:center}
-.sbeye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sbbtn{width:100%;min-height:58px;border-radius:99px;border:2px solid transparent;font-size:20px;font-weight:600;color:var(--onac);background:linear-gradient(90deg,var(--ac),var(--hi));margin-top:18px}
-.sbbtn.o{background:none;color:var(--ac);border-color:var(--ac);margin-top:6px}
-.sblink{background:none;border:0;color:var(--mu);font-size:16px;font-weight:400;min-height:44px;padding:8px}
-.sbor{display:flex;align-items:center;gap:14px;color:var(--mu);margin:24px 0 18px}.sbor i{flex:1;height:1px;background:var(--bd)}
-.sbst{text-align:center;color:var(--mu);font-size:14px;min-height:20px;margin-top:10px}
-.sbem{font-size:19px;font-weight:600;word-break:break-all;text-align:center;margin-bottom:22px}
 .pgv{position:fixed;inset:0;z-index:65;background:var(--bg);display:flex;flex-direction:column}
 .pgv[hidden]{display:none}
 .pgv .ph{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px}
 .pgv .ph h2{margin:0;font-size:22px;color:var(--ac);flex:1;min-width:0}
 .pgv .pb{flex:1;overflow:auto;padding:6px max(14px,env(safe-area-inset-left,0px)) calc(30px + env(safe-area-inset-bottom,0px))}
 </style>
-<div class="sbov" id="sbPg" hidden>
- <div class="sbtop"><button class="ib" onclick="sbX()" aria-label="Yopish"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
- <div class="sbbody">
-  <div class="sblogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg></div>
-  <div class="sbf">
-   <label class="sbrow"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><input type="email" id="sbE" class="sbi" placeholder="Email manzil" aria-label="Email manzil" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-   <label class="sbrow"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="sbP" class="sbi" placeholder="Parol" aria-label="Parol" autocomplete="current-password" onkeydown="if(event.key==='Enter')sbAuthDo('in')"><button type="button" class="sbeye" onclick="sbEye()" aria-label="Parolni ko’rsatish"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
-   <button class="sbbtn" onclick="sbAuthDo('in')">Kirish</button>
-   <button class="sblink" onclick="sbForgot()">Parolni unutdingizmi?</button>
-   <div class="sbor"><i></i><span>yoki</span><i></i></div>
-   <button class="sbbtn o" onclick="sbAuthDo('up')">Ro’yxatdan o’tish</button>
-   <div class="sbst" id="sbSt"></div>
-  </div>
- </div>
-</div>
-<div class="sbov" id="sbAc" hidden>
- <div class="sbtop"><button class="ib" onclick="sbX()" aria-label="Yopish"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
- <div class="sbbody">
-  <div class="sbav big"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-  <div class="sbem" id="sbAcE"></div>
-  <div class="grp" style="width:100%">
-   <button class="sr" onclick="sbSyncNow()">
-    <span class="tile" style="--c:#1e88e5"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18.5 2v4h-4M5.5 22v-4h4"/></svg></span>
-    <span class="l">Hozir sinxronlash</span><span class="v" id="vSl" style="font-size:14px"></span>
-   </button>
-   <button class="sr" onclick="sbTogA()">
-    <span class="tile" style="--c:#7cc22b"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
-    <span class="l">Avto-sinxron</span><span class="v" id="vSa"></span>
-   </button>
-   <button class="sr" onclick="sbPull()">
-    <span class="tile" style="--c:#9b5de5"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span>
-    <span class="l">Bulutdan qayta yuklash</span>
-   </button>
-   <button class="sr" onclick="sbOut()">
-    <span class="tile" style="--c:#e5594f"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
-    <span class="l">Akkauntni uzish</span>
-   </button>
-  </div>
- </div>
-</div>
 <div class="pgv" id="pgv" hidden><div class="ph"><button class="ib" onclick="history.back()" aria-label="Orqaga"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pgT"></h2></div><div class="pb" id="pgB"></div></div>
-<style>
-</style>
 <section class="view" id="vs">
- <button class="sbcard" id="sbCard" onclick="sbOpen()">
-  <span class="sbav"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
-  <span class="sbtx"><b id="sbCT">Kirish / Ro’yxatdan o’tish</b><small id="sbCS">Bulutga zaxira va qurilmalararo sinxron.</small></span>
-  <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
- </button>
  <div class="grp">
   <div class="gt">Afzalliklar</div>
   <button class="sr" onclick="cycleTheme()">
@@ -825,7 +796,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 
  <div class="grp">
   <div class="gt">Qo’shimcha sozlamalar</div>
-   <button class="sr" onclick="openPg('lkBox','Parol ekrani fon rasmi')">
+ <button class="sr" onclick="openPg('lkBox','Parol ekrani fon rasmi')">
    <span class="tile" style="--c:#c06bd1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></span>
    <span class="l">Parol ekrani fon rasmi</span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -963,7 +934,6 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <button id="lkB" onclick="lockSubmit()">Ochish</button>
   <button class="g" id="lkS" onclick="lockSkip()" hidden>Hozircha parolsiz</button>
   <button class="g" id="lkR" onclick="lockReset()" hidden>Parolni unutdim</button>
-  <button class="g" id="lkM" onclick="sbRecover()" hidden>Email orqali tiklash</button>
  </div>
 </div>
 
@@ -1063,7 +1033,7 @@ function openApp(a,tr){TAB='apps';APP=a;if(tr)TR=tr;navSave();paintNav();window.
 function backApp(){if(APP==='tables'&&S.tb.open){S.tb.open=0;save();paintNav();window.scrollTo(0,0);return;}APP='';navSave();paintNav();window.scrollTo(0,0);}
 function setTr(v){TR=v;navSave();paintNav();}
 function setVT(v){VT=v;lset('tracker-vt',v);paintVT();}
-function paintVT(){$('pSW').hidden=VT!=='sw';$('pTM').hidden=VT!=='tm';$('pAL').hidden=VT!=='al';
+function paintVT(){$('pSW').hidden=VT!=='sw';$('pTM').hidden=VT!=='tm';$('pAL').hidden=VT!=='al';if(VT==='tm'&&$('wH')&&$('wH').firstChild){twPut(T.tm.dur);}
  Array.prototype.forEach.call($('sg5').children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===VT);});}
 
 /* sanalar */
@@ -1551,7 +1521,7 @@ function renderHome(){tickClock();}
 function renderApps(){
  var tk=todayKey(),ids=S.daily.map(function(i){return i.id;}),l=(S.log[tk]||[]).filter(function(x){return ids.indexOf(x)>=0;}).length;
  var T=[
-  ['time','Time','Sekundomer · taymer · budilnik','#0e8c86','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/>'],
+  ['time','Time','Stopwatch · taymer · budilnik','#0e8c86','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3"/>'],
   ['tracker','Tracker','Virdlar · vazifalar','#c98a0b','<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>'],
   ['tables','Table tracker',S.tb.tables.length+' ta jadval','#3b82f6','<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10M15 9.5v10"/>'],
   ['dates','Sanalar',S.dates.length+' ta sana','#d9468f','<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/>'],
@@ -1559,6 +1529,7 @@ function renderApps(){
   ['lib','Kutubxona',S.lib.length+' ta yozuv','#9b5de5','<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13M9 8h6"/>'],
   ['acts','Bugun',daySegs(tk).length+' ta blok','#e5594f','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
   ['fokus','Focus','Loyihalar · taymer · statistika','#06b6d4','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3M18.5 6l1.5-1.5"/>']];
+ var ORD=['time','dates','tables','zikr','fokus','acts','lib','tracker'];T.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0]);});
  $('appGrid').innerHTML=T.map(function(a){return '<button class="app" style="--c:'+a[3]+'" onclick="'+(a[0]==='fokus'?'fxOpen()':'openApp(\''+a[0]+'\')')+'"><span class="ab"><svg viewBox="0 0 24 24">'+a[4]+'</svg></span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>';}).join('');}
 /* ===== ZIKR HISOBLAGICH ===== */
 function zkCur(){var z=S.zk,r=z.items.filter(function(i){return i.id===z.sel;})[0];if(!r){r=z.items[0];z.sel=r.id;}return r;}
@@ -1581,12 +1552,12 @@ function zkTarget(t){var c=zkCur();c.t=t;if(c.c>=t)c.c=0;save();renderZk();}
 function zkCustom(){var v=parseInt(prompt(tl('Nechta martada yangilansin?'),''),10);if(v>0&&v<100000)zkTarget(v);}
 function zkPaint(){var c=zkCur();if(!$('zkN'))return;
  $('zkN').textContent=c.c;$('zkG').textContent='/ '+c.t;
- $('zkRing').setAttribute('stroke-dasharray',(289*c.c/c.t)+' 289');
+ $('zkRing').setAttribute('stroke-dasharray',(290.3*c.c/c.t)+' 290.3');$('zkRing').style.opacity=c.c>0?.62:0;
  $('zkR').textContent=c.r||0;$('zkT').textContent=c.tot||0;$('zkD').textContent=S.zk.day[todayKey()]||0;}
 function renderZk(){if(!$('zkL'))return;var z=S.zk,c=zkCur();
  $('zkL').innerHTML=z.items.map(function(i){return '<button class="g'+(i.id===c.id?' on':'')+'" onclick="zkSel('+i.id+')">'+esc(i.n)+'</button>';}).join('')+'<button class="g" onclick="zkAdd()" aria-label="Yangi zikr">+</button>';
  var tg=[33,99,100];
- $('zkTg').innerHTML=tg.map(function(t){return '<button class="g'+(c.t===t?' on':'')+'" onclick="zkTarget('+t+')">'+t+'</button>';}).join('')+'<button class="g'+(tg.indexOf(c.t)<0?' on':'')+'" onclick="zkCustom()">'+(tg.indexOf(c.t)<0?c.t:'Boshqa')+'</button>';
+ $('zkTg').innerHTML=tg.map(function(t){return '<button class="'+(c.t===t?'on':'')+'" onclick="zkTarget('+t+')">'+t+'</button>';}).join('')+'<button class="'+(tg.indexOf(c.t)<0?'on':'')+'" onclick="zkCustom()">'+(tg.indexOf(c.t)<0?c.t:'Boshqa')+'</button>';
  zkPaint();}
 function zkAdd(){mdl('<div class="mh"><h2>Yangi zikr</h2><button onclick="zkAddOk()">Qo’shish</button></div><label class="lb">Nomi<input type="text" id="zk_n" placeholder="Masalan: Subhanalloh"></label>');$('zk_n').focus();}
 function zkAddOk(){var n=$('zk_n').value.trim();if(!n)return;var id=uid();S.zk.items.push({id:id,n:n,t:33,c:0,r:0,tot:0});S.zk.sel=id;mclose();save();render();}
@@ -1660,11 +1631,26 @@ function tsave(){lset(TK,JSON.stringify(T));}
 function fmtSW(ms){var cs=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000)%60,h=Math.floor(ms/3600000);return (h?h+':'+p2(m):p2(m))+':'+p2(s)+'.'+p2(cs);}
 function fmtTM(ms){var t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+p2(m):p2(m))+':'+p2(s);}
 function swElapsed(){return T.sw.acc+(T.sw.run?Date.now()-T.sw.start:0);}
-function swDigits(){$('swT').textContent=fmtSW(swElapsed());}
+var PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>',PAUSEI='<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.4"/><rect x="14" y="4.5" width="4" height="15" rx="1.4"/></svg>';
+function swBuild(){var s=$('swDial');if(!s||s.firstChild)return;var n='http://www.w3.org/2000/svg',h='<circle r="98" style="fill:var(--card);stroke:var(--bd)" stroke-width="2"/>';
+ function pt(r,a){var q=a*Math.PI/180;return [r*Math.sin(q),-r*Math.cos(q)];}
+ for(var i=0;i<120;i++){var mj=i%10===0,a=i*3,p1=pt(92,a),p2_=pt(mj?83:87.5,a);
+  h+='<line x1="'+p1[0].toFixed(2)+'" y1="'+p1[1].toFixed(2)+'" x2="'+p2_[0].toFixed(2)+'" y2="'+p2_[1].toFixed(2)+'" style="stroke:'+(mj?'var(--tx)':'var(--mu)')+'" stroke-width="'+(mj?1.6:.7)+'" opacity="'+(mj?.85:.55)+'"/>';}
+ for(var k=0;k<12;k++){var q=pt(70,k*30);h+='<text x="'+q[0].toFixed(2)+'" y="'+(q[1]+5).toFixed(2)+'" text-anchor="middle" font-size="15" style="fill:var(--tx)">'+(k===0?60:k*5)+'</text>';}
+ for(var j=0;j<60;j++){var mj2=j%10===0,a2=j*6,r1=pt(35,a2),r2=pt(mj2?29.5:32,a2);
+  h+='<line x1="'+r1[0].toFixed(2)+'" y1="'+r1[1].toFixed(2)+'" x2="'+r2[0].toFixed(2)+'" y2="'+r2[1].toFixed(2)+'" style="stroke:var(--mu)" stroke-width="'+(mj2?1.4:.6)+'" opacity=".7"/>';}
+ for(var m=0;m<6;m++){var q2=pt(21.5,m*60);h+='<text x="'+q2[0].toFixed(2)+'" y="'+(q2[1]+3).toFixed(2)+'" text-anchor="middle" font-size="8.5" style="fill:var(--mu)">'+(m===0?30:m*5)+'</text>';}
+ h+='<g id="swM"><line x1="0" y1="7" x2="0" y2="-26" style="stroke:var(--tx)" stroke-width="4.2" stroke-linecap="round"/></g>'
+  +'<g id="swS"><line x1="0" y1="14" x2="0" y2="-92" stroke="#2f6df6" stroke-width="1.8" stroke-linecap="round"/><circle r="4" style="fill:var(--card)" stroke="#2f6df6" stroke-width="2.2"/></g>';
+ s.innerHTML=h;}
+function fmtTM2(ms){var t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return p2(h)+':'+p2(m)+':'+p2(s);}
+function swDigits(){var e=swElapsed();$('swT').textContent=fmtSW(e);var s=$('swS'),m=$('swM');
+ if(s)s.setAttribute('transform','rotate('+((e%60000)/60000*360).toFixed(2)+')');
+ if(m)m.setAttribute('transform','rotate('+((e%1800000)/1800000*360).toFixed(2)+')');}
 function renderSW(){
- swDigits();
+ swBuild();swDigits();
  var run=T.sw.run,e=swElapsed();
- $('swB').textContent=run?'To’xtatish':(T.sw.acc>0?'Davom ettirish':'Boshlash');
+ $('swB').innerHTML=run?PAUSEI:PLAYI;$('swB').setAttribute('aria-label',run?'To’xtatish':'Boshlash');
  $('swL').disabled=!run;$('swR').disabled=run||e===0;
  var prev=0,h='';
  T.sw.laps.forEach(function(t,i){h='<div class="it"><span class="lapn">#'+(i+1)+'</span><div class="t">'+fmtSW(t-prev)+'</div><span class="lapt">'+fmtSW(t)+'</span></div>'+h;prev=t;});
@@ -1673,21 +1659,35 @@ function swToggle(){if(T.sw.run){T.sw.acc=swElapsed();T.sw.run=false;}else{T.sw.
 function swLap(){if(!T.sw.run)return;T.sw.laps.push(swElapsed());tsave();renderSW();}
 function swReset(){T.sw={run:false,start:0,acc:0,laps:[]};tsave();renderSW();}
 function tmRemain(){return T.tm.run?Math.max(0,T.tm.end-Date.now()):T.tm.left;}
-function tmDigits(){var r=tmRemain(),C=276.46,f=T.tm.dur?r/T.tm.dur:0;
- $('tmT').textContent=fmtTM(r);
- $('tmRing').setAttribute('stroke-dasharray',(f*C)+' '+C);}
+function tmDigits(){var r=tmRemain(),C=2*Math.PI*46.2,f=T.tm.dur?r/T.tm.dur:0,show=T.tm.run||T.tm.done||r<T.tm.dur;
+ $('tmT').textContent=fmtTM2(r);
+ $('tmRing').setAttribute('stroke-dasharray',(f*C)+' '+C);$('tmRing').style.opacity=(show&&f>0)?.62:0;}
+function tmBellPaint(){var b=$('tmBell');if(!b)return;b.innerHTML=P.sound?'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/><path d="M12 3v2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/><path d="M4 4l16 16"/></svg>';}
+function tmBell(){P.sound=!P.sound;savePrefs();tmBellPaint();try{renderSettings();}catch(e){}}
 function renderTM(){
- tmDigits();
- var r=tmRemain();
- $('tmB').textContent=T.tm.run?'To’xtatish':(T.tm.done?'Qaytadan boshlash':(r<T.tm.dur?'Davom ettirish':'Boshlash'));
- $('tmN').textContent=T.tm.done?'Vaqt tugadi':(T.tm.run?'Taymer ishlamoqda':'');
+ tmDigits();tmBellPaint();
+ var r=tmRemain(),busy=T.tm.run||(!T.tm.done&&r<T.tm.dur);
+ $('tmB').innerHTML=T.tm.run?PAUSEI:PLAYI;$('tmB').setAttribute('aria-label',T.tm.run?'To’xtatish':'Boshlash');
+ $('tmB').disabled=!T.tm.run&&T.tm.dur<=0;
+ $('tmSet2').hidden=!!busy;
+ $('tmN').textContent=T.tm.done?'Vaqt tugadi':'';
  Array.prototype.forEach.call($('tmP').children,function(b){b.classList.toggle('on',+b.getAttribute('data-ms')===T.tm.dur);});}
-function tmSet(ms){T.tm={dur:ms,run:false,end:0,left:ms,done:false};tsave();renderTM();}
-function tmCustom(){var m=parseInt($('tmM').value,10)||0,s=parseInt($('tmS').value,10)||0,ms=(m*60+s)*1000;
- if(ms<=0)return;if(ms>86400000)ms=86400000;tmSet(ms);$('tmM').value='';$('tmS').value='';}
+var TWN={wH:24,wM:60,wS:60},twT=null;
+function twBuild(){if($('wH').firstChild)return;['wH','wM','wS'].forEach(function(id){var n=TWN[id],h='',u=id==='wH'?'h':(id==='wM'?'min':'sec');
+  for(var c=0;c<3;c++)for(var i=0;i<n;i++)h+='<div>'+i+u+'</div>';
+  var el=$(id);el.innerHTML=h;el.addEventListener('scroll',function(){twCur(id);clearTimeout(twT);twT=setTimeout(function(){twFix(id);tmFromWheel();},140);},{passive:true});});
+ twPut(T.tm.dur);try{new ResizeObserver(function(){if($('tmW').offsetHeight)twPut(T.tm.dur);}).observe($('tmW'));}catch(e){}}
+function twIdx(id){return Math.round($(id).scrollTop/52);}
+function twCur(id){var el=$(id),i=twIdx(id),ch=el.children;if(el._c!==undefined&&ch[el._c])ch[el._c].classList.remove('cur');if(ch[i]){ch[i].classList.add('cur');el._c=i;}}
+function twFix(id){var el=$(id),n=TWN[id],i=twIdx(id);if(i<n||i>=2*n){var j=(i%n+n)%n+n;el.style.scrollSnapType='none';el.scrollTop=j*52;el.style.scrollSnapType='';twCur(id);}}
+function twSet(id,v){var el=$(id),n=TWN[id];el.style.scrollSnapType='none';el.scrollTop=(n+v)*52;el.style.scrollSnapType='';twCur(id);}
+function twPut(ms){var t=Math.round(ms/1000);twSet('wH',Math.min(23,Math.floor(t/3600)));twSet('wM',Math.floor(t%3600/60));twSet('wS',t%60);}
+function tmFromWheel(){if(T.tm.run)return;var h=twIdx('wH')%24,m=twIdx('wM')%60,s=twIdx('wS')%60,ms=(h*3600+m*60+s)*1000;
+ if(ms===T.tm.dur)return;T.tm={dur:ms,run:false,end:0,left:ms,done:false};tsave();renderTM();}
+function tmSet(ms,fromPre){T.tm={dur:ms,run:false,end:0,left:ms,done:false};tsave();twPut(ms);renderTM();}
 function tmToggle(){
  if(T.tm.run){T.tm.left=tmRemain();T.tm.run=false;}
- else{if(T.tm.left<=0||T.tm.done)T.tm.left=T.tm.dur;T.tm.end=Date.now()+T.tm.left;T.tm.run=true;T.tm.done=false;initAudio();}
+ else{if(T.tm.dur<=0)return;if(T.tm.left<=0||T.tm.done)T.tm.left=T.tm.dur;T.tm.end=Date.now()+T.tm.left;T.tm.run=true;T.tm.done=false;initAudio();}
  tsave();renderTM();tick();}
 function tmReset(){T.tm.run=false;T.tm.left=T.tm.dur;T.tm.done=false;tsave();renderTM();}
 function initAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
@@ -1722,7 +1722,7 @@ function showLock(m){mode=m;var s=m==='setup';
  $('lock').hidden=false;document.body.classList.remove('ready');
  $('lkT').textContent=s?'Parol o’rnating':'Parolni kiriting';
  $('lkP').textContent=s?'Ilovani faqat siz ochishingiz uchun. Parolni eslab qoling.':'Davom etish uchun parolni yozing.';
- $('lp2').hidden=!s;$('lkS').hidden=!s;$('lkR').hidden=s;$('lkM').hidden=!(sbUrl()&&sbKey());
+ $('lp2').hidden=!s;$('lkS').hidden=!s;$('lkR').hidden=s;
  $('lkB').textContent=s?'Parolni saqlash':'Ochish';
  $('lp').value='';$('lp2').value='';$('lkE').textContent='';hidePw();lkPaint($('lock'));$('lp').focus();}
 function unlock(){$('lock').hidden=true;document.body.classList.add('ready');paintNav();render();askPersist();}
@@ -2018,7 +2018,7 @@ async function gPut(id,obj){var meta=id?{}:{name:GFN,parents:['appDataFolder']},
  return gf('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:body});}
 function gPack(){if(!S.u)S.u=Date.now();return {app:'sanalar-va-vazifalar',v:2,u:S.u,data:S};}
 function gNorm(d){d.dates=d.dates||[];d.tasks=d.tasks||[];d.daily=d.daily||[];d.log=d.log||{};d.blocks=d.blocks||[];d.acts=d.acts||[];d.bdone=d.bdone||{};d.alarms=d.alarms||[];d.qs=d.qs||[];d.alset=d.alset||{mode:'math',lvl:2,need:3};d.lib=d.lib||[];d.cats=(d.cats&&d.cats.length)?d.cats:[{id:1,t:'Zikrlar'}];return d;}
-function gApply(rem){S=gNorm(rem.data);migrate();S.u=rem.u||Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}if(lget('sb-em'))lset('sb-d','1');render();}
+function gApply(rem){S=gNorm(rem.data);migrate();S.u=rem.u||Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}render();}
 async function gSync(){if(gBusy||!gOK())return;gBusy=true;gMsg='Sinxronlanmoqda…';renderG();
  try{var f=await gFind(),su=+lget('g-su')||0;
   if(!f){await gPut(null,gPack());lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}}
@@ -2033,7 +2033,7 @@ async function gSync(){if(gBusy||!gOK())return;gBusy=true;gMsg='Sinxronlanmoqda�
 function gConflict(id,rem){mdl('<h2>Ma’lumotlar farq qiladi</h2><div class="note">Telefondagi va Google’dagi nusxa ikkalasi ham o’zgargan. Qaysi biri saqlansin?</div><button class="mi" onclick="gKeepLocal(\''+id+'\')">Shu qurilmadagini saqlash (Google’ni almashtirish)</button><button class="mi" onclick="gKeepRemote()">Google’dagini olish (shu qurilmadagi almashadi)</button><button class="mi" onclick="mclose()">Hozircha qoldirish</button>');window.gRem=rem;}
 async function gKeepLocal(id){mclose();if(!gOK())return;S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));await gPut(id,gPack());lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}lset('g-last',String(Date.now()));gMsg='';}catch(e){gMsg='Xato: '+e.message;}renderG();}
 function gKeepRemote(){mclose();gApply(window.gRem);lset('g-last',String(Date.now()));gMsg='';renderG();alert('Google’dagi nusxa yuklandi');}
-function gAuto(){sbAuto();if(gLinked())lset('g-d','1');if(!gLinked()||P.gsync===false)return;if(gOK()){clearTimeout(gTimer);gTimer=setTimeout(gSync,4000);}else{gMsg='Sinxron uchun qayta kirish kerak (bir marta bosing)';renderG();}}
+function gAuto(){if(gLinked())lset('g-d','1');if(!gLinked()||P.gsync===false)return;if(gOK()){clearTimeout(gTimer);gTimer=setTimeout(gSync,4000);}else{gMsg='Sinxron uchun qayta kirish kerak (bir marta bosing)';renderG();}}
 function gSignIn(){gToken('select_account',async function(){try{var em=await gEmail();if(!em)throw new Error('Email aniqlanmadi');
  if(gLinked()&&lget('g-email')!==em){GT=null;gErr('Bu boshqa akkaunt. Avval hozirgisini uzing');return;}
  lset('g-email',em);gSync();}catch(e){gErr(e.message);}});}
@@ -2041,13 +2041,13 @@ function gSyncNow(){gToken(gLinked()?'':'select_account',gSync);}
 function gPull(){ask('Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almashtirilsinmi?','Almashtirish',function(){gToken('',async function(){try{var f=await gFind();if(!f){alert('Google’da zaxira topilmadi');return;}gApply(await gGet(f.id));lset('g-last',String(Date.now()));gMsg='';renderG();alert('Google’dan tiklandi');}catch(e){gErr(e.message);}});});}
 function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
 function gSaveCid(){var v=$('gCidI').value.trim();if(v.indexOf('.apps.googleusercontent.com')<0){alert('Client ID noto’g’ri ko’rinadi');return;}lset('g-cid',v);$('gCid').hidden=true;renderG();alert('Saqlandi');}
-function renderG(){renderSb();if(!$('vGe'))return;var ln=gLinked(),last=+lget('g-last')||0;
+function renderG(){if(!$('vGe'))return;var ln=gLinked(),last=+lget('g-last')||0;
  $('vGe').textContent=ln?lget('g-email'):'Ulanmagan';
  $('gBIn').hidden=ln;$('gBSy').hidden=!ln;$('gBAu').hidden=!ln;$('gBPull').hidden=!ln;$('gBOut').hidden=!ln;
  $('vGl').textContent=gMsg||(last?fmtDT(last):(ln?'Hali yo’q':''));
  $('vGa').textContent=P.gsync===false?'O’chirilgan':'Yoqilgan';
  $('gCidB').hidden=!!GCID;$('vGc').textContent=gcid()?'Kiritilgan':'Yo’q';}
-function gInit(){sbInit();
+function gInit(){
  if(gLinked()){var once=function(){document.removeEventListener('click',once,true);if(!gOK())gToken('',gSync);};document.addEventListener('click',once,true);}
  document.addEventListener('visibilitychange',function(){if(!document.hidden&&gLinked()&&gOK()&&!gBusy)gSync();});}
 /* Google orqali tiklash (parol unutilsa yoki yangi qurilma) */
@@ -2061,140 +2061,6 @@ function gRecoverDone(em,restored){lset('g-email',em);lset('g-last',String(Date.
  try{localStorage.removeItem(AUTH_KEY);localStorage.removeItem(NOAUTH_KEY);}catch(e){}
  showLock('setup');$('lkT').textContent='Yangi parol o’rnating';$('lkP').textContent='Google tasdiqlandi'+(restored?' va ma’lumotlar tiklandi':'')+'. Endi yangi parol tanlang.';}
 
-
-/* ===== EMAIL + PAROL (Supabase) ===== */
-var SBU='https://iezcymeqfvzrjtzrdwqa.supabase.co', SBK='sb_publishable_ofgpEu4WFHCWrms6zXYH1Q_E1a0xxxj'; /* xohlasangiz Project URL va anon key'ni shu yerga yozing; bo'sh bo'lsa Sozlamalarda kiritiladi */
-var SB_S='sb-s', sbBusy=false, sbTimer=null, sbMsg='';
-function sbUrl(){return (SBU||lget('sb-url')||'').replace(/\/+$/,'');}
-function sbKey(){return SBK||lget('sb-key')||'';}
-function sbSess(){try{return JSON.parse(lget(SB_S)||'null');}catch(e){return null;}}
-function sbSet(o){if(o)lset(SB_S,JSON.stringify(o));else{try{localStorage.removeItem(SB_S);}catch(e){}}}
-function sbLinked(){return !!lget('sb-em');}
-function sbRm(a){a.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}
-function sbTxt(e){var m=(e&&e.message)||String(e);
- if(/invalid login/i.test(m))return 'Email yoki parol noto’g’ri';
- if(/already registered|already been registered/i.test(m))return 'Bu email allaqachon ro’yxatdan o’tgan. “Kirish”ni bosing';
- if(/not confirmed/i.test(m))return 'Email hali tasdiqlanmagan. Xatdagi havolani bosing';
- if(/password.*(short|least|weak)/i.test(m))return 'Parol juda oddiy yoki qisqa';
- if(/rate limit|too many/i.test(m))return 'Juda ko’p urinish. Birozdan keyin qayta urining';
- if(/timeout|aborted/i.test(m))return 'Javob kelmadi: internet juda sekin yoki ulanish yo’q. Qayta urinib ko’ring';
- if(/failed to fetch|networkerror|load failed/i.test(m))return 'Internetga ulanib bo’lmadi';
- return m;}
-function sbErr(m){sbBusy=false;sbMsg=m;renderSb();alert(m);}
-async function sbReq(path,o){o=o||{};
- var h=Object.assign({apikey:sbKey(),'Content-Type':'application/json'},o.headers||{});
- var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},25000),r,j=null;
- try{r=await fetch(sbUrl()+path,Object.assign({},o,{headers:h,signal:ctl?ctl.signal:undefined}));
-  try{j=await r.json();}catch(e){}
- }catch(e){if(e&&e.name==='AbortError')throw new Error('timeout');throw e;}finally{clearTimeout(tm);}
- if(!r.ok){var er=new Error((j&&(j.error_description||j.msg||j.message||j.error))||('Xato '+r.status));er.status=r.status;throw er;}
- return j;}
-function sbFromAuth(j,em){if(!j||!j.access_token)return null;var u=j.user||{};
- return {a:j.access_token,r:j.refresh_token,e:Date.now()+(+j.expires_in||3600)*1000,id:u.id,em:(u.email||em||'').toLowerCase()};}
-async function sbTok(){var s=sbSess();if(!s)throw new Error('Sessiya tugadi, qayta kiring');
- if(Date.now()<s.e-60000)return s.a;
- try{var j=await sbReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.r})});
-  var n=sbFromAuth(j,s.em);if(!n||!n.id)throw new Error('x');n.id=n.id||s.id;sbSet(n);return n.a;}
- catch(e){if(e.status>=400&&e.status<500||e.message==='x'){sbSet(null);throw new Error('Sessiya tugadi, qayta kiring');}throw e;}}
-async function sbData(path,o){var t=await sbTok();o=o||{};o.headers=Object.assign({Authorization:'Bearer '+t},o.headers||{});return sbReq(path,o);}
-async function sbGetRow(){var s=sbSess();if(!s)throw new Error('Sessiya tugadi, qayta kiring');
- var j=await sbData('/rest/v1/app_backups?select=u,payload&user_id=eq.'+encodeURIComponent(s.id)+'&limit=1');return (j&&j[0])||null;}
-async function sbPut(){var s=sbSess();if(!s)throw new Error('Sessiya tugadi, qayta kiring');var p=gPack();
- return sbData('/rest/v1/app_backups?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-  body:JSON.stringify({user_id:s.id,u:p.u,payload:p,updated_at:new Date().toISOString()})});}
-function sbApply(rem){gApply(rem);lset('sb-su',String(S.u));sbRm(['sb-d']);if(gLinked())lset('g-d','1');}
-async function sbAuthDo(kind){var em=$('sbE').value.trim().toLowerCase(),pw=$('sbP').value;
- if(!sbUrl()||!sbKey()){alert('Email orqali kirish hali sozlanmagan');return;}
- if(!/^\S+@\S+\.\S+$/.test(em)){alert('Email noto’g’ri');return;}
- if(pw.length<6){alert('Parol kamida 6 belgi bo’lsin');return;}
- if(sbBusy&&Date.now()-(window.sbT0||0)<40000)return;sbBusy=true;window.sbT0=Date.now();sbMsg='Kutilmoqda…';renderSb();
- try{var j;
-  if(kind==='up'){j=await sbReq('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:em,password:pw})});
-   if(!j||!j.access_token){sbBusy=false;sbMsg='';renderSb();sbCodeDlg(em);return;}}
-  else j=await sbReq('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:em,password:pw})});
-  var n=sbFromAuth(j,em);if(!n||!n.id)throw new Error('Kirish amalga oshmadi');
-  var prev=lget('sb-em');
-  if(prev&&prev!==n.em){sbBusy=false;sbMsg='';renderSb();alert('Bu boshqa akkaunt. Avval hozirgisini uzing');return;}
-  sbSet(n);lset('sb-em',n.em);$('sbP').value='';sbBusy=false;sbMsg='';renderSb();sbHideAll();sbSync();
- }catch(e){if(/not confirmed/i.test((e&&e.message)||'')){sbBusy=false;sbMsg='';renderSb();sbResend(em,true);sbCodeDlg(em);return;}sbErr(sbTxt(e));}}
-async function sbSync(){if(sbBusy||!sbSess())return;sbBusy=true;sbMsg='Sinxronlanmoqda…';renderSb();
- try{var row=await sbGetRow(),su=+lget('sb-su')||0;
-  if(!row){await sbPut();lset('sb-su',String(S.u));sbRm(['sb-d']);}
-  else{var rem=row.payload||{},ru=+row.u||+rem.u||0,lu=S.u||0,dirty=lget('sb-d')==='1'||!su,rch=ru>su;
-   if(rch&&dirty&&ru!==lu){sbBusy=false;sbMsg='';renderSb();sbConflict(rem);return;}
-   if(rch&&ru!==lu){sbApply(rem);}
-   else if(dirty){await sbPut();lset('sb-su',String(S.u));sbRm(['sb-d']);}}
-  lset('sb-last',String(Date.now()));sbMsg='';}
- catch(e){sbMsg='Xato: '+sbTxt(e);}
- sbBusy=false;renderSb();}
-function sbConflict(rem){window.sRem=rem;mdl('<h2>Ma’lumotlar farq qiladi</h2><div class="note">Telefondagi va bulutdagi nusxa ikkalasi ham o’zgargan. Qaysi biri saqlansin?</div><button class="mi" onclick="sbKeepLocal()">Shu qurilmadagini saqlash (bulutni almashtirish)</button><button class="mi" onclick="sbKeepRemote()">Bulutdagini olish (shu qurilmadagi almashadi)</button><button class="mi" onclick="mclose()">Hozircha qoldirish</button>');}
-async function sbKeepLocal(){mclose();try{S.u=Date.now();localStorage.setItem(KEY,JSON.stringify(S));await sbPut();lset('sb-su',String(S.u));sbRm(['sb-d']);lset('sb-last',String(Date.now()));sbMsg='';}catch(e){sbMsg='Xato: '+sbTxt(e);}renderSb();}
-function sbKeepRemote(){mclose();sbApply(window.sRem);lset('sb-last',String(Date.now()));sbMsg='';renderSb();alert('Bulutdagi nusxa yuklandi');}
-function sbAuto(){if(!sbLinked())return;lset('sb-d','1');if(P.ssync===false||!sbSess())return;clearTimeout(sbTimer);sbTimer=setTimeout(sbSync,4000);}
-function sbSyncNow(){if(!sbSess()){sbMsg='Qayta kiring';renderSb();alert('Sessiya tugadi, qayta kiring');return;}sbSync();}
-function sbTogA(){P.ssync=(P.ssync===false);savePrefs();renderSettings();}
-function sbPull(){ask('Shu qurilmadagi ma’lumot bulutdagi nusxa bilan almashtirilsinmi?','Almashtirish',async function(){try{var row=await sbGetRow();if(!row){alert('Bulutda zaxira topilmadi');return;}sbApply(row.payload||{});lset('sb-last',String(Date.now()));sbMsg='';renderSb();alert('Bulutdan tiklandi');}catch(e){sbErr(sbTxt(e));}});}
-function sbOut(){ask('Email akkaunt uzilsinmi? Ma’lumot bulutda qoladi, lekin sinxron to’xtaydi.','Uzish',function(){var s=sbSess();
- if(s){try{fetch(sbUrl()+'/auth/v1/logout',{method:'POST',headers:{apikey:sbKey(),Authorization:'Bearer '+s.a}}).catch(function(){});}catch(e){}}
- sbSet(null);sbRm(['sb-em','sb-su','sb-last','sb-d']);sbMsg='';var e=$('sbE');if(e)e.value='';renderSb();sbHideAll();});}
-function renderSb(){if(!$('sbCT'))return;var ln=sbLinked(),has=!!sbSess(),last=+lget('sb-last')||0;
- var st=sbMsg||(last?fmtDT(last):(ln?(has?'Hali yo’q':'Qayta kiring'):''));
- $('sbCT').textContent=ln?lget('sb-em'):'Kirish / Ro’yxatdan o’tish';
- $('sbCS').textContent=ln?st:'Bulutga zaxira va qurilmalararo sinxron.';
- $('sbAcE').textContent=ln?lget('sb-em'):'';
- $('vSl').textContent=st;$('vSa').textContent=P.ssync===false?'O’chirilgan':'Yoqilgan';
- $('sbSt').textContent=sbMsg;
- var e=$('sbE');if(e&&ln&&!has&&!e.value)e.value=lget('sb-em')||'';}
-function sbShow(id){$(id).hidden=false;try{history.pushState({sb:1},'');}catch(e){}}
-function sbHideAll(){$('sbPg').hidden=true;$('sbAc').hidden=true;}
-function sbX(){var o=!$('sbPg').hidden||!$('sbAc').hidden;if(!o)return;if(history.state&&history.state.sb)history.back();else sbHideAll();}
-window.addEventListener('popstate',function(){if($('sbPg'))sbHideAll();});
-function sbOpen(){renderSb();sbShow(sbSess()?'sbAc':'sbPg');}
-function sbEye(){var e=$('sbP');e.type=e.type==='password'?'text':'password';}
-function sbCodeDlg(em){em=String(em).replace(/['"<>\\]/g,'');
- mdl('<h2>Emailni tasdiqlang</h2><div class="note">Emailingizga kod yuborildi. Kodni kiriting.</div><div class="pwp" style="border:0"><input type="text" id="cfC" inputmode="numeric" autocomplete="one-time-code" placeholder="Kod" aria-label="Kod"></div><button class="sblink" onclick="sbResend(\''+em+'\')">Kodni qayta yuborish</button><div class="btns"><button class="g" onclick="mclose()">Bekor qilish</button><button onclick="sbConfirmGo(\''+em+'\')">Tasdiqlash</button></div>');}
-async function sbResend(em,quiet){try{await sbReq('/auth/v1/resend',{method:'POST',body:JSON.stringify({type:'signup',email:em})});if(!quiet)alert('Kod qayta yuborildi');}catch(e){if(!quiet)alert(sbTxt(e));}}
-async function sbConfirmGo(em){var c=($('cfC').value||'').replace(/\s/g,'');
- if(c.length<6){alert('Kodni kiriting');return;}
- try{var j=await sbReq('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'signup',email:em,token:c})});
-  var n=sbFromAuth(j,em);if(!n||!n.id)throw new Error('Kod noto’g’ri yoki eskirgan');
-  var prev=lget('sb-em');if(prev&&prev!==n.em){alert('Bu boshqa akkaunt. Avval hozirgisini uzing');return;}
-  sbSet(n);lset('sb-em',n.em);mclose();$('sbP').value='';sbMsg='';renderSb();sbHideAll();sbSync();
- }catch(e){alert(sbTxt(e));}}
-async function sbForgot(){var em=($('sbE').value||'').trim().toLowerCase();
- if(!sbUrl()||!sbKey()){alert('Email orqali kirish hali sozlanmagan');return;}
- if(!/^\S+@\S+\.\S+$/.test(em)){alert('Avval email manzilni kiriting');return;}
- try{await sbReq('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:em})});}catch(e){alert(sbTxt(e));return;}
- mdl('<h2>Parolni tiklash</h2><div class="note">Emailga kod yuborildi. Kodni va yangi parolni kiriting.</div><div class="pwp" style="border:0"><input type="text" id="rsC" inputmode="numeric" autocomplete="one-time-code" placeholder="Kod" aria-label="Kod"><input type="password" id="rsP" placeholder="Yangi parol (kamida 6 belgi)" aria-label="Yangi parol" autocomplete="new-password"></div><div class="btns"><button class="g" onclick="mclose()">Bekor qilish</button><button onclick="sbResetGo(\''+em.replace(/'/g,'')+'\')">Saqlash</button></div>');}
-async function sbResetGo(em){var c=($('rsC').value||'').replace(/\s/g,''),pw=$('rsP').value;
- if(c.length<6){alert('Kodni kiriting');return;}
- if(pw.length<6){alert('Parol kamida 6 belgi bo’lsin');return;}
- try{var j=await sbReq('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'recovery',email:em,token:c})});
-  var n=sbFromAuth(j,em);if(!n||!n.id)throw new Error('Kod noto’g’ri yoki eskirgan');
-  var prev=lget('sb-em');if(prev&&prev!==n.em){alert('Bu boshqa akkaunt. Avval hozirgisini uzing');return;}
-  await sbReq('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+n.a},body:JSON.stringify({password:pw})});
-  sbSet(n);lset('sb-em',n.em);mclose();$('sbP').value='';renderSb();sbHideAll();sbSync();alert('Parol yangilandi');
- }catch(e){alert(sbTxt(e));}}
-function sbInit(){document.addEventListener('visibilitychange',function(){if(!document.hidden&&sbSess()&&P.ssync!==false&&!sbBusy)sbSync();});
- if(sbSess()&&P.ssync!==false)setTimeout(sbSync,1500);renderSb();}
-/* Email orqali tiklash (ilova paroli unutilsa yoki yangi qurilma) */
-function sbRecover(){mdl('<h2>Email orqali tiklash</h2><div class="pwp" style="border:0"><input type="email" id="rcE" placeholder="Email" aria-label="Email" autocapitalize="none" autocorrect="off" spellcheck="false"><input type="password" id="rcP" placeholder="Parol" aria-label="Parol" autocomplete="current-password"></div><div class="btns"><button class="g" onclick="mclose()">Bekor qilish</button><button onclick="sbRecGo()">Tiklash</button></div>');
- var e=lget('sb-em');if(e)$('rcE').value=e;}
-async function sbRecGo(){var em=$('rcE').value.trim().toLowerCase(),pw=$('rcP').value;
- if(!sbUrl()||!sbKey()){alert('Avval Supabase Project URL va anon key kiriting');return;}
- if(!em||!pw){alert('Email va parolni kiriting');return;}
- var prev=lget('sb-em'),old=lget(SB_S);
- try{var j=await sbReq('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:em,password:pw})});
-  var n=sbFromAuth(j,em);if(!n||!n.id)throw new Error('Kirish amalga oshmadi');
-  if(prev&&prev!==n.em){alert('Bu akkaunt ilovaga ulangan akkaunt emas');return;}
-  sbSet(n);var row=await sbGetRow();
-  if(!row&&!prev){sbSet(null);if(old)lset(SB_S,old);alert('Bu akkauntda zaxira topilmadi');return;}
-  lset('sb-em',n.em);
-  if(row&&(!prev||(+row.u||0)>(S.u||0)))sbApply(row.payload||{});
-  lset('sb-last',String(Date.now()));mclose();
-  try{localStorage.removeItem(AUTH_KEY);localStorage.removeItem(NOAUTH_KEY);}catch(e){}
-  showLock('setup');$('lkT').textContent='Yangi parol o’rnating';$('lkP').textContent='Email tasdiqlandi'+(row?' va ma’lumotlar tiklandi':'')+'. Endi yangi parol tanlang.';
- }catch(e){alert(sbTxt(e));}}
 
 /* ===== ruxsatlar, bildirishnomalar, vidjet ===== */
 var PL=[['notif','Bildirishnomalar'],['overlay','Boshqa ilovalar ustida ko’rsatish (budilnik uchun)'],['fsi','To’liq ekranli bildirishnoma'],['exact','Aniq vaqtli signal'],['battery','Batareya cheklovisiz ishlash']];
@@ -2408,7 +2274,6 @@ function pgVals(){var a=document.getElementById('vBl'),b=document.getElementById
  if(a){var on=false;try{on=window.AndroidAlarm&&blState().on;}catch(e){}a.textContent=tl(on?'Yoqilgan':'O’chiq');}
  if(b)b.textContent=tl(nset().on?'Yoqilgan':'O’chiq');}
 var _rn5=render;render=function(){_rn5.apply(this,arguments);pgVals();};pgVals();
-try{localStorage.removeItem('madeena-ai');localStorage.removeItem('madeena-chat');}catch(e){}
 /* ===== TILLAR (uz / en / ru / tr) ===== */
 var LANGS=[['uz','O’zbekcha'],['en','English'],['ru','Русский'],['tr','Türkçe']];
 var LDATA={
@@ -2846,8 +2711,8 @@ Savol|Question|Вопрос|Soru
 Savol qo’shish|Add question|Добавить вопрос|Soru ekle
 Savol turi|Question type|Тип вопроса|Soru türü
 Savol va 4 ta variantni to’ldiring|Fill in the question and 4 options|Заполните вопрос и 4 варианта|Soruyu ve 4 şıkkı doldurun
-Sekundomer|Stopwatch|Секундомер|Kronometre
-Sekundomer · taymer · budilnik|Stopwatch · timer · alarm|Секундомер · таймер · будильник|Kronometre · zamanlayıcı · alarm
+Stopwatch|Stopwatch|Секундомер|Kronometre
+Stopwatch · taymer · budilnik|Stopwatch · timer · alarm|Секундомер · таймер · будильник|Kronometre · zamanlayıcı · alarm
 Sessiya tugadi, qayta kiring|Session expired, sign in again|Сессия истекла, войдите снова|Oturum sona erdi, tekrar giriş yapın
 Shaffof fon|Transparent background|Прозрачный фон|Şeffaf arka plan
 Shavvol|Shawwal|Шавваль|Şevval
@@ -3096,12 +2961,10 @@ Parol (kamida 6 belgi)|Password (at least 6 characters)|Пароль (не ме�
 Kirish|Sign in|Войти|Giriş yap
 Ro’yxatdan o’tish|Sign up|Регистрация|Kayıt ol
 Bulutdan qayta yuklash|Reload from cloud|Загрузить из облака заново|Buluttan yeniden yükle
-Supabase sozlamalari|Supabase settings|Настройки Supabase|Supabase ayarları
 Email orqali tiklash|Recover with email|Восстановить через Email|E-posta ile kurtar
 Tiklash|Restore|Восстановить|Geri yükle
 Qayta kiring|Sign in again|Войдите снова|Tekrar giriş yapın
 Kutilmoqda…|Please wait…|Подождите…|Bekleyin…
-Avval Supabase Project URL va anon key kiriting|Enter the Supabase Project URL and anon key first|Сначала введите Project URL и anon key Supabase|Önce Supabase Project URL ve anon key girin
 Email noto’g’ri|Invalid email|Неверный email|Geçersiz e-posta
 Parol kamida 6 belgi bo’lsin|Password must be at least 6 characters|Пароль должен быть не короче 6 символов|Parola en az 6 karakter olmalı
 Emailingizga tasdiqlash xati yuborildi. Havolani bosing, keyin “Kirish”ni bosing|A confirmation email was sent. Open the link, then tap “Sign in”|Письмо с подтверждением отправлено. Откройте ссылку, затем нажмите «Войти»|Onay e-postası gönderildi. Bağlantıyı açın, sonra “Giriş yap”a dokunun
@@ -3120,7 +2983,6 @@ Shu qurilmadagi ma’lumot bulutdagi nusxa bilan almashtirilsinmi?|Replace this 
 Bulutda zaxira topilmadi|No backup found in the cloud|Резервная копия в облаке не найдена|Bulutta yedek bulunamadı
 Bulutdan tiklandi|Restored from the cloud|Восстановлено из облака|Buluttan geri yüklendi
 Email akkaunt uzilsinmi? Ma’lumot bulutda qoladi, lekin sinxron to’xtaydi.|Disconnect the email account? Data stays in the cloud, but sync stops.|Отключить аккаунт Email? Данные останутся в облаке, но синхронизация остановится.|E-posta hesabı ayrılsın mı? Veri bulutta kalır ama eşitleme durur.
-Project URL noto’g’ri. Masalan: https://xxxx.supabase.co|Invalid Project URL. Example: https://xxxx.supabase.co|Неверный Project URL. Например: https://xxxx.supabase.co|Project URL geçersiz. Örnek: https://xxxx.supabase.co
 Anon key noto’g’ri ko’rinadi|The anon key looks invalid|Anon key выглядит неверным|Anon key geçersiz görünüyor
 Email va parolni kiriting|Enter email and password|Введите email и пароль|E-posta ve parolayı girin
 Kirish amalga oshmadi|Sign-in failed|Не удалось войти|Giriş başarısız
@@ -3128,6 +2990,21 @@ Email tasdiqlandi|Email verified|Email подтверждён|E-posta doğruland
 Paket nomi (com.instagram.android)|Package name (com.instagram.android)|Имя пакета (com.instagram.android)|Paket adı (com.instagram.android)
 o’rnatilmagan|not installed|не установлено|yüklü değil
 Paket nomi noto’g’ri. Masalan: com.instagram.android|Invalid package name. Example: com.instagram.android|Неверное имя пакета. Например: com.instagram.android|Geçersiz paket adı. Örnek: com.instagram.android
+AI yordamchi|AI assistant|AI-помощник|AI asistanı
+Rejim|Mode|Режим|Mod
+Offline buyruqlar + AI|Offline commands + AI|Офлайн-команды + ИИ|Çevrimdışı komutlar + yapay zekâ
+Faqat offline buyruqlar|Offline commands only|Только офлайн-команды|Yalnızca çevrimdışı komutlar
+AI xizmati|AI service|Сервис ИИ|Yapay zekâ hizmeti
+API kalit|API key|API-ключ|API anahtarı
+Model|Model|Модель|Model
+Manzil (chat/completions)|Address (chat/completions)|Адрес (chat/completions)|Adres (chat/completions)
+Ulanishni tekshirish|Test connection|Проверить соединение|Bağlantıyı test et
+Suhbatni tozalash|Clear chat|Очистить чат|Sohbeti temizle
+Suhbat tozalandi|Chat cleared|Чат очищен|Sohbet temizlendi
+Avval kalitni kiriting|Enter the key first|Сначала введите ключ|Önce anahtarı girin
+Kalit faqat shu telefonda saqlanadi (zaxira nusxaga kirmaydi). AI yoqilganda xabarlaringiz va qisqa reja ma’lumoti tanlangan AI xizmatiga yuboriladi. Parol, bloklash va akkaunt sozlamalariga AI tegmaydi. Har bir amal bajarilishidan oldin sizdan tasdiq so’raladi.|The key is stored only on this phone (not in backups). When AI is on, your messages and a short summary of your plans are sent to the chosen AI service. The AI cannot touch password, blocking or account settings. Every action asks for your confirmation first.|Ключ хранится только на этом телефоне (в резервные копии не попадает). Когда ИИ включён, ваши сообщения и краткая сводка планов отправляются выбранному сервису ИИ. ИИ не имеет доступа к паролю, блокировке и аккаунту. Каждое действие требует вашего подтверждения.|Anahtar yalnızca bu telefonda saklanır (yedeğe girmez). Yapay zekâ açıkken mesajlarınız ve kısa plan özeti seçilen hizmete gönderilir. Yapay zekâ parola, engelleme ve hesap ayarlarına dokunamaz. Her işlemden önce onayınız istenir.
+Offline buyruqlar internetsiz ishlaydi: budilnik, vazifa, sana, zikr, mavzu, til, bo’limlarni ochish. Chatda “yordam” deb yozing.|Offline commands work without internet: alarms, tasks, dates, dhikr, theme, language, opening sections. Type “help” in the chat.|Офлайн-команды работают без интернета: будильники, задачи, даты, зикр, тема, язык, открытие разделов. Напишите в чате «помощь».|Çevrimdışı komutlar internetsiz çalışır: alarm, görev, tarih, zikir, tema, dil, bölümleri açma. Sohbette “yardım” yazın.
+Buyruq yoki savol yozing…|Type a command or question…|Введите команду или вопрос…|Komut veya soru yazın…
 O’chiq|Off|Выключено|Kapalı
 Qo’shimcha sozlamalar|More settings|Дополнительные настройки|Ek ayarlar
 Orqaga|Back|Назад|Geri
@@ -3177,7 +3054,7 @@ function langDlg(){mdl('<div class="mh"><h2>Tilni tanlang</h2></div>'+LANGS.map(
 function setLang(L){if(L===P.lang){mclose();return;}tRestore();P.lang=L;savePrefs();tSetCal(L);document.documentElement.lang=L;mclose();render();paintNav();tTree(document.body);try{pgVals();}catch(e){}try{syncNative();nSchedule();wSchedule();}catch(e){}}
 function langInit(){if(!P.lang)P.lang='uz';tSetCal(P.lang);document.documentElement.lang=P.lang;tObserve();if(P.lang!=='uz')tTree(document.body);}
 
-eyes();migrate();applyTheme();langInit();paintNav();paintVT();paintSV();renderSW();renderTM();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
+eyes();migrate();applyTheme();langInit();paintNav();paintVT();paintSV();renderSW();renderTM();twBuild();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
 if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}
 

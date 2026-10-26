@@ -2436,7 +2436,7 @@ function openPg(id,t){var e=document.getElementById(id);if(!e)return;PGO=id;docu
  if(id==='blBox')renderBl();if(id==='ntBox')renderNt();if(id==='aiBox')renderAiSet();}
 function closePg(){if(!PGO)return;var e=document.getElementById(PGO);if(e)document.getElementById('pgHold').appendChild(e);PGO='';document.getElementById('pgv').hidden=true;pgVals();}
 window.addEventListener('popstate',closePg);
-function pgVals(){var a=document.getElementById('vBl'),b=document.getElementById('vNt'),ai=document.getElementById('vAi');if(ai&&typeof aReady==='function')ai.textContent=aReady()?(AIP[aCfg().prov]||AIP.custom).n:'Offline';
+function pgVals(){var a=document.getElementById('vBl'),b=document.getElementById('vNt'),ai=document.getElementById('vAi');if(ai&&typeof aReady==='function')ai.textContent=(typeof AIP==='object'&&AIP&&aReady())?(AIP[aCfg().prov]||AIP.custom).n:'Offline';
  if(a){var on=false;try{on=window.AndroidAlarm&&blState().on;}catch(e){}a.textContent=tl(on?'Yoqilgan':'O’chiq');}
  if(b)b.textContent=tl(nset().on?'Yoqilgan':'O’chiq');}
 var _rn5=render;render=function(){_rn5.apply(this,arguments);pgVals();};pgVals();

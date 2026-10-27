@@ -830,12 +830,17 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
   <div class="pwp" id="pwp" hidden>
-   <input type="password" id="np" placeholder="Yangi parol (kamida 4 belgi)" autocomplete="new-password" aria-label="Yangi parol">
+   <input type="password" id="np" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" placeholder="Yangi PIN (4 ta raqam)" autocomplete="new-password" aria-label="Yangi PIN">
    <div class="btns">
     <button onclick="changePw()">Saqlash</button>
     <button class="g" id="pwRm" onclick="removePw()">Parolni olib tashlash</button>
    </div>
   </div>
+  <button class="sr" id="bioRow" onclick="togBio()" hidden>
+   <span class="tile" style="--c:#2bb673"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v2.5c0 2.2-.5 4-1.5 5.5"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5c0 1.8-.3 3.4-.9 4.8"/><path d="M5.5 11.5a6.5 6.5 0 0 1 13 0v1.5c0 1.4-.1 2.7-.4 3.8"/><path d="M5.5 14.5c0 1.3-.2 2.6-.6 3.6"/><path d="M8 4.5a8.5 8.5 0 0 1 12.5 6.5"/></svg></span>
+   <span class="l">Barmoq izi bilan ochish</span><span class="v" id="vBio"></span>
+   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
  </div>
 
  <div class="grp">
@@ -985,19 +990,73 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 </div></div>
 <div class="lock" id="lock" hidden>
  <div class="lkbg"></div><div class="lkdim"></div>
+ <div class="lksal" id="lkSal"><span>Allohumma solli a’laa sayyidina Muhammad</span><div class="orn" aria-hidden="true"><i></i><b></b><i></i></div></div>
  <div class="lk">
   <svg class="lkic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+  <button type="button" class="lkfpbig" id="lkFP" onclick="bioStart()" aria-label="Barmoq izi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v2.5c0 2.2-.5 4-1.5 5.5"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5c0 1.8-.3 3.4-.9 4.8"/><path d="M5.5 11.5a6.5 6.5 0 0 1 13 0v1.5c0 1.4-.1 2.7-.4 3.8"/><path d="M5.5 14.5c0 1.3-.2 2.6-.6 3.6"/><path d="M8 4.5a8.5 8.5 0 0 1 12.5 6.5"/></svg></button>
   <h2 id="lkT"></h2>
   <p id="lkP"></p>
-  <input type="password" id="lp" autocomplete="current-password" placeholder="Parol" aria-label="Parol">
-  <input type="password" id="lp2" autocomplete="new-password" placeholder="Parolni takrorlang" aria-label="Parolni takrorlang" hidden>
+  <div class="lkdots" id="lkD" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="lkLeg" hidden><input type="password" id="lp" autocomplete="current-password" placeholder="Parol" aria-label="Parol"></div>
   <div class="err" id="lkE" role="alert"></div>
-  <button id="lkB" onclick="lockSubmit()">Ochish</button>
+  <div class="lkpad" id="lkPad"><button type="button" onclick="lkKey(1)">1</button><button type="button" onclick="lkKey(2)">2</button><button type="button" onclick="lkKey(3)">3</button><button type="button" onclick="lkKey(4)">4</button><button type="button" onclick="lkKey(5)">5</button><button type="button" onclick="lkKey(6)">6</button><button type="button" onclick="lkKey(7)">7</button><button type="button" onclick="lkKey(8)">8</button><button type="button" onclick="lkKey(9)">9</button><button type="button" id="lkPB" class="alt" onclick="bioStart()" aria-label="Barmoq izi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v2.5c0 2.2-.5 4-1.5 5.5"/><path d="M8.5 11a3.5 3.5 0 0 1 7 0v2.5c0 1.8-.3 3.4-.9 4.8"/><path d="M5.5 11.5a6.5 6.5 0 0 1 13 0v1.5c0 1.4-.1 2.7-.4 3.8"/><path d="M5.5 14.5c0 1.3-.2 2.6-.6 3.6"/><path d="M8 4.5a8.5 8.5 0 0 1 12.5 6.5"/></svg></button><button type="button" onclick="lkKey(0)">0</button><button type="button" class="alt" onclick="lkDel()" aria-label="O’chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-6 7 6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg></button></div>
+  <button id="lkB" onclick="lockSubmit()" hidden>Ochish</button>
   <button class="g" id="lkS" onclick="lockSkip()" hidden>Hozircha parolsiz</button>
   <button class="g" id="lkR" onclick="lockReset()" hidden>Parolni unutdim</button>
  </div>
+ <button type="button" class="lkcorner" id="lkC" onclick="lkShowPin()">Parol terish</button>
 </div>
 
+<style>
+/* ===== qulf ekrani: iliq minimalist dizayn ===== */
+.lock{--k-tx:#2a2418;--k-mu:#7b6e58;--k-key:rgba(120,88,30,.08);--k-keyh:rgba(120,88,30,.18);--k-ln:rgba(120,88,30,.30);--k-gold:#a8741a;--k-dot:#a8741a;--k-err:#c2412f;--k-inv:#f9f4e8;--k-pill:rgba(120,88,30,.10);
+ --k-bg:radial-gradient(85% 32% at 50% 0%,rgba(201,138,11,.17),transparent 72%),linear-gradient(180deg,#faf5e9 0%,#efe6d3 100%)}
+:root[data-theme="dark"] .lock{--k-tx:#f1eee6;--k-mu:rgba(241,238,230,.62);--k-key:rgba(255,255,255,.07);--k-keyh:rgba(255,255,255,.17);--k-ln:rgba(255,255,255,.22);--k-gold:#f2d38a;--k-dot:#f2d38a;--k-err:#f59a8a;--k-inv:#0a1622;--k-pill:rgba(255,255,255,.09);
+ --k-bg:radial-gradient(85% 32% at 50% 0%,rgba(242,211,138,.13),transparent 72%),radial-gradient(120% 70% at 50% 0%,#15404a 0%,#0d2430 48%,#0a1622 100%)}
+:root[data-theme] .lock.wp{--k-tx:#fff;--k-mu:rgba(255,255,255,.80);--k-key:rgba(255,255,255,.16);--k-keyh:rgba(255,255,255,.32);--k-ln:rgba(255,255,255,.42);--k-gold:#ffe7a8;--k-dot:#ffe7a8;--k-err:#ffb9ac;--k-inv:#0a1622;--k-pill:rgba(255,255,255,.18)}
+
+.lock{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:var(--k-bg);color:var(--k-tx);font-family:var(--font);padding:calc(34px + env(safe-area-inset-top,0px)) 24px calc(22px + env(safe-area-inset-bottom,0px))}
+.lksal{position:relative;z-index:1;flex:none;text-align:center;max-width:320px;color:var(--k-gold);font-weight:600;font-size:18px;line-height:1.3;letter-spacing:.01em}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:13px auto 0}
+.orn i{width:30px;height:1px;background:currentColor;opacity:.5}
+.orn b{width:7px;height:7px;background:currentColor;transform:rotate(45deg);opacity:.9}
+.lock.wp .lksal,.lock.wp .lk{text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
+
+.lock .lk{position:relative;z-index:1;margin:auto 0;width:100%;max-width:320px;padding:8px 0 0;gap:11px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--k-tx)}
+.lock .lkic{display:none}
+.lock .lk h2{color:var(--k-tx);font-size:25px;font-weight:700;letter-spacing:-.01em}
+.lock .lk p{color:var(--k-mu);font-size:15px;line-height:1.45;max-width:270px;margin:0 auto}
+.lock .lk .err{min-height:20px;color:var(--k-err);font-size:14px}
+.lock .lk .g{color:var(--k-mu);font-size:15px;background:transparent;border:0;box-shadow:none}
+.lock .lk input{color:var(--k-tx);background:var(--k-key);border:1px solid var(--k-ln)}
+.lock .lk input::placeholder{color:var(--k-mu)}
+.lock .lk input:focus{border-color:var(--k-gold);background:var(--k-key)}
+.lock .lk .eye{color:var(--k-mu)}
+.lock .lk #lkB{background:var(--k-tx);color:var(--k-inv)}
+
+.lock .lkdots{display:flex;justify-content:center;gap:20px;height:18px;margin:8px 0 0}
+.lkdots i{width:15px;height:15px;border-radius:50%;border:1.8px solid var(--k-mu);transition:background .14s,border-color .14s,transform .14s}
+.lkdots i.on{background:var(--k-dot);border-color:var(--k-dot);transform:scale(1.12)}
+.lkdots.bad{animation:lkshake .35s}
+@keyframes lkshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+.lkpad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 22px;margin:10px auto 0}
+.lkpad button{width:72px;height:72px;min-height:0;padding:0;border-radius:50%;font-size:29px;font-weight:500;line-height:1;color:var(--k-tx);background:var(--k-key);border:0;display:grid;place-items:center;box-shadow:none;touch-action:manipulation;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lkpad button.alt{background:transparent;color:var(--k-mu);-webkit-backdrop-filter:none;backdrop-filter:none}
+.lkpad button svg{width:27px;height:27px}
+.lkpad button:active{background:var(--k-keyh);transform:scale(.94)}
+.lkpad button.alt:active{background:var(--k-key)}
+@media (max-height:700px){.lkpad{grid-template-columns:repeat(3,62px);gap:10px 20px}.lkpad button{width:62px;height:62px;font-size:26px}.lock{padding-top:calc(22px + env(safe-area-inset-top,0px))}}
+
+.lock .lkfpbig{display:none}
+.lock.bio .lkfpbig{display:grid;place-items:center;width:104px;height:104px;margin:6px auto 8px;padding:0;min-height:0;border-radius:50%;color:var(--k-gold);background:var(--k-key);border:1px solid var(--k-ln);box-shadow:0 0 0 0 transparent;animation:lkpulse 2.6s ease-out infinite}
+.lock.bio .lkfpbig svg{width:56px;height:56px}
+@keyframes lkpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k-gold) 32%,transparent)}70%,100%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion:reduce){.lock.bio .lkfpbig,.lkdots.bad{animation:none}}
+.lock.bio .lkic,.lock.bio .lkdots,.lock.bio .lkpad,.lock.bio #lkR,.lock.leg .lkdots,.lock.leg .lkpad{display:none}
+.lock .lkcorner{display:none}
+.lock.bio .lkcorner{display:block;position:fixed;z-index:3;right:20px;bottom:calc(22px + env(safe-area-inset-bottom,0px));padding:13px 22px;min-height:0;border-radius:26px;font-size:16px;font-weight:600;color:var(--k-tx);background:var(--k-pill);border:1px solid var(--k-ln);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+</style>
 <style>
 .fxnav.tm{justify-content:center;gap:30px;padding-top:14px}.fxnav.tm>button{flex:none;width:130px;font-size:14px}
 .fxnav>button.hot{color:var(--ac)}
@@ -1899,28 +1958,51 @@ function hashPw(pw,salt){
   return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);}).then(hex);
  }
  return Promise.resolve(cyrb53(salt+pw));}
-function showLock(m){mode=m;var s=m==='setup';
+var PIN='',PIN1='',LKS=0,lkBusy=false,BIO_KEY='tracker-bio';
+function bioHW(){try{if(!window.AndroidAlarm||!AndroidAlarm.bioAvail)return false;var r=AndroidAlarm.bioAvail();return r===true||r==='true'||r===1||r==='1';}catch(e){return false;}}
+function bioOK(){return bioHW()&&lget(BIO_KEY)!=='0';}
+function lkPaintDots(){var d=$('lkD').children;for(var i=0;i<d.length;i++)d[i].classList.toggle('on',i<PIN.length);}
+function lkView(v){var L=$('lock');L.classList.toggle('bio',v==='bio');L.classList.toggle('leg',v==='leg');
+ $('lkLeg').hidden=v!=='leg';$('lkB').hidden=v!=='leg';
+ $('lkPB').style.visibility=(v==='pin'&&mode==='unlock'&&bioOK())?'visible':'hidden';lkPaintDots();}
+function showLock(m){mode=m;var s=m==='setup',a=getAuth(),leg=!s&&a&&!a.pin;
  $('lock').hidden=false;document.body.classList.remove('ready');
- $('lkT').textContent=s?'Parol o’rnating':'Parolni kiriting';
- $('lkP').textContent=s?'Ilovani faqat siz ochishingiz uchun. Parolni eslab qoling.':'Davom etish uchun parolni yozing.';
- $('lp2').hidden=!s;$('lkS').hidden=!s;$('lkR').hidden=s;
- $('lkB').textContent=s?'Parolni saqlash':'Ochish';
- $('lp').value='';$('lp2').value='';$('lkE').textContent='';hidePw();lkPaint($('lock'));$('lp').focus();}
+ PIN='';PIN1='';LKS=0;lkBusy=false;
+ $('lkT').textContent=s?'PIN o’rnating':'PIN kiriting';
+ $('lkP').textContent=s?'Ilovani faqat siz ochishingiz uchun. 4 xonali raqam tanlang.':'Davom etish uchun 4 xonali PIN kiriting.';
+ $('lkS').hidden=!s;$('lkR').hidden=s;$('lkE').textContent='';$('lp').value='';hidePw();lkPaint($('lock'));
+ if(leg){$('lkT').textContent='Parolni kiriting';$('lkP').textContent='Davom etish uchun parolni yozing.';lkView('leg');try{$('lp').focus();}catch(e){}return;}
+ if(!s&&bioOK()){lkView('bio');$('lkT').textContent='Barmoq izi bilan oching';$('lkP').textContent='Sensorga barmog’ingizni qo’ying.';setTimeout(bioStart,250);return;}
+ lkView('pin');}
 function unlock(){$('lock').hidden=true;document.body.classList.add('ready');paintNav();render();askPersist();}
-function lockSubmit(){var p=$('lp').value;
+function bioStart(){if(mode!=='unlock'||$('lock').hidden)return;try{$('lkE').textContent='';AndroidAlarm.bioAuth();}catch(e){lkShowPin();}}
+function lkShowPin(){PIN='';lkBusy=false;$('lkE').textContent='';$('lkT').textContent='PIN kiriting';$('lkP').textContent='Davom etish uchun 4 xonali PIN kiriting.';lkView('pin');}
+window.lkBio=function(ok,msg){if($('lock').hidden||mode!=='unlock')return;
+ if(ok===true||ok==='true'){unlock();}
+ else if(msg==='pin'||msg==='cancel'){lkShowPin();}
+ else if(msg){$('lkE').textContent=msg;}};
+function lkKey(d){if(lkBusy||PIN.length>=4)return;PIN+=d;$('lkE').textContent='';lkPaintDots();if(PIN.length===4){lkBusy=true;setTimeout(lkDone,140);}}
+function lkDel(){if(lkBusy)return;PIN=PIN.slice(0,-1);lkPaintDots();}
+function lkBad(msg){$('lkE').textContent=msg;var d=$('lkD');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');
+ try{if(P.vibe&&navigator.vibrate)navigator.vibrate(60);}catch(e){}PIN='';lkPaintDots();lkBusy=false;}
+function savePin(p,ok,fail){var salt=rnd();hashPw(p,salt).then(function(h){
+ if(!lset(AUTH_KEY,JSON.stringify({salt:salt,hash:h,pin:4}))){if(fail)fail();return;}
+ try{localStorage.removeItem(NOAUTH_KEY);}catch(e){}ok();});}
+function lkDone(){
  if(mode==='setup'){
-  if(p.length<4){$('lkE').textContent='Parol kamida 4 ta belgidan iborat bo’lsin';return;}
-  if(p!==$('lp2').value){$('lkE').textContent='Ikkala parol bir xil emas';return;}
-  var salt=rnd();
-  hashPw(p,salt).then(function(h){
-   if(!lset(AUTH_KEY,JSON.stringify({salt:salt,hash:h}))){$('lkE').textContent='Brauzer xotirasiga yozib bo’lmadi';return;}
-   try{localStorage.removeItem(NOAUTH_KEY);}catch(e){}
-   unlock();});
- }else{
-  var a=getAuth();if(!a){unlock();return;}
-  hashPw(p,a.salt).then(function(h){if(h===a.hash){unlock();}else{$('lkE').textContent='Parol noto’g’ri';$('lp').select();}});
- }}
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('lock').hidden)lockSubmit();});
+  if(LKS===0){PIN1=PIN;PIN='';LKS=1;lkBusy=false;lkPaintDots();$('lkT').textContent='PINni takrorlang';$('lkP').textContent='Xuddi shu 4 xonali raqamni qayta kiriting.';return;}
+  if(PIN!==PIN1){PIN1='';LKS=0;$('lkT').textContent='PIN o’rnating';$('lkP').textContent='Ilovani faqat siz ochishingiz uchun. 4 xonali raqam tanlang.';lkBad('PINlar bir xil emas. Qaytadan kiriting');return;}
+  savePin(PIN,function(){unlock();},function(){lkBad('Brauzer xotirasiga yozib bo’lmadi');});
+  return;}
+ var a=getAuth();if(!a){unlock();return;}
+ hashPw(PIN,a.salt).then(function(h){if(h===a.hash){unlock();}else{lkBad('PIN noto’g’ri');}});}
+function lockSubmit(){var a=getAuth();if(mode!=='unlock'||!a)return;
+ hashPw($('lp').value,a.salt).then(function(h){if(h===a.hash){unlock();}else{$('lkE').textContent='Parol noto’g’ri';$('lp').select();}});}
+document.addEventListener('keydown',function(e){var L=$('lock');if(L.hidden)return;
+ if(L.classList.contains('leg')){if(e.key==='Enter')lockSubmit();return;}
+ if(L.classList.contains('bio'))return;
+ if(/^[0-9]$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace')lkDel();});
+function togBio(){lset(BIO_KEY,lget(BIO_KEY)==='0'?'1':'0');renderSettings();}
 function lockSkip(){lset(NOAUTH_KEY,'1');unlock();}
 function lockReset(){
  if(!confirm('Parol unutilsa, faqat barcha ma’lumotni o’chirib qaytadan boshlash mumkin. Zaxira nusxangiz bo’lsa, keyin tiklab olasiz. Hammasi o’chirilsinmi?'))return;
@@ -1929,12 +2011,8 @@ function lockReset(){
 function lockNow(){showLock(getAuth()?'unlock':'setup');}
 function togglePw(){var p=$('pwp');p.hidden=!p.hidden;if(!p.hidden)$('np').focus();}
 function changePw(){var p=$('np').value;
- if(p.length<4){alert('Parol kamida 4 ta belgidan iborat bo’lsin');return;}
- var salt=rnd();
- hashPw(p,salt).then(function(h){
-  if(!lset(AUTH_KEY,JSON.stringify({salt:salt,hash:h}))){alert('Brauzer xotirasiga yozib bo’lmadi');return;}
-  try{localStorage.removeItem(NOAUTH_KEY);}catch(e){}
-  $('np').value='';hidePw();$('pwp').hidden=true;renderSettings();alert('Parol saqlandi');});}
+ if(!/^\d{4}$/.test(p)){alert('PIN roppa-rosa 4 ta raqamdan iborat bo’lsin');return;}
+ savePin(p,function(){$('np').value='';hidePw();$('pwp').hidden=true;renderSettings();alert('PIN saqlandi');},function(){alert('Brauzer xotirasiga yozib bo’lmadi');});}
 function removePw(){
  if(!confirm('Parol olib tashlansinmi? Ilova parolsiz ochiladi.'))return;
  try{localStorage.removeItem(AUTH_KEY);}catch(e){}
@@ -1963,6 +2041,7 @@ function renderSettings(){renderG();
  $('vLang').textContent=langName();$('thAuto').hidden=P.theme!=='auto';$('thDk').value=P.dk;$('thLt').value=P.lt;
  $('vPw').textContent=getAuth()?'O’rnatilgan':'Yo’q';
  $('pwRm').hidden=!getAuth();
+ $('bioRow').hidden=!(bioHW()&&getAuth());$('vBio').textContent=lget(BIO_KEY)==='0'?'O’chirilgan':'Yoqilgan';
  var lb=lget(LASTB_KEY);
  $('vBk').textContent=lb?fmtDT(lb):'Olinmagan';
  $('vSnd').textContent=P.sound?'Yoqilgan':'O’chirilgan';
@@ -2340,7 +2419,7 @@ renderNt();renderWg();nSchedule();wSchedule();try{if(window.AndroidAlarm)paintPe
 var LKB_KEY='tracker-lkbg',LKI_KEY='tracker-lkbg-img',LKT=0;
 var LKB=(function(){var d={fit:'cover',zoom:100,x:50,y:50,dim:35,blur:0},o={};try{o=JSON.parse(lget(LKB_KEY)||'{}')||{};}catch(e){}for(var k in o)d[k]=o[k];return d;})();
 var LKI=lget(LKI_KEY)||'';
-function lkPaint(root){if(!root)return;var bg=root.querySelector('.lkbg'),dm=root.querySelector('.lkdim');if(!bg||!dm)return;
+function lkPaint(root){if(!root)return;if(root.id==='lock')root.classList.toggle('wp',!!LKI);var bg=root.querySelector('.lkbg'),dm=root.querySelector('.lkdim');if(!bg||!dm)return;
  if(!LKI){bg.style.cssText='';dm.style.cssText='';return;}
  var b=+LKB.blur||0;
  bg.style.cssText='background-image:url('+LKI+');background-size:'+(LKB.fit==='contain'?'contain':'cover')+';background-position:'+LKB.x+'% '+LKB.y+'%;transform:scale('+(LKB.zoom/100)+');transform-origin:'+LKB.x+'% '+LKB.y+'%;filter:blur('+b+'px);inset:-'+(b*2)+'px';
@@ -3194,7 +3273,26 @@ Muddat 1 daqiqadan 1 yilgacha bo’lsin|The period must be between 1 minute and 
 daqiqa|minutes|минут|dakika
 soat|hours|часов|saat
 kun|days|дней|gün
-Bosh ekranga|To home screen|На главный экран|Ana ekrana`;
+Bosh ekranga|To home screen|На главный экран|Ana ekrana
+PIN o’rnating|Set a PIN|Установите PIN-код|PIN belirleyin
+Ilovani faqat siz ochishingiz uchun. 4 xonali raqam tanlang.|So only you can open the app. Choose a 4-digit number.|Чтобы приложение открывали только вы. Выберите 4-значное число.|Uygulamayı yalnızca siz açabilin diye. 4 haneli bir sayı seçin.
+PIN kiriting|Enter PIN|Введите PIN-код|PIN girin
+Davom etish uchun 4 xonali PIN kiriting.|Enter your 4-digit PIN to continue.|Введите 4-значный PIN-код, чтобы продолжить.|Devam etmek için 4 haneli PIN’inizi girin.
+PINni takrorlang|Repeat the PIN|Повторите PIN-код|PIN’i tekrarlayın
+Xuddi shu 4 xonali raqamni qayta kiriting.|Enter the same 4-digit number again.|Введите те же 4 цифры ещё раз.|Aynı 4 haneli sayıyı tekrar girin.
+PINlar bir xil emas. Qaytadan kiriting|The PINs don’t match. Try again|PIN-коды не совпадают. Попробуйте снова|PIN’ler eşleşmiyor. Tekrar deneyin
+PIN noto’g’ri|Wrong PIN|Неверный PIN-код|PIN yanlış
+Barmoq izi bilan oching|Unlock with fingerprint|Откройте отпечатком пальца|Parmak iziyle açın
+Sensorga barmog’ingizni qo’ying.|Place your finger on the sensor.|Приложите палец к сенсору.|Parmağınızı sensöre koyun.
+Parol terish|Enter PIN|Ввести PIN-код|PIN gir
+PIN roppa-rosa 4 ta raqamdan iborat bo’lsin|The PIN must be exactly 4 digits|PIN-код должен состоять ровно из 4 цифр|PIN tam 4 rakamdan oluşmalı
+PIN saqlandi|PIN saved|PIN-код сохранён|PIN kaydedildi
+Yangi PIN (4 ta raqam)|New PIN (4 digits)|Новый PIN-код (4 цифры)|Yeni PIN (4 rakam)
+Yangi PIN|New PIN|Новый PIN-код|Yeni PIN
+Barmoq izi bilan ochish|Unlock with fingerprint|Открытие по отпечатку|Parmak iziyle açma
+Barmoq izi|Fingerprint|Отпечаток пальца|Parmak izi
+Parolni kiriting|Enter the password|Введите пароль|Parolayı girin
+Davom etish uchun parolni yozing.|Type your password to continue.|Введите пароль, чтобы продолжить.|Devam etmek için parolayı yazın.`;
 var TD={en:{},ru:{},tr:{}},TF={en:[],ru:[],tr:[]},LI={en:1,ru:2,tr:3},MO0=MO.slice(),WD0=WD.slice(),HM0=HM.slice();
 (function(){function esc2(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
  LRAW.split('\n').forEach(function(ln){if(!ln.trim())return;var p=ln.split('|'),fr=false,k=p[0];if(k.charAt(0)==='~'){fr=true;k=k.slice(1);}

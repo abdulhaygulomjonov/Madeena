@@ -3690,7 +3690,19 @@ function setLang(L){if(L===P.lang){mclose();return;}tRestore();P.lang=L;savePref
 function langInit(){if(!P.lang)P.lang='uz';tSetCal(P.lang);document.documentElement.lang=P.lang;tObserve();if(P.lang!=='uz')tTree(document.body);}
 
 eyes();migrate();applyTheme();langInit();paintNav();paintVT();paintSV();renderSW();renderTM();twBuild();tick();alarmInit();gInit();setInterval(tickClock,1000);dateTick();setInterval(dateTick,30000);nativeInit();document.addEventListener('visibilitychange',function(){if(!document.hidden)nativeInit();});
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){});}
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+  var chk=function(){try{reg.update();}catch(e){}};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)chk();});
+  setInterval(chk,36e5);chk();
+ }).catch(function(){});
+ var hadCtl=!!navigator.serviceWorker.controller,pend=0;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!hadCtl){hadCtl=true;return;}
+  if(document.hidden||performance.now()<15000){location.reload();return;}
+  pend=1;});
+ document.addEventListener('visibilitychange',function(){if(document.hidden&&pend){pend=0;location.reload();}});
+}
 if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}
 
 /* ===== FOKUS: loyihalar, taymer, statistika ===== */
@@ -4200,7 +4212,7 @@ function fmtD(k){return k.slice(8,10)+'.'+k.slice(5,7)+'.'+k.slice(0,4);}
 var TDW=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'],AGC={},PEND=null;
 function diffD(a,b){return Math.round((pk(b)-pk(a))/864e5);}
 function SD(){var f=F4();if(f.sd)return f.sd;var m=null;function c(x){if(/^\d{4}-\d\d-\d\d$/.test(x)&&(!m||x<m))m=x;}
- var x,r=R4();for(x in f.n)c(x);if(f.g)for(x in f.g)c(x);for(x in f.s)c(x);if(f.ts)for(x in f.ts)c(x);for(x in r.s)c(x);for(x in r.d)c(x);
+ var x,r=R4();for(x in f.n)c(x);if(f.g)for(x in f.g)c(x);for(x in f.s)c(x);if(f.ts)for(x in f.ts)c(x);for(x in r.s)c(x);for(x in r.d)if(r.d[x]&&r.d[x].gun&&r.d[x].gun.length)c(x);
  ['sog','ruh','din'].forEach(function(t){var o=f.cd&&f.cd[t];if(o)for(var d in o)c(d);});
  if(m)f.sd=m;return m;}
 function scOn(sc,k){if(!sc.d0)return true;if(sc.once)return k===sc.d0;return k>=sc.d0;}
@@ -4410,8 +4422,17 @@ window.f40PdSave=function(){var a=(document.getElementById('f40PdA')||{}).value,
  f.sd=a;AGC={};save();mclose();
  var go=(k>=a&&k<=bb)?k:((t>=a&&t<=bb)?t:a);
  SEL=(go===t||t<a)?null:go;drawN();paint();appSub();};
-function askReset(tab){mdl('<h2>Hammasini ortga qaytarish?</h2><p style="margin:0 0 12px;opacity:.85;line-height:1.4">40 bo’limidagi barcha ma’lumotlar butunlay o’chiriladi: davr, belgilar, qo’shilgan bo’limlar, vazifalar, ro’yxatlar (Sunnatlar ham) va eslatmalar. Bo’lim ilovaga yangi kirgandagidek bo’ladi. Buni qaytarib bo’lmaydi.</p><button class="mi dn" onclick="f40Rs()">Ha, butunlay o’chirish</button><button class="mi" onclick="mclose()">Bekor</button>');}
-window.f40Rs=function(){mclose();S.f40={};AGC={};SEL=null;PEND=null;IE=null;EDITID=0;LTGT=null;LSEC='gun';DELARM=0;ADD.rp=DRP();
+function askReset(tab){mdl('<h2>Hammasini ortga qaytarish?</h2><p style="margin:0 0 12px;opacity:.85;line-height:1.4">40 bo’limidagi barcha ma’lumotlar butunlay o’chiriladi: davr, belgilar, qo’shilgan bo’limlar, vazifalar, ro’yxatlar va eslatmalar. Sunnatlar bo’limiga tegilmaydi. 40 bo’limi ilovaga yangi kirgandagidek bo’ladi. Buni qaytarib bo’lmaydi.</p><button class="mi dn" onclick="f40Rs()">Ha, butunlay o’chirish</button><button class="mi" onclick="mclose()">Bekor</button>');}
+function sunKeep(){var o=S.f40||{},r=o.r||{},items=(r.i&&r.i.sun)||[],days={},pr={},fz=o.fz&&o.fz.l_sun;
+ Object.keys(r.d||{}).forEach(function(k){var x=r.d[k];if(x&&Array.isArray(x.sun)&&x.sun.length)days[k]=x.sun.slice();});
+ items.forEach(function(it){if(it&&it.prayer!=null){var p=o.prayerReminders&&o.prayerReminders[it.prayer];if(p&&p.time)pr[it.prayer]={time:p.time,on:0};}});
+ return {items:JSON.parse(JSON.stringify(items)),days:JSON.parse(JSON.stringify(days)),pr:pr,fz:fz};}
+function sunRestore(K){if(!K||(!K.items.length&&!Object.keys(K.days).length&&!Object.keys(K.pr).length&&!K.fz))return;
+ var f=F4(),r=R4();r.i.sun=K.items;
+ Object.keys(K.days).forEach(function(k){r.d[k]=r.d[k]||{sun:[],gun:[]};r.d[k].sun=K.days[k];});
+ if(Object.keys(K.pr).length){f.prayerReminders=f.prayerReminders||{};for(var i in K.pr)f.prayerReminders[i]=K.pr[i];}
+ if(K.fz){f.fz=f.fz||{};f.fz.l_sun=K.fz;}}
+window.f40Rs=function(){mclose();var SUNK=sunKeep();S.f40={};sunRestore(SUNK);AGC={};SEL=null;PEND=null;IE=null;EDITID=0;LTGT=null;LSEC='gun';DELARM=0;ADD.rp=DRP();
  try{['tracker-f40g','tracker-f40p','tracker-f40c','tracker-f40n'].forEach(function(x){localStorage.removeItem(x);});}catch(e){}
  G='m';PER='today';CUR='sog';save();f4sync();
  var o=document.getElementById('f40O');if(o)o.hidden=true;

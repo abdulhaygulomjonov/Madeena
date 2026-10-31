@@ -582,6 +582,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
  <div id="mtList"></div>
  <button class="fab" onclick="mtAdd()">+ Bo’lim</button>
 </section>
+<section class="view" id="vl"><div id="libList"></div></section>
 <style>
 #vz{--swb:#2f6df6}
 #vz .zk-chips{justify-content:center;margin-bottom:14px}
@@ -1406,11 +1407,11 @@ var TAB=lget('tracker-nav')||'home',APP=lget('tracker-app')||'',TR='v4',VT=lget(
 if(TAB==='time'){TAB='apps';APP='time';}
 if(['home','stats','f40','apps','set'].indexOf(TAB)<0)TAB='home';
 if(APP==='tracker'&&(TR==='vt'||TR==='v2')){APP=TR==='vt'?'tables':'dates';TR='v4';}
-if(['','time','tracker','tables','dates','acts','mut','zikr'].indexOf(APP)<0)APP='';
+if(['','time','tracker','tables','dates','acts','mut','zikr','lib'].indexOf(APP)<0)APP='';
 TR='v4';
-var VIEWS=['vf','vh','v1','v2','v4','v5','v6','vs','va','vm','vt','vg','vz'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Vazifalar',tables:'Table tracker',dates:'Sanalar',acts:'Bugun',zikr:'Zikr',mut:'Mutolaa'};
+var VIEWS=['vf','vh','v1','v2','v4','v5','v6','vs','va','vm','vt','vg','vz','vl'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Vazifalar',tables:'Table tracker',dates:'Sanalar',acts:'Bugun',zikr:'Zikr',mut:'Mutolaa',lib:'Mutolaaxona'};
 function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='f40')return 'vf';if(TAB==='set')return 'vs';
- if(!APP)return 'va';if(APP==='time')return 'v5';if(APP==='zikr')return 'vz';if(APP==='mut')return 'vm';if(APP==='tables')return openT()?'vg':'vt';if(APP==='dates')return 'v2';return APP==='tracker'?'v4':(APP==='acts'?'v6':'va');}
+ if(!APP)return 'va';if(APP==='time')return 'v5';if(APP==='zikr')return 'vz';if(APP==='mut')return 'vm';if(APP==='lib')return 'vl';if(APP==='tables')return openT()?'vg':'vt';if(APP==='dates')return 'v2';return APP==='tracker'?'v4':(APP==='acts'?'v6':'va');}
 function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB);});
@@ -1894,9 +1895,10 @@ function renderApps(){
   ['zikr','Zikr hisoblagich',zkSub(),'#2f9e5b','<circle cx="12" cy="4.5" r="2"/><circle cx="18.5" cy="8.5" r="2"/><circle cx="18.5" cy="15.5" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="5.5" cy="15.5" r="2"/><circle cx="5.5" cy="8.5" r="2"/>'],
   ['sunn','Sunnatlar',(((S.f40&&S.f40.r&&S.f40.r.i&&S.f40.r.i.sun)||[]).length)+' ta sunnat','#8b5cf6','<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
   ['mut','Mutolaa',mtCnt(),'#b8860b','<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v15H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5M9 7h6"/>'],
+  ['lib','Mutolaaxona','14 ta mavzu','#a0522d','<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8 1-3.6 13.5-3.8-1z"/>'],
   ['acts','Bugun',daySegs(tk).length+' ta blok','#e5594f','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
   ['fokus','Focus','Loyihalar · taymer · statistika','#06b6d4','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3M18.5 6l1.5-1.5"/>']];
- var ORD=['time','dates','tables','zikr','mut','sunn','fokus','acts','tracker'];T.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0]);});
+ var ORD=['time','dates','tables','zikr','mut','lib','sunn','fokus','acts','tracker'];T.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0]);});
  $('appGrid').innerHTML=T.map(function(a){return '<button class="app" style="--c:'+a[3]+'" onclick="'+(a[0]==='fokus'?'fxOpen()':(a[0]==='sunn'?'f40LOpen(\'sun\')':'openApp(\''+a[0]+'\')'))+'"><span class="ab"><svg viewBox="0 0 24 24">'+a[4]+'</svg></span><b>'+a[1]+'</b><small>'+a[2]+'</small></button>';}).join('');}
 /* ===== ZIKR HISOBLAGICH ===== */
 function zkCur(){var z=S.zk,r=z.items.filter(function(i){return i.id===z.sel;})[0];if(!r){r=z.items[0];z.sel=r.id;}return r;}
@@ -4221,11 +4223,13 @@ function cntK(k){var a=F4().n[k]||[],n=0;for(var i=0;i<6;i++)if(a[i])n++;return 
 function dayStarted(k){var f=F4(),r=R4();if(f.s[k]||r.s[k]||(f.ts&&f.ts[k])||cntK(k)>0||rChk(k,'gun').length>0)return true;var s=SD();return !!s&&k>=s&&(!f.ed||k<=f.ed)&&!(f.rs&&f.rs[k]);}
 function cStatK(tab,k){var t=0,d=0;CS(tab).forEach(function(sc){if(!scOn(sc,k))return;var its=sc.items.filter(function(x){return itOn(x,k);});t+=its.length;var ck=cChecked(tab,k,sc.id);its.forEach(function(x){if(ck.indexOf(x.id)>=0)d++;});});return [d,t];}
 function dtK(tab,k){var c=cStatK(tab,k),d=c[0],t=c[1];if(tab==='din'){d+=cntK(k);t+=6;}else if(tab==='ruh'){var r=R4(),ck=rChk(k,'gun');r.i.gun.forEach(function(x){if(!itOn(x,k))return;t++;if(ck.indexOf(x.id)>=0)d++;});}if(tab==='sog'){d+=hgK(k);t+=GN;}return [d,t];}
-var GH=['Ertalab tish yuvish','Kechqurun tish yuvish','Yuvinish (dush)','Qo’llarni yuvish','Toza kiyim kiyish'],GN=GH.length;
+var GH=['Ovqatlanishdan oldin va keyin qo’llarni yuvish'],GN=GH.length;
+(function(){try{var f=F4(),ch=0;if(f.g)for(var k in f.g){var a=f.g[k];if(a&&a.length>1){f.g[k]=[a[3]?1:0];ch=1;}}if(ch)save();}catch(e){}})();
 function gArr(k){var g=F4().g;return (g&&g[k])||[];}
 function hgK(k){var a=gArr(k),n=0;for(var i=0;i<GN;i++)if(a[i])n++;return n;}
-function drawG(){var G0=document.getElementById('f40G_sog');if(!G0)return;var k=dsel(),a=gArr(k);
- G0.innerHTML=GH.map(function(n,i){return '<div class="f40it"><button class="f40nb'+(a[i]?' on':'')+'" data-a="gg" data-i="'+i+'"><i></i><span>'+n+'</span></button></div>';}).join('');
+function itRows(tab,sc,k){var ck=cChecked(tab,k,sc.id);return f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+(x.de?' <small style="opacity:.7">📝</small>':'')+(itRp(x)||x.tm?' <small style="opacity:.7">'+(itRp(x)?'🔄':'')+(x.tm?'⏰'+x.tm:'')+(x.n!=null&&x.tm?'🔔':'')+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join('');}
+function drawG(){var G0=document.getElementById('f40G_sog');if(!G0)return;var k=dsel(),a=gArr(k),bs=CS('sog').filter(function(sc){return sc.base&&scOn(sc,k);})[0];
+ G0.innerHTML=GH.map(function(n,i){return '<div class="f40it"><button class="f40nb'+(a[i]?' on':'')+'" data-a="gg" data-i="'+i+'"><i></i><span>'+n+'</span></button></div>';}).join('')+(bs?itRows('sog',bs,k):'');
  var d=document.getElementById('f40Gd');if(d)d.textContent='Sana: '+fmtD(k);}
 function agg(tab){var s=SD(),e=dk(),f0=F4();if(f0.ed&&f0.ed<e)e=f0.ed;if(!s)return dtK(tab,dsel());var key=S.u+'|'+e+'|'+s+'|'+(f0.ed||''),o=AGC[tab];if(o&&o.k===key)return o.v;
  var d=0,t=0,k=s,g=0;while(k<=e&&g<4000){var c=dtK(tab,k);d+=c[0];t+=c[1];k=shiftD(k,1);g++;}AGC[tab]={k:key,v:[d,t]};return [d,t];}
@@ -4279,17 +4283,18 @@ function f4reset(){ADD.rp=DRP();document.getElementById('f40I_T').value='';docum
 window.f40RpOpen=function(cur,key,cb,cx){RPX={s:pk(key),cb:cb,cx:cx};RPS=cur?rpCl(cur):{t:'none',n:1,wd:[pk(key).getDay()],mo:'num',lim:{t:'none',v:''}};if(!RPS.wd||!RPS.wd.length)RPS.wd=[pk(key).getDay()];if(!RPS.mo)RPS.mo='num';if(!RPS.lim)RPS.lim={t:'none',v:''};rpPaint();$('rov').hidden=false;};
 function pdbHtml(){return '<button class="f40rs f40pdb f40Pd" onclick="f40Period(\'edit\')" hidden></button>';}
 function fzHtml(){return '';}
-function saddHtml(tab){return '<div class="f40add"><input type="text" id="f40SI_'+tab+'" placeholder="Yangi bo’lim nomi…" maxlength="60"><button data-a="sadd" data-t="'+tab+'">Bo’lim qo’shish</button></div>';}
-function drawC(tab){var C=document.getElementById('f40C_'+tab);if(!C)return;var k=dsel(),L=CS(tab).filter(function(sc){return scOn(sc,k);});
- C.innerHTML=L.length?L.map(function(sc){var ck=cChecked(tab,k,sc.id);return '<div class="f40nh"><b class="f40nt">'+esc(sc.n)+'</b><button class="f40ls" data-a="clst" data-t="'+tab+'" data-s="'+sc.id+'">Ro’yxat</button><span class="f40Rd">Sana: '+fmtD(k)+'</span></div><div class="f40ng f40ng1">'+(f4vis(sc).length?f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+(x.de?' <small style="opacity:.7">📝</small>':'')+(itRp(x)||x.tm?' <small style="opacity:.7">'+(itRp(x)?'🔄':'')+(x.tm?'⏰'+x.tm:'')+(x.n!=null&&x.tm?'🔔':'')+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join(''):'<div class="f40em">Hali yo’q. “Ro’yxat”dan qo’shing.</div>')+'</div>';}).join(''):(tab==='sog'?'<div class="f40em">Hali bo’lim yo’q. Pastdan qo’shing.</div>':'');}
+function saddHtml(tab){return '<div class="f40add"><input type="text" id="f40SI_'+tab+'" placeholder="Yangi guruh nomi…" maxlength="60"><button data-a="sadd" data-t="'+tab+'">Guruh qo’shish</button></div>';}
+function drawC(tab){var C=document.getElementById('f40C_'+tab);if(!C)return;var k=dsel(),L=CS(tab).filter(function(sc){return scOn(sc,k)&&!sc.base;});
+ C.innerHTML=L.length?L.map(function(sc){var ck=cChecked(tab,k,sc.id);return '<div class="f40nh"><b class="f40nt">'+esc(sc.n)+'</b><button class="f40ls" data-a="clst" data-t="'+tab+'" data-s="'+sc.id+'">Ro’yxat</button><span class="f40Rd">Sana: '+fmtD(k)+'</span></div><div class="f40ng f40ng1">'+(f4vis(sc).length?f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+(x.de?' <small style="opacity:.7">📝</small>':'')+(itRp(x)||x.tm?' <small style="opacity:.7">'+(itRp(x)?'🔄':'')+(x.tm?'⏰'+x.tm:'')+(x.n!=null&&x.tm?'🔔':'')+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join(''):'<div class="f40em">Hali yo’q. “Ro’yxat”dan qo’shing.</div>')+'</div>';}).join(''):(tab==='sog'?'<div class="f40em">Hali guruh yo’q. Pastdan qo’shing.</div>':'');if(tab==='sog'){try{drawG();}catch(e){}}}
 function cAct(e){var t=e.target.closest?e.target.closest('[data-a]'):null;if(!t)return;var act=t.getAttribute('data-a'),tab=t.getAttribute('data-t'),sid=+t.getAttribute('data-s'),iid=+t.getAttribute('data-i'),k=dsel(),f=F4();
  if(act==='ct'&&!e.target.closest('i'))return;
  if(act==='prmenu'){f40PrayerMenu(+t.getAttribute('data-i'));return;}
  if(act==='ct'){f.cd=f.cd||{};f.cd[tab]=f.cd[tab]||{};var o=f.cd[tab][k]=f.cd[tab][k]||{},ar=o[sid]=o[sid]||[],ix=ar.indexOf(iid);if(ix<0)ar.push(iid);else ar.splice(ix,1);setStart(tab,k);save();drawC(tab);paint();}
  else if(act==='clst'){window.f40LOpenC(tab,sid);}
  else if(act==='fz'){var fw=t.closest('#f40NW,#f40RW,#f40TW');fsStep(+t.getAttribute('data-d'),fw?fw.id:'f40NW');}
+ else if(act==='vadd'){var bsec=CS(tab).filter(function(x){return x.base;})[0];if(!bsec){bsec={id:nid(),n:'Gigiyena',items:[],base:1};CS(tab).push(bsec);save();}window.f40LOpenC(tab,bsec.id);}
  else if(act==='sadd'){var inp=document.getElementById('f40SI_'+tab),v=inp.value.trim();if(!v){inp.focus();return;}askMode({kind:'sec',tab:tab,v:v});}
- else if(act==='gg'){var gi=+t.getAttribute('data-i');f.g=f.g||{};var ga=f.g[k]=f.g[k]||[0,0,0,0,0];ga[gi]=ga[gi]?0:1;setStart('sog',k);save();drawG();paint();}
+ else if(act==='gg'){var gi=+t.getAttribute('data-i');f.g=f.g||{};var ga=f.g[k]=f.g[k]||[0];ga[gi]=ga[gi]?0:1;setStart('sog',k);save();drawG();paint();}
   else if(act==='trst'){askReset('sog');}
  else if(act==='imenu'){f40ItemMenu(tab,sid,iid);}}
 function itemsOf(tab,sid){if(!sid&&tab==='sun')return R4().i.sun;if(tab==='ruh'&&!sid)return R4().i.gun;var sc=CS(tab).filter(function(x){return x.id===sid;})[0];return sc?sc.items:null;}
@@ -4350,7 +4355,7 @@ window.f40RStart=function(){window.f40Period('start');};
 function rwHtml(){return '<div id="f40RW" style="display:none">'+fzHtml()+
  '<div class="f40nh"><b class="f40nt">Gunohlardan tiyilish</b><button class="f40ls" data-a="lst">Ro’yxat</button><span class="f40Rd"></span></div><div class="f40ng f40ng1" id="f40L_gun"></div><div id="f40C_ruh"></div>'+saddHtml('ruh')+
  pdbHtml()+'<button class="f40rs" data-a="rst">Hammasini ortga qaytarish</button></div>';}
-function twHtml(){return '<div id="f40TW" style="display:none">'+fzHtml()+'<div class="f40nh"><b class="f40nt">Gigiyena</b></div><div class="f40ng" id="f40G_sog"></div><div id="f40C_sog"></div>'+saddHtml('sog')+pdbHtml()+'<button class="f40rs" data-a="trst">Hammasini ortga qaytarish</button></div>';}
+function twHtml(){return '<div id="f40TW" style="display:none">'+fzHtml()+'<div class="f40nh"><b class="f40nt">Gigiyena</b></div><div class="f40ng f40ng1" id="f40G_sog"></div><button class="f40rs" data-a="vadd" data-t="sog" style="margin-bottom:12px">Vazifa qo’shish</button><div id="f40C_sog"></div>'+saddHtml('sog')+pdbHtml()+'<button class="f40rs" data-a="trst">Hammasini ortga qaytarish</button></div>';}
 function rFrac(){var k=dsel(),r=R4(),tot=r.i.gun.length;if(!tot)return 0;var n=0;['gun'].forEach(function(sec){var ck=rChk(k,sec);r.i[sec].forEach(function(x){if(ck.indexOf(x.id)>=0)n++;});});return n/tot;}
 /* A-/A+: har bir joy (Namoz, Ruh, Tana, har bir ro’yxat) o’z o’lchamiga ega */
 var FSW={f40NW:'din',f40RW:'ruh',f40TW:'sog'};
@@ -4372,7 +4377,7 @@ function drawL(){var L=document.getElementById('f40LL');if(!L)return;var it=getA
  if(EDITID){var e=document.getElementById('f40E');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}}}
 function ovBuild(){if(document.getElementById('f40O'))return;var o=document.createElement('div');o.className='ov';o.id='f40O';o.hidden=true;
  o.innerHTML='<div class="ovi"><div class="mth"><button class="ib" data-a="back" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><b id="f40OT">Gunohlardan tiyilish</b><button class="ib" data-a="fz" data-d="-1" aria-label="Kichraytirish">A−</button><button class="ib" data-a="fz" data-d="1" aria-label="Kattalashtirish">A+</button></div>'+
- '<div class="f40sa" id="f40SA" style="display:none"><button data-a="srn">Nomini o’zgartirish</button><button data-a="sdel" id="f40SD">Bo’limni o’chirish</button></div><div class="f40add" id="f40RNW" style="display:none"><input type="text" id="f40RNI" maxlength="60"><button data-a="rnsv">Saqlash</button></div>'+
+ '<div class="f40sa" id="f40SA" style="display:none"><button data-a="srn">Nomini o’zgartirish</button><button data-a="sdel" id="f40SD">Guruhni o’chirish</button></div><div class="f40add" id="f40RNW" style="display:none"><input type="text" id="f40RNI" maxlength="60"><button data-a="rnsv">Saqlash</button></div>'+
  '<div class="f40add"><input type="text" id="f40I_L" placeholder="Yangi qo’shish…"><button data-a="ladd">Qo’shish</button></div><div class="f40opt"><button data-a="arp" id="f40ARp"></button><input type="time" id="f40I_T" aria-label="Vaqt"><select id="f40I_N" aria-label="Eslatma"></select></div><div id="f40LL"></div></div>';
  document.body.appendChild(o);document.getElementById('f40I_N').innerHTML=rmOpts(-1);f4addLbl();
  function lAct(e){var t=e.target.closest?e.target.closest('[data-a]'):null;if(!t)return;var act=t.getAttribute('data-a'),r=R4();
@@ -4387,7 +4392,7 @@ function ovBuild(){if(document.getElementById('f40O'))return;var o=document.crea
   else if(act==='ladd'){var inp=document.getElementById('f40I_L'),v=inp.value.trim();if(!v){inp.focus();return;}if(!f4chk())return;if(LSEC==='sun'&&!LTGT){getArr().push(f4new(v));inp.value='';f4reset();var sp=document.getElementById('f40SunPrayer');if(sp)sp.value='';var so=document.getElementById('f40SunPo');if(so)so.value='0';f4sync();save();drawL();paint();appSub();return;}askMode({kind:'item',v:v});}
   else if(act==='srn'){var sc=getSec();if(!sc)return;document.getElementById('f40RNW').style.display='flex';var ri=document.getElementById('f40RNI');ri.value=sc.n;ri.focus();}
   else if(act==='rnsv'){var sc2=getSec(),ri2=document.getElementById('f40RNI'),nn=ri2.value.trim();if(!sc2||!nn)return;sc2.n=nn;document.getElementById('f40OT').textContent=nn;document.getElementById('f40RNW').style.display='none';save();}
-  else if(act==='sdel'){var b0=document.getElementById('f40SD');if(!DELARM){DELARM=1;b0.textContent='Aniq o’chirilsinmi? Yana bosing';setTimeout(function(){DELARM=0;var b1=document.getElementById('f40SD');if(b1)b1.textContent='Bo’limni o’chirish';},4000);return;}
+  else if(act==='sdel'){var b0=document.getElementById('f40SD');if(!DELARM){DELARM=1;b0.textContent='Aniq o’chirilsinmi? Yana bosing';setTimeout(function(){DELARM=0;var b1=document.getElementById('f40SD');if(b1)b1.textContent='Guruhni o’chirish';},4000);return;}
    if(LTGT){var fq=F4(),tb=LTGT.tab,sd=LTGT.id;fq.cs[tb]=CS(tb).filter(function(x){return x.id!==sd;});if(fq.cd&&fq.cd[tb])for(var dd in fq.cd[tb])delete fq.cd[tb][dd][sd];save();DELARM=0;window.f40LClose();}}}
  o.addEventListener('click',lAct);
  o.addEventListener('keydown',function(e){if(e.target.id==='f40E'&&(e.key==='Enter'||e.key==='Escape')){var ac=e.key==='Enter'?'esv':'ecn';lAct({target:{closest:function(){return {getAttribute:function(n){return n==='data-a'?ac:'';}};}}});return;}
@@ -4395,7 +4400,7 @@ function ovBuild(){if(document.getElementById('f40O'))return;var o=document.crea
  if(e.key==='Enter'&&e.target.id==='f40I_L')lAct({target:{closest:function(){return {getAttribute:function(n){return n==='data-a'?'ladd':'';}};}}});});
  fsApply();}
 window.f40LOpen=function(sec){EDITID=0;LTGT=null;DELARM=0;LSEC=sec==='sun'?'sun':'gun';ovBuild();document.getElementById('f40SA').style.display='none';document.getElementById('f40RNW').style.display='none';var adj=document.getElementById('f40SunAdj');if(adj)adj.style.display=LSEC==='sun'?'flex':'none';document.getElementById('f40OT').textContent=LSEC==='sun'?'Sunnatlar':'Gunohlardan tiyilish';document.getElementById('f40I_L').placeholder='Yangi qo’shish…';drawL();fsApply();document.getElementById('f40O').hidden=false;};
-window.f40LOpenC=function(tab,id){EDITID=0;DELARM=0;LSEC='gun';LTGT={tab:tab,id:id};ovBuild();var sc=getSec();if(!sc){LTGT=null;return;}document.getElementById('f40OT').textContent=sc.n;document.getElementById('f40I_L').placeholder='Yangi qo’shish…';document.getElementById('f40SA').style.display='flex';document.getElementById('f40SD').textContent='Bo’limni o’chirish';document.getElementById('f40RNW').style.display='none';drawL();fsApply();document.getElementById('f40O').hidden=false;};
+window.f40LOpenC=function(tab,id){EDITID=0;DELARM=0;LSEC='gun';LTGT={tab:tab,id:id};ovBuild();var sc=getSec();if(!sc){LTGT=null;return;}document.getElementById('f40OT').textContent=sc.n;document.getElementById('f40I_L').placeholder='Yangi qo’shish…';document.getElementById('f40SA').style.display=sc.base?'none':'flex';document.getElementById('f40SD').textContent='Guruhni o’chirish';document.getElementById('f40RNW').style.display='none';drawL();fsApply();document.getElementById('f40O').hidden=false;};
 window.f40LClose=function(){var o=document.getElementById('f40O');if(o)o.hidden=true;EDITID=0;LTGT=null;DELARM=0;LSEC='gun';drawN();paint();appSub();};
 function rAct(e){var t=e.target.closest?e.target.closest('[data-a]'):null;if(!t)return;var act=t.getAttribute('data-a'),sec=t.getAttribute('data-s'),id=+t.getAttribute('data-i'),k=dsel(),r=R4();
  if(act==='t'&&!e.target.closest('i'))return;
@@ -4422,7 +4427,7 @@ window.f40PdSave=function(){var a=(document.getElementById('f40PdA')||{}).value,
  f.sd=a;AGC={};save();mclose();
  var go=(k>=a&&k<=bb)?k:((t>=a&&t<=bb)?t:a);
  SEL=(go===t||t<a)?null:go;drawN();paint();appSub();};
-function askReset(tab){mdl('<h2>Hammasini ortga qaytarish?</h2><p style="margin:0 0 12px;opacity:.85;line-height:1.4">40 bo’limidagi barcha ma’lumotlar butunlay o’chiriladi: davr, belgilar, qo’shilgan bo’limlar, vazifalar, ro’yxatlar va eslatmalar. Sunnatlar bo’limiga tegilmaydi. 40 bo’limi ilovaga yangi kirgandagidek bo’ladi. Buni qaytarib bo’lmaydi.</p><button class="mi dn" onclick="f40Rs()">Ha, butunlay o’chirish</button><button class="mi" onclick="mclose()">Bekor</button>');}
+function askReset(tab){mdl('<h2>Hammasini ortga qaytarish?</h2><p style="margin:0 0 12px;opacity:.85;line-height:1.4">40 bo’limidagi barcha ma’lumotlar butunlay o’chiriladi: davr, belgilar, qo’shilgan guruhlar, vazifalar, ro’yxatlar va eslatmalar. Sunnatlar bo’limiga tegilmaydi. 40 bo’limi ilovaga yangi kirgandagidek bo’ladi. Buni qaytarib bo’lmaydi.</p><button class="mi dn" onclick="f40Rs()">Ha, butunlay o’chirish</button><button class="mi" onclick="mclose()">Bekor</button>');}
 function sunKeep(){var o=S.f40||{},r=o.r||{},items=(r.i&&r.i.sun)||[],days={},pr={},fz=o.fz&&o.fz.l_sun;
  Object.keys(r.d||{}).forEach(function(k){var x=r.d[k];if(x&&Array.isArray(x.sun)&&x.sun.length)days[k]=x.sun.slice();});
  items.forEach(function(it){if(it&&it.prayer!=null){var p=o.prayerReminders&&o.prayerReminders[it.prayer];if(p&&p.time)pr[it.prayer]={time:p.time,on:0};}});
@@ -4471,4 +4476,414 @@ window.f40Paint=function(){var v=document.getElementById('vf');if(!v)return;
 f40Paint();
 })();
 </script>
+<!--LIB-START-->
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+#libList{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+.lib-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px;border-radius:16px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font:inherit;font-size:16px;font-weight:600;text-align:left}
+.lib-row:active{transform:none;background:var(--bg)}
+.lib-row .n{flex:none;width:28px;height:28px;border-radius:9px;background:var(--bg);color:var(--ac);display:grid;place-items:center;font-size:13px;font-weight:700}
+.lib-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-row svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#libO{padding:0;overflow:hidden;display:flex;flex-direction:column}
+#libO[hidden]{display:none!important}
+.lib-h{flex:none;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--bd)}
+.lib-h b{flex:1;min-width:0;font-size:17px;font-weight:700;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-sbar{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
+.lib-sbar[hidden]{display:none!important}
+.lib-sbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:8px 6px}
+.lib-sbar .c{color:var(--mu);font-size:13px;white-space:nowrap;padding:0 4px}
+.lib-sbar button{width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--tx);font-size:20px;line-height:1}
+#libSc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#libBody{max-width:680px;margin:0 auto;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65}
+#libBody h2{margin:0 0 12px;color:var(--ac);font-size:1.5rem;line-height:1.25}
+#libBody .text p{margin:0 0 14px}
+#libBody a{color:var(--ac)}
+#libBody .tip b.n{color:var(--ac)}
+#libBody .ayat{margin-top:24px}
+#libBody .ayat .ar{direction:rtl;unicode-bidi:isolate;text-align:right;font-family:"Amiri Quran","Scheherazade New","Amiri","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif;font-size:1.7rem;font-weight:400;font-style:normal;line-height:2.4;letter-spacing:0;word-spacing:.08em;color:var(--tx);margin:0 0 6px}
+#libBody .ayat .tr{margin:0 0 22px;color:var(--ac)}
+#libBody .oyatlar{list-style:none;margin:0;padding:0}
+#libBody .oyatlar li{margin:0 0 10px}
+#libBody .source{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--bd);color:var(--mu);font-style:italic;font-size:.95rem}
+.lib-pn{display:flex;gap:8px;max-width:680px;margin:22px auto 0}
+.lib-pn button{flex:1;min-width:0;min-height:46px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-pn button:disabled{opacity:.35}
+#libO mark.sm{background:#ffd54a;color:#1b1b1b;border-radius:2px;padding:0}
+#libO mark.sm.cur{background:#ff9f43;outline:2px solid #ff9f43}
+</style>
+<template id="libT">
+<section id="quron" data-t="Qur’on">
+<h2>Qur’on</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Kim Qur’on o‘qisa </b>(uni yod olsa)<b>, so‘ngra biror kimsaga o‘ziga berilgan narsadan afzalroq narsa berilgan deb hisoblasa, batahqiq, u Alloh taolo ulug‘lagan narsani past sanabdi</b>».</p>
+      <p>Yana u zot: «<b>Alloh taoloning huzurida maqom jihatidan Qur’ondan ko‘ra afzalroq shafoatchi yo‘qdir</b>», dedilar.</p>
+      <p>Va yana aytdilar: «<b>Ummatimning eng afzal ibodati – Qur’on tilovat qilishdir</b>».</p>
+      <p>Yana aytdilar: «<b>Sizlarning eng yaxshingiz – Qur’onni o‘rganib, uni boshqalarga o‘rgatganingizdir</b>».</p>
+      <p>U zot sollallohu alayhi vasallam: «<b>Temir zanglaganidek, qalblarni ham zang bosadi</b>», dedilar. Shunda: «Yo Rasululloh, uning jilosi (zangini ketuvchisi) nima?» deb so‘rashdi. U zot: «<b>Qur’on tilovat qilish va o‘limni eslashdir</b>», deb javob berdilar.</p>
+      <p>Fuzayl ibn Iyoz aytdi: «Qur’onni qalbida ko‘tarib yuruvchi kishi – Islom bayrog‘ini ko‘tarib yuruvchidir. U Qur’on haqqini ulug‘lash yuzasidan behuda ishlar bilan mashg‘ul bo‘luvchilar bilan birga bekorchilik qilmasligi, g‘ofillar bilan birga g‘aflatda qolmasligi va valdir-vuldir gap sotuvchilar bilan birga lag‘vga berilmasligi lozim».</p>
+      <p>U zot yana aytdilar: «<b>Kimki tong otgan vaqtda Hashr surasining oxirini </b>(uch oyatini)<b> o‘qisa va o‘sha kungi uyqusida vafot etsa, unga shahidlar muhri bosiladi </b>(shahidlik maqomi beriladi)<b>. Kimki uni kech kirganda o‘qisa va o‘sha kechasi vafot etsa, unga ham shahidlar muhri bosiladi</b>».</p>
+      <p>Imom Shofeiy roziyallohu anhu aytdi: «<b>Kim Qur’on o‘rgansa – uning qadri ulug‘ bo‘ladi.</b> Kim fiqh o‘rgansa – uning martabasi yuksaladi. Kim hadis o‘rgansa – uning hujjati kuchli bo‘ladi. Kim hisob (matematika) o‘rgansa – uning fikri teranlashadi. Kim tilning nodir, g‘arib so‘zlarini o‘rgansa – uning tabiati nozik, go‘zal bo‘ladi. Kim o‘z nafsini aziz qilmasa (gunoh va tubanliklardan asramasa), unga ilmi foyda bermaydi».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="shahidlik" data-t="Shahidlik">
+<h2>Shahidlik</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Kimki tong otgan vaqtda Hashr surasining oxirini </b>(uch oyatini)<b> o‘qisa va o‘sha kungi uyqusida vafot etsa, unga shahidlar muhri bosiladi </b>(shahidlik maqomi beriladi)<b>. Kimki uni kech kirganda o‘qisa va o‘sha kechasi vafot etsa, unga ham shahidlar muhri bosiladi</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+    <div class="text ayat" id="hashr-22-24">
+      <p class="ar" lang="ar" dir="rtl">هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ۖ عَٰلِمُ ٱلْغَيْبِ وَٱلشَّهَٰدَةِ ۖ هُوَ ٱلرَّحْمَٰنُ ٱلرَّحِيمُ ﴿٢٢﴾</p>
+      <p class="tr">22. U – Alloh Undan o‘zga iloh yo‘q Zotdir. G‘oyibni ham, oshkorni ham biluvchidir. U mehribon va rahmlidir.</p>
+      <p class="ar" lang="ar" dir="rtl">هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ٱلْمَلِكُ ٱلْقُدُّوسُ ٱلسَّلَٰمُ ٱلْمُؤْمِنُ ٱلْمُهَيْمِنُ ٱلْعَزِيزُ ٱلْجَبَّارُ ٱلْمُتَكَبِّرُ ۚ سُبْحَٰنَ ٱللَّهِ عَمَّا يُشْرِكُونَ ﴿٢٣﴾</p>
+      <p class="tr">23. U – Undan o‘zga iloh yo‘q bo‘lgan Allohdir, Malikdir, Quddusdir, Salomdir, Mu’mindir, Muhaymindir, Azizdir, Jabbordir, Mutakabbirdir. Alloh ular shirk keltirayotgan narsalardan pokdir.</p>
+      <p class="ar" lang="ar" dir="rtl">هُوَ ٱللَّهُ ٱلْخَٰلِقُ ٱلْبَارِئُ ٱلْمُصَوِّرُ ۖ لَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ يُسَبِّحُ لَهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ ﴿٢٤﴾</p>
+      <p class="tr">24. U – Allohdir, Xoliqdir, Bori’dir, Musovvirdur. Barcha go‘zal ismlar Unikidir. Osmonlaru yerdagi barcha narsalar Uni poklab yod etadilar. Va U Azizdir, Hakiymdir.</p>
+      <p class="source">Manba: “Tafsiri Hilol” mobil ilovasi, Hashr surasi, 22–24-oyatlar</p>
+    </div>
+</section>
+<section id="ilm" data-t="Ilm">
+<h2>Ilm</h2>
+    <div class="text">
+      <p>Bu borada vorid bo‘lgan hadislar juda ham ko‘pdir.</p>
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Alloh kimga yaxshilikni iroda qilsa, uni dinda faqih </b>(teran anglovchi)<b> qilib qo‘yadi va to‘g‘ri yo‘lini ilhom etadi</b>».</p>
+      <p>Yana aytdilar: «<b>Olimlar – payg‘ambarlarning vorislaridir</b>». Ma’lumki, payg‘ambarlik maqomidan yuqoriroq hech qanday maqom yo‘q va o‘sha maqomning merosxo‘ri bo‘lishdan ko‘ra ulug‘roq sharaf ham yo‘qdir.</p>
+      <p>Yana aytdilar: «<b>Odamlarning eng afzali – shunday mo‘min olimki, agar unga ehtiyoj tug‘ilsa </b>(ilmi bilan odamlarga)<b> foyda keltiradi, agar undan behojat bo‘linsa, o‘z nafsini </b>(qanoat bilan)<b> behojat qiladi</b>».</p>
+      <p>Yana aytdilar: «<b>Payg‘ambarlik darajasiga odamlarning eng yaqini – ilm va jihod ahlidir. Ilm ahliga kelsak, ular odamlarni payg‘ambarlar olib kelgan narsaga </b>(haqiqatga)<b> yo‘llab turdilar. Jihod ahli esa, payg‘ambarlar olib kelgan narsa yo‘lida qilichlari bilan kurashdilar</b>».</p>
+      <p>Yana aytdilar: «<b>Bir qabilaning vafot etishi – bir olimning vafotidan ko‘ra engilroqdir</b>».</p>
+      <p>Yana aytdilar: «<b>Qiyomat kunida olimlarning siyohi </b>(yozgan ilmlari)<b> shahidlarning qoni bilan teng o‘lchanadi</b>».</p>
+      <p>Yana aytdilar: «<b>Olim kishi to oxirgi manzili jannat bo‘lgunga qadar aslo ilmdan to‘ymaydi </b>(uni izlashdan to‘xtamaydi)».</p>
+      <p>Yana aytdilar: «<b>Ummatimning halokati ikki narsadadir: ilmni tark qilish va mol-dunyo to‘plash</b>».</p>
+      <p>Yana aytdilar: «<b>Yo olim bo‘l, yo ilm o‘rganuvchi bo‘l, yo tinglovchi bo‘l, yoki ilmni yaxshi ko‘ruvchi bo‘l! Ammo beshinchisi </b>(ya’ni ilm va olimlarni yomon ko‘ruvchi)<b> bo‘lma, aks holda halok bo‘lasan</b>».</p>
+      <p>Yana aytdilar: «<b>Ilmning ofati – kibr-havodir</b>». Ulamolarning hikmatli so‘zlaridan birida: «Kimki ilmni amal uchun emas, balki (dunyoviy) rahbarlik, mansab uchun izlasa, u albatta Allohning tavfiqidan va to‘g‘ri siyosatdan (boshqaruvdan) mahrum bo‘ladi», deyilgan.</p>
+      <p id="arof-146">Alloh taolo aytadi: «<b>Yer yuzida nohaqlik bilan kibr qiladigan kimsalarni O‘z oyatlarimdan </b>(ularni anglashdan)<b> burib qo‘yaman</b>» <i>(A’rof surasi, 146 oyat)</i>.</p>
+      <p>Imom Shofeiy roziyallohu anhu aytdi: «Kim Qur’on o‘rgansa – uning qadri ulug‘ bo‘ladi. Kim fiqh o‘rgansa – uning martabasi yuksaladi. Kim hadis o‘rgansa – uning hujjati kuchli bo‘ladi. Kim hisob (matematika) o‘rgansa – uning fikri teranlashadi. Kim tilning nodir, g‘arib so‘zlarini o‘rgansa – uning tabiati nozik, go‘zal bo‘ladi. Kim o‘z nafsini aziz qilmasa (gunoh va tubanliklardan asramasa), unga ilmi foyda bermaydi».</p>
+      <p>Hasan ibn Ali roziyallohu anhumo aytdi: «Kimki olimlar bilan majlis qurishni ko‘paytirsa, tilining tugunlari yechilib, ravon bo‘ladi, zehnining berk eshiklari ochiladi. U o‘z nafsida ilm ziyoda bo‘ladi, bilgan narsalariga nisbatan egalik (amal qilish) qobiliyati paydo bo‘ladi va o‘rgangan narsalarini boshqalarga foydali qilib yetkaza oladi».</p>
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Agar Alloh biror bandani </b>(qilgan gunohlari sabab)<b> rad etsa, uni ilm olishdan to‘sib, mahrum qilib qo‘yadi</b>».</p>
+      <p>Va yana u zot dedilar: «<b>Johillikdan ko‘ra og‘irroq, dahshatliroq kambag‘allik yo‘qdir</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="halokat" data-t="Halokat">
+<h2>Halokat</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Ummatimning halokati ikki narsadadir: ilmni tark qilish va mol-dunyo to‘plash</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="qalb" data-t="Qalb">
+<h2>Qalb</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam: «<b>Temir zanglaganidek, qalblarni ham zang bosadi</b>», dedilar. Shunda: «Yo Rasululloh, uning jilosi (zangini ketuvchisi) nima?» deb so‘rashdi. U zot: «<b>Qur’on tilovat qilish va o‘limni eslashdir</b>», deb javob berdilar.</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="nafs" data-t="Nafs">
+<h2>Nafs</h2>
+    <div class="text">
+      <p>Imom Shofeiy roziyallohu anhu aytdi: «Kim Qur’on o‘rgansa – uning qadri ulug‘ bo‘ladi. Kim fiqh o‘rgansa – uning martabasi yuksaladi. Kim hadis o‘rgansa – uning hujjati kuchli bo‘ladi. Kim hisob (matematika) o‘rgansa – uning fikri teranlashadi. Kim tilning nodir, g‘arib so‘zlarini o‘rgansa – uning tabiati nozik, go‘zal bo‘ladi. <b>Kim o‘z nafsini aziz qilmasa </b>(gunoh va tubanliklardan asramasa)<b>, unga ilmi foyda bermaydi</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="shafoat" data-t="Shafoat">
+<h2>Shafoat</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam: «<b>Alloh taoloning huzurida maqom jihatidan Qur’ondan ko‘ra afzalroq shafoatchi yo‘qdir</b>», dedilar.</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="ibodat" data-t="Ibodat">
+<h2>Ibodat</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Ummatimning eng afzal ibodati – Qur’on tilovat qilishdir</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="hadis" data-t="Hadis">
+<h2>Hadis</h2>
+    <div class="text">
+      <p>Imom Shofeiy roziyallohu anhu aytdi: «Kim Qur’on o‘rgansa – uning qadri ulug‘ bo‘ladi. Kim fiqh o‘rgansa – uning martabasi yuksaladi. <b>Kim hadis o‘rgansa – uning hujjati kuchli bo‘ladi.</b> Kim hisob (matematika) o‘rgansa – uning fikri teranlashadi. Kim tilning nodir, g‘arib so‘zlarini o‘rgansa – uning tabiati nozik, go‘zal bo‘ladi. Kim o‘z nafsini aziz qilmasa (gunoh va tubanliklardan asramasa), unga ilmi foyda bermaydi».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="fiqh" data-t="Fiqh">
+<h2>Fiqh</h2>
+    <div class="text">
+      <p>Imom Shofeiy roziyallohu anhu aytdi: «Kim Qur’on o‘rgansa – uning qadri ulug‘ bo‘ladi. <b>Kim fiqh o‘rgansa – uning martabasi yuksaladi.</b> Kim hadis o‘rgansa – uning hujjati kuchli bo‘ladi. Kim hisob (matematika) o‘rgansa – uning fikri teranlashadi. Kim tilning nodir, g‘arib so‘zlarini o‘rgansa – uning tabiati nozik, go‘zal bo‘ladi. Kim o‘z nafsini aziz qilmasa (gunoh va tubanliklardan asramasa), unga ilmi foyda bermaydi».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="qanday-bolish-kerak" data-t="Qanday bo‘lish kerak">
+<h2>Qanday bo‘lish kerak</h2>
+    <div class="text">
+      <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Yo olim bo‘l, yo ilm o‘rganuvchi bo‘l, yo tinglovchi bo‘l, yoki ilmni yaxshi ko‘ruvchi bo‘l! Ammo beshinchisi </b>(ya’ni ilm va olimlarni yomon ko‘ruvchi)<b> bo‘lma, aks holda halok bo‘lasan</b>».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="ilmul-yaqin" data-t="Ilmul-yaqin va aynul-yaqin hamda qiyomat kunidagi savol-javob haqida">
+<h2>Ilmul-yaqin va aynul-yaqin hamda qiyomat kunidagi savol-javob haqida</h2>
+    <div class="text">
+      <p>Alloh taolo aytdi:</p>
+      <p>«<b>Yo‘q! Agar sizlar yaqin </b>(aniq)<b> ilm bilan bilsangiz edi...</b>» (Takosur surasi, 5 oyat). Ya’ni, agar sizlar Qiyomat ishini aniq ishonch bilan bilganingizda edi, bu sizlarni mol-dunyo ko‘paytirish va faxrlanishdan to‘sgan bo‘lar edi. O‘zingizga foyda beradigan yaxshiliklarni qilar, foydasiz narsalarni tark etar edingiz.</p>
+      <p>Shuningdek, bu oyat quyidagicha ham tafsir qilinadi: Haqiqatda, agar sizlar xuddi payg‘ambarlar bilgandek aniq ilm bilan bilganingizda edi, qiyomat kunida mol-dunyo bilan faxrlanish hech qanday foyda bermasligini anglab, mol-dunyo va odamlar sonining ko‘pligi bilan aslo faxrlanmagan bo‘lardingiz.</p>
+      <p>«<b>Albatta, jahannamni ko‘rasizlar</b>» (Takosur surasi, 6 oyat).</p>
+      <p>Parvardigor qasam ichib aytmoqdaki, sizlar Qiyomat kuni do‘zaxni va uning dahshatini ko‘z bilan ko‘rasizlar.</p>
+      <p>«<b>So‘ngra uni aynul-yaqin </b>(ishonch ko‘zi)<b> bilan ko‘rasizlar</b>» (Takosur surasi, 7 oyat).</p>
+      <p>Ya’ni, sizlar jahannamni aniq ishonchning o‘zginasi bo‘lgan rosmana ko‘rish bilan ko‘rasizlar. Bu esa hech qanday shak-shubhaga o‘rin qoldirmaydigan mushohada va o‘z ko‘zi bilan guvoh bo‘lishdir.</p>
+      <p>««Ilmul-yaqiyn» bilan «aynul-yaqiyn»ning o‘rtasida qanday farq bor?» deb so‘ralsa, unga shunday javob beriladi:</p>
+      <p>«Ilmul-yaqiyn» – payg‘ambarlarga nubuvvat orqali berilgan ilmdir.</p>
+      <p>«Aynul-yaqin» esa farishtalarga xosdir. Chunki ular jannatni, do‘zaxni, Lavhni, Qalamni, Arshni va Kursiyni ko‘rib turadilar. Shu sababli ular uchun aynul-yaqin (aniq ko‘z bilan ko‘rib ishonch hosil qilish) hosil bo‘ladi.</p>
+      <p>Istasangiz, bunday tushunishingiz ham mumkin:</p>
+      <p>«Ilmul-yaqiyn» – tiriklarning o‘lim va qabr haqidagi ilmidir. Chunki ular o‘liklarning qabrda ekanini aniq biladilar, biroq undagi holatlari qanday kechayotganini sezmaydilar.</p>
+      <p>«Aynul-yaqin» esa o‘liklarning ilmidir. Chunki ular qabrlarni yo jannat bog‘laridan bir bog‘, yoki do‘zax chuqurlaridan bir chuqur bo‘lganini bevosita ko‘zlari bilan ko‘rdilar.</p>
+      <p>Xohlasangiz, «Ilmul-yaqiyn»ni Qiyomat haqidagi aniq ilm, «Aynul-yaqin» esa Qiyomatni va uning dahshatlarini bevosita ko‘rish deb tushuning.</p>
+      <p>Yoki «Ilmul-yaqiyn»ni jannat va do‘zax haqidagi aniq ilm, «Aynul-yaqin»ni esa ularni ko‘rish va mushohada qilish, deb tushunsangiz ham bo‘ladi.</p>
+      <p>«<b>So‘ngra o‘sha kunda albatta berilgan ne’matlar haqida so‘ralasizlar</b>». (Takosur surasi, 8 oyat).</p>
+      <p>Ya’ni, so‘ngra qiyomat kunida sizlardan bu dunyodagi ne’matlar – badanning salomatligi, quloq va ko‘zlarning omonligi, kasb-kor hamda egulik va ichimliklarning lazzatlari va boshqa shu kabilar haqida albatta savol-javob qilinadi. Sizlar ushbu ne’matlarning Egasi Allohga shukr ado etdingizmi, ularni Undan deb bilib, Iymon keltirdingizmi yoki ularga kufr (noshukrlik) keltirdingizmi, deb so‘raladi.</p>
+      <p>Ibn Abu Hotim va Ibn Mardavayh Zayd ibn Aslamdan, u esa otasidan rivoyat qiladi:</p>
+      <p id="takosur-1-8">Rasululloh sollallohu alayhi vasallam: «Alhakumut-takasur» («(Ey insonlar), sizlarni (mol dunyo) to‘plab-ko‘paytirish mashg‘ul qildi») (Takosur surasi, 1 oyat), oyatini o‘qidilar va: «ya’ni, toat-ibodatlardan chalg‘itdi», dedilar.</p>
+      <p>«Hatta zurtumul-maqobir» («To qabrlarni ziyorat qilguningizcha») (2 oyat). Ya’ni: «to o‘lim sizlarga kelguncha», dedilar.</p>
+      <p>«Kalla savfa ta’lamun» («Yo‘q! Yaqinda bilib olasizlar») (3 oyat). Ya’ni: «qabrlarga kirganingizda bilib olasizlar», dedilar.</p>
+      <p>«Summa kalla savfa ta’lamun» («Yana bir bor yo‘q! Sizlar yaqinda bilib olasizlar») (4 oyat). Ya’ni: «qabrlaringizdan chiqib mahshargohga borganingizda bilib olasizlar», dedilar.</p>
+      <p>«Kalla lav ta’lamuvna ’ilmal-yaqiyn» («Yo‘q! Agar yaqin ilm (aniq ilm) bilan bilsangiz edi...») (5 oyat). Ya’ni: «Rabbingiz huzurida amallaringiz bilan turgan holatingizni bilganingizda edi...», dedilar.</p>
+      <p>«Latarovunnal-jahiym» («Albatta, jahannamni ko‘rasizlar») (6 oyat).</p>
+      <p>Jahannamni ko‘ra olishning sababi shundaki, Sirot ko‘prigi jahannamning qoq o‘rtasiga quriladi. Natijada (undan o‘tuvchilar) omon qolib qutilgan sog‘-salomat kishi, (do‘zax alangasi tegib) tirnalgan holda qutilgan kishi va jahannam o‘tiga yuztuban qulagan kishiga bo‘linadilar.</p>
+      <p>«Summa latus’alunna yavmaizin ’anin-na’iym» («So‘ngra o‘sha kuni ne’matlar haqida albatta so‘ralasizlar») (8 oyat). Ya’ni, qorin to‘qligi, sovuq ichimlik, uylar soyasi, badanning mutanosibligi va uyqu lazzati haqida so‘raladi.</p>
+      <p>Hazrati Ali roziyallohu anhudan: «Ne’mat – ofiyatdir (sog‘-omonlikdir)», deganlari rivoyat qilinadi. Yana u zotdan rivoyat qilinishicha, shunday deganlar: «Kim bug‘doy nonini yesa, Furot daryosining muzdek suvidan ichsa va yashaydigan uyi bo‘lsa, mana shu – (qiyomatda) so‘raladigan ne’matlardandir».</p>
+      <p>Abu Qilobadan Nabiy sollallohu alayhi va sallamning ushbu oyat haqidagi so‘zlari rivoyat qilinadi: «Ummatimdan shunday odamlar bo‘ladiki, ular sariyog‘ va sof asalni aralashtirib (shirinlik qilib) eydilar».</p>
+      <p>Ikrimadan rivoyat qilinadi: «Ushbu oyat nozil bo‘lganida sahobalar: «Ey Allohning Rasuli, biz qanday ne’mat ichidamiz? Axir biz qornimizni to‘ymay, arpa noni yeyapmiz-ku!» deyishdi. Shunda Alloh taolo O‘z Nabiysi sollallohu alayhi va sallamga: «Ularga ayt: sizlar kavush (poyabzal) kiymayapsizlarmi va sovuq suv ichmayapsizlarmi? Mana shu ham ne’matlardandir», deb vahiy yubordi».</p>
+      <p>Termiziy va boshqalar rivoyat qilishicha, «Alhakumut-takasur» surasi nozil bo‘lib, «So‘ngra o‘sha kuni ne’matlar haqida so‘ralasizlar» oyatigacha o‘qilganda, sahobalar: «Ey Allohning Rasuli, biz qanday ne’mat haqida so‘ralamiz? Axir ikki qora narsa – suv bilan xurmodan boshqa narsamiz yo‘q bo‘lsa, bo‘yinlarimizda qilichlarimiz ilig‘lik tursa va dushman ham qarshimizda hozir bo‘lsa?! Biz qaysi ne’mat haqida so‘ralamiz?» deyishdi. Rasululloh sollallohu alayhi va sallam: «Bilib qo‘yingki, tez orada u (ne’matlar) albatta bo‘ladi», deb marhamat qildilar.</p>
+      <p>Abu Hurayra roziyallohu anhudan rivoyat qilinadi, Rasululloh sollallohu alayhi vasallam aytdilar: «Qiyomat kuni bandadan so‘raladigan birinchi ne’mat shu bo‘ladi: «Biz sening tanangni sog‘lom qilmadikmi? Seni sovuq suv bilan qondirmadikmi?»»</p>
+      <p>Muslim va boshqalar Abu Hurayra roziyallohu anhudan rivoyat qiladi: «Kunlarning birida Nabiy sollallohu alayhi va sallam tashqariga chiqdilar va to‘satdan Abu Bakr va Umarni ko‘rib qoldilar. U zot: «Bu vaqtda uylaringizdan nega chiqdingiz?» deb so‘radilar. Ular: «Ochlik, ey Allohning Rasuli», deyishdi. U zot: «Jonim qo‘lida bo‘lgan Zotga qasamki, sizlar nega chiqqan bo‘lsangiz, men ham shunga chiqdim, turinglar!» dedilar.</p>
+      <p>Ular birga ansorlardan bir kishining uyiga bordilar. U kishi uyida yo‘q edi. Xotini ularni ko‘rib: «Xush kelibsizlar», dedi.</p>
+      <p>Rasululloh sollallohu alayhi vasallam: «Falonchi qaerda?» deb so‘radilar. Ayol: «Bizga chuchuk suv olib kelish uchun ketgan», dedi. Shu payt haligi ansoriy kelib qoldi. Rasululloh sollallohu alayhi vasallam va ikki hamrohini ko‘rib: «Alhamdulillah! Bugun hech kimning mendan ko‘ra ulug‘roq, hurmatliroq mehmonlari yo‘q», dedi.</p>
+      <p>So‘ngra bir shoda xurmo olib keldi. Unda pishgani ham, qurig‘i ham bor edi. «Shundanenglar», dedi. Keyin pichoqni oldi. Rasululloh sollallohu alayhi vasallam unga: «Sog‘iladigan hayvonni so‘yma», dedilar.</p>
+      <p>U bir qo‘y so‘ydi. Ular qo‘y go‘shtidan va xurmodan yeb, suv ichdilar. To‘yib, suvga qoniqqanlaridan keyin Rasululloh sollallohu alayhi vasallam Abu Bakr va Umarga dedilar: «Jonim qo‘lida bo‘lgan Zotga qasamki, Qiyomat kuni mana shu ne’mat haqida albatta so‘ralasizlar».</p>
+      <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 46-bob”</p>
+    </div>
+</section>
+<section id="unutilmas-oyatlar" data-t="Unutilmas oyatlar">
+<h2>Unutilmas oyatlar</h2>
+    <ul class="oyatlar">
+      <li><a href="#hashr-22-24">Hashr surasi, 22–24-oyatlar</a></li>
+      <li><a href="#arof-146">A’rof surasi, 146-oyat</a></li>
+      <li><a href="#takosur-1-8">Takosur surasi, 1–8-oyatlar</a></li>
+    </ul>
+</section>
+<section id="amaliy-tavsiyalar" data-t="Amaliy tavsiyalar">
+<h2>Amaliy tavsiyalar</h2>
+    <div class="text">
+      <p class="tip"><b class="n">1. Har kuni Qur’on tilovat qiling.</b> Tilovat – ummatning eng afzal ibodati, Alloh huzurida Qur’ondan afzalroq shafoatchi yo‘q. Kuningizda tilovatga o‘z vaqtini belgilab qo‘ying, oz bo‘lsa ham to‘xtatmang. <i>(<a href="#ibodat">Ibodat</a>, <a href="#shafoat">Shafoat</a>)</i></p>
+      <p class="tip"><b class="n">2. Qur’onni o‘rganing va boshqalarga o‘rgating.</b> Eng yaxshi odam – Qur’onni o‘rganib, uni o‘rgatgan kishi. Biror yaqiningizga o‘rgangan narsangizni yetkazing. <i>(<a href="#quron">Qur’on</a>)</i></p>
+      <p class="tip"><b class="n">3. Qalbingizni tilovat va o‘limni eslash bilan tozalang.</b> Qalblarni temir kabi zang bosadi, jilosi esa Qur’on tilovati va o‘limni eslashdir. Tilovatdan so‘ng bir oz o‘lim va qabrni o‘ylab turing. <i>(<a href="#qalb">Qalb</a>)</i></p>
+      <p class="tip"><b class="n">4. Tongda va kech kirganda Hashr surasining oxirgi uch oyatini o‘qing.</b> Hadisga ko‘ra, shu vaqtlarda o‘qigan kishi o‘sha kuni yoki kechasi vafot etsa, unga shahidlar muhri bosiladi. Shu uch oyat (22–24) pastda ham, “Shahidlik” bo‘limida ham bor, yod olib qo‘ysangiz yaxshi. <i>(<a href="#shahidlik">Shahidlik</a>, <a href="#hashr-22-24">Hashr, 22–24</a>)</i></p>
+      <p class="tip"><b class="n">5. Ilm yo‘lidan chiqmang.</b> Yo olim, yo o‘rganuvchi, yo tinglovchi, yoki ilmni yaxshi ko‘ruvchi bo‘ling. Ilmni tark qilish ummat halokatining ikki sababidan biri. Ilm ahli bilan o‘tirishni ko‘paytiring: Hasan ibn Alining aytishicha, bu zehnni ochadi va ilmni oshiradi. <i>(<a href="#ilm">Ilm</a>, <a href="#halokat">Halokat</a>, <a href="#qanday-bolish-kerak">Qanday bo‘lish kerak</a>)</i></p>
+      <p class="tip"><b class="n">6. Ilmni amal uchun izlang, mansab va kibr uchun emas.</b> Ilmning ofati – kibr. Kibr qilgan kishi Alloh oyatlarini anglashdan burib qo‘yilishi A’rof surasida aytilgan. O‘rgangan har bir narsangizdan kamida bittasini amalga oshiring. <i>(<a href="#arof-146">A’rof, 146</a>)</i></p>
+      <p class="tip"><b class="n">7. Nafsingizni gunoh va tubanliklardan asrang.</b> Imom Shofeiyning so‘zi bilan: nafsini aziz qilmagan kishiga ilmi foyda bermaydi. Hadisga ko‘ra, gunohlari sabab rad etilgan bandaga ilm olish ham to‘silib qo‘yiladi. Gunohdan tiyilish ilm olishning bir qismi deb biling. <i>(<a href="#nafs">Nafs</a>)</i></p>
+      <p class="tip"><b class="n">8. Ilm olishni tartib bilan boshlang.</b> Imom Shofeiy ko‘rsatganidek: Qur’on – qadrni, fiqh – martabani, hadis – hujjat kuchini, hisob – fikr teranligini beradi. Qur’ondan boshlab, fiqh va hadisni ham ro‘yxatingizga qo‘shing. <i>(<a href="#fiqh">Fiqh</a>, <a href="#hadis">Hadis</a>)</i></p>
+      <p class="tip"><b class="n">9. Mol-dunyo bilan faxrlanishdan va uni to‘plashga berilishdan saqlaning.</b> Takosur surasi mol ko‘paytirish toat-ibodatdan chalg‘itishini eslatadi. Qiyomatga aniq ishonch bo‘lsa, foydasiz narsa tark etiladi va foydali amal ko‘paytiriladi. <i>(<a href="#ilmul-yaqin">Ilmul-yaqin...</a>, <a href="#takosur-1-8">Takosur, 1–8</a>)</i></p>
+      <p class="tip"><b class="n">10. Har bir ne’matga shukr qiling.</b> Sog‘lik, quloq-ko‘z omonligi, sovuq suv, non, tinch uy va uyqu lazzati – bularning hammasidan so‘raladi. Ovqatdan keyin, suv ichgandan keyin va tongda sog‘ turganingizda bularni Allohdan deb biling va shukr ado eting. <i>(<a href="#ilmul-yaqin">Ilmul-yaqin...</a>)</i></p>
+      <p class="source">Manba: yuqoridagi bo‘limlar asosida tuzilgan (Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub”, 87- va 46-boblar; “Tafsiri Hilol”)</p>
+    </div>
+</section>
+</template>
+<div class="ov" id="libO" hidden>
+ <div class="lib-h"><button class="ib" id="libBk" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><b id="libTt"></b><button class="ib" id="libSb" aria-label="Qidirish"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
+ <div class="lib-sbar" id="libSbar" hidden><input id="libSq" type="search" placeholder="Qidirish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="c" id="libCnt"></span><button id="libPv" type="button" aria-label="Oldingisi">↑</button><button id="libNx" type="button" aria-label="Keyingisi">↓</button><button id="libSx" type="button" aria-label="Yopish">×</button></div>
+ <div id="libSc"><article id="libBody"></article><div class="lib-pn"><button id="libPrev"></button><button id="libNext"></button></div></div>
+</div>
+<script>
+
+(function () {
+  var main = document.getElementById('libBody');
+  var btn = document.getElementById('libSb');
+  var bar = document.getElementById('libSbar');
+  var input = document.getElementById('libSq');
+  var countEl = document.getElementById('libCnt');
+  var groups = [], cur = -1, timer = null, fresh = false, pending = false;
+
+  function isDia(c) {
+    var n = c.charCodeAt(0);
+    return (n >= 0x610 && n <= 0x61A) || (n >= 0x64B && n <= 0x65F) || n === 0x670 || n === 0x640 || (n >= 0x6D6 && n <= 0x6ED);
+  }
+  function normChar(c) {
+    var n = c.charCodeAt(0);
+    if (n === 0x2018 || n === 0x2019 || n === 0x2BB || n === 0x2BC || n === 0x2B9 || n === 0x60 || n === 0xB4) return "'";
+    if (n === 0x2013 || n === 0x2014) return '-';
+    if (n === 0xA0) return ' ';
+    if (n === 0x671 || n === 0x623 || n === 0x625 || n === 0x622) return String.fromCharCode(0x627);
+    if (n === 0x649) return String.fromCharCode(0x64A);
+    var l = c.toLowerCase();
+    return l.length === 1 ? l : c;
+  }
+  function norm(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charAt(i);
+      if (isDia(c)) continue;
+      out += normChar(c);
+    }
+    return out;
+  }
+  function clearMarks() {
+    var ms = main.querySelectorAll('mark.sm');
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i], p = m.parentNode;
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+      p.normalize();
+    }
+    groups = [];
+    cur = -1;
+  }
+  function collect() {
+    var walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (n.parentNode.closest('nav, .top, script, style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    return nodes;
+  }
+  function build(nodes) {
+    var S = '', own = [], off = [], last = null, sep = String.fromCharCode(1);
+    nodes.forEach(function (node, ni) {
+      var block = node.parentNode.closest('p, h1, h2, li') || node.parentNode;
+      if (last && block !== last) { S += sep; own.push(-1); off.push(-1); }
+      last = block;
+      var t = node.nodeValue;
+      for (var i = 0; i < t.length; i++) {
+        var c = t.charAt(i);
+        if (isDia(c)) continue;
+        S += normChar(c); own.push(ni); off.push(i);
+      }
+    });
+    return { S: S, own: own, off: off };
+  }
+  function show(g) {
+    var sc = document.getElementById('libSc');
+    var r = g[0].getBoundingClientRect(), o = sc.getBoundingClientRect();
+    sc.scrollTop = Math.max(0, sc.scrollTop + r.top - o.top - sc.clientHeight * 0.4);
+  }
+  function activate(i) {
+    if (cur >= 0 && groups[cur]) groups[cur].forEach(function (m) { m.classList.remove('cur'); });
+    cur = i;
+    var g = groups[i];
+    g.forEach(function (m) { m.classList.add('cur'); });
+    countEl.textContent = (i + 1) + '/' + groups.length;
+    show(g);
+  }
+  function run() {
+    clearMarks();
+    var q = norm(input.value.trim());
+    if (!q) { countEl.textContent = ''; return; }
+    var nodes = collect(), b = build(nodes);
+    var matches = [], pos = 0, idx;
+    while ((idx = b.S.indexOf(q, pos)) !== -1) {
+      var end = idx + q.length, segs = [], i = idx;
+      while (i < end) {
+        var o = b.own[i];
+        if (o < 0) { i++; continue; }
+        var s = b.off[i], e = s + 1, j = i + 1;
+        while (j < end && b.own[j] === o) { e = b.off[j] + 1; j++; }
+        var t = nodes[o].nodeValue;
+        while (e < t.length && isDia(t.charAt(e))) e++;
+        segs.push({ o: o, s: s, e: e });
+        i = j;
+      }
+      matches.push(segs);
+      pos = end;
+    }
+    if (!matches.length) { countEl.textContent = '0'; return; }
+    var byNode = {};
+    groups = matches.map(function () { return []; });
+    matches.forEach(function (segs, m) {
+      segs.forEach(function (g) { (byNode[g.o] = byNode[g.o] || []).push({ s: g.s, e: g.e, m: m }); });
+    });
+    Object.keys(byNode).forEach(function (k) {
+      var node = nodes[k];
+      byNode[k].sort(function (a, c) { return c.s - a.s; }).forEach(function (it) {
+        var r = document.createRange();
+        r.setStart(node, it.s); r.setEnd(node, it.e);
+        var mk = document.createElement('mark');
+        mk.className = 'sm';
+        r.surroundContents(mk);
+        groups[it.m].push(mk);
+      });
+    });
+    activate(0);
+    fresh = true;
+  }
+  function step(d) {
+    if (pending) { clearTimeout(timer); pending = false; run(); fresh = false; return; }
+    fresh = false;
+    if (!groups.length) return;
+    activate((cur + d + groups.length) % groups.length);
+  }
+  function openBar() {
+    btn.hidden = true; bar.hidden = false;
+    input.focus();
+    if (input.value) run();
+  }
+  function closeBar() {
+    clearMarks();
+    countEl.textContent = '';
+    bar.hidden = true; btn.hidden = false;
+  }
+
+  btn.addEventListener('click', openBar);
+  document.getElementById('libSx').addEventListener('click', closeBar);
+  document.getElementById('libNx').addEventListener('click', function () { step(1); });
+  document.getElementById('libPv').addEventListener('click', function () { step(-1); });
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    pending = true;
+    timer = setTimeout(function () { pending = false; run(); }, 120);
+  });
+  input.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      if (pending) { clearTimeout(timer); pending = false; run(); fresh = false; }
+      else if (fresh) { fresh = false; if (groups.length) activate(cur < 0 ? 0 : cur); }
+      else { step(ev.shiftKey ? -1 : 1); }
+    } else if (ev.key === 'Escape') { closeBar(); }
+  });
+  ['libPv', 'libNx'].forEach(function (id) {
+    document.getElementById(id).addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      if (!bar.hidden && groups.length && cur >= 0) show(groups[cur]);
+    });
+  }
+  window.libCloseBar = function () { if (!bar.hidden) closeBar(); else clearMarks(); };
+})();
+
+var LIBI=-1;
+function libSecs(){return Array.prototype.slice.call(document.getElementById('libT').content.querySelectorAll('section[id]'));}
+function libList(){var L=libSecs(),ch='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+ document.getElementById('libList').innerHTML=L.map(function(s,i){return '<button class="lib-row" onclick="libOpen(\''+s.id+'\')"><span class="n">'+(i+1)+'</span><span class="t">'+s.getAttribute('data-t')+'</span>'+ch+'</button>';}).join('');}
+window.libOpen=function(id,anchor){var L=libSecs(),ix=-1;L.forEach(function(s,i){if(s.id===id)ix=i;});if(ix<0)return;LIBI=ix;
+ try{window.libCloseBar();}catch(e){}
+ document.getElementById('libBody').innerHTML=L[ix].innerHTML;
+ document.getElementById('libTt').textContent=L[ix].getAttribute('data-t');
+ var p=document.getElementById('libPrev'),n=document.getElementById('libNext');
+ p.disabled=ix===0;n.disabled=ix===L.length-1;
+ p.textContent=ix?'‹ '+L[ix-1].getAttribute('data-t'):'‹';n.textContent=ix<L.length-1?L[ix+1].getAttribute('data-t')+' ›':'›';
+ var o=document.getElementById('libO'),sc=document.getElementById('libSc');o.hidden=false;sc.scrollTop=0;
+ if(anchor){var el=document.getElementById(anchor);if(el)sc.scrollTop=Math.max(0,el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8);}};
+window.libClose=function(){try{window.libCloseBar();}catch(e){}document.getElementById('libO').hidden=true;};
+document.getElementById('libBk').addEventListener('click',window.libClose);
+document.getElementById('libPrev').addEventListener('click',function(){var L=libSecs();if(LIBI>0)libOpen(L[LIBI-1].id);});
+document.getElementById('libNext').addEventListener('click',function(){var L=libSecs();if(LIBI<L.length-1)libOpen(L[LIBI+1].id);});
+document.getElementById('libBody').addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;e.preventDefault();
+ var id=a.getAttribute('href').slice(1),t=document.getElementById('libT').content,el=t.querySelector('[id="'+id+'"]');if(!el)return;
+ var sec=el.tagName==='SECTION'?el:el.closest('section');if(!sec)return;libOpen(sec.id,sec===el?'':id);});
+libList();
+</script>
+<!--LIB-END-->
 </body></html>

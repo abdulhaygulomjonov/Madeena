@@ -343,7 +343,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer
 .f40add button{min-height:46px;border-radius:14px;background:var(--ac);color:var(--onac);border:0;padding:0 14px;font-weight:700}
 #f40RW .f40nb.on{background:hsl(268,60%,45%);border-color:hsl(268,60%,45%)}
 #f40RW .f40nb.on i::after{border-color:hsl(268,60%,38%)}
-.f40ng1{grid-template-columns:1fr}
+.f40ng.f40ng1{grid-template-columns:1fr}
 .f40hd{text-align:center;font-weight:800;letter-spacing:.18em;font-size:15px;color:var(--mu);margin:2px 0 8px}
 #f40TW .f40nb,#f40NW .f40it .f40nb{font-size:var(--f40fs,14px);min-height:44px;height:auto;padding-top:10px;padding-bottom:10px;line-height:1.35}
 #f40TW .f40nb.on{background:hsl(150,62%,34%);border-color:hsl(150,62%,34%)}
@@ -4228,7 +4228,7 @@ var GH=['Ovqatlanishdan oldin va keyin qo’llarni yuvish'],GN=GH.length;
 (function(){try{var f=F4(),ch=0;if(f.g)for(var k in f.g){var a=f.g[k];if(a&&a.length>1){f.g[k]=[a[3]?1:0];ch=1;}}if(ch)save();}catch(e){}})();
 function gArr(k){var g=F4().g;return (g&&g[k])||[];}
 function hgK(k){var a=gArr(k),n=0;for(var i=0;i<GN;i++)if(a[i])n++;return n;}
-function itRows(tab,sc,k){var ck=cChecked(tab,k,sc.id);return f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+(x.de?' <small style="opacity:.7">📝</small>':'')+(itRp(x)||x.tm?' <small style="opacity:.7">'+(itRp(x)?'🔄':'')+(x.tm?'⏰'+x.tm:'')+(x.n!=null&&x.tm?'🔔':'')+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join('');}
+function itRows(tab,sc,k){var ck=cChecked(tab,k,sc.id);return f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+''+(x.tm?' <small style="opacity:.7">'+x.tm+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join('');}
 function drawG(){var G0=document.getElementById('f40G_sog');if(!G0)return;var k=dsel(),a=gArr(k),bs=CS('sog').filter(function(sc){return sc.base&&scOn(sc,k);})[0];
  G0.innerHTML=GH.map(function(n,i){return '<div class="f40it"><button class="f40nb'+(a[i]?' on':'')+'" data-a="gg" data-i="'+i+'"><i></i><span>'+n+'</span></button></div>';}).join('')+(bs?itRows('sog',bs,k):'');
  var d=document.getElementById('f40Gd');if(d)d.textContent='Sana: '+fmtD(k);}
@@ -4241,7 +4241,7 @@ function setSel(k){var a=minD(),b=maxD();if(k<a)k=a;if(k>b)k=b;SEL=(k===dk())?nu
 window.f40Go=function(n){setSel(n===0?dk():shiftD(dsel(),n));};
 window.f40Dt=function(v){if(v)setSel(v);};
 function dayLbl(k){var d=diffD(dk(),k);return d===0?'Bugun':d===1?'Ertaga':d===-1?'Kecha':TDW[pk(k).getDay()];}
-function drawSum(){var e=document.getElementById('f40Sum');if(!e)return;var k=dsel(),s=SD(),nm=fig().n,c,pc,ed=F4().ed;e.style.display=(PER==='all'&&!planned()&&s)?'':'none';
+function drawSum(){var e=document.getElementById('f40Sum');if(!e)return;var k=dsel(),s=SD(),nm=fig().n,c,pc,ed=F4().ed;e.style.display='none';
  if(planned()){e.textContent='Rejalashtirilgan · '+fmtD(s)+(ed?' – '+fmtD(ed):'')+' · '+diffD(dk(),s)+' kundan keyin boshlanadi';}
  else if(PER==='all'){c=agg(CUR);pc=c[1]?Math.round(c[0]/c[1]*100):0;var en=ed&&ed<dk()?ed:dk(),nd=s?Math.max(0,diffD(s,en)+1):1;e.textContent=(ed?'Davr':'Boshlanganidan beri')+(s?' ('+fmtD(s)+(ed?' – '+fmtD(ed):'')+')':'')+' · '+nd+(ed&&s?'/'+(diffD(s,ed)+1):'')+' kun · '+nm+': '+pc+'% ('+c[0]+'/'+c[1]+')';}
  else{c=dtK(CUR,k);var dn=s&&k>=s&&(!ed||k<=ed)?diffD(s,k)+1:0;e.textContent=dayLbl(k)+', '+fmtD(k)+(dn?' · '+dn+'-kun':'')+' · '+nm+': '+c[0]+'/'+c[1];}
@@ -4275,8 +4275,8 @@ function itOn(it,k){if(!it.d0)return true;var r=itRp(it);if(r)return occursRp({d
 window.f4On=itOn;
 function f4vis(sc){var k=dsel();if(!scOn(sc,k))return [];return sc.items.filter(function(x){return itOn(x,k);});}
 function f4sync(){try{nSchedule();}catch(e){}}
-function rpTxt(r){return '↻  '+(r?rpLabel(r):'Takrorlanmasin');}
-function f4meta(x){var a=[],r=itRp(x);if(r)a.push('↻ '+rpLabel(r));else if(x.once)a.push('Bir marta');if(x.tm)a.push('⏰ '+x.tm+(x.n!=null?' 🔔':''));return a.length?'<small style="display:block;opacity:.7;font-size:.8em">'+esc(a.join(' · '))+'</small>':'';}
+function rpTxt(r){return (r?rpLabel(r):'Takrorlanmasin');}
+function f4meta(x){var a=[],r=itRp(x);if(r)a.push(rpLabel(r));else if(x.once)a.push('Bir marta');if(x.tm)a.push(x.tm);return a.length?'<small style="display:block;opacity:.7;font-size:.8em">'+esc(a.join(' · '))+'</small>':'';}
 function f4addLbl(){var b=document.getElementById('f40ARp');if(b)b.textContent=rpTxt(ADD.rp);}
 function f4chk(){var tm=document.getElementById('f40I_T').value,n=rmVal('f40I_N'),pr=document.getElementById('f40SunPrayer'),pv=pr?pr.value:'';if(n!=null&&!tm&&!(LSEC==='sun'&&pv!=='')){alert('Eslatma uchun vaqtni kiriting yoki namoz vaqtiga to‘g‘rilashni tanlang');return false;}if(LSEC==='sun'&&pv!==''&&!prayerReminder(+pv).time){alert('Avval Din bo‘limidagi ⋮ orqali shu namoz vaqtini kiriting');return false;}return true;}
 function f4new(v,mode){var k=dsel(),it={id:nid(),t:v,d0:k},tm=document.getElementById('f40I_T').value,n=rmVal('f40I_N'),pr=document.getElementById('f40SunPrayer'),pv=(LSEC==='sun'&&pr)?pr.value:'';if(mode==='once')it.once=1;else if(mode==='all'||mode==='from'){if(mode==='all')it.d0=SD()||k;it.rp=rpCl(ADD.rp||DRP());}else if(ADD.rp)it.rp=rpCl(ADD.rp);else it.once=1;if(pv!==''){it.prayer=+pv;it.po=+(document.getElementById('f40SunPo')||{}).value||0;askNotif();}else if(tm){it.tm=tm;if(n!=null)it.n=n;}return it;}
@@ -4286,7 +4286,7 @@ function pdbHtml(){return '<button class="f40rs f40pdb f40Pd" onclick="f40Period
 function fzHtml(){return '';}
 function saddHtml(tab){return '<div class="f40add"><input type="text" id="f40SI_'+tab+'" placeholder="Yangi guruh nomi…" maxlength="60"><button data-a="sadd" data-t="'+tab+'">Guruh qo’shish</button></div>';}
 function drawC(tab){var C=document.getElementById('f40C_'+tab);if(!C)return;var k=dsel(),L=CS(tab).filter(function(sc){return scOn(sc,k)&&!sc.base;});
- C.innerHTML=L.length?L.map(function(sc){var ck=cChecked(tab,k,sc.id);return '<div class="f40nh"><b class="f40nt">'+esc(sc.n)+'</b><button class="f40ls" data-a="clst" data-t="'+tab+'" data-s="'+sc.id+'">Ro’yxat</button><span class="f40Rd">Sana: '+fmtD(k)+'</span></div><div class="f40ng f40ng1">'+(f4vis(sc).length?f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+(x.de?' <small style="opacity:.7">📝</small>':'')+(itRp(x)||x.tm?' <small style="opacity:.7">'+(itRp(x)?'🔄':'')+(x.tm?'⏰'+x.tm:'')+(x.n!=null&&x.tm?'🔔':'')+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join(''):'<div class="f40em">Hali yo’q. “Ro’yxat”dan qo’shing.</div>')+'</div>';}).join(''):(tab==='sog'?'<div class="f40em">Hali guruh yo’q. Pastdan qo’shing.</div>':'');if(tab==='sog'){try{drawG();}catch(e){}}}
+ C.innerHTML=L.length?L.map(function(sc){var ck=cChecked(tab,k,sc.id);return '<div class="f40nh"><b class="f40nt">'+esc(sc.n)+'</b><button class="f40ls" data-a="clst" data-t="'+tab+'" data-s="'+sc.id+'">Ro’yxat</button><span class="f40Rd"></span></div><div class="f40ng f40ng1">'+(f4vis(sc).length?f4vis(sc).map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="ct" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+''+(x.tm?' <small style="opacity:.7">'+x.tm+'</small>':'')+'</span></button><button class="f40x" data-a="imenu" data-t="'+tab+'" data-s="'+sc.id+'" data-i="'+x.id+'" aria-label="Menu">⋮</button></div>';}).join(''):'<div class="f40em">Hali yo’q. “Ro’yxat”dan qo’shing.</div>')+'</div>';}).join(''):(tab==='sog'?'<div class="f40em">Hali guruh yo’q. Pastdan qo’shing.</div>':'');if(tab==='sog'){try{drawG();}catch(e){}}}
 function cAct(e){var t=e.target.closest?e.target.closest('[data-a]'):null;if(!t)return;var act=t.getAttribute('data-a'),tab=t.getAttribute('data-t'),sid=+t.getAttribute('data-s'),iid=+t.getAttribute('data-i'),k=dsel(),f=F4();
  if(act==='ct'&&!e.target.closest('i'))return;
  if(act==='prmenu'){f40PrayerMenu(+t.getAttribute('data-i'));return;}
@@ -4331,7 +4331,7 @@ function sBtn(fn){return '<button class="f40go" onclick="'+fn+'()">Boshlash yoki
 function drawRL(){var k=dsel(),r=R4();
  ['gun'].forEach(function(sec){var L=document.getElementById('f40L_'+sec);if(!L)return;var ck=rChk(k,sec),it=r.i[sec].filter(function(x){return itOn(x,k);});
   L.innerHTML=it.length?it.map(function(x){return '<div class="f40it"><button class="f40nb'+(ck.indexOf(x.id)>=0?' on':'')+'" data-a="t" data-s="'+sec+'" data-i="'+x.id+'"><i></i><span>'+esc(x.t)+'</span></button><button class="f40x" data-a="imenu" data-t="'+sec+'" data-s="0" data-i="'+x.id+'" aria-label="Menu">⋮</button>'+(sec==='sun'?'<button class="f40x" data-a="x" data-s="'+sec+'" data-i="'+x.id+'" aria-label="O’chirish">×</button>':'')+'</div>';}).join(''):'<div class="f40em">'+(sec==='sun'?'Hali yo’q. Pastdan qo’shing.':'Hali yo’q. “Ro’yxat”dan qo’shing.')+'</div>';});
- Array.prototype.forEach.call(document.querySelectorAll('.f40Rd'),function(e){e.textContent='Sana: '+fmtD(k);});}
+ Array.prototype.forEach.call(document.querySelectorAll('.f40Rd'),function(e){e.textContent='';});}
 function prayerReminder(i){var f=F4();f.prayerReminders=f.prayerReminders||{};return f.prayerReminders[i]||{time:'',on:0};}
 function f40PrayerMenu(i){var p=prayerReminder(i);mdl('<h2>'+esc(PN[i])+' namozi eslatmasi</h2><div class="form" style="flex-direction:column;gap:10px"><label class="lb full">Namoz vaqti / eslatma vaqti<input id="f40PrayerTime" type="time" value="'+esc(p.time||'')+'"></label><label class="ck"><input id="f40PrayerOn" type="checkbox" '+(p.on?'checked':'')+'> Shu vaqtda eslatish</label><p class="note">Bu vaqt har kuni takrorlanadi. Namoz vaqtlarini o‘zingiz kiritasiz.</p></div><button class="mi" onclick="f40PrayerSave('+i+')">Saqlash</button><button class="mi" onclick="mclose()">Bekor</button>');}
 function f40PrayerSave(i){var tm=document.getElementById('f40PrayerTime').value,on=document.getElementById('f40PrayerOn').checked;if(on&&!tm){alert('Eslatma uchun vaqtni tanlang');return;}var f=F4();f.prayerReminders=f.prayerReminders||{};f.prayerReminders[i]={time:tm,on:on?1:0};if(on)askNotif();save();f4sync();mclose();drawN();}
@@ -4348,7 +4348,7 @@ function drawN(){var B=document.getElementById('f40B'),W=document.getElementById
  if((din&&st)||(ruh&&rs)||(sog&&ts))drawC(tab);
   if(sog&&ts)drawG();
  if(!(din&&st))return;
- document.getElementById('f40Nd').textContent='Sana: '+fmtD(k);
+ document.getElementById('f40Nd').textContent='';
  document.getElementById('f40N').innerHTML=PN.map(function(n,i){var pr=prayerReminder(i);return '<div class="f40pr"><button class="f40nb'+(a[i]?' on':'')+'" onclick="f40Nm('+i+')"><i></i><span>'+n+'</span></button><button class="f40pm" data-a="prmenu" data-i="'+i+'" aria-label="'+n+' eslatmasi">⋮</button></div>';}).join('');}
 function startAll(){var k=dsel();if(F4().rs)delete F4().rs[k];setStart('din',k);setStart('ruh',k);setStart('sog',k);save();drawN();paint();}
 window.f40TStart=function(){window.f40Period('start');};

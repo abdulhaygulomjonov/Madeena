@@ -555,6 +555,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <button class="ib" id="backBtn" onclick="backApp()" aria-label="Orqaga" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <h1 id="pageT">Statistika</h1>
   <div class="f40hz" id="f40Hz" hidden><button onclick="f40HFz(-1)" aria-label="Kichraytirish">A−</button><span id="f40HzV">14</span><button onclick="f40HFz(1)" aria-label="Kattalashtirish">A+</button></div>
+  <button class="ib" id="libTb" onclick="libGOpen()" aria-label="Qidirish" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" onclick="lockNow()" aria-label="Qulflash"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
  </div>
 </header>
@@ -582,7 +583,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
  <div id="mtList"></div>
  <button class="fab" onclick="mtAdd()">+ Bo’lim</button>
 </section>
-<section class="view" id="vl"><div id="libList"></div></section>
+<section class="view" id="vl"><div class="lib-gb" id="libGB" hidden><input id="libGI" type="search" placeholder="Qidirish" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="c" id="libGC"></span><button id="libGp" type="button" aria-label="Oldingisi">↑</button><button id="libGn" type="button" aria-label="Keyingisi">↓</button><button id="libGx" type="button" aria-label="Yopish">×</button></div><div id="libList"></div></section>
 <style>
 #vz{--swb:#2f6df6}
 #vz .zk-chips{justify-content:center;margin-bottom:14px}
@@ -1416,7 +1417,7 @@ function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB);});
  var tO=inApp&&APP==='tables'?openT():null;$('pageT').textContent=tO?tO.n:(inApp?ATL[APP]:TTL[TAB]);$('backBtn').hidden=!inApp;
- renderTb();var hz=$('f40Hz');if(hz)hz.hidden=!(TAB==='f40'&&!inApp);try{f40Paint();}catch(e){}}
+ renderTb();var hz=$('f40Hz');if(hz)hz.hidden=!(TAB==='f40'&&!inApp);try{var lb=$('libTb'),onLib=inApp&&APP==='lib';if(lb)lb.hidden=!onLib;if(!onLib&&window.libGClose)window.libGClose();}catch(e){}try{f40Paint();}catch(e){}}
 function navSave(){lset('tracker-nav',TAB);lset('tracker-app',APP);lset('tracker-tr',TR);}
 function showTab(t){if(t==='apps'&&TAB==='apps')APP='';TAB=t;navSave();paintNav();window.scrollTo(0,0);}
 function openApp(a,tr){TAB='apps';APP=a;if(tr)TR=tr;navSave();paintNav();window.scrollTo(0,0);}
@@ -1895,7 +1896,7 @@ function renderApps(){
   ['zikr','Zikr hisoblagich',zkSub(),'#2f9e5b','<circle cx="12" cy="4.5" r="2"/><circle cx="18.5" cy="8.5" r="2"/><circle cx="18.5" cy="15.5" r="2"/><circle cx="12" cy="19.5" r="2"/><circle cx="5.5" cy="15.5" r="2"/><circle cx="5.5" cy="8.5" r="2"/>'],
   ['sunn','Sunnatlar',(((S.f40&&S.f40.r&&S.f40.r.i&&S.f40.r.i.sun)||[]).length)+' ta sunnat','#8b5cf6','<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
   ['mut','Mutolaa',mtCnt(),'#b8860b','<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v15H7.5A2.5 2.5 0 0 0 5 19.5zM5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5M9 7h6"/>'],
-  ['lib','Mutolaaxona','14 ta mavzu','#a0522d','<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8 1-3.6 13.5-3.8-1z"/>'],
+  ['lib','Mutolaaxona','15 ta mavzu','#a0522d','<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8 1-3.6 13.5-3.8-1z"/>'],
   ['acts','Bugun',daySegs(tk).length+' ta blok','#e5594f','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
   ['fokus','Focus','Loyihalar · taymer · statistika','#06b6d4','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 3h5M12 3v3M18.5 6l1.5-1.5"/>']];
  var ORD=['time','dates','tables','zikr','mut','lib','sunn','fokus','acts','tracker'];T.sort(function(a,b){return ORD.indexOf(a[0])-ORD.indexOf(b[0]);});
@@ -4511,6 +4512,13 @@ f40Paint();
 .lib-pn button:disabled{opacity:.35}
 #libO mark.sm{background:#ffd54a;color:#1b1b1b;border-radius:2px;padding:0}
 #libO mark.sm.cur{background:#ff9f43;outline:2px solid #ff9f43}
+.lib-gb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;max-width:640px;margin:0 auto;z-index:40;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+.lib-gb[hidden]{display:none!important}
+.lib-gb input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:8px 6px}
+.lib-gb .c{color:var(--mu);font-size:13px;white-space:nowrap;padding:0 4px}
+.lib-gb button{width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--tx);font-size:20px;line-height:1}
+.lib-row.z{opacity:.4}
+.lib-row .k{flex:none;min-width:24px;height:24px;border-radius:99px;background:var(--ac);color:var(--onac);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 7px}
 </style>
 <template id="libT">
 <section id="quron" data-t="Qur’on">
@@ -4598,6 +4606,13 @@ f40Paint();
     <div class="text">
       <p>Payg‘ambarimiz sollallohu alayhi vasallam aytdilar: «<b>Ummatimning eng afzal ibodati – Qur’on tilovat qilishdir</b>».</p>
       <p class="source">Manba: Imom Abu Homid G‘azzoliy “Mukoshafatu-l-qulub, 87-bob”</p>
+    </div>
+</section>
+<section id="roza" data-t="Ro‘za">
+<h2>Ro‘za</h2>
+    <div class="text">
+      <p>2424. Ubaydulloh ibn Muslim Qurashiy otasi roziyallohu anhudan rivoyat qiladi: «Nabiy sollallohu alayhi vasallamdan umrbod ro‘za tutish haqida so‘radim [yoki so‘rashdi]. U zot shunday dedilar: «<b>Zimmangda ahli ayolingning ham haqqi bor. Ramazonda va undan keyingi keladigan oyda, shuningdek, har chorshanba va payshanbada ro‘za tutgin, shunda umrbod ro‘za tutgan bo‘lasan</b>».»</p>
+      <p class="source">Manba: Sunani Abu Dovud, 8-kitob, 2424-hadis</p>
     </div>
 </section>
 <section id="hadis" data-t="Hadis">
@@ -4737,8 +4752,8 @@ f40Paint();
     groups = [];
     cur = -1;
   }
-  function collect() {
-    var walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+  function collect(root) {
+    var walker = document.createTreeWalker(root || main, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         if (n.parentNode.closest('nav, .top, script, style')) return NodeFilter.FILTER_REJECT;
@@ -4774,7 +4789,7 @@ f40Paint();
     cur = i;
     var g = groups[i];
     g.forEach(function (m) { m.classList.add('cur'); });
-    countEl.textContent = (i + 1) + '/' + groups.length;
+    countEl.textContent = window.libCntTxt ? window.libCntTxt(i, groups.length, input.value) : (i + 1) + '/' + groups.length;
     show(g);
   }
   function run() {
@@ -4822,6 +4837,8 @@ f40Paint();
     if (pending) { clearTimeout(timer); pending = false; run(); fresh = false; return; }
     fresh = false;
     if (!groups.length) return;
+    var nx = cur + d;
+    if ((nx >= groups.length || nx < 0) && window.libG && window.libG(d, input.value)) return;
     activate((cur + d + groups.length) % groups.length);
   }
   function openBar() {
@@ -4861,13 +4878,32 @@ f40Paint();
     });
   }
   window.libCloseBar = function () { if (!bar.hidden) closeBar(); else clearMarks(); };
+  window.libCountIn = function (root, raw) {
+    var q = norm(String(raw).trim());
+    if (!q) return 0;
+    var b = build(collect(root)), pos = 0, n = 0, idx;
+    while ((idx = b.S.indexOf(q, pos)) !== -1) { n++; pos = idx + q.length; }
+    return n;
+  };
+  window.libSearchIn = function (q, at) {
+    if (bar.hidden) { btn.hidden = true; bar.hidden = false; }
+    input.value = q;
+    clearTimeout(timer); pending = false;
+    run();
+    if (groups.length) {
+      var a = at < 0 ? groups.length + at : at;
+      activate(Math.max(0, Math.min(a, groups.length - 1)));
+    }
+    fresh = false;
+  };
 })();
 
-var LIBI=-1;
+var LIBI=-1,libGq='',libCounts=null,libTotal=0,libGT=null;
 function libSecs(){return Array.prototype.slice.call(document.getElementById('libT').content.querySelectorAll('section[id]'));}
-function libList(){var L=libSecs(),ch='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+function libBuild(){var L=libSecs(),ch='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
  document.getElementById('libList').innerHTML=L.map(function(s,i){return '<button class="lib-row" onclick="libOpen(\''+s.id+'\')"><span class="n">'+(i+1)+'</span><span class="t">'+s.getAttribute('data-t')+'</span>'+ch+'</button>';}).join('');}
-window.libOpen=function(id,anchor){var L=libSecs(),ix=-1;L.forEach(function(s,i){if(s.id===id)ix=i;});if(ix<0)return;LIBI=ix;
+window.libOpen=function(id,anchor,opts){var L=libSecs(),ix=-1;L.forEach(function(s,i){if(s.id===id)ix=i;});if(ix<0)return;LIBI=ix;
+ if(!opts&&!anchor&&libGq&&libCounts&&libCounts[ix]>0&&!document.getElementById('libGB').hidden)opts={q:libGq,at:0};
  try{window.libCloseBar();}catch(e){}
  document.getElementById('libBody').innerHTML=L[ix].innerHTML;
  document.getElementById('libTt').textContent=L[ix].getAttribute('data-t');
@@ -4875,7 +4911,8 @@ window.libOpen=function(id,anchor){var L=libSecs(),ix=-1;L.forEach(function(s,i)
  p.disabled=ix===0;n.disabled=ix===L.length-1;
  p.textContent=ix?'‹ '+L[ix-1].getAttribute('data-t'):'‹';n.textContent=ix<L.length-1?L[ix+1].getAttribute('data-t')+' ›':'›';
  var o=document.getElementById('libO'),sc=document.getElementById('libSc');o.hidden=false;sc.scrollTop=0;
- if(anchor){var el=document.getElementById(anchor);if(el)sc.scrollTop=Math.max(0,el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8);}};
+ if(opts&&opts.q){try{window.libSearchIn(opts.q,opts.at||0);}catch(e){}}
+ else if(anchor){var el=document.getElementById(anchor);if(el)sc.scrollTop=Math.max(0,el.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-8);}};
 window.libClose=function(){try{window.libCloseBar();}catch(e){}document.getElementById('libO').hidden=true;};
 document.getElementById('libBk').addEventListener('click',window.libClose);
 document.getElementById('libPrev').addEventListener('click',function(){var L=libSecs();if(LIBI>0)libOpen(L[LIBI-1].id);});
@@ -4883,7 +4920,32 @@ document.getElementById('libNext').addEventListener('click',function(){var L=lib
 document.getElementById('libBody').addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;e.preventDefault();
  var id=a.getAttribute('href').slice(1),t=document.getElementById('libT').content,el=t.querySelector('[id="'+id+'"]');if(!el)return;
  var sec=el.tagName==='SECTION'?el:el.closest('section');if(!sec)return;libOpen(sec.id,sec===el?'':id);});
-libList();
+/* butun kutubxona bo'ylab qidiruv (yuqori paneldagi tugma) */
+function libMarks(){Array.prototype.forEach.call(document.querySelectorAll('#libList .lib-row'),function(r,i){var k=r.querySelector('.k');if(k)k.parentNode.removeChild(k);
+ var n=libCounts?libCounts[i]:-1;r.classList.toggle('z',!!libCounts&&n===0);
+ if(libCounts&&n>0){var b=document.createElement('span');b.className='k';b.textContent=n;r.insertBefore(b,r.querySelector('svg'));}});}
+function libGRun(){var inp=document.getElementById('libGI'),c=document.getElementById('libGC'),raw=inp.value;
+ if(!raw.trim()){libGq='';libCounts=null;libTotal=0;c.textContent='';libMarks();return;}
+ libGq=raw;
+ libCounts=libSecs().map(function(s){var d=document.createElement('div');d.innerHTML=s.innerHTML;return window.libCountIn(d,raw);});
+ libTotal=libCounts.reduce(function(a,b){return a+b;},0);
+ c.textContent=String(libTotal);libMarks();}
+window.libGGo=function(d){if(!libGq||!libTotal)return;var L=libSecs(),n=L.length,j=-1,k;
+ if(d>0){for(k=0;k<n;k++)if(libCounts[k]>0){j=k;break;}}else{for(k=n-1;k>=0;k--)if(libCounts[k]>0){j=k;break;}}
+ if(j>=0)libOpen(L[j].id,'',{q:libGq,at:d>0?0:-1});};
+window.libG=function(d,q){if(!libGq||q!==libGq||!libCounts)return false;var L=libSecs(),n=L.length,k,j;
+ for(k=1;k<=n;k++){j=(((LIBI+d*k)%n)+n)%n;if(libCounts[j]>0){libOpen(L[j].id,'',{q:libGq,at:d>0?0:-1});return true;}}
+ return false;};
+window.libCntTxt=function(i,len,q){if(libGq&&q===libGq&&libCounts){var b=0,k;for(k=0;k<LIBI;k++)b+=libCounts[k];return (b+i+1)+'/'+libTotal;}return (i+1)+'/'+len;};
+window.libGOpen=function(){var g=document.getElementById('libGB'),i=document.getElementById('libGI');g.hidden=false;i.focus();if(i.value)libGRun();};
+window.libGClose=function(){var g=document.getElementById('libGB');if(!g||g.hidden&&!libGq)return;g.hidden=true;document.getElementById('libGI').value='';libGq='';libCounts=null;libTotal=0;document.getElementById('libGC').textContent='';libMarks();};
+document.getElementById('libGI').addEventListener('input',function(){clearTimeout(libGT);libGT=setTimeout(libGRun,150);});
+document.getElementById('libGI').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();clearTimeout(libGT);libGRun();libGGo(1);}else if(e.key==='Escape')libGClose();});
+document.getElementById('libGn').addEventListener('click',function(){clearTimeout(libGT);libGRun();libGGo(1);});
+document.getElementById('libGp').addEventListener('click',function(){clearTimeout(libGT);libGRun();libGGo(-1);});
+document.getElementById('libGx').addEventListener('click',function(){libGClose();});
+['libGp','libGn'].forEach(function(id){document.getElementById(id).addEventListener('mousedown',function(ev){ev.preventDefault();});});
+libBuild();
 </script>
 <!--LIB-END-->
 </body></html>

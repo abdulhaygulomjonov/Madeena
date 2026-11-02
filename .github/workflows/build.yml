@@ -38,6 +38,9 @@ jobs:
               im = Image.open('icon-512.png').convert('RGBA').resize((s, s), Image.LANCZOS)
               for f in ('ic_launcher','ic_launcher_round','ic_launcher_foreground'):
                   im.save(R + '/mipmap-' + n + '/' + f + '.png')
+          import os
+          os.makedirs(R + '/drawable-nodpi', exist_ok=True)
+          Image.open('icon-512.png').convert('RGBA').resize((256, 256), Image.LANCZOS).save(R + '/drawable-nodpi/ic_notif_large.png')
           "
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
       - run: npx cap sync android

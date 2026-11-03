@@ -5842,13 +5842,17 @@ try{window.tbBar();}catch(e){}
 #hmTl .ck::after{content:"";position:absolute;inset:-10px}
 #hmTl .ck.on{background:var(--ac);border-color:var(--ac)}
 #hmTl .ck.on::before{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1;color:#fff}
-#hmO.hmImg #hmTl .hs,#hmO.hmImg #hmTl .tk{border-color:rgba(255,255,255,.85);background:rgba(0,0,0,.28)}
-#hmO.hmImg #hmTl .hs.cur,#hmO.hmImg #hmTl .tk.cur{box-shadow:0 0 0 4px rgba(255,255,255,.45)}
+#hmO.hmImg #hmTl .hs,#hmO.hmImg #hmTl .tk{border-color:rgba(255,255,255,.85);background:#222c1c}
+#hmO.hmImg #hmTl .hs.cur,#hmO.hmImg #hmTl .tk.cur{box-shadow:0 0 0 4px #7d887a}
 #hmO.hmImg #hmTl .hs .hn,#hmO.hmImg #hmTl .hs .hl,#hmO.hmImg #hmTl .tk{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)}
 #hmO.hmImg #hmTl .ck{border-color:#fff}
 #hmO.hmImg #hmTl .ck.on{background:#fff}
 #hmO.hmImg #hmTl .ck.on::before{color:#000}
 #hmO.hmImg #hmTl .tlc::before{background:rgba(255,255,255,.85)}
+/* faqat bitta vazifa ko'rinadi, qolganlari nuqta; tepa-pastga surilganda ochiladi */
+#hmO #hmTl:not(.sc) .tk:not(.sv){width:12px;height:12px;min-height:0;padding:0;margin:14px auto;border:0;border-radius:50%;box-shadow:none;background:var(--mu);overflow:hidden;font-size:0;line-height:0}
+#hmO #hmTl:not(.sc) .tk:not(.sv)>*{display:none}
+#hmO.hmImg #hmTl:not(.sc) .tk:not(.sv){background:rgba(255,255,255,.85)}
 </style>
 <script id="hmJs">
 (function(){
@@ -5900,8 +5904,8 @@ function paintTl(){var el=$('hmTl');if(!el||MODE!=='tl')return;
  FIXT.forEach(function(sec,ix){if(ix+1!==(cur||5))return;var q=ix+1,isD=!!dn[q],isC=q===cur,L=secTasks(sec.id),ct=null,nd=0,i;
   L.forEach(function(t){if(t.x)nd++;});
   if(isC)for(i=0;i<L.length;i++)if(!L[i].x){ct=L[i];break;}
-  out+='<div class="sb"><div class="hs'+(isC?' cur':'')+(isD?' dn':'')+'"><div class="hn">'+h(String(sec.n).split('\u27B2')[0].trim())+'</div>'+(L.length?'<div class="hl">'+nd+'/'+L.length+' vazifa</div>':'')+'<button class="ck'+(isD?' on':'')+'" data-sk="'+q+'" aria-label="Bajarildi"></button></div>';
-  L.forEach(function(t){out+='<div class="tk'+(t.x?' dn':'')+(ct&&ct.id===t.id?' cur':'')+'"><span>'+h(t.t)+'</span><button class="ck'+(t.x?' on':'')+'" data-tk="'+t.id+'" aria-label="Bajarildi"></button></div>';});out+='</div>';});
+  out+='<div class="sb"><div class="hs'+(isC?' cur':'')+(isD?' dn':'')+'"><div class="hn">'+h(String(sec.n).split('\u27B2')[0].trim())+'</div>'+'<button class="ck'+(isD?' on':'')+'" data-sk="'+q+'" aria-label="Bajarildi"></button></div>';
+  L.forEach(function(t){out+='<div class="tk'+(t.x?' dn':'')+(ct&&ct.id===t.id?' cur':'')+((ct||L[L.length-1]).id===t.id?' sv':'')+'"><span>'+h(t.t)+'</span><button class="ck'+(t.x?' on':'')+'" data-tk="'+t.id+'" aria-label="Bajarildi"></button></div>';});out+='</div>';});
  var html='<div class="tlc">'+out+'</div>';
  if(el._h!==html){var st=el.scrollTop;el._h=html;el.innerHTML=html;if(!el._init){el._init=1;tlCenter(el,false);}else el.scrollTop=st;}
  if(!el._b){el._b=1;

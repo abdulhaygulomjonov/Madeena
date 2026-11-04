@@ -1520,6 +1520,8 @@ TR='v4';
 var VIEWS=['vf','vh','v1','v2','v4','v5','v6','vs','va','vm','vt','vg','vz','vl'],TTL={home:'Bosh sahifa',stats:'Statistika',f40:'40',apps:'Ilovalar',set:'Sozlamalar'},ATL={time:'Time',tracker:'Vazifalar',tables:'Table tracker',dates:'Sanalar',acts:'Bugun',zikr:'Zikr',mut:'Mutolaa',lib:'Mutolaaxona'};
 function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='f40')return 'vf';if(TAB==='set')return 'vs';
  if(!APP)return 'va';if(APP==='time')return 'v5';if(APP==='zikr')return 'vz';if(APP==='mut')return 'vm';if(APP==='lib')return 'vl';if(APP==='tables')return openT()?'vg':'vt';if(APP==='dates')return 'v2';return APP==='tracker'?'v4':(APP==='acts'?'v6':'va');}
+function syncWinBg(){try{var c=getComputedStyle(document.body).backgroundColor;if(c&&c!==window._wb&&window.AndroidAlarm&&AndroidAlarm.winBg){window._wb=c;AndroidAlarm.winBg(c);}}catch(e){}}
+setTimeout(syncWinBg,300);setInterval(syncWinBg,2000);
 function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
  document.body.classList.toggle('inapp',inApp);document.documentElement.classList.toggle('tmLock',cv==='v5'||cv==='vz');
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
@@ -2879,7 +2881,7 @@ function prMap(){S.f40=S.f40||{};S.f40.prayerReminders=S.f40.prayerReminders||{}
 function ntSw(on,fn){return '<label class="ntsw"><input type="checkbox" '+(on?'checked ':'')+'onchange="'+fn+'"><i></i></label>';}
 function prSub(p){return p&&p.time?(p.on?'Eslatma yoqilgan · '+p.time:p.time+' · eslatma o’chiq'):'Bildirishnoma o’chiq';}
 function prHTML(){var N=nset(),R=prMap();
- return '<div class="note" style="margin:0 0 8px">Tahrirlash uchun namoz vaqtini tanlang</div><div class="ntcard"><div class="ntrow"><div class="ntx"><div class="ntt">Jonli bildirishnoma</div><div class="nts">Namoz vaqtlari bildirishnomalar panelida doimiy ko’rinib turadi</div></div>'+ntSw(N.live?1:0,'ntLive(this.checked?1:0)')+'</div>'
+ return '<div class="note" style="margin:0 0 8px">Tahrirlash uchun namoz vaqtini tanlang</div><div class="ntcard"><div class="ntrow"><div class="ntx"><div class="ntt">Jonli bildirishnoma</div><div class="nts">Namoz vaqtlari bildirishnomalar panelida doimiy ko’rinib turadi</div>'+liveDiag()+'</div>'+ntSw(N.live?1:0,'ntLive(this.checked?1:0)')+'</div>'
  +PRAY.map(function(n,i){var p=R[i]||{};return '<div class="ntrow tap" onclick="ntPrayer('+i+')"><div class="ntx"><div class="ntt">'+n+'</div><div class="nts">'+prSub(p)+'</div></div><span onclick="event.stopPropagation()">'+ntSw(p.on?1:0,'ntPrTog('+i+',this.checked?1:0)')+'</span></div>';}).join('')+'</div>';}
 function ntAskPerm(){try{if(window.AndroidAlarm){var m=permMissing();if(m.indexOf('notif')>=0)AndroidAlarm.perm('notif');}else askNotif();}catch(e){}}
 function ntLive(v){nset().live=v;if(v)ntAskPerm();save();renderNt();}
@@ -2909,7 +2911,12 @@ function nBuild(){var N=nset(),L=[],now=Date.now(),H=60*24*3600e3;if(!N.on)retur
  try{var Fs=S.f40||{},Ri=Fs.r&&Fs.r.i||{},Pr=Fs.prayerReminders||{};for(var sd=0;sd<60;sd++){var sday=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+sd),sk=keyOf(sday),sck=(Fs.r&&Fs.r.d&&Fs.r.d[sk]&&Fs.r.d[sk].sun)||[];(Ri.sun||[]).forEach(function(it){if(it.prayer==null||it.po==null||sck.indexOf(it.id)>=0||!window.f4On(it,sk))return;var pp=Pr[it.prayer];if(!pp||!pp.time)return;var q=pp.time.split(':'),base=new Date(sday.getFullYear(),sday.getMonth(),sday.getDate(),+q[0],+q[1]).getTime(),tt=base+(+it.po||0)*60000;if(tt>now&&tt<now+H)L.push({id:'f40sun'+it.id+'_'+sk,ts:tt,ch:'tasks',title:it.t,body:(+it.po===0?'Namoz vaqtida':Math.abs(+it.po)+' daqiqa '+(+it.po<0?'oldin':'keyin'))+' · '+PRAY[it.prayer]+' ('+pp.time+')'});});}}catch(e){}
  L.sort(function(a,b){return a.ts-b.ts;});L.forEach(function(x){x.body=tl(x.body);if(x.ch==='virds')x.title=tl(x.title);});return L.slice(0,1000);}
 var nT=null,NN=0;
-function nSchedule(){clearTimeout(nT);nT=setTimeout(function(){var L=nBuild();NN=L.length;try{if(window.AndroidAlarm)AndroidAlarm.notifSync(JSON.stringify(L));}catch(e){}try{if(window.AndroidAlarm&&AndroidAlarm.liveSync)AndroidAlarm.liveSync(JSON.stringify(liveCfg()));}catch(e){}var c=document.getElementById('ntCnt');if(c)c.textContent=NN;},900);}
+var LIVE_ST='';
+function liveSend(){var st='';try{if(window.AndroidAlarm){st=AndroidAlarm.liveSync?String(AndroidAlarm.liveSync(JSON.stringify(liveCfg()))):'old';}}catch(e){st='err:'+e;}if(st!==LIVE_ST){LIVE_ST=st;if(document.getElementById('ntBox'))renderNt();}}
+function liveDiag(){var s=LIVE_ST;if(!nset().live||!s||s==='ok')return '';var m;
+ if(s==='off')m='Hech bo’lmaganda bitta namoz vaqtini kiriting.';else if(s==='noperm')m='Bildirishnoma ruxsati o’chiq. Android sozlamalarida yoqing.';else if(s==='old')m='Ilovaning native qismi eski. Yangi native.zip bilan APK ni qayta yig’ing.';else if(s.indexOf('fb:')===0)m='Maxsus ko’rinish ochilmadi, oddiy ko’rinish ishlatilmoqda ('+s.slice(3)+')';else m='Xato: '+s.replace(/^err:/,'');
+ return '<div class="nts" style="color:#c0392b;margin-top:6px">'+esc(m)+'</div>';}
+function nSchedule(){clearTimeout(nT);nT=setTimeout(function(){var L=[];try{L=nBuild();}catch(e){}NN=L.length;try{if(window.AndroidAlarm)AndroidAlarm.notifSync(JSON.stringify(L));}catch(e){}liveSend();var c=document.getElementById('ntCnt');if(c)c.textContent=NN;},900);}
 function ntC(k,lb){return '<label class="ck"><input type="checkbox" '+(nset()[k]?'checked ':'')+'onchange="setN(\''+k+'\',this.checked?1:0)"> '+lb+'</label>';}
 function setN(k,v){nset()[k]=v;save();renderNt();}
 function renderNt(){var el=document.getElementById('ntBox');if(!el)return;el.innerHTML=prHTML();paintPerms();}
@@ -6233,6 +6240,7 @@ function a11yHelp(){sheet('Ruxsat kerak',[['Maxsus imkoniyatlarni ochish va “M
 function lockNow(){var r=0;try{r=A()&&A().lockScreen?A().lockScreen():0;}catch(e){r=0;}
  if(r===-1)sheet('Qulflash',[['Bu funksiya Android 9 va undan yangi versiyani talab qiladi.',noop],['Orqaga',noop]]);
  else if(r!==1)a11yHelp();}
+function recentsNow(){var r=0;try{r=A()&&A().recents?A().recents():0;}catch(e){r=0;}if(r!==1)a11yHelp();}
 function monoHelp(){sheet('Oq-qora rejim uchun bir martalik ruxsat',[
  ['Kompyuterda (USB nosozliklarni tuzatish yoqilgan holda) bajaring: adb shell pm grant uz.sanalar.app android.permission.WRITE_SECURE_SETTINGS',noop],['Tushunarli',noop]]);}
 function a11yWarn(){var st=sxSt();if(!st.a11y)a11yHelp();}
@@ -6392,14 +6400,14 @@ $('hmO').addEventListener('pointerup',function(e){
  if(!DBL||e.target.closest('button,[data-p],[data-f],input,#hmAll,#hmS'))return;
  var n=Date.now();
  if(n-lt<350&&Math.abs(e.clientX-lx)<48&&Math.abs(e.clientY-ly)<48){lt=0;lockNow();}else{lt=n;lx=e.clientX;ly=e.clientY;}});
-/* o'ngga surish: barcha ilovalar; chapga surish: yopish */
+/* o'ngga surish: barcha ilovalar; chapga surish: oxirgi ilovalar (tizim oynasi); ilovalar ro'yxati ochiqda chapga surish: yopish */
 var sw={x:0,y:0,t:0,on:false};
 $('hmO').addEventListener('touchstart',function(e){var q=e.touches[0];sw.x=q.clientX;sw.y=q.clientY;sw.t=Date.now();sw.on=e.touches.length===1&&$('hmS').hidden;},{passive:true});
 $('hmO').addEventListener('touchend',function(e){if(!sw.on)return;sw.on=false;var q=e.changedTouches[0],dx=q.clientX-sw.x,dy=q.clientY-sw.y;
  if(Date.now()-sw.t>900||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
  clearTimeout(lpT);lpF=1;setTimeout(function(){lpF=0;},350);
- if($('hmAll').hidden){if(dx>0)openAll(false);}else if(dx<0)closeAll();},{passive:true});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('hmO').hidden)tick();});
+ if($('hmAll').hidden){if(dx>0)openAll(false);else recentsNow();}else if(dx<0)closeAll();},{passive:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('hmO').hidden){tick();try{var t0=$('hmTl');if(t0&&MODE==='tl'&&!t0.classList.contains('sc'))tlCenter(t0,false);}catch(e){}}});
 {}
 /* Ilovalar bo'limiga "Launcher" kartasi */
 var _r=window.renderApps;

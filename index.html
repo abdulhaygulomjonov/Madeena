@@ -96,7 +96,7 @@ button.chip{background:rgba(255,255,255,.16);color:#fff;min-height:34px;padding:
 .it{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;margin-bottom:8px}
 .it .t{flex:1;min-width:0;word-break:break-word;font-size:16px}
 .it small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
-.it.done .t{color:var(--mu);text-decoration:line-through;text-decoration-thickness:1.5px}
+.it.done .t{color:var(--mu);text-decoration:none}
 .empty{color:var(--mu);padding:14px;text-align:center;border:1.5px dashed var(--bd);border-radius:16px;font-size:15px}
 .daynav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .daynav .lab{flex:1;text-align:center;font-weight:600}
@@ -620,6 +620,22 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 #vz .zk-big:active .n{transform:scale(.95);box-shadow:0 3px 10px rgba(107,74,58,.16)}
 #vz .zk-big .n b{font-size:clamp(52px,17vw,72px);font-weight:600;font-variant-numeric:tabular-nums}
 #vz .zk-big #zkRing{transition:stroke-dasharray .18s ease}
+#vz .zk-big{width:max(150px,min(300px,80vw,calc(100vh - 420px)))}
+#vz .tpre{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
+#vz .tpre button{min-height:44px;min-width:64px;padding:0 20px;border:0;border-radius:22px;background:var(--card);color:var(--tx);font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px rgba(107,74,58,.1)}
+#vz .tpre button.on{background:var(--swb);color:#fff;box-shadow:0 4px 14px rgba(47,109,246,.35)}
+#vz .ctl{display:flex;gap:22px;justify-content:center;align-items:center}
+#vz .ctl .cs{width:60px;height:60px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--tx);display:grid;place-items:center;box-shadow:0 4px 14px rgba(107,74,58,.13)}
+#vz .ctl .cs:active{transform:scale(.94)}
+#vz .ctl .cs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (orientation:landscape) and (max-height:620px){
+#vz.on{display:grid;grid-template-columns:min(46vw,calc(100vh - 110px)) 1fr;grid-template-rows:auto auto auto 1fr;column-gap:18px;align-items:start}
+#vz .zk-big{grid-column:1;grid-row:1/5;width:min(46vw,calc(100vh - 110px));margin:0}
+#vz .zk-chips{grid-column:2;grid-row:1;margin-bottom:8px}
+#vz .zk-st{grid-column:2;grid-row:2}
+#vz .tpre{grid-column:2;grid-row:3;margin:0 0 12px}
+#vz .ctl{grid-column:2;grid-row:4;align-self:start}
+}
 
 
 </style>
@@ -709,7 +725,9 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <button data-v="tm" onclick="setVT('tm')">Taymer</button>
  </div>
  <style>
-#v5{--swb:#2f6df6;--u:calc(min(100vw,560px)/1080)}
+#v5{--swb:#2f6df6;--u:min(calc(min(100vw,560px)/1080),calc((100vh - 150px)/1880))}
+html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:none;padding-bottom:0}
+#v5 .lapsb{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .stg{position:relative;width:calc(var(--u)*1080);height:calc(var(--u)*1880);margin:0 0 0 calc(50% - calc(var(--u)*540));font-family:Roboto,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 .stg>*{position:absolute}
 .stg .fill{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
@@ -752,6 +770,26 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
 .ewc::-webkit-scrollbar{display:none}
 .ewc div{height:48px;line-height:48px;text-align:center;scroll-snap-align:center;font-size:18px;color:var(--mu);font-variant-numeric:tabular-nums;user-select:none}
 .ewc div.cur{color:var(--swb);font-size:26px;font-weight:600}
+</style>
+<style>
+/* Gorizontal holat: chapda siferblat, o'ngda vaqt/aylanishlar/tugmalar; hammasi ekranga sig'adi (portretdagi dizayn bilan bir xil elementlar) */
+@media (orientation:landscape) and (max-height:620px){
+#v5{--u:min(calc(min(100vw,1180px)/2160),calc((100vh - 140px)/880))}
+#v5 .stg{width:calc(var(--u)*2160);height:calc(var(--u)*880);margin:0 0 0 calc(50% - var(--u)*1080)}
+#v5 .kd{left:calc(var(--u)*162);top:calc(var(--u)*30)}
+#v5 .swt{left:calc(var(--u)*1140);width:calc(var(--u)*900);top:calc(var(--u)*30);height:calc(var(--u)*96);line-height:calc(var(--u)*96);font-size:calc(var(--u)*84)}
+#v5 .lapsb{left:calc(var(--u)*1134);width:calc(var(--u)*972);top:calc(var(--u)*150);height:calc(var(--u)*500);font-size:calc(var(--u)*38)}
+#v5 .stg button.kb{top:calc(var(--u)*716);width:calc(var(--u)*160);height:calc(var(--u)*160)}
+#v5 .stg button.kb svg{width:calc(var(--u)*112);height:calc(var(--u)*112)}
+#v5 .stg button.kb.l{left:calc(var(--u)*1200)}
+#v5 .stg button.kb.r{left:calc(var(--u)*1880)}
+#v5 .stg button.kp{left:calc(var(--u)*1537);top:calc(var(--u)*708);width:calc(var(--u)*164);height:calc(var(--u)*164)}
+#v5 .kn{left:0;width:calc(var(--u)*1080);top:calc(var(--u)*803)}
+#v5 .ovl{left:calc(var(--u)*1080);width:calc(var(--u)*1080);height:calc(var(--u)*880)}
+#v5 .stg button.kq{top:calc(var(--u)*40)}
+#v5 .kw{top:calc(var(--u)*300)}
+#sg5{max-width:440px;margin-left:auto;margin-right:auto}
+}
 </style>
 <div id="pSW">
  <div class="stg">
@@ -1483,7 +1521,7 @@ var VIEWS=['vf','vh','v1','v2','v4','v5','v6','vs','va','vm','vt','vg','vz','vl'
 function curView(){if(TAB==='home')return 'vh';if(TAB==='stats')return 'v1';if(TAB==='f40')return 'vf';if(TAB==='set')return 'vs';
  if(!APP)return 'va';if(APP==='time')return 'v5';if(APP==='zikr')return 'vz';if(APP==='mut')return 'vm';if(APP==='lib')return 'vl';if(APP==='tables')return openT()?'vg':'vt';if(APP==='dates')return 'v2';return APP==='tracker'?'v4':(APP==='acts'?'v6':'va');}
 function paintNav(){var cv=curView(),inApp=TAB==='apps'&&!!APP;
- document.body.classList.toggle('inapp',inApp);
+ document.body.classList.toggle('inapp',inApp);document.documentElement.classList.toggle('tmLock',cv==='v5'||cv==='vz');
  VIEWS.forEach(function(id){$(id).classList.toggle('on',id===cv);});
  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===TAB);});
  var tO=inApp&&APP==='tables'?openT():null;$('pageT').textContent=tO?tO.n:(inApp?ATL[APP]:TTL[TAB]);$('backBtn').hidden=!inApp;
@@ -5994,7 +6032,9 @@ try{window.tbBar();}catch(e){}
 #hmTl .hs .hl{margin-top:6px;font-size:16px;color:var(--mu)}
 #hmTl .tk{position:relative;z-index:1;margin:10px auto;width:min(84%,420px);box-sizing:border-box;padding:11px 46px 11px 16px;border:2px solid var(--mu);border-radius:16px;background:var(--bg);text-align:left;font-size:17px;line-height:1.3;color:var(--tx);overflow-wrap:anywhere}
 #hmTl .tk.cur{border-color:var(--ac);border-width:3px;font-weight:600}
-#hmTl .tk.dn{opacity:1;text-decoration:line-through}
+#hmTl .tk.tbk.now{border-color:var(--ac);border-width:3px 3px 3px 5px}
+#hmTl .sb.bk{min-height:24dvh}
+#hmTl .tk.dn{opacity:1;text-decoration:none}#hmTl .tk.dn>span{color:var(--mu)}
 #hmTl .ck{position:absolute;top:8px;right:9px;width:24px;height:24px;box-sizing:border-box;display:block;border:2px solid var(--mu);border-radius:50%;cursor:pointer}
 #hmTl .ck::after{content:"";position:absolute;inset:-10px}
 #hmTl .ck.on{background:var(--ac);border-color:var(--ac)}
@@ -6052,21 +6092,59 @@ function tick(){var d=new Date(),z=function(n){return ('0'+n).slice(-2);};
 function row(x,c){return '<button class="hmr'+(c||'')+'" data-p="'+h(x.p)+'" data-n="'+h(x.n)+'">'+h(dn(x.p,x.n))+'</button>';}
 var MODE=lg('hm-mode','tl');if(MODE!=='fav')MODE='tl';
 function fm(m){m=Math.round(m);return ('0'+(Math.floor(m/60)%24)).slice(-2)+':'+('0'+(m%60)).slice(-2);}
+/* Namoz vaqtlari kiritilmagan bo'lsa Toshkent uchun hisoblanadi (Bomdod 18°, Xufton 17°, Asr hanafiy) */
+function prCalc(d){var lat=41.3111,lon=69.2797,tz=-d.getTimezoneOffset()/60,R=Math.PI/180;
+ function fx(a,b){a=a-b*Math.floor(a/b);return a<0?a+b:a;}
+ var Y=d.getFullYear(),M=d.getMonth()+1,D=d.getDate();if(M<=2){Y--;M+=12;}var A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
+ var jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+D+B-1524.5-lon/360;
+ function sp(j){var Dd=j-2451545.0,g=fx(357.529+0.98560028*Dd,360),q=fx(280.459+0.98564736*Dd,360),L=fx(q+1.915*Math.sin(g*R)+0.020*Math.sin(2*g*R),360),e=23.439-0.00000036*Dd,ra=fx(Math.atan2(Math.cos(e*R)*Math.sin(L*R),Math.cos(L*R))/R/15,24);return {dec:Math.asin(Math.sin(e*R)*Math.sin(L*R))/R,eq:q/15-ra};}
+ function mid(t){return fx(12-sp(jd+t).eq,24);}
+ function sat(ang,t,ccw){var dec=sp(jd+t).dec,x=(-Math.sin(ang*R)-Math.sin(dec*R)*Math.sin(lat*R))/(Math.cos(dec*R)*Math.cos(lat*R)),hh=Math.acos(Math.max(-1,Math.min(1,x)))/R/15;return mid(t)+(ccw?-hh:hh);}
+ function asr(f,t){var dec=sp(jd+t).dec,a=-Math.atan(1/(f+Math.tan(Math.abs(lat-dec)*R)))/R;return sat(a,t,false);}
+ var adj=tz-lon/15,o=[sat(18,5/24,true),mid(12/24),asr(2,13/24),sat(0.833,18/24,false),sat(17,18/24,false)],add=[0,1,1,0,1];
+ return o.map(function(v,i){return Math.round((v+adj)*60)+add[i];});}
+var PRC={k:'',v:null};
+function prAuto(i){var d=new Date(),k=d.toDateString();if(PRC.k!==k){try{PRC.v=prCalc(d);}catch(e){PRC.v=null;}PRC.k=k;}return PRC.v?PRC.v[i]:null;}
+function tmin(t){try{var v=t.s||t.e;if(!v)return null;var d=new Date(v);if(isNaN(d.getTime())||keyOf(d)!==todayKey())return null;return d.getHours()*60+d.getMinutes();}catch(e){return null;}}
+function prMin(i){try{var p=(S.f40&&S.f40.prayerReminders||{})[i];if(p&&/^\d{1,2}:\d{2}$/.test(p.time||'')){var a=p.time.split(':');return (+a[0])*60+(+a[1]);}}catch(e){}return prAuto(i);}
+/* Hozirgi bo'lim (1..5) namoz vaqtlari bo'yicha: Xufton➲Bomdod, Bomdod➲Peshin, Peshin➲Asr, Asr➲Shom, Shom➲Xufton. Vaqtlar kiritilmagan bo'lsa 0 */
+function secCur(){var b=prMin(0),p=prMin(1),a=prMin(2),s=prMin(3),x=prMin(4);if(b==null||p==null||a==null||s==null)return 0;
+ var d=new Date(),m=d.getHours()*60+d.getMinutes(),st=[0,b,p,a,s],q=1,i;for(i=1;i<5;i++)if(m>=st[i])q=i+1;if(q===5&&x!=null&&m>=x)q=1;return q;}
 function paintTl(){var el=$('hmTl');if(!el||MODE!=='tl')return;
  if(typeof FIXT==='undefined'||typeof S==='undefined')return;
- var k=todayKey(),dn=(S.pd&&S.pd[k])||{},cur=0,out='',n;
+
+ var k=todayKey(),dn=(S.pd&&S.pd[k])||{},cur=0,out='',n,tc=secCur(),d0=new Date(),nowM=d0.getHours()*60+d0.getMinutes(),ck='';
  for(n=1;n<=5;n++)if(!dn[n]){cur=n;break;}
- FIXT.forEach(function(sec,ix){var q=ix+1,isD=!!dn[q],isC=q===cur,L=secTasks(sec.id),ct=null,i;
+ if(tc)cur=tc;
+ function secHTML(sec,ix){var q=ix+1,isD=!!dn[q],isC=q===cur,L=secTasks(sec.id).filter(function(t){return !(tc&&tmin(t)!=null);}),ct=null,i,o='';
   if(isC)for(i=0;i<L.length;i++)if(!L[i].x){ct=L[i];break;}
-  out+='<div class="sb"><div class="hs'+(isC?' cur':'')+(isD?' dn':'')+'"><div class="hn">'+h(String(sec.n).split('\u27B2')[0].trim())+'</div>'+'<button class="ck'+(isD?' on':'')+'" data-sk="'+q+'" aria-label="Bajarildi"></button></div>';
-  L.forEach(function(t){var active=!!(isC&&ct&&ct.id===t.id);out+='<div class="tk'+(t.x?' dn':'')+(active?' cur':'')+(active?' sv':'')+'"><span>'+h(t.t)+'</span><button class="ck'+(t.x?' on':'')+'" data-tk="'+t.id+'" aria-label="Bajarildi"></button></div>';});out+='</div>';});
+  o+='<div class="sb"><div class="hs'+(isC?' cur':'')+(isD?' dn':'')+'"><div class="hn">'+h(String(sec.n).split('\u27B2')[0].trim())+'</div>'+'<button class="ck'+(isD?' on':'')+'" data-sk="'+q+'" aria-label="Bajarildi"></button></div>';
+  L.forEach(function(t){var active=!!(isC&&ct&&ct.id===t.id);o+='<div class="tk'+(t.x?' dn':'')+(active?' cur':'')+(active?' sv':'')+'"><span>'+h(t.t)+'</span><button class="ck'+(t.x?' on':'')+'" data-tk="'+t.id+'" aria-label="Bajarildi"></button></div>';});
+  return o+'</div>';}
+ function blkHTML(g){var b=g.b,a=actOf(b.a),done=!!S.bdone[b.id+'|'+k],col=/^#[0-9a-f]{6}$/i.test(a.c||'')?a.c:'#607d8b',end=g.e===1440?'24:00':hm(g.e),start=hm(g.s),label=(g.tail?'00:00–'+end:start+'–'+end),
+   pct=nowM>=g.e?100:(nowM<=g.s?0:Math.round((nowM-g.s)*100/(g.e-g.s))),act=nowM>=g.s&&nowM<g.e,
+   rgb=parseInt(col.slice(1,3),16)+','+parseInt(col.slice(3,5),16)+','+parseInt(col.slice(5,7),16);
+   if(act&&!ck)ck='b'+b.id+(g.tail?'t':'');
+   return '<div class="tk tbk'+(done?' dn':'')+(act?' now':'')+'" style="border-left:5px solid '+col+';background-image:linear-gradient(90deg,rgba('+rgb+',.34) '+pct+'%,transparent '+pct+'%)"><span><b>'+h(label)+'</b> · '+h(a.n)+(b.title?' — '+h(b.title):'')+'</span><button class="ck'+(done?' on':'')+'" data-bk="'+b.id+'" aria-label="Blok bajarildi"></button></div>';}
  var segs=[];try{segs=daySegs(k)||[];}catch(x){}
- if(segs.length){out+='<div class="sb"><div class="hs"><div class="hn">Kun bloklari</div><div class="hl">Bugungi rejalashtirilgan vaqtlar</div></div>';
-  segs.forEach(function(g){var b=g.b,a=actOf(b.a),done=!!S.bdone[b.id+'|'+k],col=/^#[0-9a-f]{6}$/i.test(a.c||'')?a.c:'#607d8b',end=g.e===1440?'24:00':hm(g.e),start=hm(g.s),label=(g.tail?'00:00–'+end:start+'–'+end);
-   out+='<div class="tk tbk'+(done?' dn':'')+'" style="border-left:5px solid '+col+'"><span><b>'+h(label)+'</b> · '+h(a.n)+(b.title?' — '+h(b.title):'')+'</span><button class="ck'+(done?' on':'')+'" data-bk="'+b.id+'" aria-label="Blok bajarildi"></button></div>';});
-  out+='</div>';}
+ if(tc){
+  /* namoz vaqtlari ma'lum: bo'limlar va kun bloklari vaqt bo'yicha tartiblanadi, hozirgi payt o'rtada turadi */
+  var st=[0,prMin(0),prMin(1),prMin(2),prMin(3)],items=[];
+  FIXT.forEach(function(sec,ix){items.push({o:st[ix]*2+items.length/1000,s:secHTML(sec,ix)});});
+  segs.forEach(function(g){items.push({o:g.s*2+1+items.length/1000,s:'<div class="sb bk">'+blkHTML(g)+'</div>'});});
+  var seen={};FIXT.forEach(function(sec){secTasks(sec.id).forEach(function(t){if(seen[t.id])return;var m=tmin(t);if(m==null)return;seen[t.id]=1;
+   items.push({o:m*2+1+items.length/1000,s:'<div class="sb bk"><div class="tk'+(t.x?' dn':'')+'"><span><b>'+hm(m)+'</b> · '+h(t.t)+'</span><button class="ck'+(t.x?' on':'')+'" data-tk="'+t.id+'" aria-label="Bajarildi"></button></div></div>'});});});
+  items.sort(function(x,y){return x.o-y.o;});
+  out=items.map(function(x){return x.s;}).join('');
+ }else{
+  FIXT.forEach(function(sec,ix){out+=secHTML(sec,ix);});
+  if(segs.length){out+='<div class="sb"><div class="hs"><div class="hn">Kun bloklari</div><div class="hl">Bugungi rejalashtirilgan vaqtlar</div></div>';
+   segs.forEach(function(g){out+=blkHTML(g);});
+   out+='</div>';}
+ }
+ if(!ck)ck='c'+cur;
  var html='<div class="tlc">'+out+'</div>';
- if(el._h!==html){var st=el.scrollTop;el._h=html;el.innerHTML=html;if(!el._init){el._init=1;tlCenter(el,false);}else el.scrollTop=st;}
+ if(el._h!==html){var st=el.scrollTop;el._h=html;el.innerHTML=html;if(!el._init){el._init=1;el._ck=ck;tlCenter(el,false);}else{el.scrollTop=st;if(el._ck!==ck){el._ck=ck;if(!el.classList.contains('sc'))tlCenter(el,true);}}}
  if(!el._b){el._b=1;
   var idle=function(){clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('sc');tlCenter(el,true);},2600);};
   el.addEventListener('touchstart',function(){clearTimeout(el._t);el.classList.add('sc');},{passive:true});
@@ -6077,8 +6155,9 @@ function paintTl(){var el=$('hmTl');if(!el||MODE!=='tl')return;
    try{if(b.hasAttribute('data-sk'))pdTog(+b.getAttribute('data-sk'));else if(b.hasAttribute('data-tk'))tog(+b.getAttribute('data-tk'));else{var id=+b.getAttribute('data-bk'),key=id+'|'+todayKey();if(S.bdone[key])delete S.bdone[key];else S.bdone[key]=1;save();}}catch(x){}
    paintTl();tlCenter(el,true);});
  }}
-function tlCenter(el,smooth){var tb=el&&(el.querySelector('.tk.cur')||el.querySelector('.hs.cur')||el.querySelector('.hs'));if(!el||!tb)return;
- var y=Math.max(0,tb.offsetTop+tb.offsetHeight/2-el.clientHeight/2);el._pg=Date.now();
+function tlCenter(el,smooth){var tb=el&&(el.querySelector('.tk.now')||el.querySelector('.tk.cur')||el.querySelector('.hs.cur')||el.querySelector('.hs'));if(!el||!tb)return;
+ var er=el.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(!el.clientHeight)return;
+ var y=Math.max(0,el.scrollTop+(tr.top-er.top)+tr.height/2-el.clientHeight/2);el._pg=Date.now();
  try{el.scrollTo({top:y,behavior:smooth?'smooth':'auto'});}catch(e){el.scrollTop=y;}}
 function applyMode(){var t=$('hmTl'),f=$('hmFav');if(!t||!f)return;t.hidden=MODE!=='tl';f.hidden=MODE==='tl';if(MODE==='tl')paintTl();}
 function paintFav(){var o='';
@@ -6283,7 +6362,7 @@ function bindRows(el){
  el.addEventListener('contextmenu',function(e){e.preventDefault();});}
 function closeAll(){$('hmAll').hidden=true;$('hmQ').value='';$('hmQ').blur();showHid=false;}
 function openAll(hid){showHid=!!hid;loadAll();$('hmQ').value='';$('hmQ').placeholder=showHid?'Yashirin ilovalar':'Ilova qidirish';paintAll();$('hmAll').hidden=false;}
-function show(){var o=$('hmO');o.hidden=false;$('hmAll').hidden=true;$('hmS').hidden=true;showHid=false;tick();clearInterval(tk);tk=setInterval(tick,10000);paintFav();applyMode();hmBars();syncWall();}
+function show(){var o=$('hmO');o.hidden=false;$('hmAll').hidden=true;$('hmS').hidden=true;showHid=false;tick();clearInterval(tk);tk=setInterval(tick,10000);paintFav();applyMode();hmBars();syncWall();try{var tl0=$('hmTl');if(tl0&&MODE==='tl'){tlCenter(tl0,false);setTimeout(function(){tlCenter(tl0,false);},150);}}catch(e){}}
 window.hmOpen=show;window.hmRepaint=function(){try{paintTl();}catch(e){}};
 window.hmHome=function(){try{if(window.tbSearch)tbSearch(0);}catch(e){}show();};
 window.hmClose=function(){$('hmO').hidden=true;clearInterval(tk);hmBars();};

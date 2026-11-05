@@ -3169,7 +3169,7 @@ function alPw(){var e=document.getElementById('alPw');return e?e.value:'';}
 function renderAl(){var el=document.getElementById('alBox');if(!el)return;
  if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
  var a=document.activeElement;if(a&&(a.id==='alPw'||a.id==='alWi'||a.id==='alWn'))return;
- var st=alState(),w=st.words||[],h='<div class="note">'+tl('Alloh bor yoqilganda klaviaturada Sezuvchi so’z yozilsa (boshqa so’z ichida bo’lsa ham), u o’sha zahoti o’chib ketadi (ilovadan chiqarilmaydi). Bloklash rejimidek qattiq ishlaydi: ilovani o’chirib bo’lmaydi.')+'</div>';
+ var st=alState(),w=st.words||[],h='<div class="note">'+tl('Alloh bor yoqilganda klaviaturada Sezuvchi so’z yozilsa (boshqa so’z ichida bo’lsa ham), u o’sha zahoti o’chib ketadi. Ekranda (sayt, maqola, qidiruv natijasi, ilova) Sezuvchi so’z ko’rinsa, sahifa darhol yopiladi. Bloklash rejimidek qattiq ishlaydi: ilovani o’chirib bo’lmaydi.')+'</div>';
  if(!st.on){
   h+='<div class="pmr"><span>'+tl('1. Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span>'+(st.a11y?'<b class="ok">'+tl('Yoqilgan')+'</b>':'<button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button>')+'</div>'
   +'<div class="note">'+tl('2. Pastdagi “Sezuvchi so’zlar ro’yxati”ga so’zlarni o’zingiz kiriting')+'</div>'

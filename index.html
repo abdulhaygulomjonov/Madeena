@@ -630,7 +630,7 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
   <div class="f40hz" id="f40Hz" hidden><button onclick="f40HFz(-1)" aria-label="Kichraytirish">A−</button><span id="f40HzV">14</span><button onclick="f40HFz(1)" aria-label="Kattalashtirish">A+</button></div>
   <button class="ib" id="libTb" onclick="libGOpen()" aria-label="Qidirish" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="tbSrch" onclick="tbSearch()" aria-label="Qidirish"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-  <button class="ib tbhide" onclick="openCal()" aria-label="Hijriy/Milodiy taqvim"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+  <button class="ib tbhide" id="calSecretBtn" onclick="openCal()" aria-label="Hijriy/Milodiy taqvim"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
  </div>
 </header>
 
@@ -1095,7 +1095,6 @@ body.alonly #sg5{display:none}
  <button class="dwi" type="button" onclick="dwGo('al')"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg><span data-dw="Uyg’otgich">Uyg’otgich</span></button>
  <button class="dwi" type="button" onclick="dwGo('dates')"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.01M8 17.5h2"/></svg><span data-dw="Muhim sanalar">Muhim sanalar</span></button>
  <button class="dwi" type="button" onclick="dwGo('clc')"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span data-dw="Kalkulyator">Kalkulyator</span></button>
- <button class="dwi" type="button" onclick="dwGo('allah')"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span data-dw="Alloh bor">Alloh bor</span></button>
  <button class="dwi" type="button" onclick="dwGo('blk')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span data-dw="Ilovalarni cheklash">Ilovalarni cheklash</span></button>
  <button class="dwi" type="button" onclick="dwGo('set')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.1 2.6-.6.9 2.5 2.5.9-.6 2.6 2.1 1.6-2.1 1.6.6 2.6-2.5.9-.9 2.5-2.6-.6L12 21.2l-1.6-2.1-2.6.6-.9-2.5-2.5-.9.6-2.6L2.9 12l2.1-1.6-.6-2.6 2.5-.9.9-2.5 2.6.6z"/></svg><span data-dw="Sozlamalar">Sozlamalar</span></button>
  <div class="dwf"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="none" stroke="#e9a98c" stroke-width="1.2"/><path d="M11 24c-1-7 3-12 11-14-1 7-4 12-9 13z" fill="#f6c9a6"/><path d="M13 23c2-4 4-8 8-11" fill="none" stroke="#e08f6a" stroke-width="1"/></svg><span>Madeena</span></div>
@@ -6613,6 +6612,43 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
 })();
 </script>
 
+
+<style id="secretMemoryCss">
+#secretO{z-index:88}.sec-card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:12px}.sec-title{font-size:22px;font-weight:700;margin:0 0 4px;color:var(--ac)}.sec-sub{color:var(--mu);margin:0 0 14px}.sec-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.sec-row:first-of-type{border-top:0}.sec-row .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(31,181,166,.14);color:#1fb5a6;font-size:24px}.sec-row .txt{flex:1;min-width:0}.sec-row .txt b{display:block;font-size:17px}.sec-row .txt small{display:block;color:var(--mu);margin-top:2px}.sec-files{max-height:52vh;overflow:auto}.sec-file{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.sec-file:first-child{border-top:0}.sec-file .fn{flex:1;min-width:0}.sec-file .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec-file .fn small{display:block;color:var(--mu)}
+</style>
+<div class="ov" id="secretO" hidden><div class="ovi">
+ <div class="ovh"><button class="ib" onclick="secretClose()" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Yashirin bo‘lim</h2></div>
+ <div class="sec-card">
+  <p class="sec-title">Ilovalar</p><p class="sec-sub">Bu bo‘lim faqat kalendarni 10 soniya bosib turganda ochiladi.</p>
+  <div class="sec-row"><div class="ico">☾</div><div class="txt"><b>Va zinoga yaqinlashmanglar</b><small>Alloh bor bo‘limi</small></div><button class="g" onclick="secretOpenAllah()">Ochish</button></div>
+  <div class="sec-row"><div class="ico">▣</div><div class="txt"><b>Qo‘shimcha xotira</b><small>Eski fayl, video va rasmlarni saqlash</small></div><button class="g" onclick="secretOpenMemory()">Ochish</button></div>
+ </div>
+ <div class="sec-card" id="secretMemBox" hidden>
+  <div class="ovh"><h2>Qo‘shimcha xotira</h2></div>
+  <p class="sec-sub">Fayl, video va rasmlarni tanlab ushbu qurilma xotirasida saqlang.</p>
+  <input id="secretFileInput" type="file" multiple accept="image/*,video/*,*/*" hidden onchange="secretAddFiles(this.files);this.value='';">
+  <button style="width:100%" onclick="document.getElementById('secretFileInput').click()">Fayl / video / rasm yuklash</button>
+  <div class="sec-files" id="secretFiles" style="margin-top:12px"></div>
+ </div>
+</div></div>
+<script id="secretMemoryJs">
+(function(){
+ var dbp=null,hold=null,opened=false;
+ function db(){if(dbp)return dbp;dbp=new Promise(function(ok,no){var r=indexedDB.open('madeena_extra_memory',1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};});return dbp}
+ window.secretOpen=function(){opened=true;var o=document.getElementById('secretO');o.hidden=false;document.getElementById('secretMemBox').hidden=true;};
+ window.secretClose=function(){opened=false;document.getElementById('secretO').hidden=true;};
+ window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;openPg('alBox','Va zinoga yaqinlashmanglar');};
+ window.secretOpenMemory=function(){document.getElementById('secretMemBox').hidden=false;secretRender();};
+ window.secretAddFiles=function(files){files=Array.from(files||[]);if(!files.length)return;db().then(function(d){var t=d.transaction('files','readwrite'),st=t.objectStore('files');files.forEach(function(f){st.add({name:f.name,type:f.type||'application/octet-stream',size:f.size,date:Date.now(),blob:f});});t.oncomplete=function(){secretRender();alert(files.length+' ta fayl saqlandi');};t.onerror=function(){alert('Fayl saqlashda xatolik yuz berdi');};});};
+ window.secretRender=function(){var box=document.getElementById('secretFiles');if(!box)return;box.innerHTML='<div class="empty">Yuklangan fayllar tekshirilmoqda…</div>';db().then(function(d){var t=d.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=function(){var a=r.result||[];if(!a.length){box.innerHTML='<div class="empty">Hali fayl yuklanmagan</div>';return;}box.innerHTML=a.sort(function(x,y){return y.date-x.date}).map(function(f){return '<div class="sec-file"><div class="fn"><b>'+esc(f.name)+'</b><small>'+Math.ceil(f.size/1024)+' KB · '+new Date(f.date).toLocaleString()+'</small></div><button class="g" onclick="secretOpenFile('+f.id+')">Ochish</button><button class="g" onclick="secretDeleteFile('+f.id+')">×</button></div>';}).join('');};});};
+ window.secretOpenFile=function(id){db().then(function(d){var r=d.transaction('files').objectStore('files').get(id);r.onsuccess=function(){var f=r.result;if(!f)return;var u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;a.target='_blank';a.click();setTimeout(function(){URL.revokeObjectURL(u)},60000);};});};
+ window.secretDeleteFile=function(id){if(!confirm('Bu faylni o‘chirasizmi?'))return;db().then(function(d){var t=d.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=secretRender;});};
+ function bind(){var b=document.getElementById('calSecretBtn');if(!b)return;b.addEventListener('pointerdown',function(e){opened=false;clearTimeout(hold);hold=setTimeout(function(){opened=true;secretOpen();},10000);});['pointerup','pointercancel','pointerleave'].forEach(function(k){b.addEventListener(k,function(){clearTimeout(hold);});});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+ var oldOpen=window.openCal;window.openCal=function(){if(opened){opened=false;return;}return oldOpen.apply(this,arguments);};
+})();
+</script>
+
 <script id="dwJs">
 (function(){
 var d=document,$=function(i){return d.getElementById(i);};
@@ -6627,7 +6663,7 @@ window.dwGo=function(k){
  else if(k==='clc'){clcOpen();}
  else if(k==='blk'){openPg('blBox','Ilovalarni cheklash');}
  else if(k==='nt'){openPg('ntBox','Bildirishnomalar');}
- else if(k==='allah'){openPg('alBox','Alloh bor');}
+ else if(k==='allah'){openPg('alBox','Va zinoga yaqinlashmanglar');}
  else if(k==='set'){showTab('set');}
 };
 /* Zikrdan orqaga — chiqqan joyiga qaytadi */

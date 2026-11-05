@@ -50,3 +50,55 @@ jobs:
           ok = None
           for kind, path in cands:
               try:
+                  if kind == "h5":
+                      m = tf.keras.models.load_model(path, custom_objects={"KerasLayer": hub.KerasLayer}, compile=False)
+                      conv = tf.lite.TFLiteConverter.from_keras_model(m)
+                      ish, osh = m.input_shape, m.output_shape
+                  else:
+                      conv = tf.lite.TFLiteConverter.from_saved_model(path)
+                      ish = osh = None
+                  conv.optimizations = [tf.lite.Optimize.DEFAULT]
+                  data = conv.convert()
+                  it = tf.lite.Interpreter(model_content=data)
+                  it.allocate_tensors()
+                  i0 = it.get_input_details()[0]
+                  o0 = it.get_output_details()[0]
+                  print(path, "kirish", i0["shape"], i0["dtype"], "chiqish", o0["shape"])
+                  if len(i0["shape"]) == 4 and int(o0["shape"][-1]) in (2, 5):
+                      ok = data
+                      break
+              except Exception as e:
+                  print("o'tmadi:", path, repr(e)[:300])
+          if ok is None:
+              sys.exit("Mos model topilmadi")
+          open("nsfw.tflite", "wb").write(ok)
+          print("tayyor, hajmi:", len(ok))
+          PY
+          python conv.py
+          test "$(stat -c%s nsfw.tflite)" -gt 1000000 || { echo "model juda kichik"; exit 1; }
+          ls -la nsfw.tflite
+
+      - name: nsfw.tflite ni native.zip ichiga qo'shish
+        run: |
+          rm -rf nz && mkdir nz && cd nz && unzip -q ../native.zip
+          D=$(dirname "$(find . -name Alloh.java | head -1)")
+          echo "joylashuv: $D"
+          cp ../nsfw.tflite "$D/nsfw.tflite"
+          rm -f ../native.zip && zip -r -q ../native.zip .
+          cd .. && rm -rf nz dl conv.py
+          unzip -l native.zip | grep -i nsfw
+
+      - name: Tekshirish uchun nusxa
+        uses: actions/upload-artifact@v4
+        with:
+          name: nsfw-tflite
+          path: native.zip
+
+      - name: Saqlash
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add native.zip
+          git commit -m "native.zip ga nsfw.tflite qo'shildi" || echo "o'zgarish yo'q"
+          git pull --rebase origin main
+          git push 

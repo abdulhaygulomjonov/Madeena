@@ -3168,50 +3168,32 @@ function alMsg(r){var m={a11y:'Avval Accessibility xizmatini yoqing',pw_short:'P
 function alPw(){var e=document.getElementById('alPw');return e?e.value:'';}
 function renderAl(){var el=document.getElementById('alBox');if(!el)return;
  if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
- var a=document.activeElement;if(a&&(a.id==='alPw'||a.id==='alWi'||a.id==='alWn'))return;
- var st=alState(),w=st.words||[],h='<div class="note">'+tl('Alloh bor yoqilganda klaviaturada Sezuvchi so’z yozilsa (boshqa so’z ichida bo’lsa ham), u o’sha zahoti o’chib ketadi. Ekranda (sayt, maqola, qidiruv natijasi, ilova) Sezuvchi so’z ko’rinsa, sahifa darhol yopiladi. Bloklash rejimidek qattiq ishlaydi: ilovani o’chirib bo’lmaydi.')+'</div>';
- if(!st.on){
-  h+='<div class="pmr"><span>'+tl('1. Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span>'+(st.a11y?'<b class="ok">'+tl('Yoqilgan')+'</b>':'<button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button>')+'</div>'
-  +'<div class="note">'+tl('2. Pastdagi “Sezuvchi so’zlar ro’yxati”ga so’zlarni o’zingiz kiriting')+'</div>'
-  +'<div class="note">'+tl('3. Parol o’rnating (o’chirish uchun kerak bo’ladi)')+'</div>'
-  +'<div class="ntr"><input type="password" id="alPw" placeholder="'+tl('Parol (kamida 4 belgi)')+'" autocomplete="new-password" aria-label="'+tl('Parol')+'" style="flex:1"></div>'
-  +'<div class="note">'+tl('4. O’chirishdan oldin kutish muddati (1 daqiqadan 1 yilgacha)')+'</div>'
-  +'<div class="ntr"><input type="number" id="alWn" min="1" value="'+(AL.wn||24)+'" style="width:90px" aria-label="'+tl('Muddat')+'"><select id="alWu" aria-label="'+tl('Birlik')+'">'+[['1','daqiqa'],['60','soat'],['1440','kun']].map(function(o){return '<option value="'+o[0]+'"'+((AL.wu||'60')===o[0]?' selected':'')+'>'+tl(o[1])+'</option>';}).join('')+'</select></div>'
-  +'<div class="btns"><button onclick="alOn()">'+tl('Alloh borni yoqish')+'</button></div>';
- }else{
-  h+='<div class="pmr"><span>'+tl('Alloh bor yoqilgan')+'</span><b class="ok">'+tl('Yoqilgan')+'</b></div>';
-  if(st.left<0)h+='<div class="note">'+tl('O’chirish: avval parolni kiriting va yoqishda belgilangan muddatni kuting. Muddat tugagach parolni yana kiritib o’chirasiz. Parolni unutsangiz o’chirib bo’lmaydi!')+'</div>'
-   +'<div class="ntr"><input type="password" id="alPw" placeholder="'+tl('Parol')+'" autocomplete="current-password" aria-label="'+tl('Parol')+'" style="flex:1"></div><div class="btns"><button class="g" onclick="alReq()">'+tl('O’chirishni boshlash (kutish boshlanadi)')+'</button></div>';
-  else if(st.left>0)h+='<div class="note">'+tl('O’chirishga qoldi')+': <b>'+blHM(st.left)+'</b></div><div class="btns"><button class="g" onclick="alCancel()">'+tl('Bekor qilish')+'</button></div>';
-  else h+='<div class="note">'+tl('Muddat tugadi. Parolni kiriting va o’chiring.')+'</div>'
-   +'<div class="ntr"><input type="password" id="alPw" placeholder="'+tl('Parol')+'" autocomplete="current-password" aria-label="'+tl('Parol')+'" style="flex:1"></div><div class="btns"><button onclick="alOff()">'+tl('Alloh borni o’chirish')+'</button><button class="g" onclick="alCancel()">'+tl('Bekor qilish')+'</button></div>';
- }
+ var a=document.activeElement;if(a&&a.id==='alWi')return;
+ var st=alState(),w=st.words||[],h='<div class="note">'+tl('Alloh bor yoqilganda klaviaturada Sezuvchi so’z yozilsa (boshqa so’z ichida bo’lsa ham), u o’sha zahoti o’chib ketadi. Ekranda (sayt, maqola, qidiruv natijasi, ilova) Sezuvchi so’z ko’rinsa, sahifa darhol yopiladi.')+'</div>';
+ if(!st.a11y)h+='<div class="pmr"><span>'+tl('Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span><button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button></div>';
+ h+='<div class="pmr"><span>'+tl('So’z bloklash')+'</span><button class="g" onclick="alTog()">'+tl(st.on?'Yoqilgan':'O’chiq')+'</button></div>';
  h+='<div class="note" style="margin-top:16px"><b>'+tl('Sezuvchi so’zlar ro’yxati')+'</b></div>';
  if(!w.length)h+='<div class="note">'+tl('Ro’yxat bo’sh. So’zlarni o’zingiz kiriting.')+'</div>';
- w.forEach(function(x,i){h+='<div class="pmr"><span>'+esc(x)+'</span>'+(st.on?'':'<button class="g" data-i="'+i+'" onclick="alDel(+this.dataset.i)">'+tl('Olib tashlash')+'</button>')+'</div>';});
- h+='<div class="ntr" style="margin-top:8px"><input type="text" id="alWi" class="full" placeholder="'+tl('So’z yoki ibora')+'" aria-label="'+tl('So’z yoki ibora')+'" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" onkeydown="if(event.key===\'Enter\')alAdd()"><button class="g" onclick="alAdd()">'+tl('Qo’shish')+'</button></div>'
-  +'<div class="note">'+tl(st.on?'Alloh bor yoqilgan: ro’yxatga faqat yangi so’z qo’shish mumkin, olib tashlab bo’lmaydi.':'Yoqilguncha ro’yxatni erkin o’zgartirishingiz mumkin.')+'</div>';
- h+='<div class="pmr" style="margin-top:12px"><span>'+tl('Rasmlarni tekshirish (ochiq jinsiy a’zolar)')+'</span><button class="g" onclick="alImgTog()">'+tl(st.img?'Yoqilgan':'O’chiq')+'</button></div>';
+ w.forEach(function(x,i){h+='<div class="pmr"><span>'+esc(x)+'</span><button class="g" data-i="'+i+'" onclick="alDel(+this.dataset.i)">'+tl('Olib tashlash')+'</button></div>';});
+ h+='<div class="ntr" style="margin-top:8px"><input type="text" id="alWi" class="full" placeholder="'+tl('So’z yoki ibora')+'" aria-label="'+tl('So’z yoki ibora')+'" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" onkeydown="if(event.key===\'Enter\')alAdd()"><button class="g" onclick="alAdd()">'+tl('Qo’shish')+'</button></div>';
+ h+='<div class="pmr" style="margin-top:16px"><span>'+tl('Rasm bloklash (ochiq jinsiy a’zolar)')+'</span><button class="g" onclick="alImgTog()">'+tl(st.img?'Yoqilgan':'O’chiq')+'</button></div>';
+ h+='<div class="note">'+tl('Rasm bloklash so’z bloklashdan alohida ishlaydi.')+'</div>';
  if(!st.model)h+='<div class="note">'+tl('Rasm modeli (nsfw.tflite) ilovada yo’q, rasm filtri ishlamaydi')+'</div>';
  else if(st.sdk&&st.sdk<30)h+='<div class="note">'+tl('Rasm filtri Android 11 va undan yangi versiyani talab qiladi')+'</div>';
  h+='<div class="note">'+tl('O’chirilgan so’zlar soni')+': <b>'+(st.hits||0)+'</b></div>';
  el.innerHTML=h;}
+function alTog(){var st=alState();try{document.activeElement.blur();}catch(e){}
+ if(st.on){AndroidAlarm.alOff('');renderAl();return;}
+ if(!(st.words||[]).length){alert(tl('Avval kamida bitta Sezuvchi so’z kiriting'));return;}
+ if(alMsg(AndroidAlarm.alEnable('','0')))renderAl();}
 function alAdd(){var e=document.getElementById('alWi');if(!e)return;var v=(e.value||'').trim();if(!v)return;
  var st=alState(),w=(st.words||[]).slice();w.push(v);try{AndroidAlarm.alWords(JSON.stringify(w));}catch(x){}e.value='';renderAl();}
-function alDel(i){var st=alState();if(st.on)return;var w=(st.words||[]).slice();w.splice(i,1);try{AndroidAlarm.alWords(JSON.stringify(w));}catch(x){}renderAl();}
-function alOn(){var pwv=alPw(),wn=+(document.getElementById('alWn')||{}).value,wu=+(document.getElementById('alWu')||{}).value;AL.wn=wn;AL.wu=String(wu);
- var wm=Math.round(wn*wu*60000);if(!(wm>=60000&&wm<=365*864e5)){alert(tl('Muddat 1 daqiqadan 1 yilgacha bo’lsin'));return;}
- if(!(alState().words||[]).length){alert(tl('Avval kamida bitta Sezuvchi so’z kiriting'));return;}
- try{document.activeElement.blur();}catch(e){}
- if(alMsg(AndroidAlarm.alEnable(pwv,String(wm))))renderAl();}
-function alReq(){var pwv=alPw();try{document.activeElement.blur();}catch(e){}if(alMsg(AndroidAlarm.alRequestOff(pwv)))renderAl();}
-function alCancel(){AndroidAlarm.alCancelOff();renderAl();}
-function alOff(){var pwv=alPw();try{document.activeElement.blur();}catch(e){}if(alMsg(AndroidAlarm.alOff(pwv)))renderAl();}
+function alDel(i){var st=alState();var w=(st.words||[]).slice();w.splice(i,1);try{AndroidAlarm.alWords(JSON.stringify(w));}catch(x){}renderAl();}
 function alImgTog(){var N=alState(),v=!N.img;
- if(!v&&N.on){alert(tl('Alloh bor yoqilgan paytda rasm filtrini o’chirib bo’lmaydi'));return;}
  if(v&&!N.model){alert(tl('Rasm modeli (nsfw.tflite) ilovada yo’q, rasm filtri ishlamaydi'));return;}
  if(v&&N.sdk<30){alert(tl('Rasm filtri Android 11 va undan yangi versiyani talab qiladi'));return;}
- try{AndroidAlarm.alImg(v);}catch(e){}renderAl();}
+ var r='ok';try{r=AndroidAlarm.alImg(v);}catch(e){}
+ if(alMsg(r))renderAl();else renderAl();}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&PGO==='alBox')renderAl();});
 setInterval(function(){if(!document.hidden&&PGO==='alBox')renderAl();},30000);
 /* ===== kunlik limitlar ===== */

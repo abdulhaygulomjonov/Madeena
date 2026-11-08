@@ -3,7 +3,7 @@
 (function(){
  if(window.AndroidAlarm||!/[#&?]demo\b/.test(location.href))return;
  var st={a11y:false,lim:{},use:{}};
- var al={on:false,pw:'',wait:86400000,req:0,words:[],img:false};
+ var al={on:false,pw:'',wait:86400000,req:0,words:[]};
  var apps=[['Instagram','com.instagram.android'],['YouTube','com.google.android.youtube'],['Telegram','org.telegram.messenger'],['TikTok','com.zhiliaoapp.musically'],['Chrome','com.android.chrome'],['Facebook','com.facebook.katana'],['Netflix','com.netflix.mediaclient']];
  function on(){return Object.keys(st.lim).length>0;}
   var LK=7*864e5;
@@ -21,14 +21,13 @@
      if(c){if(c.m===m&&JSON.stringify(c.d.slice().sort())===JSON.stringify(d.slice().sort()))continue;if(lockOf(c)>0)return 'locked';}
      out[k2]={m:m,d:d,t:Date.now()};}
     st.lim=out;return 'ok';}catch(e){return 'err';}},
-  blkRelease:function(){st.lim={};st.use={};al.on=false;al.img=false;return 'ok';},
-  alGet:function(){return JSON.stringify({on:al.on,a11y:st.a11y,left:al.req?Math.max(0,al.wait-(Date.now()-al.req)):-1,wait:al.wait,words:al.words,img:al.img,model:false,sdk:34,hits:0});},
+  blkRelease:function(){st.lim={};st.use={};al.on=false;return 'ok';},
+  alGet:function(){return JSON.stringify({on:al.on,a11y:st.a11y,left:al.req?Math.max(0,al.wait-(Date.now()-al.req)):-1,wait:al.wait,words:al.words,hits:0});},
   alEnable:function(pw,w){if(!st.a11y)return 'a11y';al.on=true;return 'ok';},
   alRequestOff:function(pw){if(!al.on)return 'ok';if(pw!==al.pw)return 'bad_pw';if(!al.req)al.req=Date.now();return 'ok';},
   alCancelOff:function(){al.req=0;},
   alOff:function(pw){al.on=false;return 'ok';},
   alWords:function(j){try{var w=JSON.parse(j).map(function(x){return String(x).toLowerCase();});if(al.on)w=w.concat(al.words);al.words=w.filter(function(x,i){return w.indexOf(x)===i;});return 'ok';}catch(e){return 'err';}},
-  alImg:function(v){al.img=!!v;return 'ok';},
   sxCfgGet:function(){return '{}';},
   sxState:function(){return JSON.stringify({a11y:st.a11y});},
   sxBlocks:function(){return '{}';}
@@ -3415,7 +3414,7 @@ function renderBl(){var el=document.getElementById('blMain');if(!el)return;
  el.innerHTML=h;try{renderAl();}catch(e){}}
 /* ===== So’z filtri ===== */
 var AL={wn:24,wu:'60'};
-function alState(){try{return JSON.parse(AndroidAlarm.alGet());}catch(e){return {on:false,words:[],left:-1,img:false,model:false,sdk:0,hits:0,a11y:false};}}
+function alState(){try{return JSON.parse(AndroidAlarm.alGet());}catch(e){return {on:false,words:[],left:-1,hits:0,a11y:false};}}
 function alMsg(r){var m={a11y:'Avval Accessibility xizmatini yoqing',pw_short:'Parol kamida 4 belgi bo’lsin',bad_pw:'Noto’g’ri parol',wait:'Avval belgilangan muddat o’tishi kerak',bad_wait:'Muddat 1 daqiqadan 1 yilgacha bo’lsin',norequest:'Avval o’chirishni boshlang'}[r];if(m)alert(tl(m));return r==='ok';}
 function alPw(){var e=document.getElementById('alPw');return e?e.value:'';}
 function renderAl(){var el=document.getElementById('alBox');if(!el)return;
@@ -3428,7 +3427,6 @@ function renderAl(){var el=document.getElementById('alBox');if(!el)return;
  if(!w.length)h+='<div class="note">'+tl('Ro’yxat bo’sh. So’zlarni o’zingiz kiriting.')+'</div>';
  w.forEach(function(x,i){h+='<div class="pmr"><span>'+esc(x)+'</span><button class="g" data-i="'+i+'" onclick="alDel(+this.dataset.i)">'+tl('Olib tashlash')+'</button></div>';});
  h+='<div class="ntr" style="margin-top:8px"><input type="text" id="alWi" class="full" placeholder="'+tl('So’z yoki ibora')+'" aria-label="'+tl('So’z yoki ibora')+'" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1" onkeydown="if(event.key===\'Enter\')alAdd()"><button class="g" onclick="alAdd()">'+tl('Qo’shish')+'</button></div>';
- h+='<div class="pmr" style="margin-top:16px"><span>'+tl('Rasmlarni tekshirish')+'</span><button class="g" onclick="alImgTog()">'+tl(st.img?'Yoqilgan':'O’chiq')+'</button></div>';
  h+='<div class="note">'+tl('O’chirilgan so’zlar soni')+': <b>'+(st.hits||0)+'</b></div>';
  el.innerHTML=h;}
 function alTog(){var st=alState();try{document.activeElement.blur();}catch(e){}
@@ -3437,11 +3435,6 @@ function alTog(){var st=alState();try{document.activeElement.blur();}catch(e){}
 function alAdd(){var e=document.getElementById('alWi');if(!e)return;var v=(e.value||'').trim();if(!v)return;
  var st=alState(),w=(st.words||[]).slice();w.push(v);try{AndroidAlarm.alWords(JSON.stringify(w));}catch(x){}e.value='';renderAl();}
 function alDel(i){var st=alState();var w=(st.words||[]).slice();w.splice(i,1);try{AndroidAlarm.alWords(JSON.stringify(w));}catch(x){}renderAl();}
-function alImgTog(){var N=alState(),v=!N.img;
- if(v&&!N.model){alert(tl('Rasm modeli (nsfw.tflite) ilovada yo’q, rasm filtri ishlamaydi'));return;}
- if(v&&N.sdk<30){alert(tl('Rasm filtri Android 11 va undan yangi versiyani talab qiladi'));return;}
- var r='ok';try{r=AndroidAlarm.alImg(v);}catch(e){}
- if(alMsg(r))renderAl();else renderAl();}
 /* ===== kunlik limitlar ===== */
 function limGet(){try{return JSON.parse(AndroidAlarm.limGet());}catch(e){return {on:false,list:{}};}}
 function limNames(){var m={};try{JSON.parse(AndroidAlarm.blkApps()).forEach(function(x){m[x.p]=x.n;});}catch(e){}return m;}
@@ -4156,9 +4149,6 @@ Sezuvchi so’zlar ro’yxati|Sensitive words list|Список чувствит
 Ro’yxat bo’sh. So’zlarni o’zingiz kiriting.|The list is empty. Enter the words yourself.|Список пуст. Введите слова сами.|Liste boş. Kelimeleri kendiniz girin.
 So’z yoki ibora|Word or phrase|Слово или фраза|Kelime veya ifade
 Yoqilguncha ro’yxatni erkin o’zgartirishingiz mumkin.|Until it is turned on you can freely change the list.|Пока не включено, список можно свободно менять.|Açılana kadar listeyi serbestçe değiştirebilirsiniz.
-Rasmlarni tekshirish|Check images|Проверять изображения|Görselleri denetle
-Rasm modeli (nsfw.tflite) ilovada yo’q, rasm filtri ishlamaydi|The image model (nsfw.tflite) is not in the app, so the image filter does not work|Модели изображений (nsfw.tflite) нет в приложении, фильтр изображений не работает|Görsel modeli (nsfw.tflite) uygulamada yok, görsel filtresi çalışmaz
-Rasm filtri Android 11 va undan yangi versiyani talab qiladi|Image filter needs Android 11 or newer|Для фильтра изображений нужен Android 11 или новее|Görsel filtresi Android 11 veya üstünü gerektirir
 O’chirilgan so’zlar soni|Words erased|Сколько слов стёрто|Silinen kelime sayısı
 Avval kamida bitta Sezuvchi so’z kiriting|First enter at least one Sensitive word|Сначала введите хотя бы одно чувствительное слово|Önce en az bir Hassas kelime girin
 Avval o’chirishni boshlang|Start turning off first|Сначала начните выключение|Önce kapatmayı başlatın
@@ -4194,7 +4184,7 @@ Limit tugagach ilova va uning sayti ertangi kungacha bloklanadi. Limit qo’yilg
 Limit qo’yilgach 7 kun davomida uni tahrirlab ham, olib tashlab ham bo’lmaydi. Davom etasizmi?|For 7 days after it is set, a limit can be neither edited nor removed. Continue?|После установки лимита 7 дней его нельзя ни изменить, ни удалить. Продолжить?|Limit konduktan sonra 7 gün boyunca ne düzenlenebilir ne de kaldırılabilir. Devam edilsin mi?
 Limit 7 kun davomida o’zgartirib yoki olib tashlab bo’lmaydi.|A limit cannot be changed or removed for 7 days.|Лимит нельзя менять или удалять в течение 7 дней.|Limit 7 gün boyunca değiştirilemez veya kaldırılamaz.
 Limit olib tashlansinmi?|Remove this limit?|Удалить этот лимит?|Bu limit kaldırılsın mı?
-Barcha kunlik limitlar, vaqtli bloklar, jadvallar, so’z va rasm filtri (“Va zinoga yaqinlashmanglar”) bekor qilinadi. Madeena ilovasini o’chirish mumkin bo’ladi. Davom etasizmi?|All daily limits, timed blocks, schedules, word and image filters (“And do not approach adultery”) will be cancelled. Madeena can be uninstalled. Continue?|Все дневные лимиты, временные блокировки, расписания, фильтры слов и изображений («И не приближайтесь к прелюбодеянию») будут отменены. Madeena можно будет удалить. Продолжить?|Tüm günlük limitler, süreli engeller, programlar, kelime ve resim filtreleri (“Zinaya yaklaşmayın”) iptal edilecek. Madeena kaldırılabilecek. Devam edilsin mi?
+Barcha kunlik limitlar, vaqtli bloklar, jadvallar va so’z filtri (“Va zinoga yaqinlashmanglar”) bekor qilinadi. Madeena ilovasini o’chirish mumkin bo’ladi. Davom etasizmi?|All daily limits, timed blocks, schedules and the word filter (“And do not approach adultery”) will be cancelled. Madeena can be uninstalled. Continue?|Все дневные лимиты, временные блокировки, расписания и фильтр слов («И не приближайтесь к прелюбодеянию») будут отменены. Madeena можно будет удалить. Продолжить?|Tüm günlük limitler, süreli engeller, programlar ve kelime filtresi (“Zinaya yaklaşmayın”) iptal edilecek. Madeena kaldırılabilecek. Devam edilsin mi?
 Barcha qattiq rejimlar o’chirildi. Madeena ilovasini endi o’chirish mumkin.|All strict modes are off. Madeena can now be uninstalled.|Все строгие режимы отключены. Madeena теперь можно удалить.|Tüm sıkı modlar kapatıldı. Madeena artık kaldırılabilir.
 Blok yoqilgan paytda limitni faqat kamaytirish mumkin.|While the block is on, a limit can only be lowered.|Пока блок включён, лимит можно только уменьшить.|Engel açıkken limit yalnızca düşürülebilir.
 Limit tugagach ilova va uning sayti ertangi kungacha bloklanadi. Limitlar faqat blok yoqilganda ishlaydi. Blok yoqilgan paytda limitni faqat kamaytirish va yangi ilova qo’shish mumkin, olib tashlab bo’lmaydi.|When the limit is reached, the app and its website are blocked until tomorrow. Limits work only while the block is on. While it is on, you can only lower a limit or add new apps; limits cannot be removed.|Когда лимит исчерпан, приложение и его сайт блокируются до завтра. Лимиты работают только при включённом блоке. Пока он включён, лимит можно только уменьшить или добавить новые приложения, убрать нельзя.|Limit dolunca uygulama ve sitesi yarına kadar engellenir. Limitler yalnızca engel açıkken çalışır. Engel açıkken limit yalnızca düşürülebilir veya yeni uygulama eklenebilir, kaldırılamaz.
@@ -7272,7 +7262,7 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
  window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;openPg('blBox','Ilovalarni cheklash');};
  window.secretReleaseBlk=function(){var T=function(x){try{return tl(x);}catch(e){return x;}};
   if(!window.AndroidAlarm){alert(T('Android ilovada ishlaydi.'));return;}
-  if(!confirm(T('Barcha kunlik limitlar, vaqtli bloklar, jadvallar, so’z va rasm filtri (“Va zinoga yaqinlashmanglar”) bekor qilinadi. Madeena ilovasini o’chirish mumkin bo’ladi. Davom etasizmi?')))return;
+  if(!confirm(T('Barcha kunlik limitlar, vaqtli bloklar, jadvallar va so’z filtri (“Va zinoga yaqinlashmanglar”) bekor qilinadi. Madeena ilovasini o’chirish mumkin bo’ladi. Davom etasizmi?')))return;
   var r='';try{r=AndroidAlarm.blkRelease();}catch(e){}
   if(r==='ok'){try{renderBl();}catch(e){}try{pgVals();}catch(e){}alert(T('Barcha qattiq rejimlar o’chirildi. Madeena ilovasini endi o’chirish mumkin.'));}
   else alert(T('Saqlab bo’lmadi'));};

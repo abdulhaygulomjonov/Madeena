@@ -4606,8 +4606,8 @@ setInterval(function(){var r=S.fx&&S.fx.run;if(!r||!r.on)return;var t=fxTg(r);if
  function end(e){if(on&&e.touches.length<2){on=false;keep();}}
  g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
  g.addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault();apply(GZ*(e.deltaY<0?1.1:1/1.1),e.clientX,e.clientY);keep();}},{passive:false});
- document.addEventListener('contextmenu',function(e){if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault();});
- document.addEventListener('selectstart',function(e){if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault();});
+ document.addEventListener('contextmenu',function(e){if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable="true"],.rtx'))e.preventDefault();});
+ document.addEventListener('selectstart',function(e){if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable="true"],.rtx'))e.preventDefault();});
 })();
 </script>
 <script>
@@ -7058,6 +7058,8 @@ function a11yHelp(){sheet('Ruxsat kerak',[['Maxsus imkoniyatlarni ochish va “M
 function lockNow(){var r=0;try{r=A()&&A().lockScreen?A().lockScreen():0;}catch(e){r=0;}
  if(r===-1)sheet('Qulflash',[['Bu funksiya Android 9 va undan yangi versiyani talab qiladi.',noop],['Orqaga',noop]]);
  else if(r!==1)a11yHelp();}
+function sysHome(){var r=0;try{r=A()&&A().openSysLauncher?A().openSysLauncher():0;}catch(e){r=0;}
+ if(r!==1)sheet('Bosh oynalar',[['Telefonning boshqa launcheri topilmadi. Telefon sozlamalarida boshqa bosh ekran ilovasi o’rnatilgan bo’lishi kerak.',noop],['Tushunarli',noop]]);}
 function recentsNow(){var r=0;try{r=A()&&A().recents?A().recents():0;}catch(e){r=0;}if(r!==1)a11yHelp();}
 function monoHelp(){sheet('Oq-qora rejim uchun bir martalik ruxsat',[
  ['Kompyuterda (USB nosozliklarni tuzatish yoqilgan holda) bajaring: adb shell pm grant uz.sanalar.app android.permission.WRITE_SECURE_SETTINGS',noop],['Tushunarli',noop]]);}
@@ -7229,7 +7231,7 @@ $('hmO').addEventListener('touchstart',function(e){var q=e.touches[0];sw.x=q.cli
 $('hmO').addEventListener('touchend',function(e){if(!sw.on)return;sw.on=false;var q=e.changedTouches[0],dx=q.clientX-sw.x,dy=q.clientY-sw.y;
  if(Date.now()-sw.t>900||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
  clearTimeout(lpT);lpF=1;setTimeout(function(){lpF=0;},350);
- if($('hmAll').hidden){if(dx>0)openAll(false);else recentsNow();}else if(dx<0){if(HP<HPN-1)goPg(HP+1);else upAll();}else if(HP>0)goPg(HP-1);},{passive:true});
+ if($('hmAll').hidden){if(dx>0)sysHome();else recentsNow();}else if(dx<0){if(HP<HPN-1)goPg(HP+1);else upAll();}else if(HP>0)goPg(HP-1);},{passive:true});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('hmO').hidden){tick();try{var t0=$('hmTl');if(t0&&MODE==='tl'&&!t0.classList.contains('sc'))tlCenter(t0,false);}catch(e){}}});
 {}
 /* Ilovalar bo'limiga "Launcher" kartasi */

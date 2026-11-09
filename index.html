@@ -1483,6 +1483,23 @@ details.blk>summary+p{margin-top:12px}
  <div class="ovh"><button class="ib" onclick="closeRp()" aria-label="Yopish">✕</button><h2>Takrorlash</h2><button class="ib" onclick="okRp()" aria-label="Saqlash"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
  <div id="rpB"></div>
 </div></div>
+<style id="permGateCss">
+#permGate{position:fixed;inset:0;z-index:99990;background:var(--bg,#fff);color:var(--tx,#000);overflow-y:auto;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#permGate .pgc{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#permGate .pgh{font-size:22px;font-weight:700;text-align:center;line-height:1.35;margin-top:8px}
+#permGate .pgp{color:var(--mu);text-align:center;margin:0;font-size:14px}
+#permGate .pgn{color:var(--mu);text-align:center;margin:0;min-height:18px;font-size:13px}
+#permGate #pgGo{width:100%;min-height:50px;font-size:16px}
+#permGate #pgGo:disabled{opacity:.4}
+html.pgOn .lock{display:none!important}
+</style>
+<div id="permGate" hidden><div class="pgc">
+ <div class="pgh">Assalomu alaykum va rohmatullohi va barakatuh!</div>
+ <p class="pgp">Ilovaga va parolga kirishdan oldin hamma ruxsat berilib, hamma himoya rejimlari (VPN, maxsus imkoniyat, so‘z va sayt filtri) ishga tushgan bo‘lishi kerak.</p>
+ <div id="pgList"></div>
+ <button id="pgGo" disabled onclick="pgDone()">Davom etish</button>
+ <p class="pgn" id="pgN"></p>
+</div></div>
 <div class="lock" id="lock" hidden>
  <div class="lkbg"></div><div class="lkdim"></div>
  <div class="lksal" id="lkSal"><span>Allohumma solli a’laa sayyidina Muhammad</span><div class="orn" aria-hidden="true"><i></i><b></b><i></i></div></div>
@@ -2729,6 +2746,7 @@ function lkView(v){var L=$('lock');L.classList.toggle('bio',v==='bio');L.classLi
  $('lkLeg').hidden=v!=='leg';$('lkB').hidden=v!=='leg';
  $('lkPB').style.visibility=(v==='pin'&&mode==='unlock'&&bioOK())?'visible':'hidden';lkPaintDots();}
 function showLock(m){mode=m;var s=m==='setup',a=getAuth(),leg=!s&&a&&!a.pin;
+ try{if(pgNative()&&$('permGate').hidden&&(pgMissing().length>0||(s&&lget('perm-gate')!=='1')))pgShow(null);}catch(e){}
  $('lock').hidden=false;document.body.classList.remove('ready');
  PIN='';PIN1='';LKS=0;lkBusy=false;
  $('lkT').textContent=s?'PIN o’rnating':'PIN kiriting';
@@ -3358,7 +3376,7 @@ function renderBl(){var el=document.getElementById('blMain');if(!el)return;
  if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
  var st=blState(),h='';blTexts();
  if(!st.a11y)h+='<div class="pmr"><span>'+tl('Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span><button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button></div>';
- h+=limHTML(st);
+ if(!window.__wo)h+=limHTML(st);
  el.innerHTML=h;try{renderAl();}catch(e){}}
 /* ===== So’z filtri ===== */
 var AL={wn:24,wu:'60'};
@@ -4303,7 +4321,37 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
   pend=1;});
  document.addEventListener('visibilitychange',function(){if(document.hidden&&pend){pend=0;location.reload();}});
 }
-if(getAuth()){showLock('unlock');}else if(lget(NOAUTH_KEY)){unlock();}else{showLock('setup');}
+/* ===== ruxsat oynasi: hamma ruxsat berilmaguncha davom etilmaydi; faqat yoqilmaganlari so'raladi ===== */
+var PG={tm:0,cb:null};
+function pgNative(){return !!(window.AndroidAlarm&&AndroidAlarm.permState&&AndroidAlarm.blkState);}
+function pgItems(){
+ var st={},bs={};
+ try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}
+ try{bs=JSON.parse(AndroidAlarm.blkState()||'{}');}catch(e){}
+ var r=[['a11y','Maxsus imkoniyat (Madeena xizmati yoniq va ishlab turishi kerak)',!!bs.a11y&&st.svc!==false]];
+ PL.forEach(function(x){if(x[0]==='auto'&&st.auto===undefined)return;r.push([x[0],x[1],st[x[0]]!==false]);});
+ var fp={};try{fp=JSON.parse(AndroidAlarm.focusPerm()||'{}');}catch(e){}
+ if(st.vpn!==undefined)r.push(['vpn','Madeena VPN (DNS filtr) ulangan va ishlab turishi kerak',st.vpn!==false]);
+ if(fp.dnd!==undefined)r.push(['dnd','Bezovta qilmaslik (DND) rejimi',!!fp.dnd]);
+ return r;}
+function pgMissing(){return pgItems().filter(function(x){return !x[2];});}
+function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else if(k==='vpn')AndroidAlarm.sbEnable();else if(k==='dnd')AndroidAlarm.focusReq('dnd');else AndroidAlarm.perm(k);}catch(e){}}
+function pgPaint(){
+ var m=pgMissing(),h='';
+ m.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span><button class="g" onclick="pgAsk(\''+x[0]+'\')">Ruxsat berish</button></div>';});
+ $('pgList').innerHTML=h;$('pgGo').disabled=m.length>0;
+ $('pgN').textContent=m.length?'Davom etish uchun yuqoridagi ruxsatlarni bering.':'Hammasi tayyor. Davom eting.';}
+function pgNeeded(){return pgNative()&&(lget('perm-gate')!=='1'||pgMissing().length>0);}
+function pgShow(cb){PG.cb=cb||null;document.documentElement.classList.add('pgOn');$('permGate').hidden=false;pgPaint();clearInterval(PG.tm);PG.tm=setInterval(pgPaint,700);}
+function pgDone(){if(pgMissing().length){pgPaint();return;}clearInterval(PG.tm);$('permGate').hidden=true;document.documentElement.classList.remove('pgOn');lset('perm-gate','1');var cb=PG.cb;PG.cb=null;if(cb)cb();}
+/* keyingi kirishlarda yoki ilovaga qaytganda biror ruxsat o'chib qolgan bo'lsa, shu oyna yana chiqadi */
+function pgCheck(){
+ if(!pgNative()||!$('permGate').hidden)return;
+ if(!getAuth()&&!lget(NOAUTH_KEY))return; /* birinchi kirishni boshlang'ich oqim boshqaradi */
+ if(pgMissing().length)pgShow(null);}
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(!$('permGate').hidden)pgPaint();else pgCheck();});
+setInterval(function(){if(!document.hidden&&$('permGate').hidden)pgCheck();},5000);
+if(getAuth()){showLock('unlock');pgCheck();}else if(lget(NOAUTH_KEY)){unlock();pgCheck();}else if(pgNeeded()){pgShow(function(){showLock('setup');});}else{showLock('setup');}
 
 /* ===== FOKUS: loyihalar, taymer, statistika ===== */
 var FXC=['#ef4444','#f97316','#f59e0b','#84cc16','#22c55e','#10b981','#14b8a6','#06b6d4','#0ea5e9','#3b82f6','#6366f1','#8b5cf6','#a855f7','#d946ef','#ec4899','#f43f5e','#a58a5c','#607d8b'];
@@ -7547,7 +7595,7 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
  function db(){if(dbp)return dbp;dbp=new Promise(function(ok,no){var r=indexedDB.open('madeena_extra_memory',1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};});return dbp}
  window.secretOpen=function(){opened=true;var o=document.getElementById('secretO');o.hidden=false;document.getElementById('secretMemBox').hidden=true;};
  window.secretClose=function(){opened=false;document.getElementById('secretO').hidden=true;};
- window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;openPg('blBox','Ilovalarni cheklash');};
+ window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;window.__wo=1;openPg('blBox','Va zinoga yaqinlashmanglar');};
  window.secretWordsSave=function(){
   var A=window.AndroidAlarm;if(!A||!A.alGet||!A.saveVaultFile){alert('Android ilovada ishlaydi.');return;}
   var w=[];try{w=JSON.parse(A.alGet()).words||[];}catch(e){}
@@ -7638,6 +7686,14 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
  }
  window.sbRefresh=function(){draw();setTimeout(draw,700);setTimeout(draw,2000);};
  setInterval(draw,3000);
+ var op0=window.openPg;if(typeof op0==='function'){window.openPg=function(id,t){if(id==='blBox'&&t!=='Va zinoga yaqinlashmanglar')window.__wo=0;return op0.apply(this,arguments);};}
+ /* yashirin bo'lim tasodifan ochiq qolmasin: ilova fonga o'tsa yoki 3 daqiqa tegilmasa yopiladi */
+ function sealSecret(){try{var o=$('secretO');if(o&&!o.hidden&&window.secretClose)secretClose();var p=$('secretPwO');if(p)p.remove();var b=$('secretSiteBox');if(b)b.hidden=true;var m=$('secretMemBox');if(m)m.hidden=true;}catch(e){}}
+ var idle=null;
+ function idleReset(){clearTimeout(idle);idle=setTimeout(sealSecret,180000);}
+ document.addEventListener('visibilitychange',function(){if(document.hidden)sealSecret();});
+ window.addEventListener('pagehide',sealSecret);
+ document.addEventListener('pointerdown',idleReset,true);
  var so=window.secretOpen;
  window.secretOpen=function(){if(so)so.apply(this,arguments);var b=$('secretSiteBox');if(b)b.hidden=true;};
  var sm=window.secretOpenMemory;
@@ -7674,7 +7730,7 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
  };
  window.sbVpnSet=function(){
   var a=A();if(!a||!a.sbOpenVpnSettings){alert('Android ilovada ishlaydi.');return;}
-  alert('Ochilgan VPN sozlamalarida Madeena yonidagi ⚙ ni bosing va “Doimiy VPN” hamda “VPNsiz ulanishlarni bloklash” ni yoqing. Avval Madeena DNS filtrini (VPN) yoqing.');
+  alert('VPN yoniq paytda sozlamalardagi VPN sahifasi yopiq. Bu tugma 3 daqiqaga ruxsat beradi: Madeena yonidagi ⚙ ni bosing va “Doimiy VPN” hamda “VPNsiz ulanishlarni bloklash” ni yoqing. Avval Madeena DNS filtrini (VPN) yoqing.');
   a.sbOpenVpnSettings();
  };
  window.sbOpenA11y=function(){var a=A();if(a&&a.blkOpenA11y)a.blkOpenA11y();};

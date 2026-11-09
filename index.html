@@ -962,7 +962,6 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    </div>
    <button onclick="addAlarm()">Uyg’otgich qo’shish</button>
   </div>
-  <div class="panel" id="permBox" hidden></div>
   <div class="panel" id="sndBox" hidden></div>
   <div class="panel" hidden>
    <div class="gt">Mening savollarim</div>
@@ -4323,7 +4322,7 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 }
 /* ===== ruxsat oynasi: hamma ruxsat berilmaguncha davom etilmaydi; faqat yoqilmaganlari so'raladi ===== */
 var PG={tm:0,cb:null};
-function pgNative(){return !!(window.AndroidAlarm&&AndroidAlarm.permState&&AndroidAlarm.blkState);}
+function pgNative(){return false;}
 function pgItems(){
  var st={},bs={};
  try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}

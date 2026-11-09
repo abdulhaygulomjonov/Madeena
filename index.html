@@ -4601,7 +4601,8 @@ function vis(id){var e=$(id);return !!e&&!e.hidden;}
 /* eng yuqori qatlamdan boshlab bitta narsani yopadi. Biror narsa qilsa true, bosh ekranda bo'lsa false */
 function handleBack(){
  try{
-  if(window.hmBackHook&&window.hmBackHook())return true;   /* launcher (bosh ekran) */
+  if(window.secretBackHook&&window.secretBackHook())return true;   /* yashirin bo'lim: bitta qadam orqaga */
+   if(window.hmBackHook&&window.hmBackHook())return true;   /* launcher (bosh ekran) */
   if(vis('lock'))return true;                         /* qulf ekrani: orqaga ishlamaydi */
   if(vis('ring'))return true;                         /* budilnik jiringlayapti */
   if(window.FX&&FX.fs){fsClose();return true;}        /* Focus: to'liq ekran */
@@ -4611,6 +4612,11 @@ function handleBack(){
   if(window.gsBackHook&&window.gsBackHook())return true;   /* katak tanlash rejimi */
   if(vis('pkO')){selClose();return true;}             /* tanlash ro'yxati */
   if(window.FX&&FX.open&&vis('fxS')){$('fxS').hidden=true;return true;}  /* Focus: pastki panel */
+  /* hamma qatlamlar ichidan haqiqatan eng yuqorida turganini (z-index, teng bo'lsa DOMda keyingisini) topib, faqat shuni yopadi */
+  var _L=[['rov',function(){closeRp();}],['aov',function(){closeAct();}],['bov',function(){closeBlock();}],['calO',function(){closeCal();}],['snO',function(){snClose();}],['qrO',function(){qrClose();}],['tnO',function(){tnClose();}],['mjO',function(){mjClose();}],['f40O',function(){f40LClose();}],['dlO',function(){dlClose();}],['mtO',function(){mtClose();}],['pgv',function(){closePg();}]],_b=null,_bz=-1e9;
+  _L.forEach(function(x){var e=$(x[0]);if(!e||e.hidden)return;var z=parseInt(getComputedStyle(e).zIndex,10);if(isNaN(z))z=0;
+   if(!_b||z>_bz||(z===_bz&&(_b.e.compareDocumentPosition(e)&4))){_b={e:e,f:x[1]};_bz=z;}});
+  if(_b){_b.f();return true;}
   if(vis('rov')){closeRp();return true;}              /* takrorlash */
   if(vis('aov')){closeAct();return true;}             /* faoliyat tahriri */
   if(vis('bov')){closeBlock();return true;}           /* blok tahriri */
@@ -7563,17 +7569,21 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
 #secretO{z-index:88}.sec-card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:12px}.sec-title{font-size:22px;font-weight:700;margin:0 0 4px;color:var(--ac)}.sec-sub{color:var(--mu);margin:0 0 14px}.sec-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.sec-row:first-of-type{border-top:0}.sec-row .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(31,181,166,.14);color:#1fb5a6;font-size:24px}.sec-row .txt{flex:1;min-width:0}.sec-row .txt b{display:block;font-size:17px}.sec-row .txt small{display:block;color:var(--mu);margin-top:2px}.sec-files{max-height:52vh;overflow:auto}.sec-file{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.sec-file:first-child{border-top:0}.sec-file .fn{flex:1;min-width:0}.sec-file .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec-file .fn small{display:block;color:var(--mu)}
 </style>
 <div class="ov" id="secretO" hidden><div class="ovi">
- <div class="ovh"><button class="ib" onclick="secretClose()" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Yashirin bo‘lim</h2></div>
- <div class="sec-card">
-  <p class="sec-title">Ilovalar</p>
-  <div class="sec-row"><div class="ico">🛡</div><div class="txt"><b>Va zinoga yaqinlashmanglar</b><small>So‘z bloklash</small></div><button class="g" onclick="secretOpenAllah()">Ochish</button></div>
-  <div class="sec-row"><div class="ico">⤓</div><div class="txt"><b>So‘zlarni zahiraga saqlash</b><small>Ro‘yxat faylga saqlanadi (Yuklashlar)</small></div><button class="g" onclick="secretWordsSave()">Saqlash</button></div>
-  <div class="sec-row"><div class="ico">🌐</div><div class="txt"><b>Saytlarni bloklash</b><small>VPN (DNS filtr) + maxsus imkoniyat</small></div><button class="g" onclick="secretOpenSites()">Ochish</button></div>
-  <div class="sec-row"><div class="ico">⤓</div><div class="txt"><b>Saytlarni zahiraga saqlash</b><small>Ro‘yxat faylga saqlanadi (Yuklashlar)</small></div><button class="g" onclick="secretSitesSave()">Saqlash</button></div>
-  <div class="sec-row"><div class="ico">⛔</div><div class="txt"><b>Barcha qattiq rejimni o‘chirish</b></div><button class="g" onclick="secretReleaseBlk()">O‘chirish</button></div>
-  <div class="sec-row"><div class="ico">▣</div><div class="txt"><b>Qo‘shimcha xotira</b><small>Eski fayl, video va rasmlarni saqlash</small></div><button class="g" onclick="secretOpenMemory()">Ochish</button></div>
- </div>
- <div class="sec-card" id="secretMemBox" hidden>
+ <div class="ovh"><button class="ib" onclick="secretBack()" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Yashirin bo‘lim</h2></div>
+ <div class="sec-card" id="secretMain">
+   <p class="sec-title">Ilovalar</p>
+   <div class="sec-row"><div class="ico">🛡</div><div class="txt"><b>1. Va zinoga yaqinlashmanglar</b><small>So‘zlarni va saytlarni bloklash</small></div><button class="g" onclick="secretView('zina')">Ochish</button></div>
+   <div class="sec-row"><div class="ico">⛔</div><div class="txt"><b>2. Qattiq rejimni o‘chirish</b></div><button class="g" onclick="secretReleaseBlk()">O‘chirish</button></div>
+   <div class="sec-row"><div class="ico">▣</div><div class="txt"><b>3. Xotira</b><small>Eski fayl, video va rasmlarni saqlash</small></div><button class="g" onclick="secretView('mem')">Ochish</button></div>
+  </div>
+  <div class="sec-card" id="secretZinaBox" hidden>
+   <p class="sec-title">1. Va zinoga yaqinlashmanglar</p>
+   <div class="sec-row"><div class="ico">🛡</div><div class="txt"><b>1.1. So‘zlarni bloklash</b><small>So‘z filtri</small></div><button class="g" onclick="secretOpenAllah()">Ochish</button></div>
+   <div class="sec-row"><div class="ico">⤓</div><div class="txt"><b>So‘zlarni zahiraga saqlash</b><small>Ro‘yxat faylga saqlanadi (Yuklashlar)</small></div><button class="g" onclick="secretWordsSave()">Saqlash</button></div>
+   <div class="sec-row"><div class="ico">🌐</div><div class="txt"><b>1.2. Saytlarni bloklash</b><small>VPN (DNS filtr) + maxsus imkoniyat</small></div><button class="g" onclick="secretView('sites')">Ochish</button></div>
+   <div class="sec-row"><div class="ico">⤓</div><div class="txt"><b>Saytlarni zahiraga saqlash</b><small>Ro‘yxat faylga saqlanadi (Yuklashlar)</small></div><button class="g" onclick="secretSitesSave()">Saqlash</button></div>
+  </div>
+  <div class="sec-card" id="secretMemBox" hidden>
   <div class="ovh"><h2>Qo‘shimcha xotira</h2></div>
   <p class="sec-sub">Fayl, video va rasmlarni tanlab ushbu qurilma xotirasida saqlang.</p>
   <input id="secretFileInput" type="file" multiple accept="image/*,video/*,*/*" hidden onchange="secretAddFiles(this.files);this.value='';">
@@ -7780,6 +7790,53 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
   }catch(e){alert('Zahira fayli noto‘g‘ri.');}};
   fr.readAsText(f);
  };
+})();
+</script>
+
+<script id="secretViewJs">
+(function(){
+ var V='main',ids={main:'secretMain',zina:'secretZinaBox',sites:'secretSiteBox',mem:'secretMemBox'};
+ function $(i){return document.getElementById(i);}
+ window.secretView=function(v){
+  V=v;
+  for(var k in ids){var e=$(ids[k]);if(e)e.hidden=(k!==v);}
+  if(v==='sites'&&window.sbRefresh)window.sbRefresh();
+  if(v==='mem'&&window.secretRender)window.secretRender();
+  try{$('secretO').scrollTop=0;}catch(e){}
+ };
+ window.secretBack=function(){
+  if(V==='sites')window.secretView('zina');
+  else if(V!=='main')window.secretView('main');
+  else window.secretClose();
+ };
+ var so=window.secretOpen;
+ window.secretOpen=function(){if(so)so.apply(this,arguments);window.secretView('main');};
+ /* telefonning "orqaga" tugmasi / surish: bitta qadam orqaga (saytlar -> 1-ilova -> asosiy -> chiqish) */
+ window.secretBackHook=function(){
+  var p=$('secretPwO');if(p){p.remove();return true;}
+  var o=$('secretO');
+  if(o&&!o.hidden){window.secretBack();return true;}
+  if(window.__secRet){var g=$('pgv');if(g&&!g.hidden&&typeof window.closePg==='function'){window.closePg();return true;}}
+  return false;
+ };
+ /* 1.1 So'zlarni bloklash sahifasidan orqaga qaytganda yashirin bo'limdagi 1-ilova sahifasiga qaytadi */
+ var oa=window.secretOpenAllah;
+ window.secretOpenAllah=function(){window.__secRet=1;if(oa)oa.apply(this,arguments);};
+ var cp=window.closePg;
+ if(typeof cp==='function'){
+  window.closePg=function(){
+   var back=window.__secRet;window.__secRet=0;
+   var r=cp.apply(this,arguments);
+   if(back){window.secretOpen();window.secretView('zina');}
+   return r;
+  };
+ }
+ /* 3 daqiqa tegilmasa yoki ilova fonga o'tsa, parolsiz qaytish bekor bo'ladi */
+ var idleT=null;
+ function dropRet(){window.__secRet=0;}
+ document.addEventListener('pointerdown',function(){clearTimeout(idleT);idleT=setTimeout(dropRet,180000);},true);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)dropRet();});
+ window.addEventListener('pagehide',dropRet);
 })();
 </script>
 

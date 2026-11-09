@@ -3375,6 +3375,7 @@ function renderBl(){var el=document.getElementById('blMain');if(!el)return;
  if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
  var st=blState(),h='';blTexts();
  if(!st.a11y)h+='<div class="pmr"><span>'+tl('Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span><button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button></div>';
+ h+=battRow();
  if(!window.__wo)h+=limHTML(st);
  el.innerHTML=h;try{renderAl();}catch(e){}}
 /* ===== So’z filtri ===== */
@@ -3382,11 +3383,15 @@ var AL={wn:24,wu:'60'};
 function alState(){try{return JSON.parse(AndroidAlarm.alGet());}catch(e){return {on:false,words:[],left:-1,hits:0,a11y:false};}}
 function alMsg(r){var m={a11y:'Avval Accessibility xizmatini yoqing',pw_short:'Parol kamida 4 belgi bo’lsin',bad_pw:'Noto’g’ri parol',wait:'Avval belgilangan muddat o’tishi kerak',bad_wait:'Muddat 1 daqiqadan 1 yilgacha bo’lsin',norequest:'Avval o’chirishni boshlang'}[r];if(m)alert(tl(m));return r==='ok';}
 function alPw(){var e=document.getElementById('alPw');return e?e.value:'';}
+function battRow(){try{if(!window.AndroidAlarm||permMissing().indexOf('battery')<0)return '';}catch(e){return '';}
+ return '<div class="pmr"><span>'+tl('Batareya cheklovi: Madeena bloklashi to’xtab qolmasligi uchun cheklovni olib tashlang')+'</span><button class="g" onclick="AndroidAlarm.perm(\'battery\')">'+tl('Ruxsat berish')+'</button></div>';}
+setTimeout(function(){try{if(window.AndroidAlarm&&!lget('batt-ask')&&permMissing().indexOf('battery')>=0){lset('batt-ask','1');AndroidAlarm.perm('battery');}}catch(e){}},4000);
 function renderAl(){var el=document.getElementById('alBox');if(!el)return;
  if(!window.AndroidAlarm){el.innerHTML='<div class="note">Android ilovada ishlaydi.</div>';return;}
  var a=document.activeElement;if(a&&a.id==='alWi')return;
  var st=alState(),w=st.words||[],h='';
  if(!st.a11y)h+='<div class="pmr"><span>'+tl('Maxsus imkoniyat (Accessibility) xizmatini yoqing')+'</span><button class="g" onclick="AndroidAlarm.blkOpenA11y()">'+tl('Sozlamalarni ochish')+'</button></div>';
+ h+=battRow();
  h+='<div class="pmr"><span>'+tl('So’z bloklash')+'</span><button class="g" onclick="alTog()">'+tl(st.on?'Yoqilgan':'O’chiq')+'</button></div>';
  h+='<div class="note" style="margin-top:16px"><b>'+tl('Sezuvchi so’zlar ro’yxati')+'</b></div>';
  if(!w.length)h+='<div class="note">'+tl('Ro’yxat bo’sh. So’zlarni o’zingiz kiriting.')+'</div>';
@@ -7581,8 +7586,6 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
   <div class="sec-row"><div class="ico">🌐</div><div class="txt"><b>DNS filtr (VPN)</b><small id="sbS1"></small></div><button class="g" id="sbTog" onclick="sbToggle()">Yoqish</button></div>
   <div class="sec-row"><div class="ico">⚙</div><div class="txt"><b>Maxsus imkoniyat</b><small id="sbS2"></small></div><button class="g" id="sbA11y" onclick="sbOpenA11y()">Yoqish</button></div>
   <div class="sec-row"><div class="ico">⛔</div><div class="txt"><b>Boshqa VPN larni bloklash</b><small id="sbS3"></small></div><button class="g" id="sbNoV" onclick="sbNoVpn()">O‘chirish</button></div>
-  <button class="g" style="width:100%;margin-top:8px" onclick="sbVpnSet()">Doimiy VPN sozlamasini ochish (to‘liq bloklash)</button>
-  <button class="g" id="sbOnly" style="width:100%;margin-top:8px" onclick="sbOnlyA11y()">Faqat maxsus imkoniyat bilan yoqish (boshqa VPN / DNS bilan birga)</button>
   <p class="sec-sub" id="sbWarn" style="color:#e5594f;margin-top:8px" hidden></p>
   <div style="display:flex;gap:8px;margin-top:10px"><input id="sbIn" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="masalan: example.com" style="flex:1;min-width:0;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit"><button onclick="sbAdd()">Qo‘shish</button></div>
   <div class="sec-files" id="sbList" style="margin-top:12px"></div>
@@ -7594,7 +7597,7 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
  function db(){if(dbp)return dbp;dbp=new Promise(function(ok,no){var r=indexedDB.open('madeena_extra_memory',1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};});return dbp}
  window.secretOpen=function(){opened=true;var o=document.getElementById('secretO');o.hidden=false;document.getElementById('secretMemBox').hidden=true;};
  window.secretClose=function(){opened=false;document.getElementById('secretO').hidden=true;};
- window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;window.__wo=1;openPg('blBox','Va zinoga yaqinlashmanglar');};
+ window.secretOpenAllah=function(){document.getElementById('secretO').hidden=true;opened=false;window.__wo=1;openPg('alBox','Va zinoga yaqinlashmanglar');};
  window.secretWordsSave=function(){
   var A=window.AndroidAlarm;if(!A||!A.alGet||!A.saveVaultFile){alert('Android ilovada ishlaydi.');return;}
   var w=[];try{w=JSON.parse(A.alGet()).words||[];}catch(e){}
@@ -7671,7 +7674,6 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
   var s=get();
   if(!s){$('sbS1').textContent='Android ilovada ishlaydi.';$('sbS2').textContent='';$('sbList').innerHTML='';return;}
   $('sbS1').textContent=!s.on?'O‘chiq':(!s.vpn?'Faqat maxsus imkoniyat rejimi (VPNsiz)':(s.run?'Yoniq: DNS filtr ishlayapti':'VPN to‘xtagan (boshqa VPN yoniq bo‘lishi mumkin). Maxsus imkoniyat ishlayveradi'));
-  $('sbOnly').hidden=!!(s.on&&!s.vpn);
   $('sbS3').textContent=s.novpn?'Yoniq: boshqa VPN ilova va ulanish so‘rovi yopiladi':'O‘chiq';
   $('sbNoV').textContent=(s.on&&s.novpn)?'Qulflangan':'Yoqish';
   $('sbTog').textContent=s.on?'Qulflangan':'Yoqish';

@@ -8263,7 +8263,7 @@ window.astToggle=function(){s(KO,on()?'0':'1');sync();var v=document.getElementB
  if(on()){try{if(A()&&A().a11yOn&&!A().a11yOn()&&window.a11yHelp)window.a11yHelp();}catch(e){}}};
 function init(){document.body.appendChild(b);document.body.appendChild(P);document.body.appendChild(AP);place();sync();wake();
  if(!NI)push();else try{A().astSet(JSON.stringify({th:thm()}));}catch(e){}
- document.addEventListener('visibilitychange',function(){if(document.hidden)push();else{pullNow();window.astPoll();}});
+ document.addEventListener('visibilitychange',function(){if(document.hidden){pullNow();push();}else{pullNow();window.astPoll();}});
  setTimeout(window.astPoll,400);var v=document.getElementById('vAst');if(v)v.textContent=on()?'Yoqilgan':'O’chiq';setInterval(sync,600);}
 if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
 })();

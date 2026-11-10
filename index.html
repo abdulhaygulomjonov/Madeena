@@ -1484,20 +1484,22 @@ details.blk>summary+p{margin-top:12px}
 </div></div>
 <style id="permGateCss">
 #permGate{position:fixed;inset:0;z-index:99990;background:var(--bg,#fff);color:var(--tx,#000);overflow-y:auto;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-#permGate .pgc{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#permGate .pgc{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#permGate .pgs{color:var(--mu);text-align:center;font-size:13px;letter-spacing:.04em}
 #permGate .pgh{font-size:22px;font-weight:700;text-align:center;line-height:1.35;margin-top:8px}
 #permGate .pgp{color:var(--mu);text-align:center;margin:0;font-size:14px}
 #permGate .pgn{color:var(--mu);text-align:center;margin:0;min-height:18px;font-size:13px}
-#permGate #pgGo{width:100%;min-height:50px;font-size:16px}
+#permGate #pgGo{width:100%;min-height:50px;font-size:16px;margin-top:auto;position:sticky;bottom:0;box-shadow:0 -12px 12px 4px var(--bg,#fff)}
 #permGate #pgGo:disabled{opacity:.4}
 html.pgOn .lock{display:none!important}
 </style>
 <div id="permGate" hidden><div class="pgc">
- <div class="pgh">Assalomu alaykum va rohmatullohi va barakatuh!</div>
- <p class="pgp">Ilovaga va parolga kirishdan oldin hamma ruxsat berilib, hamma himoya rejimlari (VPN, maxsus imkoniyat, so‘z va sayt filtri) ishga tushgan bo‘lishi kerak.</p>
+ <div class="pgs" id="pgS"></div>
+ <div class="pgh" id="pgH"></div>
+ <p class="pgp" id="pgP"></p>
  <div id="pgList"></div>
- <button id="pgGo" disabled onclick="pgDone()">Davom etish</button>
  <p class="pgn" id="pgN"></p>
+ <button id="pgGo" disabled onclick="pgNext()">Davom etish</button>
 </div></div>
 <div class="lock" id="lock" hidden>
  <div class="lkbg"></div><div class="lkdim"></div>
@@ -1680,7 +1682,13 @@ window.alert=function(m){var t=document.getElementById('pvt');if(!t){t=document.
 var KEY='tracker-v1', S={dates:[],tasks:[],daily:[],log:{},cats:[],blocks:[],acts:[],bdone:{},alarms:[],qs:[],alset:{mode:'math',lvl:2,need:3},lib:[],ntags:null}, F='all';
 try{var raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); S.dates=S.dates||[]; S.tasks=S.tasks||[]; S.daily=S.daily||[]; S.log=S.log||{}; S.cats=S.cats||[];S.blocks=S.blocks||[];S.acts=S.acts||[];S.bdone=S.bdone||{};S.alarms=S.alarms||[];S.qs=S.qs||[];S.alset=S.alset||{mode:'math',lvl:2,need:3};S.lib=S.lib||[];S.ntags=S.ntags||null;}}catch(e){}
 if(!S.cats.length)S.cats=[{id:1,t:'Zikrlar'}];
-function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(window.gAuto)gAuto();}
+var _svT=0,_svD=false;
+/* save() har chaqirilganda butun ma'lumotni qayta yozish ilovani qotirardi: endi yaqin chaqiruvlar bitta yozuvga birlashadi (<=250 ms), ilova yopilsa/fonga o'tsa darhol yoziladi */
+function saveNow(){clearTimeout(_svT);_svT=0;if(!_svD)return;_svD=false;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){S.u=Date.now();_svD=true;if(!_svT)_svT=setTimeout(saveNow,250);if(window.gAuto)gAuto();}
+window.saveNow=saveNow;
+document.addEventListener('visibilitychange',function(){if(document.hidden)saveNow();});
+window.addEventListener('pagehide',saveNow);window.addEventListener('beforeunload',saveNow);
 function $(id){return document.getElementById(id);}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -2806,21 +2814,31 @@ function removePw(){
 function backup(){
  mdl('<h2>Zaxira saqlash</h2><p class="note">Faqat kerakli nusxani tanlang. Tiklash mavjud ma’lumotlarni o‘chirmaydi — yangi ma’lumotlarni qo‘shadi.</p>'+ 
   '<button class="mi" onclick="mclose();doBackup(\'full\')">Umumiy ilova — barcha ma’lumotlar</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'tables\')">Table tracker</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'sunn\')">Sunnatlar</button>'+ 
+  '<button class="mi" onclick="mclose();doBackup(\'quron\')">Qur’on</button>'+ 
+  '<button class="mi" onclick="mclose();doBackup(\'sunn\')">Sunnat</button>'+ 
+  '<button class="mi" onclick="mclose();doBackup(\'tazk\')">Tazkiyatun nafs</button>'+ 
+  '<button class="mi" onclick="mclose();doBackup(\'muj\')">Mujoohadat ush-Shaytoon</button>'+ 
+  '<button class="mi" onclick="mclose();doBackup(\'tables\')">Table</button>'+ 
   '<button class="mi" onclick="mclose()">Bekor qilish</button>');
 }
 function cloneData(v){return v==null?v:JSON.parse(JSON.stringify(v));}
-function sunnatBackupData(){
- snMove();var sn=S.sn||{},days={};
- Object.keys(sn.d||{}).forEach(function(k){if(Array.isArray(sn.d[k])&&sn.d[k].length)days[k]={sun:cloneData(sn.d[k])};});
- return {sunn:{items:cloneData(sn.i||[]),groups:cloneData(sn.g||[]),days:days}};
+function modBackupData(skey){
+ var sn=S[skey]||{},days={};
+ Object.keys(sn.d||{}).forEach(function(k){if(Array.isArray(sn.d[k])&&sn.d[k].length)days[k]={v:cloneData(sn.d[k])};});
+ return {items:cloneData(sn.i||[]),groups:cloneData(sn.g||[]),days:days};
 }
+function sunnatBackupData(){snMove();return {sunn:modBackupData('sn')};}
+function quronBackupData(){return {quron:modBackupData('qr')};}
+function tazkBackupData(){return {tazk:modBackupData('tn')};}
+function mujBackupData(){return {muj:modBackupData('mj')};}
 function doBackup(part){
  var data,namePref;
  if(part==='full'){data=cloneData(S);namePref='zaxira-umumiy-';}
  else if(part==='tables'){data={tb:cloneData(S.tb||{tags:[],tables:[],open:0})};namePref='zaxira-table-tracker-';}
- else if(part==='sunn'){data=sunnatBackupData();namePref='zaxira-sunnatlar-';}
+ else if(part==='sunn'){data=sunnatBackupData();namePref='zaxira-sunnat-';}
+ else if(part==='quron'){data=quronBackupData();namePref='zaxira-quron-';}
+ else if(part==='tazk'){data=tazkBackupData();namePref='zaxira-tazkiyatun-nafs-';}
+ else if(part==='muj'){data=mujBackupData();namePref='zaxira-mujoohadat-';}
  else {alert('Noma’lum zaxira turi.');return;}
  var json=JSON.stringify({app:'sanalar-va-vazifalar',v:3,part:part,data:data}),name=namePref+todayKey()+'.json';
  try{
@@ -2852,11 +2870,18 @@ function mergeAdditive(current,incoming){
  Object.keys(incoming).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=cloneData(incoming[k]);else if(incoming[k]&&typeof incoming[k]==='object')out[k]=mergeAdditive(out[k],incoming[k]);});
  return out;
 }
-function mergeSunnatBackup(d){
- if(!d||!d.sunn)throw new Error('Sunnatlar zaxirasi topilmadi');
- snMove();S.sn.g=mergeAdditive(S.sn.g||[],d.sunn.groups||[]);S.sn.i=mergeAdditive(S.sn.i||[],d.sunn.items||[]);
- Object.keys(d.sunn.days||{}).forEach(function(k){S.sn.d[k]=mergeAdditive(S.sn.d[k]||[],(d.sunn.days[k]||{}).sun||[]);});
+function mergeModBackup(blob,skey){
+ if(!blob)throw new Error('zaxira topilmadi');
+ if(!S[skey])S[skey]={i:[],d:{},g:[]};
+ S[skey].g=mergeAdditive(S[skey].g||[],blob.groups||[]);
+ S[skey].i=mergeAdditive(S[skey].i||[],blob.items||[]);
+ S[skey].d=S[skey].d||{};
+ Object.keys(blob.days||{}).forEach(function(k){S[skey].d[k]=mergeAdditive(S[skey].d[k]||[],(blob.days[k]||{}).v||(blob.days[k]||{}).sun||[]);});
 }
+function mergeSunnatBackup(d){snMove();mergeModBackup(d&&d.sunn,'sn');}
+function mergeQuronBackup(d){mergeModBackup(d&&d.quron,'qr');}
+function mergeTazkBackup(d){mergeModBackup(d&&d.tazk,'tn');}
+function mergeMujBackup(d){mergeModBackup(d&&d.muj,'mj');}
 function restore(inp){
  var file=inp.files&&inp.files[0];if(!file)return;
  var reader=new FileReader();
@@ -2865,7 +2890,7 @@ function restore(inp){
    var j=JSON.parse(reader.result),d=j&&j.data,part=j&&j.part||'full';
    if(!j||typeof j!=='object'||!d||typeof d!=='object'||Array.isArray(d))throw new Error('format');
    if(j.app&&j.app!=='sanalar-va-vazifalar')throw new Error('app');
-   if(['full','tables','sunn','tasks','blocks','dates','f40','alarms'].indexOf(part)<0)throw new Error('part');
+   if(['full','tables','sunn','quron','tazk','muj','tasks','blocks','dates','f40','alarms'].indexOf(part)<0)throw new Error('part');
    if(part==='full'&&!['dates','tasks','daily','tb','f40','alarms','zk','blocks','lib'].some(function(k){return Object.prototype.hasOwnProperty.call(d,k);}))throw new Error('full');
    if(part==='tasks'&&!Array.isArray(d.tasks))throw new Error('tasks');
    if(part==='blocks'&&!Array.isArray(d.blocks)&&!Array.isArray(d.acts))throw new Error('blocks');
@@ -2878,6 +2903,9 @@ function restore(inp){
     d.tb.tags=Array.isArray(d.tb.tags)?d.tb.tags:[];
     S.tb=mergeAdditive(S.tb||{tags:[],tables:[],open:0},d.tb);
    }else if(part==='sunn')mergeSunnatBackup(d);
+   else if(part==='quron')mergeQuronBackup(d);
+   else if(part==='tazk')mergeTazkBackup(d);
+   else if(part==='muj')mergeMujBackup(d);
    else if(part==='f40'&&d.f40&&d.f40.r){
     // Older releases exported all 40-section data. Merge additively for compatibility.
     S=mergeAdditive(S,d);migrate();
@@ -4326,28 +4354,44 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
  document.addEventListener('visibilitychange',function(){if(document.hidden&&pend){pend=0;location.reload();}});
 }
 /* ===== ruxsat oynasi: hamma ruxsat berilmaguncha davom etilmaydi; faqat yoqilmaganlari so'raladi ===== */
-var PG={tm:0,cb:null};
+var PG={tm:0,cb:null,step:1,html:''};
 function pgNative(){return false;}
+/* faqat yangi o'rnatishdagi birinchi kirishda 3 ekranli oyna chiqadi (Android ilovada) */
+function pgFirst(){return !!window.AndroidAlarm&&lget('perm-gate')!=='1';}
+/* 1-ekran: ruxsatlar; 2-ekran: VPN; 3-ekran: Maxsus imkoniyat (accessibility) */
+var PGT=[
+ ['Assalomu alaykum va rohmatullohi va barakatuh!','Ilova to‘g‘ri ishlashi uchun quyidagi ruxsatlarni bering.'],
+ ['Madeena VPN','Saytlarni himoya qilish uchun VPN (DNS filtr) ni yoqing.'],
+ ['Maxsus imkoniyat','Maxsus imkoniyatlar ro‘yxatidan “Madeena bloklash” xizmatini topib yoqing.']];
 function pgItems(){
  var st={},bs={};
  try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}
  try{bs=JSON.parse(AndroidAlarm.blkState()||'{}');}catch(e){}
- var r=[['a11y','Maxsus imkoniyat (Madeena xizmati yoniq va ishlab turishi kerak)',!!bs.a11y&&st.svc!==false]];
- PL.forEach(function(x){if(x[0]==='auto'&&st.auto===undefined)return;r.push([x[0],x[1],st[x[0]]!==false]);});
- var fp={};try{fp=JSON.parse(AndroidAlarm.focusPerm()||'{}');}catch(e){}
- if(st.vpn!==undefined)r.push(['vpn','Madeena VPN (DNS filtr) ulangan va ishlab turishi kerak',st.vpn!==false]);
- if(fp.dnd!==undefined)r.push(['dnd','Bezovta qilmaslik (DND) rejimi',!!fp.dnd]);
+ var r=[];
+ PL.forEach(function(x){if(x[0]==='auto'&&st.auto===undefined)return;r.push([x[0],x[1],st[x[0]]!==false,1]);});
+ var sb={};try{sb=JSON.parse(AndroidAlarm.sbGet()||'{}');}catch(e){}
+ r.push(['vpn','Madeena VPN (DNS filtr)',!!sb.perm&&!!sb.run,2]);
+ r.push(['a11y','Maxsus imkoniyat (Madeena bloklash xizmati)',!!bs.a11y&&st.svc!==false,3]);
  return r;}
 function pgMissing(){return pgItems().filter(function(x){return !x[2];});}
-function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else if(k==='vpn')AndroidAlarm.sbEnable();else if(k==='dnd')AndroidAlarm.focusReq('dnd');else AndroidAlarm.perm(k);}catch(e){}}
+function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else if(k==='vpn')AndroidAlarm.sbEnable();else AndroidAlarm.perm(k);}catch(e){}}
 function pgPaint(){
- var m=pgMissing(),h='';
- m.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span><button class="g" onclick="pgAsk(\''+x[0]+'\')">Ruxsat berish</button></div>';});
- $('pgList').innerHTML=h;$('pgGo').disabled=m.length>0;
- $('pgN').textContent=m.length?'Davom etish uchun yuqoridagi ruxsatlarni bering.':'Hammasi tayyor. Davom eting.';}
-function pgNeeded(){return pgNative()&&(lget('perm-gate')!=='1'||pgMissing().length>0);}
-function pgShow(cb){PG.cb=cb||null;document.documentElement.classList.add('pgOn');$('permGate').hidden=false;pgPaint();clearInterval(PG.tm);PG.tm=setInterval(pgPaint,700);}
-function pgDone(){if(pgMissing().length){pgPaint();return;}clearInterval(PG.tm);$('permGate').hidden=true;document.documentElement.classList.remove('pgOn');lset('perm-gate','1');var cb=PG.cb;PG.cb=null;if(cb)cb();}
+ var all=pgItems(),n=PG.step,cur=all.filter(function(x){return x[3]===n;}),miss=cur.filter(function(x){return !x[2];}),h='';
+ cur.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span>'+(x[2]?'<b class="ok">✓ Berilgan</b>':'<button class="g" onclick="pgAsk(\''+x[0]+'\')">'+(x[0]==='vpn'||x[0]==='a11y'?'Yoqish':'Ruxsat berish')+'</button>')+'</div>';});
+ if(h!==PG.html){PG.html=h;$('pgList').innerHTML=h;}
+ $('pgS').textContent=n+' / 3';$('pgH').textContent=PGT[n-1][0];$('pgP').textContent=PGT[n-1][1];
+ $('pgGo').disabled=miss.length>0;
+ $('pgN').textContent=miss.length?(n===1?'Davom etish uchun hamma ruxsatni bering.':'Davom etish uchun yoqing.'):'Tayyor. Davom eting.';}
+function pgNeeded(){return pgFirst();}
+function pgShow(cb){PG.cb=cb||null;PG.html='';PG.step=1;
+ if(lget('perm-gate')==='1'){var m=pgMissing()[0];if(m)PG.step=m[3];}
+ else{var sv=+lget('pg-step')||1,m2=pgMissing()[0];PG.step=Math.max(1,Math.min(3,m2?Math.min(sv,m2[3]):sv));}
+ document.documentElement.classList.add('pgOn');$('permGate').hidden=false;pgPaint();clearInterval(PG.tm);PG.tm=setInterval(pgPaint,700);}
+function pgNext(){
+ var cur=pgItems().filter(function(x){return x[3]===PG.step;});
+ if(cur.some(function(x){return !x[2];})){pgPaint();return;}
+ if(PG.step<3){PG.step++;lset('pg-step',String(PG.step));PG.html='';pgPaint();try{$('permGate').scrollTop=0;}catch(e){}}else pgDone();}
+function pgDone(){if(pgMissing().length){var m=pgMissing()[0];PG.step=m[3];PG.html='';pgPaint();return;}clearInterval(PG.tm);$('permGate').hidden=true;document.documentElement.classList.remove('pgOn');lset('perm-gate','1');var cb=PG.cb;PG.cb=null;if(cb)cb();}
 /* keyingi kirishlarda yoki ilovaga qaytganda biror ruxsat o'chib qolgan bo'lsa, shu oyna yana chiqadi */
 function pgCheck(){
  if(!pgNative()||!$('permGate').hidden)return;
@@ -4493,8 +4537,8 @@ var FXI={
  flip:'<path d="M4 6h8M4 6l3-3M4 6l3 3M20 18h-8M20 18l-3-3M20 18l-3 3"/><rect x="9" y="9" width="6" height="6" rx="1.5"/>',
  exit:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
  notif:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21a2 2 0 0 0 4 0M4 4l16 16"/>'};
-var FXN=[['lock','Telefonni qulflash'],['apps','Ilovalarni bloklash'],['flip','Telefonni ag’darish'],['exit','Ilovadan chiqishni bloklash'],['notif','Bildirishnomalarni bloklash']];
-function fxSM(){var d=fxD();if(!d.sm)d.sm={m:{lock:0,apps:0,exit:0,flip:0,notif:0},p:[]};return d.sm;}
+var FXN=[['lock','Telefonni qulflash'],['apps','Ilovalarni bloklash'],['flip','Telefonni ag’darish'],['exit','Ilovadan chiqishni bloklash']];
+function fxSM(){var d=fxD();if(!d.sm)d.sm={m:{lock:0,apps:0,exit:0,flip:0},p:[]};if(d.sm.m)delete d.sm.m.notif;return d.sm;}
 function fxHard(){var m=fxSM().m;return !!(m.lock||m.apps||m.exit);}
 function fxModesLab(){var m=fxSM().m,a=FXN.filter(function(x){return m[x[0]];}).map(function(x){return tl(x[1]);});return a.length?'⚙ '+a.join(' · '):'';}
 function fxSB(){var any=FXN.some(function(x){return fxSM().m[x[0]];});
@@ -4503,9 +4547,9 @@ function fxSB(){var any=FXN.some(function(x){return fxSM().m[x[0]];});
 function fxActive(){var r=fxD().run;return !!(r&&r.on&&r.ph==='f');}
 function fxSync(){if(!window.AndroidAlarm||!AndroidAlarm.focusSet)return;var a=fxActive(),sm=fxSM(),m=sm.m,until=0;
  if(a){var r=fxD().run,t=fxTg(r);until=Date.now()+(t?Math.max(5000,t-fxEl(r))+20000:10*60000);}
- try{AndroidAlarm.focusSet(a&&(m.lock||m.apps||m.exit||m.notif)?1:0,JSON.stringify(m),JSON.stringify(sm.p),until);}catch(e){}}
-function fxPerm(){var o={a11y:true,overlay:true,dnd:true};try{if(window.AndroidAlarm&&AndroidAlarm.focusPerm)o=JSON.parse(AndroidAlarm.focusPerm());}catch(e){}return o;}
-function fxNeed(k,pm){var sm=fxSM(),L={lock:[['a11y',pm.a11y],['overlay',pm.overlay]],apps:[['a11y',pm.a11y],['overlay',pm.overlay],['pick',sm.p.length>0]],exit:[['a11y',pm.a11y]],flip:[],notif:[['dnd',pm.dnd]]}[k];return L;}
+ try{AndroidAlarm.focusSet(a&&(m.lock||m.apps||m.exit)?1:0,JSON.stringify((function(){var c={};for(var k in m)if(k!=='notif')c[k]=m[k];return c;})()),JSON.stringify(sm.p),until);}catch(e){}}
+function fxPerm(){var o={a11y:true,overlay:true};try{if(window.AndroidAlarm&&AndroidAlarm.focusPerm)o=JSON.parse(AndroidAlarm.focusPerm());}catch(e){}return o;}
+function fxNeed(k,pm){var sm=fxSM(),L={lock:[['a11y',pm.a11y],['overlay',pm.overlay]],apps:[['a11y',pm.a11y],['overlay',pm.overlay],['pick',sm.p.length>0]],exit:[['a11y',pm.a11y]],flip:[]}[k];return L;}
 var FXD=null;
 function fxStrict(){FXD=JSON.parse(JSON.stringify(fxSM().m));fxStrictR();$('fxS').className='fxsx ctr';$('fxS').hidden=false;}
 function fxStrictR(){var pm=fxPerm(),none=!FXN.some(function(x){return FXD[x[0]];});

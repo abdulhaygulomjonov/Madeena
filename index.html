@@ -4646,6 +4646,7 @@ function vis(id){var e=$(id);return !!e&&!e.hidden;}
 function handleBack(){
  try{
   if(window.secretBackHook&&window.secretBackHook())return true;   /* yashirin bo'lim: bitta qadam orqaga */
+  if(window.clcBackHook&&window.clcBackHook())return true;   /* Calculator: launcher ustida ochiq bo'lsa, avval shu yopiladi */
    if(window.hmBackHook&&window.hmBackHook())return true;   /* launcher (bosh ekran) */
   if(vis('lock'))return true;                         /* qulf ekrani: orqaga ishlamaydi */
   if(vis('ring'))return true;                         /* budilnik jiringlayapti */
@@ -6979,6 +6980,7 @@ function fsOff(){var h=document.documentElement;h.classList.remove('clc-on','clc
  try{if(document.fullscreenElement){var x=document.exitFullscreen||document.webkitExitFullscreen;if(x)Promise.resolve(x.call(document)).catch(function(){});}}catch(e){}}
 window.clcOpen=function(){var o=$c('clc');o.hidden=false;open=true;fsOn(o);build();};
 function close(){$c('clc').hidden=true;open=false;menuClose();histClose();fsOff();}
+window.clcClose=function(){if(open)close();};
 document.addEventListener('fullscreenchange',function(){if(open&&!document.fullscreenElement&&CLC_FS&&!_fsSkip)close();});
 var _fsSkip=false;
 window.clcBackHook=function(){if(!open)return false;
@@ -7556,8 +7558,8 @@ function upAll(){if(!$('hmAll').hidden&&GV&&!showHid&&!($('hmQ').value||'').trim
 function closeAll(){$('hmAll').hidden=true;$('hmQ').value='';$('hmQ').blur();showHid=false;}
 function openAll(hid){showHid=!!hid;LQ=null;GV=false;loadAll();$('hmQ').value='';$('hmQ').placeholder=showHid?'Yashirin ilovalar':'Ilova qidirish';paintAll();$('hmAll').hidden=false;}
 function show(){var o=$('hmO');o.hidden=false;$('hmAll').hidden=true;$('hmS').hidden=true;showHid=false;tick();clearInterval(tk);tk=setInterval(tick,10000);paintFav();applyMode();hmBars();syncWall();try{var tl0=$('hmTl');if(tl0&&MODE==='tl'){tlCenter(tl0,false);setTimeout(function(){tlCenter(tl0,false);},150);}}catch(e){}}
-window.hmOpen=show;window.hmTl=function(){MODE='tl';sv('hm-mode',MODE);show();};window.hmRepaint=function(){try{paintTl();}catch(e){}};
-window.hmHome=function(){try{if(window.tbSearch)tbSearch(0);}catch(e){}show();};
+window.hmOpen=function(){try{if(window.clcClose)clcClose();}catch(e){}show();};window.hmTl=function(){MODE='tl';sv('hm-mode',MODE);show();};window.hmRepaint=function(){try{paintTl();}catch(e){}};
+window.hmHome=function(){try{if(window.clcClose)clcClose();}catch(e){}try{if(window.tbSearch)tbSearch(0);}catch(e){}show();};
 window.hmClose=function(){$('hmO').hidden=true;clearInterval(tk);hmBars();};
 window.hmBackHook=function(){var o=$('hmO');if(!o||o.hidden)return false;
  if(!$('hmS').hidden){$('hmS').hidden=true;return true;}

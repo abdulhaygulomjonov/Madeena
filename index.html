@@ -7834,9 +7834,11 @@ window.hmClose=function(){$('hmO').hidden=true;clearInterval(tk);hmBars();};
 /* Qulf ekrani: telefon qulfli bo'lsa ham faqat timeline ko'rinadi; bosilsa tizimning parol oynasi timeline ustiga chiqadi */
 var LK=false;
 (function(){var st=document.createElement('style');st.textContent='html.lk body>*:not(#hmO){display:none!important}html.lk #hmO{z-index:2147483000!important}html.lk #hmAll,html.lk #hmS,html.lk .hmBar{display:none!important}html.lk #hmO:after{content:"Ochish uchun bosing";position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;font-size:13px;opacity:.5;pointer-events:none}';document.head.appendChild(st);})();
-window.lkPrep=function(){try{if(!(A()&&A().homeDefault&&A().homeDefault()))return '0';}catch(e){return '0';}
- LK=true;document.documentElement.classList.add('lk');try{window.hmHome();}catch(e){}try{if(window.mclose)mclose();}catch(e){}return '1';};
-window.lkState=function(l){LK=!!l;document.documentElement.classList.toggle('lk',LK);if(!LK){try{if(A()&&A().homeDefault&&A().homeDefault())window.hmHome();}catch(e){}}};
+window.lkSync=function(l){try{if(!(A()&&A().homeDefault&&A().homeDefault()))return '0';}catch(e){return '0';}
+ l=!!l;var was=LK;LK=l;document.documentElement.classList.toggle('lk',l);
+ if(l){try{window.hmHome();}catch(e){}try{if(window.mclose)mclose();}catch(e){}}
+ else if(was){try{window.hmHome();}catch(e){}}
+ return '1';};
 ['pointerdown','pointerup','touchstart','touchend','contextmenu'].forEach(function(t){document.addEventListener(t,function(e){if(LK){e.stopPropagation();if(t==='contextmenu')e.preventDefault();}},true);});
 document.addEventListener('click',function(e){if(!LK)return;e.preventDefault();e.stopPropagation();try{if(A()&&A().unlockNow)A().unlockNow();}catch(x){}},true);
 window.hmBackHook=function(){var o=$('hmO');if(!o||o.hidden)return false;

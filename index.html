@@ -1038,18 +1038,6 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    <span class="l">Nusxadan tiklash</span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
-   <input type="file" id="wrf" accept="application/json,.json" hidden onchange="secretWordsLoad(this.files);this.value='';">
-   <button class="sr" onclick="document.getElementById('wrf').click()">
-    <span class="tile" style="--c:#e5594f"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/></svg></span>
-    <span class="l">So‘zlar zahirasidan tiklash</span>
-    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-   </button>
-   <input type="file" id="srf" accept="application/json,.json" hidden onchange="secretSitesLoad(this.files);this.value='';">
-   <button class="sr" onclick="document.getElementById('srf').click()">
-    <span class="tile" style="--c:#2b8ee5"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/></svg></span>
-    <span class="l">Saytlar zahirasidan tiklash</span>
-    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-   </button>
   <div class="sr">
    <span class="tile" style="--c:#1fb5a6"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
    <span class="l">Xotira</span><span class="v" id="vSt"></span>
@@ -7839,10 +7827,18 @@ function bindRows(el){
 function upAll(){if(!$('hmAll').hidden&&GV&&!showHid&&!($('hmQ').value||'').trim()){GV=false;paintAll();return;}closeAll();}
 function closeAll(){$('hmAll').hidden=true;$('hmQ').value='';$('hmQ').blur();showHid=false;}
 function openAll(hid){showHid=!!hid;LQ=null;GV=false;loadAll();$('hmQ').value='';$('hmQ').placeholder=showHid?'Yashirin ilovalar':'Ilova qidirish';paintAll();$('hmAll').hidden=false;}
-function show(){var o=$('hmO');o.hidden=false;$('hmAll').hidden=true;$('hmS').hidden=true;showHid=false;tick();clearInterval(tk);tk=setInterval(tick,10000);paintFav();applyMode();hmBars();syncWall();try{var tl0=$('hmTl');if(tl0&&MODE==='tl'){tlCenter(tl0,false);setTimeout(function(){tlCenter(tl0,false);},150);}}catch(e){}}
+function show(){var o=$('hmO');try{if(A()&&A().homeDefault&&A().homeDefault())MODE='tl';}catch(e){}o.hidden=false;$('hmAll').hidden=true;$('hmS').hidden=true;showHid=false;tick();clearInterval(tk);tk=setInterval(tick,10000);paintFav();applyMode();hmBars();syncWall();try{var tl0=$('hmTl');if(tl0&&MODE==='tl'){tlCenter(tl0,false);setTimeout(function(){tlCenter(tl0,false);},150);}}catch(e){}}
 window.hmOpen=function(){try{if(window.clcClose)clcClose();}catch(e){}show();};window.hmTl=function(){MODE='tl';sv('hm-mode',MODE);show();};window.hmRepaint=function(){try{paintTl();}catch(e){}};
 window.hmHome=function(){try{if(window.clcClose)clcClose();}catch(e){}try{if(window.tbSearch)tbSearch(0);}catch(e){}show();};
 window.hmClose=function(){$('hmO').hidden=true;clearInterval(tk);hmBars();};
+/* Qulf ekrani: telefon qulfli bo'lsa ham faqat timeline ko'rinadi; bosilsa tizimning parol oynasi timeline ustiga chiqadi */
+var LK=false;
+(function(){var st=document.createElement('style');st.textContent='html.lk body>*:not(#hmO){display:none!important}html.lk #hmO{z-index:2147483000!important}html.lk #hmAll,html.lk #hmS,html.lk .hmBar{display:none!important}html.lk #hmO:after{content:"Ochish uchun bosing";position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;font-size:13px;opacity:.5;pointer-events:none}';document.head.appendChild(st);})();
+window.lkPrep=function(){try{if(!(A()&&A().homeDefault&&A().homeDefault()))return '0';}catch(e){return '0';}
+ LK=true;document.documentElement.classList.add('lk');try{window.hmHome();}catch(e){}try{if(window.mclose)mclose();}catch(e){}return '1';};
+window.lkState=function(l){LK=!!l;document.documentElement.classList.toggle('lk',LK);if(!LK){try{if(A()&&A().homeDefault&&A().homeDefault())window.hmHome();}catch(e){}}};
+['pointerdown','pointerup','touchstart','touchend','contextmenu'].forEach(function(t){document.addEventListener(t,function(e){if(LK){e.stopPropagation();if(t==='contextmenu')e.preventDefault();}},true);});
+document.addEventListener('click',function(e){if(!LK)return;e.preventDefault();e.stopPropagation();try{if(A()&&A().unlockNow)A().unlockNow();}catch(x){}},true);
 window.hmBackHook=function(){var o=$('hmO');if(!o||o.hidden)return false;
  if(!$('hmS').hidden){$('hmS').hidden=true;return true;}
  if(!$('hmAll').hidden){upAll();return true;}

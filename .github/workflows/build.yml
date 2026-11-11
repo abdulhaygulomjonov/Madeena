@@ -44,6 +44,10 @@ jobs:
           "
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
       - run: npx cap sync android
+      - name: Alohida paket nomi
+        run: |
+          sed -i 's/applicationId "[^"]*"/applicationId "uz.madeena.app"/' android/app/build.gradle
+          grep applicationId android/app/build.gradle
       - name: Doimiy imzo kaliti
         run: |
           mkdir -p ~/.android

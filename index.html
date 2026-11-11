@@ -4231,41 +4231,38 @@ if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
 /* ===== ruxsat oynasi: hamma ruxsat berilmaguncha davom etilmaydi; faqat yoqilmaganlari so'raladi ===== */
 var PG={tm:0,cb:null,step:1,html:''};
 function pgNative(){return false;}
-/* faqat yangi o'rnatishdagi birinchi kirishda 3 ekranli oyna chiqadi (Android ilovada) */
+/* faqat yangi o'rnatishdagi birinchi kirishda ruxsatlar oynasi chiqadi (Android ilovada) */
 function pgFirst(){return !!window.AndroidAlarm&&lget('perm-gate')!=='1';}
-/* 1-ekran: ruxsatlar; 2-ekran: VPN; 3-ekran: Maxsus imkoniyat (accessibility) */
+/* 1-ekran: ruxsatlar; 2-ekran: Maxsus imkoniyat (yordamchi tugma, fokus bloklash uchun) */
 var PGT=[
  ['Assalomu alaykum va rohmatullohi va barakatuh!','Ilova to‘g‘ri ishlashi uchun quyidagi ruxsatlarni bering.'],
- ['Madeena VPN','Saytlarni himoya qilish uchun VPN (DNS filtr) ni yoqing.'],
- ['Maxsus imkoniyat','Maxsus imkoniyatlar ro‘yxatidan “Madeena bloklash” xizmatini topib yoqing.']];
+ ['Maxsus imkoniyat','Yordamchi tugma boshqa ilovalar ustida chiqishi va Fokus ishlashi uchun maxsus imkoniyatlar ro‘yxatidan “Madeena bloklash” xizmatini topib yoqing.']];
 function pgItems(){
  var st={},bs={};
  try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}
  try{bs=JSON.parse(AndroidAlarm.blkState()||'{}');}catch(e){}
  var r=[];
  PL.forEach(function(x){if(x[0]==='auto'&&st.auto===undefined)return;r.push([x[0],x[1],st[x[0]]!==false,1]);});
- var sb={};try{sb=JSON.parse(AndroidAlarm.sbGet()||'{}');}catch(e){}
- r.push(['vpn','Madeena VPN (DNS filtr)',!!sb.perm&&!!sb.run,2]);
- r.push(['a11y','Maxsus imkoniyat (Madeena bloklash xizmati)',!!bs.a11y&&st.svc!==false,3]);
+ r.push(['a11y','Maxsus imkoniyat (Madeena bloklash xizmati)',!!bs.a11y&&st.svc!==false,2]);
  return r;}
 function pgMissing(){return pgItems().filter(function(x){return !x[2];});}
-function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else if(k==='vpn')AndroidAlarm.sbEnable();else AndroidAlarm.perm(k);}catch(e){}}
+function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else AndroidAlarm.perm(k);}catch(e){}}
 function pgPaint(){
  var all=pgItems(),n=PG.step,cur=all.filter(function(x){return x[3]===n;}),miss=cur.filter(function(x){return !x[2];}),h='';
- cur.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span>'+(x[2]?'<b class="ok">✓ Berilgan</b>':'<button class="g" onclick="pgAsk(\''+x[0]+'\')">'+(x[0]==='vpn'||x[0]==='a11y'?'Yoqish':'Ruxsat berish')+'</button>')+'</div>';});
+ cur.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span>'+(x[2]?'<b class="ok">✓ Berilgan</b>':'<button class="g" onclick="pgAsk(\''+x[0]+'\')">'+(x[0]==='a11y'?'Yoqish':'Ruxsat berish')+'</button>')+'</div>';});
  if(h!==PG.html){PG.html=h;$('pgList').innerHTML=h;}
- $('pgS').textContent=n+' / 3';$('pgH').textContent=PGT[n-1][0];$('pgP').textContent=PGT[n-1][1];
+ $('pgS').textContent=n+' / 2';$('pgH').textContent=PGT[n-1][0];$('pgP').textContent=PGT[n-1][1];
  $('pgGo').disabled=miss.length>0;
  $('pgN').textContent=miss.length?(n===1?'Davom etish uchun hamma ruxsatni bering.':'Davom etish uchun yoqing.'):'Tayyor. Davom eting.';}
 function pgNeeded(){return pgFirst();}
 function pgShow(cb){PG.cb=cb||null;PG.html='';PG.step=1;
  if(lget('perm-gate')==='1'){var m=pgMissing()[0];if(m)PG.step=m[3];}
- else{var sv=+lget('pg-step')||1,m2=pgMissing()[0];PG.step=Math.max(1,Math.min(3,m2?Math.min(sv,m2[3]):sv));}
+ else{var sv=+lget('pg-step')||1,m2=pgMissing()[0];PG.step=Math.max(1,Math.min(2,m2?Math.min(sv,m2[3]):sv));}
  document.documentElement.classList.add('pgOn');$('permGate').hidden=false;pgPaint();clearInterval(PG.tm);PG.tm=setInterval(pgPaint,700);}
 function pgNext(){
  var cur=pgItems().filter(function(x){return x[3]===PG.step;});
  if(cur.some(function(x){return !x[2];})){pgPaint();return;}
- if(PG.step<3){PG.step++;lset('pg-step',String(PG.step));PG.html='';pgPaint();try{$('permGate').scrollTop=0;}catch(e){}}else pgDone();}
+ if(PG.step<2){PG.step++;lset('pg-step',String(PG.step));PG.html='';pgPaint();try{$('permGate').scrollTop=0;}catch(e){}}else pgDone();}
 function pgDone(){if(pgMissing().length){var m=pgMissing()[0];PG.step=m[3];PG.html='';pgPaint();return;}clearInterval(PG.tm);$('permGate').hidden=true;document.documentElement.classList.remove('pgOn');lset('perm-gate','1');var cb=PG.cb;PG.cb=null;if(cb)cb();}
 /* keyingi kirishlarda yoki ilovaga qaytganda biror ruxsat o'chib qolgan bo'lsa, shu oyna yana chiqadi */
 function pgCheck(){

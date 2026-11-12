@@ -11,12 +11,6 @@
 #v2 .form #dd{position:relative;width:100%;box-sizing:border-box}
 </style>
 <style>/* Ilovalar nomlari: Qur'on kabi serif (antiqa) shrift */.app b,.apptx{font-family:Georgia,'Noto Serif','Playfair Display','Times New Roman',serif!important;font-weight:800!important;letter-spacing:.01em}#appGrid .app:not(.appimg){background:linear-gradient(155deg,color-mix(in srgb,var(--ac) 13%,var(--card)),color-mix(in srgb,var(--ac) 4%,var(--card)))!important}</style><style id="gTopFix">
-#gTop{display:grid;grid-template-columns:46px minmax(0,1fr) 20px;grid-template-rows:auto auto;column-gap:14px;row-gap:0;align-items:center}
-#gTop .tile{grid-row:1/3;grid-column:1}
-#gTop .l{grid-column:2;grid-row:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gTop .v{grid-column:2;grid-row:2;text-align:left;font-size:14px;min-width:0}
-#gTop .v:empty{display:none}
-#gTop .ch{grid-column:3;grid-row:1/3}
 .sr .l{overflow-wrap:normal;word-break:normal;hyphens:none}
 </style>
 </head><body>
@@ -973,7 +967,7 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
  .gprof .gpb{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;border:0;background:none;color:var(--tx);text-align:left;padding:8px 0}
  .gprof .gpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
  .gprof .gpt b{font-size:22px;font-weight:800;overflow-wrap:anywhere}
- .gprof .gpt small{font-size:16px;color:var(--mu);overflow-wrap:anywhere}
+ .gprof .gpt small{font-size:15px;font-weight:400;color:var(--mu);overflow-wrap:anywhere}
  .gprof .ch{width:22px;height:22px;fill:none;stroke:var(--mu);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
  </style>
  <div class="grp">
@@ -1057,17 +1051,17 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    </div></div>
   <div id="pgDt">
    <div class="gpc">
-    <b id="gpN2"></b><span id="gpE2"></span>
+    <input type="text" id="gpNi" class="gpni" maxlength="60" placeholder="Ism familiya" autocomplete="off" oninput="gNameSet(this.value)"><span id="gpE2"></span>
     <button type="button" class="gpg" onclick="gChange()">Akkauntni o’zgartirish</button>
    </div>
-   <button type="button" class="gpdel" onclick="gDelAsk()">Profilni o’chirish</button>
    <style>
    #pgDt .gpc{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:20px 18px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
    #pgDt .gpc b{font-size:24px;font-weight:800;color:var(--tx);overflow-wrap:anywhere}
+   #pgDt .gpni{width:100%;box-sizing:border-box;font-size:24px;font-weight:800;color:var(--tx);background:none;border:0;border-bottom:1px dashed var(--bd);border-radius:0;padding:4px 0;margin:0;outline:none}
+   #pgDt .gpni:focus{border-bottom-color:#3eb490}
    #pgDt .gpc span{font-size:17px;color:var(--mu);overflow-wrap:anywhere;margin-bottom:12px}
    #pgDt .gpg{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:#3eb490;color:#fff;font-size:18px;font-weight:700}
    #pgDt .gpg:active{opacity:.85}
-   #pgDt .gpdel{display:block;margin:56px auto 24px;border:0;background:none;color:var(--mu);font-size:19px;font-weight:700;padding:12px 20px}
    .gdel{text-align:center}
    .gdel .gdi{width:96px;height:96px;border-radius:50%;background:#ff3b4e;display:grid;place-items:center;margin:6px auto 18px}
    .gdel .gdi svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3100,15 +3094,14 @@ function gSignIn(){if(!gNat()&&!gcid()){alert('Google bilan kirish faqat Android
 function gTopTap(){if(gLinked())gSyncNow();else gSignIn();}
 function gSyncNow(){gToken(gLinked()?'':'select_account',gSync);}
 function gPull(){ask('Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almashtirilsinmi?','Almashtirish',function(){gToken('',async function(){try{var f=await gFind();if(!f){alert('Google’da zaxira topilmadi');return;}gApply(await gGet(f.id),1);lset('g-last',String(Date.now()));gMsg='';renderG();alert('Google’dan tiklandi');}catch(e){gErr(e.message);}});});}
-function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
-function gUnlink(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();}
+function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-cname','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
+function gUnlink(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-cname','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();}
+function gNameSet(v){try{v=(v||'').trim();if(v)lset('g-cname',v);else localStorage.removeItem('g-cname');}catch(e){}renderG();}
 function gChange(){gUnlink();setTimeout(gSignIn,300);}
-function gDelAsk(){mdl('<div class="gdel"><div class="gdi"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div><h2>Profilni o’chirish</h2><p>Siz haqiqatdan ham profilingizni o’chirmoqchimisiz? Google’dagi zaxira nusxa o’chiriladi va akkaunt uziladi. Telefondagi ma’lumot saqlanib qoladi.</p><div class="gdb"><button class="c" onclick="mclose()">Bekor qilish</button><button class="o" onclick="gDel()">O’chirish</button></div></div>',true);}
-function gDel(){mclose();gToken('',async function(){try{var f=await gFind();if(f)await gf('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'DELETE'});gUnlink();try{closePg();}catch(e){}alert('Profil o’chirildi');}catch(e){gErr(e.message);}});}
 function renderG(){var ln=gLinked();
  try{var gc=$('gCard'),gg=$('gTopGrp');if(gc){var can=!!(gNat()||gcid());gc.hidden=ln||!can;gg.hidden=!ln;}}catch(e){}
- try{if(ln){var em=lget('g-email')||'',nm=lget('g-name')||'';if(!nm){nm=em.split('@')[0];nm=nm.charAt(0).toUpperCase()+nm.slice(1);}
-  ['gpN','gpN2'].forEach(function(k){var e=$(k);if(e)e.textContent=nm;});['gpE','gpE2'].forEach(function(k){var e=$(k);if(e)e.textContent=em;});}}catch(e){}}
+ try{if(ln){var em=lget('g-email')||'',nm=lget('g-cname')||lget('g-name')||'';if(!nm){nm=em.split('@')[0];nm=nm.charAt(0).toUpperCase()+nm.slice(1);}
+  var e1=$('gpN');if(e1)e1.textContent=nm;var ni=$('gpNi');if(ni&&document.activeElement!==ni)ni.value=nm;['gpE','gpE2'].forEach(function(k){var e=$(k);if(e)e.textContent=em;});}}catch(e){}}
 function gInit(){
  function go(){if(!gLinked()||P.gsync===false||gBusy)return;if(gOK())gSync();else gToken('',gSync);}
  setTimeout(go,2500);setInterval(go,300000);window.addEventListener('online',function(){setTimeout(go,1500);});

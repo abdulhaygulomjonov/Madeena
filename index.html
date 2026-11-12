@@ -17,7 +17,7 @@
 #gTop .v{grid-column:2;grid-row:2;text-align:left;font-size:14px;min-width:0}
 #gTop .v:empty{display:none}
 #gTop .ch{grid-column:3;grid-row:1/3}
-.sr .l{overflow-wrap:anywhere}
+.sr .l{overflow-wrap:normal;word-break:normal;hyphens:none}
 </style>
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -195,8 +195,8 @@ input[type=checkbox]:active{transform:scale(.88)}
 .sr .tile{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--c,var(--ac))}
 .sr .tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--c,var(--ac));opacity:.2}
 .sr .tile svg{position:relative;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sr .l{flex:1;min-width:0}
-.sr .v{color:var(--mu);font-size:16px;font-weight:400;text-align:right}
+.sr .l{flex:1 1 auto;min-width:min-content}
+.sr .v{color:var(--mu);font-size:16px;font-weight:400;text-align:right;flex:0 1 auto;min-width:0;max-width:52%;line-height:1.25;overflow-wrap:break-word}
 .sr .ch{width:20px;height:20px;fill:none;stroke:var(--tx);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pwp{display:flex;flex-direction:column;gap:10px;padding:4px 0 14px;border-bottom:1px solid var(--bd)}
 .pad{padding:0 6px 12px}
@@ -951,6 +951,31 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
 </style>
 <div class="pgv" id="pgv" hidden><div class="ph"><button class="ib" onclick="closePg()" aria-label="Orqaga"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="pgT"></h2></div><div class="pb" id="pgB"></div></div>
 <section class="view" id="vs">
+<div class="grp gcard" id="gCard" hidden>
+  <div class="gct">Tizimga kirish</div>
+  <p class="gcp">Ma’lumotlarni saqlash va tiklash uchun Google akkaunt bilan kiring</p>
+  <button type="button" class="gcb" id="gCardB" onclick="gSignIn()">Google bilan kirish</button>
+ </div>
+ <div class="grp gprof" id="gTopGrp" hidden>
+  <button type="button" class="gpb" id="gTop" onclick="openPg('pgDt','Mening sahifam')">
+   <span class="gpt"><b id="gpN"></b><small id="gpE"></small></span>
+   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+ </div>
+ <style>
+ .gcard{text-align:center;padding:22px 18px 20px}
+ .gcard[hidden],.gprof[hidden]{display:none!important}
+ .gcard .gct{font-size:24px;font-weight:700;color:var(--tx);margin-bottom:8px}
+ .gcard .gcp{margin:0 4px 18px;font-size:16px;line-height:1.4;color:var(--mu)}
+ .gcard .gcb{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:#3eb490;color:#fff;font-size:18px;font-weight:700}
+ .gcard .gcb:active{opacity:.85}
+ .gprof{padding:6px 16px}
+ .gprof .gpb{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;border:0;background:none;color:var(--tx);text-align:left;padding:8px 0}
+ .gprof .gpt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+ .gprof .gpt b{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+ .gprof .gpt small{font-size:16px;color:var(--mu);overflow-wrap:anywhere}
+ .gprof .ch{width:22px;height:22px;fill:none;stroke:var(--mu);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ </style>
  <div class="grp">
   <div class="gt">Afzalliklar</div>
   <button class="sr" onclick="cycleTheme()">
@@ -1030,6 +1055,31 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
    </div></div>
+  <div id="pgDt">
+   <div class="gpc">
+    <b id="gpN2"></b><span id="gpE2"></span>
+    <button type="button" class="gpg" onclick="gChange()">Akkauntni o’zgartirish</button>
+   </div>
+   <button type="button" class="gpdel" onclick="gDelAsk()">Profilni o’chirish</button>
+   <style>
+   #pgDt .gpc{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:20px 18px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+   #pgDt .gpc b{font-size:24px;font-weight:800;color:var(--tx);overflow-wrap:anywhere}
+   #pgDt .gpc span{font-size:17px;color:var(--mu);overflow-wrap:anywhere;margin-bottom:12px}
+   #pgDt .gpg{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:#3eb490;color:#fff;font-size:18px;font-weight:700}
+   #pgDt .gpg:active{opacity:.85}
+   #pgDt .gpdel{display:block;margin:56px auto 24px;border:0;background:none;color:var(--mu);font-size:19px;font-weight:700;padding:12px 20px}
+   .gdel{text-align:center}
+   .gdel .gdi{width:96px;height:96px;border-radius:50%;background:#ff3b4e;display:grid;place-items:center;margin:6px auto 18px}
+   .gdel .gdi svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+   .gdel h2{margin:0 0 8px}
+   .gdel p{margin:0 8px 22px;color:var(--mu);font-size:17px;line-height:1.4}
+   .gdel .gdb{display:flex;gap:12px}
+   .gdel .gdb button{flex:1;min-height:56px;border:0;border-radius:28px;font-size:18px;font-weight:600}
+   .gdel .gdb .c{background:#eba24f;color:#fff}
+   .gdel .gdb .o{background:#f0f0f0;color:#333}
+   </style>
+  </div>
+
   <div class="panel" id="ntBox"></div>
  </div>
 
@@ -2771,7 +2821,7 @@ function removePw(){
 
 function renderSettings(){renderG();
  var th={auto:'Avto',light:'Yorug’',dark:'Qorong’i'};
- $('vTheme').textContent=P.theme==='auto'?'Avto · '+P.dk+' – '+P.lt:(th[P.theme]||'Avto');
+ $('vTheme').textContent=P.theme==='auto'?'Avto · '+P.dk+'\u00a0–\u00a0'+P.lt:(th[P.theme]||'Avto');
  $('vLang').textContent=langName();$('thAuto').hidden=P.theme!=='auto';$('thDk').value=P.dk;$('thLt').value=P.lt;
  $('vPw').textContent=getAuth()?'O’rnatilgan':'Yo’q';
  $('pwRm').hidden=!getAuth();
@@ -3013,7 +3063,7 @@ function gToken(prompt,cb){if(gOK())return cb();
 async function gf(url,o,n){o=o||{};var h=Object.assign({},o.headers||{});h.Authorization='Bearer '+GT;var o2=Object.assign({},o,{headers:h});var r=await fetch(url,o2);
  if(r.status===401){GT=null;if(!n&&gNat()){await new Promise(function(res,rej){gNatAuth(false,res,rej);});return gf(url,o,1);}throw new Error('Sessiya tugadi, qayta kiring');}
  if(!r.ok)throw new Error('Google xatosi: '+r.status);return r;}
-async function gEmail(){var j=await (await gf('https://www.googleapis.com/oauth2/v3/userinfo')).json();return j.email||'';}
+async function gEmail(){var j=await (await gf('https://www.googleapis.com/oauth2/v3/userinfo')).json();try{if(j.name)lset('g-name',j.name);}catch(e){}return j.email||'';}
 async function gFind(){var j=await (await gf('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields='+encodeURIComponent('files(id,modifiedTime)')+'&q='+encodeURIComponent("name='"+GFN+"'"))).json();return (j.files&&j.files[0])||null;}
 async function gGet(id){return (await gf('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).json();}
 async function gPut(id,obj){var meta=id?{}:{name:GFN,parents:['appDataFolder']},b='tb'+Date.now(),
@@ -3050,15 +3100,15 @@ function gSignIn(){if(!gNat()&&!gcid()){alert('Google bilan kirish faqat Android
 function gTopTap(){if(gLinked())gSyncNow();else gSignIn();}
 function gSyncNow(){gToken(gLinked()?'':'select_account',gSync);}
 function gPull(){ask('Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almashtirilsinmi?','Almashtirish',function(){gToken('',async function(){try{var f=await gFind();if(!f){alert('Google’da zaxira topilmadi');return;}gApply(await gGet(f.id),1);lset('g-last',String(Date.now()));gMsg='';renderG();alert('Google’dan tiklandi');}catch(e){gErr(e.message);}});});}
-function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
-function renderG(){if(!$('vGe'))return;var ln=gLinked(),last=+lget('g-last')||0;
+function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
+function gUnlink(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();}
+function gChange(){gUnlink();setTimeout(gSignIn,300);}
+function gDelAsk(){mdl('<div class="gdel"><div class="gdi"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div><h2>Profilni o’chirish</h2><p>Siz haqiqatdan ham profilingizni o’chirmoqchimisiz? Google’dagi zaxira nusxa o’chiriladi va akkaunt uziladi. Telefondagi ma’lumot saqlanib qoladi.</p><div class="gdb"><button class="c" onclick="mclose()">Bekor qilish</button><button class="o" onclick="gDel()">O’chirish</button></div></div>',true);}
+function gDel(){mclose();gToken('',async function(){try{var f=await gFind();if(f)await gf('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'DELETE'});gUnlink();try{closePg();}catch(e){}alert('Profil o’chirildi');}catch(e){gErr(e.message);}});}
+function renderG(){var ln=gLinked();
  try{var gc=$('gCard'),gg=$('gTopGrp');if(gc){var can=!!(gNat()||gcid());gc.hidden=ln||!can;gg.hidden=!ln;}}catch(e){}
- try{var tl=$('gTopL'),tv=$('gTopV');if(tl){tl.textContent=ln?lget('g-email'):'Google bilan kirish';tv.textContent=ln?(gBusy?'Sinxronlanmoqda…':'Sinxronlash'):(gNat()||gcid()?'':'Faqat Android ilovada');}}catch(e){}
- $('vGe').textContent=ln?lget('g-email'):'Ulanmagan';
- $('gBIn').hidden=ln;$('gBSy').hidden=!ln;$('gBAu').hidden=!ln;$('gBPull').hidden=!ln;$('gBOut').hidden=!ln;
- $('vGl').textContent=gMsg||(last?fmtDT(last):(ln?'Hali yo’q':''));
- $('vGa').textContent=P.gsync===false?'O’chirilgan':'Yoqilgan';
- if(!gNat()&&!ln)$('vGe').textContent='Faqat Android ilovada';}
+ try{if(ln){var em=lget('g-email')||'',nm=lget('g-name')||'';if(!nm){nm=em.split('@')[0];nm=nm.charAt(0).toUpperCase()+nm.slice(1);}
+  ['gpN','gpN2'].forEach(function(k){var e=$(k);if(e)e.textContent=nm;});['gpE','gpE2'].forEach(function(k){var e=$(k);if(e)e.textContent=em;});}}catch(e){}}
 function gInit(){
  function go(){if(!gLinked()||P.gsync===false||gBusy)return;if(gOK())gSync();else gToken('',gSync);}
  setTimeout(go,2500);setInterval(go,300000);window.addEventListener('online',function(){setTimeout(go,1500);});

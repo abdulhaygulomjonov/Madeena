@@ -1051,14 +1051,18 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    </div></div>
   <div id="pgDt">
    <div class="gpc">
-    <input type="text" id="gpNi" class="gpni" maxlength="60" placeholder="Ism familiya" autocomplete="off" oninput="gNameSet(this.value)"><span id="gpE2"></span>
+    <small class="gpl">Ism familiya</small><div class="gpnw"><input type="text" id="gpNi" class="gpni" maxlength="60" placeholder="Ism familiyangizni yozing" autocomplete="off" oninput="gNameSet(this.value)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div><small class="gpl">Email</small><span id="gpE2"></span>
     <button type="button" class="gpg" onclick="gChange()">Akkauntni o’zgartirish</button>
    </div>
    <style>
    #pgDt .gpc{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:20px 18px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
    #pgDt .gpc b{font-size:24px;font-weight:800;color:var(--tx);overflow-wrap:anywhere}
-   #pgDt .gpni{width:100%;box-sizing:border-box;font-size:24px;font-weight:800;color:var(--tx);background:none;border:0;border-bottom:1px dashed var(--bd);border-radius:0;padding:4px 0;margin:0;outline:none}
+   #pgDt .gpni{width:100%;box-sizing:border-box;font-size:20px;font-weight:800;color:var(--tx);background:none;border:0;border-bottom:1px dashed var(--bd);border-radius:0;padding:4px 0;margin:0;outline:none}
    #pgDt .gpni:focus{border-bottom-color:#3eb490}
+   #pgDt .gpl{font-size:13px;color:var(--mu);font-weight:600}
+   #pgDt .gpnw{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+   #pgDt .gpnw svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+   #pgDt .gpni{flex:1;min-width:0;border-bottom:1px solid var(--bd)}
    #pgDt .gpc span{font-size:17px;color:var(--mu);overflow-wrap:anywhere;margin-bottom:12px}
    #pgDt .gpg{display:block;width:100%;min-height:58px;border:0;border-radius:16px;background:#3eb490;color:#fff;font-size:18px;font-weight:700}
    #pgDt .gpg:active{opacity:.85}
@@ -3047,7 +3051,7 @@ window.__gTok=function(ok,tok,ex,err){var cs=gCbs;gCbs=[];
  if(gInter){gErr(err||'Google kirishi rad etildi');}else{gMsg=err||'Google ulanmadi';renderG();}
  cs.forEach(function(c){try{if(c.no)c.no(new Error(err||'Google xatosi'));}catch(e){}});};
 function gNatAuth(inter,ok,no){var a=gNat();if(!a){if(no)no(new Error('Google kirishi faqat Android ilovada ishlaydi'));return;}
- gInter=!!inter;gCbs.push({ok:ok,no:no});if(gCbs.length>1)return;try{a.gAuth(!!inter);}catch(e){gCbs=[];if(no)no(e);}}
+ gInter=!!inter;gCbs.push({ok:ok,no:no});if(gCbs.length>1)return;try{if(inter&&a.gPick)a.gPick();else a.gAuth(!!inter);}catch(e){gCbs=[];if(no)no(e);}}
 function gToken(prompt,cb){if(gOK())return cb();
  if(gNat()){gNatAuth(prompt==='select_account'||!gLinked(),cb,null);return;}
  var cid=gcid();if(!cid){gErr('Google bilan kirish faqat Android ilovada ishlaydi');return;}
@@ -3057,7 +3061,7 @@ function gToken(prompt,cb){if(gOK())return cb();
 async function gf(url,o,n){o=o||{};var h=Object.assign({},o.headers||{});h.Authorization='Bearer '+GT;var o2=Object.assign({},o,{headers:h});var r=await fetch(url,o2);
  if(r.status===401){GT=null;if(!n&&gNat()){await new Promise(function(res,rej){gNatAuth(false,res,rej);});return gf(url,o,1);}throw new Error('Sessiya tugadi, qayta kiring');}
  if(!r.ok)throw new Error('Google xatosi: '+r.status);return r;}
-async function gEmail(){var j=await (await gf('https://www.googleapis.com/oauth2/v3/userinfo')).json();try{if(j.name)lset('g-name',j.name);}catch(e){}return j.email||'';}
+async function gEmail(){var j=await (await gf('https://www.googleapis.com/oauth2/v3/userinfo')).json();try{if(j.name)lset('g-name',j.name);else localStorage.removeItem('g-name');}catch(e){}return j.email||'';}
 async function gFind(){var j=await (await gf('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields='+encodeURIComponent('files(id,modifiedTime)')+'&q='+encodeURIComponent("name='"+GFN+"'"))).json();return (j.files&&j.files[0])||null;}
 async function gGet(id){return (await gf('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).json();}
 async function gPut(id,obj){var meta=id?{}:{name:GFN,parents:['appDataFolder']},b='tb'+Date.now(),
@@ -3097,7 +3101,11 @@ function gPull(){ask('Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almas
 function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-cname','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
 function gUnlink(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-name','g-cname','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();}
 function gNameSet(v){try{v=(v||'').trim();if(v)lset('g-cname',v);else localStorage.removeItem('g-cname');}catch(e){}renderG();}
-function gChange(){gUnlink();setTimeout(gSignIn,300);}
+function gChange(){if(!gNat()&&!gcid()){alert('Google bilan kirish faqat Android ilovada ishlaydi');return;}
+ var old=lget('g-email');GT=null;
+ gToken('select_account',async function(){try{var em=await gEmail();if(!em)throw new Error('Email aniqlanmadi');
+  if(em!==old){['g-cname','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}
+  lset('g-email',em);try{closePg();}catch(e){}gSync();}catch(e){gErr(e.message);}});}
 function renderG(){var ln=gLinked();
  try{var gc=$('gCard'),gg=$('gTopGrp');if(gc){var can=!!(gNat()||gcid());gc.hidden=ln||!can;gg.hidden=!ln;}}catch(e){}
  try{if(ln){var em=lget('g-email')||'',nm=lget('g-cname')||lget('g-name')||'';if(!nm){nm=em.split('@')[0];nm=nm.charAt(0).toUpperCase()+nm.slice(1);}
@@ -4207,17 +4215,16 @@ var PG={tm:0,cb:null,step:1,html:''};
 function pgNative(){return false;}
 /* faqat yangi o'rnatishdagi birinchi kirishda ruxsatlar oynasi chiqadi (Android ilovada) */
 function pgFirst(){return !!window.AndroidAlarm&&lget('perm-gate')!=='1';}
-/* 1-ekran: ruxsatlar; 2-ekran: Maxsus imkoniyat (yordamchi tugma, fokus bloklash uchun) */
+/* Bitta ekran: ruxsatlar ro‘yxati va oxirida Maxsus imkoniyat (yordamchi tugma, fokus bloklash uchun) */
 var PGT=[
- ['Assalomu alaykum va rohmatullohi va barakatuh!','Ilova to‘g‘ri ishlashi uchun quyidagi ruxsatlarni bering.'],
- ['Maxsus imkoniyat','Yordamchi tugma boshqa ilovalar ustida chiqishi va Fokus ishlashi uchun maxsus imkoniyatlar ro‘yxatidan “Madeena bloklash” xizmatini topib yoqing.']];
+ ['Assalomu alaykum va rohmatullohi va barakatuh!','Ilova to‘g‘ri ishlashi uchun quyidagi ruxsatlarni bering. “Maxsus imkoniyat” uchun maxsus imkoniyatlar ro‘yxatidan “Madeena bloklash” xizmatini topib yoqing.']];
 function pgItems(){
  var st={},bs={};
  try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}
  try{bs=JSON.parse(AndroidAlarm.blkState()||'{}');}catch(e){}
  var r=[];
  PL.forEach(function(x){if(x[0]==='auto'&&st.auto===undefined)return;r.push([x[0],x[1],st[x[0]]!==false,1]);});
- r.push(['a11y','Maxsus imkoniyat (Madeena bloklash xizmati)',!!bs.a11y&&st.svc!==false,2]);
+ r.push(['a11y','Maxsus imkoniyat (Madeena bloklash xizmati)',!!bs.a11y&&st.svc!==false,1]);
  return r;}
 function pgMissing(){return pgItems().filter(function(x){return !x[2];});}
 function pgAsk(k){try{if(k==='a11y')AndroidAlarm.blkOpenA11y();else AndroidAlarm.perm(k);}catch(e){}}
@@ -4225,18 +4232,18 @@ function pgPaint(){
  var all=pgItems(),n=PG.step,cur=all.filter(function(x){return x[3]===n;}),miss=cur.filter(function(x){return !x[2];}),h='';
  cur.forEach(function(x){h+='<div class="pmr"><span>'+x[1]+'</span>'+(x[2]?'<b class="ok">✓ Berilgan</b>':'<button class="g" onclick="pgAsk(\''+x[0]+'\')">'+(x[0]==='a11y'?'Yoqish':'Ruxsat berish')+'</button>')+'</div>';});
  if(h!==PG.html){PG.html=h;$('pgList').innerHTML=h;}
- $('pgS').textContent=n+' / 2';$('pgH').textContent=PGT[n-1][0];$('pgP').textContent=PGT[n-1][1];
+ $('pgS').textContent='';$('pgH').textContent=PGT[n-1][0];$('pgP').textContent=PGT[n-1][1];
  $('pgGo').disabled=miss.length>0;
  $('pgN').textContent=miss.length?(n===1?'Davom etish uchun hamma ruxsatni bering.':'Davom etish uchun yoqing.'):'Tayyor. Davom eting.';}
 function pgNeeded(){return pgFirst();}
 function pgShow(cb){PG.cb=cb||null;PG.html='';PG.step=1;
  if(lget('perm-gate')==='1'){var m=pgMissing()[0];if(m)PG.step=m[3];}
- else{var sv=+lget('pg-step')||1,m2=pgMissing()[0];PG.step=Math.max(1,Math.min(2,m2?Math.min(sv,m2[3]):sv));}
+ else{var sv=+lget('pg-step')||1,m2=pgMissing()[0];PG.step=1;}
  document.documentElement.classList.add('pgOn');$('permGate').hidden=false;pgPaint();clearInterval(PG.tm);PG.tm=setInterval(pgPaint,700);}
 function pgNext(){
  var cur=pgItems().filter(function(x){return x[3]===PG.step;});
  if(cur.some(function(x){return !x[2];})){pgPaint();return;}
- if(PG.step<2){PG.step++;lset('pg-step',String(PG.step));PG.html='';pgPaint();try{$('permGate').scrollTop=0;}catch(e){}}else pgDone();}
+ pgDone();}
 function pgDone(){if(pgMissing().length){var m=pgMissing()[0];PG.step=m[3];PG.html='';pgPaint();return;}clearInterval(PG.tm);$('permGate').hidden=true;document.documentElement.classList.remove('pgOn');lset('perm-gate','1');var cb=PG.cb;PG.cb=null;if(cb)cb();}
 /* keyingi kirishlarda yoki ilovaga qaytganda biror ruxsat o'chib qolgan bo'lsa, shu oyna yana chiqadi */
 function pgCheck(){

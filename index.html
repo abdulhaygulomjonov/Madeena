@@ -10,7 +10,16 @@
 #v2 .form>button{flex:1 1 130px;min-width:0;align-self:flex-end;min-height:48px;white-space:nowrap}
 #v2 .form #dd{position:relative;width:100%;box-sizing:border-box}
 </style>
-<style>/* Ilovalar nomlari: Qur'on kabi serif (antiqa) shrift */.app b,.apptx{font-family:Georgia,'Noto Serif','Playfair Display','Times New Roman',serif!important;font-weight:800!important;letter-spacing:.01em}#appGrid .app:not(.appimg){background:linear-gradient(155deg,color-mix(in srgb,var(--ac) 13%,var(--card)),color-mix(in srgb,var(--ac) 4%,var(--card)))!important}</style></head><body>
+<style>/* Ilovalar nomlari: Qur'on kabi serif (antiqa) shrift */.app b,.apptx{font-family:Georgia,'Noto Serif','Playfair Display','Times New Roman',serif!important;font-weight:800!important;letter-spacing:.01em}#appGrid .app:not(.appimg){background:linear-gradient(155deg,color-mix(in srgb,var(--ac) 13%,var(--card)),color-mix(in srgb,var(--ac) 4%,var(--card)))!important}</style><style id="gTopFix">
+#gTop{display:grid;grid-template-columns:46px minmax(0,1fr) 20px;grid-template-rows:auto auto;column-gap:14px;row-gap:0;align-items:center}
+#gTop .tile{grid-row:1/3;grid-column:1}
+#gTop .l{grid-column:2;grid-row:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gTop .v{grid-column:2;grid-row:2;text-align:left;font-size:14px;min-width:0}
+#gTop .v:empty{display:none}
+#gTop .ch{grid-column:3;grid-row:1/3}
+.sr .l{overflow-wrap:anywhere}
+</style>
+</head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Madeena</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
@@ -1003,9 +1012,9 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
    <span class="l">Ovoz</span><span class="v" id="vSndS"></span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
- <button class="sr" onclick="openPg('pgDt','Xotira va ma’lumotlar')">
+ <button class="sr" onclick="openPg('pgDt','Google akkaunt')">
    <span class="tile" style="--c:#1fb5a6"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
-   <span class="l">Xotira va ma’lumotlar</span>
+   <span class="l">Google akkaunt</span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
  </div>
@@ -1048,26 +1057,6 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
   </button>
    </div></div>
   <div id="pgDt"><div class="grp">
-    <button class="sr" onclick="backup()">
-   <span class="tile" style="--c:#ee8a2b"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span>
-   <span class="l">Zaxira nusxa olish</span><span class="v" id="vBk"></span>
-   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
-  <input type="file" id="rf" accept="application/json,.json" hidden onchange="restore(this)">
-  <button class="sr" onclick="document.getElementById('rf').click()">
-   <span class="tile" style="--c:#9b5de5"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/></svg></span>
-   <span class="l">Nusxadan tiklash</span>
-   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
-  <div class="sr">
-   <span class="tile" style="--c:#1fb5a6"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
-   <span class="l">Xotira</span><span class="v" id="vSt"></span>
-  </div>
-  <button class="sr" onclick="vaultUI()" style="display:none!important">
-   <span class="tile" style="--c:#2b8cee"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg></span>
-   <span class="l">Avtomatik zaxiralar</span><span class="v" id="vVt"></span>
-   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
   <div class="sr" style="display:none!important">
    <span class="tile" style="--c:#4285f4"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M12 12h8"/></svg></span>
    <span class="l">Google akkaunt</span><span class="v" id="vGe"></span>
@@ -1101,7 +1090,7 @@ html.tmLock,html.tmLock body{overflow:hidden;height:100%;overscroll-behavior:non
   <div class="panel" id="ntBox"></div>
  </div>
 
- <div class="note pad">Ma’lumot telefon ichidagi alohida omborga har o’zgarishda yoziladi, avtomatik zaxiralanadi va Android orqali Google akkauntingizga ham saqlanadi.</div>
+ <div class="note pad">Barcha ma’lumotlaringiz faqat Google akkauntingizda (ilovaning yashirin Drive papkasida) saqlanadi. Har o’zgarishdan keyin avtomatik yuboriladi; yangi telefonda shu akkaunt bilan kirsangiz hammasi tiklanadi.</div>
 </section>
 
 <section class="view" id="v6">
@@ -1688,30 +1677,17 @@ input[type=time],input[type=text],input[type=date],input[type=datetime-local],in
 </style>
 <script>
 window.alert=function(m){var t=document.getElementById('pvt');if(!t){t=document.createElement('div');t.id='pvt';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:99;max-width:calc(100% - 32px)';document.body.appendChild(t);}t.textContent=m;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(function(){t.hidden=true;},3000);};
-/* ===== OMBOR (Vault): localStorage'dan mustaqil, native fayl + aylanma zaxira ===== */
-var vT=0,vLast=0,vErr='',vRestored=0,vWarnAt=0;
-function vA(){try{var a=window.AndroidAlarm;return a&&a.vaultPut?a:null;}catch(e){return null;}}
-function vSnap(ov){var o={},i,k,v;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);v=localStorage.getItem(k);if(v!=null&&v.length<=400000)o[k]=v;}}catch(e){}if(ov)for(k in ov)o[k]=ov[k];return JSON.stringify({app:'madeena',v:1,t:Date.now(),k:o});}
-function vPush(ov){clearTimeout(vT);vT=0;var a=vA();if(!a)return 'yo’q';try{var r=a.vaultPut(vSnap(ov));if(r==='ok'){vLast=Date.now();vErr='';}else vErr=String(r);return r;}catch(e){vErr=String(e);return 'err';}}
-function vSched(){if(!vT&&vA())vT=setTimeout(function(){vT=0;vPush();},800);}
+/* ===== SAQLASH: yagona zaxira joyi — Google akkaunt (Drive). localStorage faqat tezkor ishchi nusxa ===== */
+function lsSnap(){var o={},i,k,v;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);v=localStorage.getItem(k);if(v!=null&&v.length<=400000)o[k]=v;}}catch(e){}return o;}
+var vWarnAt=0;
 function vWarn(m){var n=Date.now();if(n-vWarnAt<8000)return;vWarnAt=n;try{alert(m);}catch(e){}}
-window.vaultPush=vPush;
-window.vSnapNow=function(tag){var a=vA();if(!a)return 'yo’q';try{return a.vaultSnap(vSnap(),tag||'');}catch(e){return 'err';}};
-window.vaultFlush=function(){try{if(window.saveNow)saveNow();}catch(e){}if(vT)vPush();};
-(function(){var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
-Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===localStorage)vSched();};
-Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===localStorage)vSched();};})();
+window.vaultFlush=function(){try{if(window.saveNow)saveNow();}catch(e){}try{if(window.gFlush)gFlush();}catch(e){}};
+/* har qanday ma'lumot o'zgarishi Google'ga yuborilishi uchun belgilanadi (faqat ko'rinish/vaqtinchalik kalitlar hisobga olinmaydi) */
+(function(){var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,UI=/^(tracker-(vt|sv|nav|app|tr|ring|snz|vlock)|tb-(sort|asc)|tracker-f40[gpc]|perm-intro|perm-gate|pg-step|sanalar-gz|tracker-(auth|noauth|bio|lkfail|lastbackup|v1))$/;
+function ch(k){try{k=String(k);if(window.__noSave||window.__gQuiet||/^g-/.test(k)||UI.test(k))return;if(typeof S==='object'&&S&&typeof save==='function')save();}catch(e){}}
+Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===localStorage)ch(k);};
+Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===localStorage)ch(k);};})();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-/* ishga tushganda: localStorage yo'qolgan/eskirgan bo'lsa, ombordan tiklaymiz */
-(function(){var a=vA();if(!a)return;var raw='';try{raw=a.vaultGet();}catch(e){}if(!raw)return;
-var snap=null;try{snap=JSON.parse(raw);}catch(e){}var kv=snap&&snap.k;if(!kv)return;
-Object.keys(kv).forEach(function(k){if(k==='tracker-v1')return;var cur=null;try{cur=localStorage.getItem(k);}catch(e){}if(cur===null){try{localStorage.setItem(k,kv[k]);vRestored++;}catch(e){}}});
-var loc=null,lo=null,lu=0,vo=null,vu=0;try{loc=localStorage.getItem('tracker-v1');}catch(e){}
-try{lo=JSON.parse(loc);lu=(lo&&lo.u)||0;}catch(e){lo=null;}
-try{vo=JSON.parse(kv['tracker-v1']);vu=(vo&&vo.u)||0;}catch(e){vo=null;}
-if(vo&&(!lo||vu>lu)){try{localStorage.setItem('tracker-v1',kv['tracker-v1']);vRestored++;}catch(e){}}
-})();
-setTimeout(function(){if(vRestored)alert('Ma’lumotlar xavfsiz ombordan tiklandi');vSched();},1500);
 var KEY='tracker-v1', S={dates:[],tasks:[],daily:[],log:{},cats:[],blocks:[],acts:[],bdone:{},alarms:[],qs:[],alset:{mode:'math',lvl:2,need:3},lib:[],ntags:null}, F='all';
 try{var raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw); S.dates=S.dates||[]; S.tasks=S.tasks||[]; S.daily=S.daily||[]; S.log=S.log||{}; S.cats=S.cats||[];S.blocks=S.blocks||[];S.acts=S.acts||[];S.bdone=S.bdone||{};S.alarms=S.alarms||[];S.qs=S.qs||[];S.alset=S.alset||{mode:'math',lvl:2,need:3};S.lib=S.lib||[];S.ntags=S.ntags||null;}}catch(e){}
 if(!S.cats.length)S.cats=[{id:1,t:'Zikrlar'}];
@@ -1720,9 +1696,7 @@ var _svT=0,_svD=false;
 function saveNow(){clearTimeout(_svT);_svT=0;if(!_svD||window.__noSave)return;_svD=false;var js;
  try{js=JSON.stringify(S);}catch(e){_svD=true;_svT=setTimeout(saveNow,3000);vWarn('Saqlashda xato: '+e.message);return;}
  var lsOk=true;try{localStorage.setItem(KEY,js);}catch(e){lsOk=false;}
- var r=vPush({'tracker-v1':js}),vOk=(r==='ok');
- if(!lsOk&&!vOk){_svD=true;_svT=setTimeout(saveNow,3000);vWarn('Diqqat: ma’lumot saqlanmadi! Telefon xotirasini tekshiring');}
- else if(lsOk&&!vOk&&vA()){vWarn('Zaxira omboriga yozib bo’lmadi');}}
+ if(!lsOk){_svD=true;_svT=setTimeout(saveNow,3000);vWarn('Diqqat: ma’lumot saqlanmadi! Telefon xotirasini tekshiring');}}
 function save(){S.u=Date.now();_svD=true;if(!_svT)_svT=setTimeout(saveNow,250);if(window.gAuto)gAuto();}
 window.saveNow=saveNow;
 document.addEventListener('visibilitychange',function(){if(document.hidden)vaultFlush();});
@@ -2803,7 +2777,7 @@ function showLock(m){mode=m;var s=m==='setup',a=getAuth(),leg=!s&&a&&!a.pin;
  if(leg){$('lkT').textContent='Parolni kiriting';$('lkP').textContent='Davom etish uchun parolni yozing.';lkView('leg');try{$('lp').focus();}catch(e){}return;}
  if(!s&&bioOK()){lkView('bio');$('lkT').textContent='Barmoq izi bilan oching';$('lkP').textContent='Sensorga barmog’ingizni qo’ying.';setTimeout(bioStart,250);return;}
  lkView('pin');}
-function unlock(){$('lock').hidden=true;document.body.classList.add('ready');paintNav();render();askPersist();}
+function unlock(){$('lock').hidden=true;document.body.classList.add('ready');paintNav();render();}
 function bioStart(){if(mode!=='unlock'||$('lock').hidden)return;try{$('lkE').textContent='';AndroidAlarm.bioAuth();}catch(e){lkShowPin();}}
 function lkShowPin(){PIN='';lkBusy=false;$('lkE').textContent='';$('lkT').textContent='PIN kiriting';$('lkP').textContent='Davom etish uchun 4 xonali PIN kiriting.';lkView('pin');}
 window.lkBio=function(ok,msg){if($('lock').hidden||mode!=='unlock')return;
@@ -2852,128 +2826,17 @@ function removePw(){
  if(!confirm('Parol olib tashlansinmi? Ilova parolsiz ochiladi.'))return;
  try{localStorage.removeItem(AUTH_KEY);}catch(e){}
  lset(NOAUTH_KEY,'1');$('pwp').hidden=true;renderSettings();}
-function backup(){
- mdl('<h2>Zaxira saqlash</h2><p class="note">Faqat kerakli nusxani tanlang. Tiklash mavjud ma’lumotlarni o‘chirmaydi — yangi ma’lumotlarni qo‘shadi.</p>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'full\')">Umumiy ilova — barcha ma’lumotlar</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'quron\')">Qur’on</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'sunn\')">Sunnat</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'tazk\')">Tazkiyatun nafs</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'muj\')">Mujoohadat ush-Shaytoon</button>'+ 
-  '<button class="mi" onclick="mclose();doBackup(\'tables\')">Table</button>'+ 
-  '<button class="mi" onclick="mclose()">Bekor qilish</button>');
-}
-function cloneData(v){return v==null?v:JSON.parse(JSON.stringify(v));}
-function modBackupData(skey){
- var sn=S[skey]||{},days={};
- Object.keys(sn.d||{}).forEach(function(k){if(Array.isArray(sn.d[k])&&sn.d[k].length)days[k]={v:cloneData(sn.d[k])};});
- return {items:cloneData(sn.i||[]),groups:cloneData(sn.g||[]),days:days};
-}
-function sunnatBackupData(){snMove();return {sunn:modBackupData('sn')};}
-function quronBackupData(){return {quron:modBackupData('qr')};}
-function tazkBackupData(){return {tazk:modBackupData('tn')};}
-function mujBackupData(){return {muj:modBackupData('mj')};}
-function doBackup(part){
- var data,namePref;
- if(part==='full'){data=cloneData(S);namePref='zaxira-umumiy-';}
- else if(part==='tables'){data={tb:cloneData(S.tb||{tags:[],tables:[],open:0})};namePref='zaxira-table-tracker-';}
- else if(part==='sunn'){data=sunnatBackupData();namePref='zaxira-sunnat-';}
- else if(part==='quron'){data=quronBackupData();namePref='zaxira-quron-';}
- else if(part==='tazk'){data=tazkBackupData();namePref='zaxira-tazkiyatun-nafs-';}
- else if(part==='muj'){data=mujBackupData();namePref='zaxira-mujoohadat-';}
- else {alert('Noma’lum zaxira turi.');return;}
- var json=JSON.stringify({app:'sanalar-va-vazifalar',v:3,part:part,data:data}),name=namePref+todayKey()+'.json';
- try{
-  if(window.AndroidAlarm&&AndroidAlarm.saveVaultFile){
-   var u=new TextEncoder().encode(json),bin='',CH=0x8000;
-   for(var i=0;i<u.length;i+=CH)bin+=String.fromCharCode.apply(null,u.subarray(i,i+CH));
-   var rr=AndroidAlarm.saveVaultFile(name,'application/json',btoa(bin));
-   if(rr===true||rr==='true'){lset(LASTB_KEY,new Date().toISOString());renderSettings();alert('Zaxira saqlandi: Yuklashlar (Download) → '+name);}
-   else alert('Zaxira saqlanmadi. Saqlash ruxsatini tekshiring.');
-   return;
-  }
-  var blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);lset(LASTB_KEY,new Date().toISOString());renderSettings();
- }catch(e){alert('Zaxira yaratishda xatolik: '+(e&&e.message?e.message:'noma’lum xato'));}
-}
-function mergeAdditive(current,incoming){
- if(incoming===null||typeof incoming!=='object')return current===undefined?cloneData(incoming):current;
- if(Array.isArray(incoming)){
-  var out=Array.isArray(current)?current:[];
-  function ident(x){if(!x||typeof x!=='object')return null;var ks=['id','key','date','d'];for(var z=0;z<ks.length;z++)if(x[ks[z]]!==undefined&&x[ks[z]]!==null)return ks[z]+':'+String(x[ks[z]]);return null;}
-  incoming.forEach(function(v){var id=ident(v),idx=-1;if(id!==null){for(var i=0;i<out.length;i++)if(ident(out[i])===id){idx=i;break;}}
-   else if(v===null||typeof v!=='object'){if(out.indexOf(v)<0)out.push(cloneData(v));return;}
-   else {var sig;try{sig=JSON.stringify(v);}catch(e){sig=null;}if(sig!==null&&out.some(function(x){try{return JSON.stringify(x)===sig;}catch(e){return false;}}))return;}
-   if(idx>=0)out[idx]=mergeAdditive(out[idx],v);else out.push(cloneData(v));
-  });return out;
- }
- var out=(current&&typeof current==='object'&&!Array.isArray(current))?current:{};
- Object.keys(incoming).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=cloneData(incoming[k]);else if(incoming[k]&&typeof incoming[k]==='object')out[k]=mergeAdditive(out[k],incoming[k]);});
- return out;
-}
-function mergeModBackup(blob,skey){
- if(!blob)throw new Error('zaxira topilmadi');
- if(!S[skey])S[skey]={i:[],d:{},g:[]};
- S[skey].g=mergeAdditive(S[skey].g||[],blob.groups||[]);
- S[skey].i=mergeAdditive(S[skey].i||[],blob.items||[]);
- S[skey].d=S[skey].d||{};
- Object.keys(blob.days||{}).forEach(function(k){S[skey].d[k]=mergeAdditive(S[skey].d[k]||[],(blob.days[k]||{}).v||(blob.days[k]||{}).sun||[]);});
-}
-function mergeSunnatBackup(d){snMove();mergeModBackup(d&&d.sunn,'sn');}
-function mergeQuronBackup(d){mergeModBackup(d&&d.quron,'qr');}
-function mergeTazkBackup(d){mergeModBackup(d&&d.tazk,'tn');}
-function mergeMujBackup(d){mergeModBackup(d&&d.muj,'mj');}
-function restore(inp){
- var file=inp.files&&inp.files[0];if(!file)return;
- var reader=new FileReader();
- reader.onload=function(){
-  try{
-   var j=JSON.parse(reader.result),d=j&&j.data,part=j&&j.part||'full';
-   if(!j||typeof j!=='object'||!d||typeof d!=='object'||Array.isArray(d))throw new Error('format');
-   if(j.app&&j.app!=='sanalar-va-vazifalar')throw new Error('app');
-   if(['full','tables','sunn','quron','tazk','muj','tasks','blocks','dates','f40','alarms'].indexOf(part)<0)throw new Error('part');
-   if(part==='full'&&!['dates','tasks','daily','tb','f40','alarms','zk','blocks','lib'].some(function(k){return Object.prototype.hasOwnProperty.call(d,k);}))throw new Error('full');
-   if(part==='tasks'&&!Array.isArray(d.tasks))throw new Error('tasks');
-   if(part==='blocks'&&!Array.isArray(d.blocks)&&!Array.isArray(d.acts))throw new Error('blocks');
-   if(part==='dates'&&!Array.isArray(d.dates))throw new Error('dates');
-   if(part==='f40'&&(!d.f40||typeof d.f40!=='object'))throw new Error('f40');
-   if(part==='alarms'&&!Array.isArray(d.alarms))throw new Error('alarms');
-   if(!confirm('Zaxira ma’lumotlari qo‘shiladi. Hozirgi ma’lumotlar o‘chirilmaydi va ustidan yozilmaydi. Davom etasizmi?')){inp.value='';return;}
-   if(part==='tables'){
-    if(!d.tb||!Array.isArray(d.tb.tables))throw new Error('tables');
-    d.tb.tags=Array.isArray(d.tb.tags)?d.tb.tags:[];
-    S.tb=mergeAdditive(S.tb||{tags:[],tables:[],open:0},d.tb);
-   }else if(part==='sunn')mergeSunnatBackup(d);
-   else if(part==='quron')mergeQuronBackup(d);
-   else if(part==='tazk')mergeTazkBackup(d);
-   else if(part==='muj')mergeMujBackup(d);
-   else if(part==='f40'&&d.f40&&d.f40.r){
-    // Older releases exported all 40-section data. Merge additively for compatibility.
-    S=mergeAdditive(S,d);migrate();
-   }else {
-    // Full and older partial backups are merged by ID/key; existing values are never replaced.
-    S=mergeAdditive(S,d);migrate();
-   }
-   save();render();inp.value='';alert('Zaxira tiklandi: yangi ma’lumotlar qo‘shildi, mavjud ma’lumotlar saqlandi.');
-  }catch(e){inp.value='';alert('Zaxira fayli yaroqsiz yoki buzilgan. Asl ma’lumotlar o‘zgartirilmadi.');}
- };
- reader.onerror=function(){inp.value='';alert('Faylni o‘qib bo‘lmadi.');};
- reader.readAsText(file);
-}
-function renderSettings(){renderG();if(window.vRender)vRender();
+
+function renderSettings(){renderG();
  var th={auto:'Avto',light:'Yorug’',dark:'Qorong’i'};
  $('vTheme').textContent=P.theme==='auto'?'Avto · '+P.dk+' – '+P.lt:(th[P.theme]||'Avto');
  $('vLang').textContent=langName();$('thAuto').hidden=P.theme!=='auto';$('thDk').value=P.dk;$('thLt').value=P.lt;
  $('vPw').textContent=getAuth()?'O’rnatilgan':'Yo’q';
  $('pwRm').hidden=!getAuth();
  $('bioRow').hidden=!(bioHW()&&getAuth());$('vBio').textContent=lget(BIO_KEY)==='0'?'O’chirilgan':'Yoqilgan';
- var lb=lget(LASTB_KEY);
- $('vBk').textContent=lb?fmtDT(lb):'Olinmagan';
  $('vSnd').textContent=P.sound?'Yoqilgan':'O’chirilgan';
  $('vVib').textContent=P.vibe?'Yoqilgan':'O’chirilgan';
- var st=$('vSt');st.textContent='Shu telefonda';
- try{if(navigator.storage&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){st.textContent=p?'Doimiy':'Oddiy';});}}catch(e){}}
-function askPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(renderSettings);}catch(e){}}
+}
 document.addEventListener('visibilitychange',function(){
  if(document.hidden){hiddenAt=Date.now();return;}
  if(hiddenAt&&getAuth()&&document.body.classList.contains('ready')&&Date.now()-hiddenAt>120000)showLock('unlock');
@@ -3024,7 +2887,7 @@ function tDel(id){var t=tbById(id);ask('“'+esc(t.n)+'” jadvali o’chirilsin
 function sortDlg(){var o=[['name','Nomi bo’yicha'],['new','Yaratilgan vaqti'],['mod','O’zgartirilgan vaqti']];
  mdl('<h2>Saralash</h2>'+o.map(function(x){return '<button class="mi" onclick="setSort(\''+x[0]+'\')">'+(TB.sort===x[0]?'✓ ':'')+x[1]+'</button>';}).join('')+'<button class="mi" onclick="TB.asc=!TB.asc;lset(\'tb-asc\',TB.asc?\'1\':\'0\');mclose();renderTbList()">Tartib: '+(TB.asc?'o’sish ▲':'kamayish ▼')+' (almashtirish)</button>');}
 function setSort(k){TB.sort=k;lset('tb-sort',k);mclose();renderTbList();}
-function tbMore(){mdl('<h2>Jadvallar</h2><button class="mi" onclick="tagDlg()">Teglarni boshqarish</button><button class="mi" onclick="mclose();$(\'tbImp\').click()">CSV fayldan import</button><button class="mi" onclick="mclose();backup()">Hamma ma’lumot zaxirasi (JSON)</button><button class="mi" onclick="mclose()">Yopish</button>');}
+function tbMore(){mdl('<h2>Jadvallar</h2><button class="mi" onclick="tagDlg()">Teglarni boshqarish</button><button class="mi" onclick="mclose();$(\'tbImp\').click()">CSV fayldan import</button><button class="mi" onclick="mclose()">Yopish</button>');}
 
 /* teglar */
 function tagDlg(){mdl('<h2>Teg bo’yicha filtr</h2><input type="text" id="m_ts" placeholder="Teglarni qidirish" oninput="tagList()"><button class="mi" onclick="setTF(0)">Hamma jadvallar</button><div id="m_tl"></div><div class="btns"><button class="g" onclick="tagEdit(0)">Yangi teg yaratish</button><button class="g" onclick="mclose()">Bekor</button></div>');tagList();}
@@ -3180,9 +3043,10 @@ function tbImport(inp){var f=inp.files&&inp.files[0];if(!f)return;var rd=new Fil
  rd.readAsText(f);}
 
 /* ===== GOOGLE SINXRON (Drive appDataFolder) ===== */
+/* Veb-brauzer uchun yagona (hamma uchun umumiy) Google Web Client ID shu yerga yoziladi. Android ilovada kerak emas. */
 var GCID='', GFN='tracker-sync.json', GSC='https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email';
 var GT=null,GTexp=0,gBusy=false,gTimer=null,gMsg='',gRec=false;
-function gcid(){return GCID||lget('g-cid')||'';}
+function gcid(){return GCID;}
 function gLinked(){return !!lget('g-email');}
 function gOK(){return !!GT&&Date.now()<GTexp-60000;}
 function gErr(m){gBusy=false;gMsg=m;renderG();try{if(window.ggFail)ggFail(m);}catch(e){}alert(m);}
@@ -3213,28 +3077,15 @@ async function gGet(id){return (await gf('https://www.googleapis.com/drive/v3/fi
 async function gPut(id,obj){var meta=id?{}:{name:GFN,parents:['appDataFolder']},b='tb'+Date.now(),
  body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(obj)+'\r\n--'+b+'--';
  return gf('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart',{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:body});}
-function gSkip(k){return /^g-/.test(k)||/^(tracker-(auth|noauth|bio|lkfail|lastbackup|v1)|sanalar-gz|perm-gate|pg-step)$/.test(k);}
-function gPack(){if(!S.u)S.u=Date.now();var ls={};try{var kk=JSON.parse(vSnap()).k;for(var k in kk)if(!gSkip(k))ls[k]=kk[k];}catch(e){}return {app:'sanalar-va-vazifalar',v:3,u:S.u,data:S,ls:ls};}
+function gSkip(k){return /^g-/.test(k)||/^(tracker-(auth|noauth|bio|lkfail|lastbackup|v1|ring|snz)|sanalar-gz|perm-gate|perm-intro|pg-step)$/.test(k);}
+function gPack(){if(!S.u)S.u=Date.now();var ls={};try{var kk=lsSnap();for(var k in kk)if(!gSkip(k))ls[k]=kk[k];}catch(e){}return {app:'sanalar-va-vazifalar',v:3,u:S.u,data:S,ls:ls};}
 function gNorm(d){d.dates=d.dates||[];d.tasks=d.tasks||[];d.daily=d.daily||[];d.log=d.log||{};d.blocks=d.blocks||[];d.acts=d.acts||[];d.bdone=d.bdone||{};d.alarms=d.alarms||[];d.qs=d.qs||[];d.alset=d.alset||{mode:'math',lvl:2,need:3};d.lib=d.lib||[];d.cats=(d.cats&&d.cats.length)?d.cats:[{id:1,t:'Zikrlar'}];return d;}
 
-function vFmt(t){try{return fmtDT(t);}catch(e){return new Date(+t).toLocaleString();}}
-window.vRender=function(){var e=$('vVt');if(!e)return;e.textContent=!vA()?'Mavjud emas':(vErr?'Xato':(vLast?'Faol · '+vFmt(vLast):'Faol'));};
-window.vaultUI=function(){var a=vA();if(!a){alert('Bu funksiya faqat ilovada ishlaydi');return;}var L=[];try{L=JSON.parse(a.vaultList());}catch(e){}
- var h='<h2>Avtomatik zaxiralar</h2><p class="note">Har o’zgarishda ombor yangilanadi, har 30 daqiqada yangi nusxa olinadi, kuniga bir marta “Hujjatlar/Madeena” papkasiga ham yoziladi. Android Google akkauntga o’zi zaxiralaydi.</p><button class="mi" onclick="vaultNow()">Hozir nusxa olish</button>';
- L.forEach(function(x){var nm=x.n==='main.json'?'Joriy holat':(x.n==='main.prev'?'Oldingi holat':x.n.replace(/^bak-/,'').replace(/\.json$/,''));h+='<button class="mi" onclick="vaultRestore(\''+x.n+'\')">'+esc(nm)+' · '+vFmt(x.t)+' · '+Math.max(1,Math.round(x.s/1024))+' KB</button>';});
- h+='<button class="mi" onclick="mclose()">Yopish</button>';mdl(h,true);};
-window.vaultNow=function(){var r=vSnapNow('qolda');mclose();alert(r==='ok'?'Nusxa olindi':'Xato: '+r);vRender();};
-window.vaultRestore=function(n){ask('Shu nusxa tiklansinmi? Hozirgi holat avval alohida zaxiraga olinadi.','Tiklash',function(){var a=vA();if(!a)return;var raw=a.vaultRead(n);if(!raw){alert('Nusxa o’qilmadi');return;}var snap=null;try{snap=JSON.parse(raw);}catch(e){}if(!snap||!snap.k){alert('Nusxa buzilgan');return;}
- try{saveNow();}catch(e){}vSnapNow('tiklashdan-oldin');window.__noSave=1;
- var kv=snap.k,k;for(k in kv){try{localStorage.setItem(k,kv[k]);}catch(e){}}
- try{var o=JSON.parse(kv['tracker-v1']);o.u=Date.now();localStorage.setItem('tracker-v1',JSON.stringify(o));}catch(e){}
- vPush();setTimeout(function(){location.reload();},300);});};
-function gApply(rem,rl){try{saveNow();vSnapNow('google-oldin');}catch(e){}
+function gApply(rem,rl){window.__gQuiet=1;setTimeout(function(){window.__gQuiet=0;},0);try{saveNow();}catch(e){}
  if(rl)window.__noSave=1;
  S=gNorm(rem.data);migrate();S.u=rem.u||Date.now();
  if(rem.ls){Object.keys(rem.ls).forEach(function(k){if(!gSkip(k)){try{localStorage.setItem(k,rem.ls[k]);}catch(e){}}});}
  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}
- try{vPush({'tracker-v1':JSON.stringify(S)});}catch(e){}
  if(rl&&rem.ls){setTimeout(function(){location.reload();},600);}else render();}
 async function gSync(){if(gBusy||!gOK())return;gBusy=true;gMsg='Sinxronlanmoqda…';renderG();
  try{var f=await gFind(),su=+lget('g-su')||0;
@@ -3258,7 +3109,6 @@ function gTopTap(){if(gLinked())gSyncNow();else gSignIn();}
 function gSyncNow(){gToken(gLinked()?'':'select_account',gSync);}
 function gPull(){ask('Shu qurilmadagi ma’lumot Google’dagi nusxa bilan almashtirilsinmi?','Almashtirish',function(){gToken('',async function(){try{var f=await gFind();if(!f){alert('Google’da zaxira topilmadi');return;}gApply(await gGet(f.id),1);lset('g-last',String(Date.now()));gMsg='';renderG();alert('Google’dan tiklandi');}catch(e){gErr(e.message);}});});}
 function gSignOut(){ask('Google akkaunt uzilsinmi? Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi.','Uzish',function(){try{if(GT&&window.google&&google.accounts)google.accounts.oauth2.revoke(GT,function(){});}catch(e){}GT=null;['g-email','g-su','g-last','g-d'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});gMsg='';renderG();});}
-function gSaveCid(){var v=$('gCidI').value.trim();if(v.indexOf('.apps.googleusercontent.com')<0){alert('Client ID noto’g’ri ko’rinadi');return;}lset('g-cid',v);$('gCid').hidden=true;renderG();alert('Saqlandi');}
 function renderG(){if(!$('vGe'))return;var ln=gLinked(),last=+lget('g-last')||0;
  try{var gc=$('gCard'),gg=$('gTopGrp');if(gc){var can=!!(gNat()||gcid());gc.hidden=ln||!can;gg.hidden=!ln;}}catch(e){}
  try{var tl=$('gTopL'),tv=$('gTopV');if(tl){tl.textContent=ln?lget('g-email'):'Google bilan kirish';tv.textContent=ln?(gBusy?'Sinxronlanmoqda…':'Sinxronlash'):(gNat()||gcid()?'':'Faqat Android ilovada');}}catch(e){}
@@ -3269,8 +3119,9 @@ function renderG(){if(!$('vGe'))return;var ln=gLinked(),last=+lget('g-last')||0;
  if(!gNat()&&!ln)$('vGe').textContent='Faqat Android ilovada';}
 function gInit(){
  function go(){if(!gLinked()||P.gsync===false||gBusy)return;if(gOK())gSync();else gToken('',gSync);}
- setTimeout(go,2500);setInterval(go,300000);
+ setTimeout(go,2500);setInterval(go,300000);window.addEventListener('online',function(){setTimeout(go,1500);});
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(go,600);else if(gLinked()&&gOK()&&!gBusy&&lget('g-d')==='1')gSync();});}
+window.gFlush=function(){try{if(gLinked()&&P.gsync!==false&&!gBusy&&lget('g-d')==='1'&&gOK())gSync();}catch(e){}};
 function gToggleAuto(){P.gsync=(P.gsync===false);savePrefs();renderG();if(P.gsync!==false)gAuto();}
 /* Google orqali tiklash (parol unutilsa yoki yangi qurilma) */
 function gRecover(){gToken('select_account',async function(){try{var em=await gEmail(),f=await gFind();
@@ -4042,7 +3893,6 @@ Virdlar qo’shsangiz, shu yerda ko’rinadi|Add wirds and they will show up her
 Virdlar uchun kunlik eslatma|Daily reminder for wirds|Ежедневное напоминание о вирдах|Virdler için günlük hatırlatma
 Xato:|Error:|Ошибка:|Hata:
 Xiralashtirish|Blur|Размытие|Bulanıklaştır
-Xotira|Storage|Память|Depolama
 Yangi blok|New block|Новый блок|Yeni blok
 Yangi uyg’otgich|New alarm|Новый будильник|Yeni alarm
 Yangi faoliyat|New activity|Новая активность|Yeni etkinlik
@@ -4276,7 +4126,7 @@ Ilovadan chiqilsinmi?|Exit the app?|Выйти из приложения?|Uygula
 Chiqish uchun orqaga tugmasini yana bir marta bosing.|Press the back button once more to exit.|Нажмите «Назад» ещё раз, чтобы выйти.|Çıkmak için geri tuşuna bir kez daha basın.
 Ha, chiqish|Yes, exit|Да, выйти|Evet, çık
 Qulflash ekrani|Lock screen|Экран блокировки|Kilit ekranı
-Xotira va ma’lumotlar|Storage and data|Память и данные|Depolama ve veriler
+Google akkaunt|Google account|Аккаунт Google|Google hesabı
 Orqaga|Back|Назад|Geri
 4. O’chirishdan oldin kutish muddati (1 daqiqadan 1 yilgacha)|4. Waiting period before turning off (1 minute to 1 year)|4. Срок ожидания перед отключением (от 1 минуты до 1 года)|4. Kapatmadan önce bekleme süresi (1 dakikadan 1 yıla)
 Muddat 1 daqiqadan 1 yilgacha bo’lsin|The period must be between 1 minute and 1 year|Срок — от 1 минуты до 1 года|Süre 1 dakika ile 1 yıl arasında olmalı
@@ -8064,102 +7914,6 @@ try{if(A()&&A().isHome&&A().isHome())window.hmHome();}catch(e){}
 })();
 </script>
 
-
-<style id="secretMemoryCss">
-#secretO{z-index:88}.sec-card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:12px}.sec-title{font-size:22px;font-weight:700;margin:0 0 4px;color:var(--ac)}.sec-sub{color:var(--mu);margin:0 0 14px}.sec-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.sec-row:first-of-type{border-top:0}.sec-row .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(31,181,166,.14);color:#1fb5a6;font-size:24px}.sec-row .txt{flex:1;min-width:0}.sec-row .txt b{display:block;font-size:17px}.sec-row .txt small{display:block;color:var(--mu);margin-top:2px}.sec-files{max-height:52vh;overflow:auto}.sec-file{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.sec-file:first-child{border-top:0}.sec-file .fn{flex:1;min-width:0}.sec-file .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec-file .fn small{display:block;color:var(--mu)}
-</style>
-<div class="ov" id="secretO" hidden><div class="ovi">
- <div class="ovh"><button class="ib" onclick="secretBack()" aria-label="Orqaga"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Yashirin bo‘lim</h2></div>
- <div class="sec-card" id="secretMain">
-   <p class="sec-title">Ilovalar</p>
-   <div class="sec-row"><div class="ico">▣</div><div class="txt"><b>Xotira</b><small>Eski fayl, video va rasmlarni saqlash</small></div><button class="g" onclick="secretView('mem')">Ochish</button></div>
-  </div>
-  <div class="sec-card" id="secretMemBox" hidden>
-  <div class="ovh"><h2>Qo‘shimcha xotira</h2></div>
-  <p class="sec-sub">Fayl, video va rasmlarni tanlab ushbu qurilma xotirasida saqlang.</p>
-  <input id="secretFileInput" type="file" multiple accept="image/*,video/*,*/*" hidden onchange="secretAddFiles(this.files);this.value='';">
-  <button style="width:100%" onclick="document.getElementById('secretFileInput').click()">Fayl / video / rasm yuklash</button>
-  <div class="sec-files" id="secretFiles" style="margin-top:12px"></div>
- </div>
-</div></div>
-<script id="secretMemoryJs">
-(function(){
- var dbp=null,hold=null,opened=false;
- function db(){if(dbp)return dbp;dbp=new Promise(function(ok,no){var r=indexedDB.open('madeena_extra_memory',1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};});return dbp}
- window.secretOpen=function(){opened=true;var o=document.getElementById('secretO');o.hidden=false;document.getElementById('secretMemBox').hidden=true;};
- window.secretClose=function(){opened=false;document.getElementById('secretO').hidden=true;};
- window.secretOpenMemory=function(){document.getElementById('secretMemBox').hidden=false;secretRender();};
- window.secretAddFiles=function(files){files=Array.from(files||[]);if(!files.length)return;db().then(function(d){var t=d.transaction('files','readwrite'),st=t.objectStore('files');files.forEach(function(f){st.add({name:f.name,type:f.type||'application/octet-stream',size:f.size,date:Date.now(),blob:f});});t.oncomplete=function(){secretRender();alert(files.length+' ta fayl saqlandi');};t.onerror=function(){alert('Fayl saqlashda xatolik yuz berdi');};});};
- window.secretRender=function(){var box=document.getElementById('secretFiles');if(!box)return;box.innerHTML='<div class="empty">Yuklangan fayllar tekshirilmoqda…</div>';db().then(function(d){var t=d.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=function(){var a=r.result||[];if(!a.length){box.innerHTML='<div class="empty">Hali fayl yuklanmagan</div>';return;}box.innerHTML=a.sort(function(x,y){return y.date-x.date}).map(function(f){return '<div class="sec-file"><div class="fn"><b>'+esc(f.name)+'</b><small>'+Math.ceil(f.size/1024)+' KB · '+new Date(f.date).toLocaleString()+'</small></div><button class="g" onclick="secretOpenFile('+f.id+')">Ochish</button><button class="g" onclick="secretDeleteFile('+f.id+')">×</button></div>';}).join('');};});};
- window.secretOpenFile=function(id){db().then(function(d){var r=d.transaction('files').objectStore('files').get(id);r.onsuccess=function(){var f=r.result;if(!f)return;var u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;a.target='_blank';a.click();setTimeout(function(){URL.revokeObjectURL(u)},60000);};});};
- window.secretDeleteFile=function(id){if(!confirm('Bu faylni o‘chirasizmi?'))return;db().then(function(d){var t=d.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=secretRender;});};
- /* 40 bo'limidagi "Muddatni tahrirlash" tugmasini 10 soniya bosib turish -> parol -> yashirin bo'lim */
- var PW='10737',fired=false;
- function inBtn(t){return t&&t.closest?t.closest('.f40Pd'):null;}
- window.secretAsk=function(){
-  var old=document.getElementById('secretPwO');if(old)old.remove();
-  var o=document.createElement('div');o.id='secretPwO';
-  o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px';
-  o.innerHTML='<div style="background:var(--card,#2a1f1a);color:var(--tx,#fff);border:1px solid var(--bd,#444);border-radius:22px;padding:18px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px">'
-   +'<b style="font-size:18px">Parol</b>'
-   +'<input id="secretPwI" type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--bd,#555);background:transparent;color:inherit">'
-   +'<div id="secretPwE" style="color:#e5594f;min-height:18px;font-size:13px"></div>'
-   +'<div style="display:flex;gap:8px"><button id="secretPwC" class="g" style="flex:1">Bekor</button><button id="secretPwK" style="flex:1">OK</button></div></div>';
-  document.body.appendChild(o);
-  var inp=document.getElementById('secretPwI');
-  function close(){o.remove();}
-  function ok(){if(inp.value===PW){close();secretOpen();}else{document.getElementById('secretPwE').textContent='Noto‘g‘ri parol';inp.value='';inp.focus();}}
-  document.getElementById('secretPwK').onclick=ok;document.getElementById('secretPwC').onclick=close;
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});
-  o.addEventListener('click',function(e){if(e.target===o)close();});
-  setTimeout(function(){try{inp.focus();}catch(e){}},50);};
- function bind(){
-  document.addEventListener('pointerdown',function(e){if(!inBtn(e.target))return;fired=false;clearTimeout(hold);hold=setTimeout(function(){fired=true;secretAsk();},10000);},true);
-  ['pointerup','pointercancel'].forEach(function(k){document.addEventListener(k,function(){clearTimeout(hold);},true);});
-  document.addEventListener('contextmenu',function(e){if(inBtn(e.target))e.preventDefault();},true);
-  document.addEventListener('click',function(e){if(fired&&inBtn(e.target)){fired=false;e.stopImmediatePropagation();e.preventDefault();}},true);}
- bind();
-})();
-</script>
-
-<script id="secretSitesJs">
-(function(){
- function $(i){return document.getElementById(i);}
- /* yashirin bo'lim tasodifan ochiq qolmasin: ilova fonga o'tsa yoki 3 daqiqa tegilmasa yopiladi */
- function sealSecret(){try{var o=$('secretO');if(o&&!o.hidden&&window.secretClose)secretClose();var p=$('secretPwO');if(p)p.remove();var m=$('secretMemBox');if(m)m.hidden=true;}catch(e){}}
- var idle=null;
- function idleReset(){clearTimeout(idle);idle=setTimeout(sealSecret,180000);}
- document.addEventListener('visibilitychange',function(){if(document.hidden)sealSecret();});
- window.addEventListener('pagehide',sealSecret);
- document.addEventListener('pointerdown',idleReset,true);
-})();
-</script>
-
-<script id="secretViewJs">
-(function(){
- var V='main',ids={main:'secretMain',mem:'secretMemBox'};
- function $(i){return document.getElementById(i);}
- window.secretView=function(v){
-  V=v;
-  for(var k in ids){var e=$(ids[k]);if(e)e.hidden=(k!==v);}
-  if(v==='mem'&&window.secretRender)window.secretRender();
-  try{$('secretO').scrollTop=0;}catch(e){}
- };
- window.secretBack=function(){
-  if(V!=='main')window.secretView('main');
-  else window.secretClose();
- };
- var so=window.secretOpen;
- window.secretOpen=function(){if(so)so.apply(this,arguments);window.secretView('main');};
- /* telefonning "orqaga" tugmasi / surish: bitta qadam orqaga (xotira -> asosiy -> chiqish) */
- window.secretBackHook=function(){
-  var p=$('secretPwO');if(p){p.remove();return true;}
-  var o=$('secretO');
-  if(o&&!o.hidden){window.secretBack();return true;}
-  return false;
- };
-})();
-</script>
 
 <script id="dwJs">
 (function(){

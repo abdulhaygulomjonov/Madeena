@@ -1415,6 +1415,7 @@ var _svT=0,_svD=false;
 /* save() har chaqirilganda butun ma'lumotni qayta yozish ilovani qotirardi: endi yaqin chaqiruvlar bitta yozuvga birlashadi (<=250 ms), ilova yopilsa/fonga o'tsa darhol yoziladi */
 function saveNow(){clearTimeout(_svT);_svT=0;if(!_svD||window.__noSave)return;_svD=false;var js;
  try{js=JSON.stringify(S);}catch(e){_svD=true;_svT=setTimeout(saveNow,3000);vWarn('Saqlashda xato: '+e.message);return;}
+ window.__lastJs=js;
  var lsOk=true;try{localStorage.setItem(KEY,js);}catch(e){lsOk=false;}
  if(!lsOk){_svD=true;_svT=setTimeout(saveNow,3000);vWarn('Diqqat: ma’lumot saqlanmadi! Telefon xotirasini tekshiring');}}
 function save(){S.u=Date.now();_svD=true;if(!_svT)_svT=setTimeout(saveNow,0);if(window.gAuto)gAuto();}
@@ -2560,19 +2561,20 @@ function gPack(){if(!S.u)S.u=Date.now();var ls={};try{var kk=lsSnap();for(var k 
 function gNorm(d){d.dates=d.dates||[];d.tasks=d.tasks||[];d.daily=d.daily||[];d.log=d.log||{};d.blocks=d.blocks||[];d.acts=d.acts||[];d.bdone=d.bdone||{};d.alarms=d.alarms||[];d.qs=d.qs||[];d.alset=d.alset||{mode:'math',lvl:2,need:3};d.lib=d.lib||[];d.cats=(d.cats&&d.cats.length)?d.cats:[{id:1,t:'Zikrlar'}];return d;}
 
 function gApply(rem,rl){window.__gQuiet=1;setTimeout(function(){window.__gQuiet=0;},0);try{saveNow();}catch(e){}
- if(rl)window.__noSave=1;
+ if(rl&&rem.ls)window.__noSave=1;
  S=gNorm(rem.data);migrate();S.u=rem.u||Date.now();
  if(rem.ls){Object.keys(rem.ls).forEach(function(k){if(!gSkip(k)){try{localStorage.setItem(k,rem.ls[k]);}catch(e){}}});}
  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}
  if(rl&&rem.ls){setTimeout(function(){location.reload();},600);}else render();}
+async function gPutOK(id){var pk=gPack(),pu=pk.u;await gPut(id,pk);lset('g-su',String(pu));if(S.u===pu){try{localStorage.removeItem('g-d');}catch(e){}}else{lset('g-d','1');try{gAuto();}catch(e){}}}
 async function gSync(){if(gBusy||!gOK())return;gBusy=true;gMsg='Sinxronlanmoqda…';renderG();
  try{var f=await gFind(),su=+lget('g-su')||0;
-  if(!f){await gPut(null,gPack());lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}}
+  if(!f){await gPutOK(null);}
   else{var rem=await gGet(f.id),ru=rem.u||0,lu=S.u||0;
    var dirty=lget('g-d')==='1'||!su,rch=ru>su;
    if(rch&&dirty&&ru!==lu&&lu>0){gBusy=false;gMsg='';renderG();gConflict(f.id,rem);return;}
    if(rch&&ru!==lu){gApply(rem,1);}
-   else if(dirty){await gPut(f.id,gPack());lset('g-su',String(S.u));try{localStorage.removeItem('g-d');}catch(e){}}}
+   else if(dirty){await gPutOK(f.id);}}
   lset('g-last',String(Date.now()));gMsg='';}
  catch(e){gMsg='Xato: '+e.message;}
  gBusy=false;renderG();}
@@ -7556,7 +7558,7 @@ var nT=0,nJs='',nDoc=0;
 function nat(){try{var a=window.AndroidAlarm;return a&&a.saveState&&a.loadState?a:null;}catch(e){return null;}}
 function nFlush(){var a=nat();if(!a||!nJs)return;try{a.saveState(nJs);if(nDoc){nDoc=0;a.saveDocBackup(nJs);}}catch(e){}}
 var sn0=window.saveNow;
-window.saveNow=saveNow=function(){var d=_svD&&!window.__noSave;if(d)tomb();sn0();if(!d)return;try{var js=localStorage.getItem(KEY);if(!js)return;js=payload(js);put('cur',{u:S.u||0,js:js});if(Date.now()-lastSnap>600000){lastSnap=Date.now();snap(js);}nJs=js;nDoc=1;clearTimeout(nT);nT=setTimeout(nFlush,0);}catch(e){}};
+window.saveNow=saveNow=function(){var d=_svD&&!window.__noSave;if(d)tomb();sn0();if(!d)return;try{var js=window.__lastJs||localStorage.getItem(KEY);if(!js)return;js=payload(js);put('cur',{u:S.u||0,js:js});if(Date.now()-lastSnap>600000){lastSnap=Date.now();snap(js);}nJs=js;nDoc=1;clearTimeout(nT);nT=setTimeout(nFlush,0);}catch(e){}};
 document.addEventListener('visibilitychange',function(){if(document.hidden){nFlush();vsync();}});window.addEventListener('pagehide',nFlush);
 var ga=gApply;gApply=function(){try{window.memSnap('-pre');}catch(e){}var r=ga.apply(this,arguments);base();return r;};
 gConflict=function(id,rem){try{window.memSnap('-conflict');var m=window.memMerge(S,gNorm(rem.data));S=gNorm(m);migrate();S.u=Date.now();base();lsMerge(rem.ls);localStorage.setItem(KEY,JSON.stringify(S));try{render();}catch(e){}gKeepLocal(id);alert('Telefon va Google ma’lumotlari birlashtirildi, hech narsa o’chmadi');}catch(e){alert('Birlashtirishda xato: '+e.message);}};

@@ -764,6 +764,11 @@ input[type=range]{width:100%;height:30px;padding:0;border:0;background:none;acce
    <span class="l">Til</span><span class="v" id="vLang"></span>
    <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
+  <button class="sr" onclick="lkToggle()">
+   <span class="tile" style="--c:#0b7a5c"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+   <span class="l">Qulflash ekrani vidjeti</span><span class="v" id="vLk"></span>
+   <svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
   <button class="sr" onclick="astToggle()">
    <span class="tile" style="--c:#2b3038"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg></span>
    <span class="l">Yordamchi tugma</span><span class="v" id="vAst"></span>
@@ -8347,4 +8352,16 @@ body{font-family:var(--font);letter-spacing:-.005em;padding-bottom:120px}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  setTimeout(build,800);
 })();
-</script><script>(function(){function go(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add("mlReady");});});}if(document.readyState==="complete")go();else addEventListener("load",go);})();</script></body></html>
+</script><script>(function(){function go(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add("mlReady");});});}if(document.readyState==="complete")go();else addEventListener("load",go);})();</script><script>
+/* Qulflash ekrani Timeline'i: yoqish/o'chirish */
+window.lkSync=function(){var v=document.getElementById('vLk');if(!v)return;try{v.textContent=(window.AndroidAlarm&&AndroidAlarm.getLockScr&&AndroidAlarm.getLockScr())?'Yoqilgan':'O’chiq';}catch(e){}};
+window.lkToggle=function(){try{
+ if(!window.AndroidAlarm||!AndroidAlarm.setLockScr){alert('Bu funksiya yangi APK o’rnatilgandan keyin ishlaydi.');return;}
+ var on=!AndroidAlarm.getLockScr();AndroidAlarm.setLockScr(on);
+ if(on){var st={};try{st=JSON.parse(AndroidAlarm.permState()||'{}');}catch(e){}
+  if(st.overlay===false){alert('Qulflash ekrani ustida chiqishi uchun “Boshqa ilovalar ustida ko’rsatish” ruxsatini bering.');AndroidAlarm.perm('overlay');}
+  else{try{AndroidAlarm.lockScrTest();}catch(e){}}}
+ lkSync();}catch(e){}};
+setTimeout(lkSync,800);setInterval(lkSync,2000);
+</script>
+</body></html>

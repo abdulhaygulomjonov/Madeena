@@ -1,23 +1,16 @@
 {
- "name": "Madeena",
- "short_name": "Madeena",
+ "name": "MuslimLifestyle.uz",
+ "short_name": "MuslimLifestyle",
+ "description": "Namoz vaqtlari, zikr, vazifalar, tracker va Daloil ul-Xayrot",
+ "lang": "uz",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#1e88e5",
+ "background_color": "#fcf4f2",
+ "theme_color": "#fcf4f2",
  "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any maskable"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any maskable"
-  }
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
  ]
 }

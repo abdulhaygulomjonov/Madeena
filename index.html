@@ -6844,14 +6844,21 @@ function paintTl(){try{if(window.tkRoll)window.tkRoll();}catch(e){}var el=$('hmT
  var html='<div class="tlc">'+out+'</div>';
  if(el._h!==html){var st=el.scrollTop;el._h=html;el.innerHTML=html;if(!el._init){el._init=1;el._ck=ck;tlCenter(el,false);}else{el.scrollTop=st;if(el._ck!==ck){el._ck=ck;if(!el.classList.contains('sc'))tlCenter(el,true);}}}
  if(!el._b){el._b=1;
-  var idle=function(){clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('sc');tlCenter(el,true);},10000);};
+  var idle=function(){clearTimeout(el._t);el._t=setTimeout(function(){
+   /* 10 soniya tinch tursa vazifalar yana nuqtaga yig'iladi, lekin foydalanuvchi turgan joyidan sakramaydi (hozirgi namozga majburan qaytarilmaydi) */
+   var er=el.getBoundingClientRect(),mid=er.top+el.clientHeight/2,an=null,ad=1e9,off=0;
+   [].forEach.call(el.querySelectorAll('.hs,.tk'),function(n){var r=n.getBoundingClientRect();if(r.height<20)return;var d=Math.abs((r.top+r.height/2)-mid);if(d<ad){ad=d;an=n;}});
+   if(an)off=an.getBoundingClientRect().top;
+   el.classList.remove('sc');
+   if(an&&an.isConnected){el._pg=Date.now();el.scrollTop+=an.getBoundingClientRect().top-off;}
+  },10000);};
   el.addEventListener('touchstart',function(){clearTimeout(el._t);el.classList.add('sc');},{passive:true});
   el.addEventListener('touchend',idle,{passive:true});
   el.addEventListener('touchcancel',idle,{passive:true});
   el.addEventListener('scroll',function(){if(Date.now()-(el._pg||0)<900)return;el.classList.add('sc');idle();},{passive:true});
   el.addEventListener('click',function(e){var b=e.target.closest('[data-sk],[data-tk],[data-bk],[data-fk]');if(!b)return;e.preventDefault();
    try{if(b.hasAttribute('data-fk')){var fq=b.getAttribute('data-fk').split('|');if(fq[0]==='sun')window.snTog(+fq[2]);else window.f40TlTog(fq[0],+fq[1],+fq[2]);}else if(b.hasAttribute('data-sk'))pdTog(+b.getAttribute('data-sk'));else if(b.hasAttribute('data-tk'))tog(+b.getAttribute('data-tk'));else{var id=+b.getAttribute('data-bk'),key=id+'|'+todayKey();if(S.bdone[key])delete S.bdone[key];else S.bdone[key]=1;save();}}catch(x){}
-   paintTl();if(el.classList.contains('sc'))idle();else tlCenter(el,true);});
+   paintTl();el.classList.add('sc');idle();});
  }}
 function tlCenter(el,smooth){var tb=el&&(el.querySelector('.tk.now')||el.querySelector('.tk.cur')||el.querySelector('.hs.cur')||el.querySelector('.hs'));if(!el||!tb)return;
  var er=el.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(!el.clientHeight)return;

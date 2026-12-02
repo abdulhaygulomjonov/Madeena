@@ -2735,6 +2735,7 @@ function nBuild(){var N=nset(),L=[],now=Date.now(),H=60*24*3600e3;if(!N.on)retur
  try{var Fp=S.f40||{},PR=Fp.prayerReminders||{};for(var pi=0;pi<PRAY.length;pi++){var pp=PR[pi];if(!pp||!pp.on||!pp.time)continue;var pq=pp.time.split(':');for(var pd=0;pd<60;pd++){var pday=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+pd),pts=new Date(pday.getFullYear(),pday.getMonth(),pday.getDate(),+pq[0],+pq[1]).getTime();if(pts>now&&pts<now+H)L.push({id:'f40pr'+pi+'_'+keyOf(pday),ts:pts,ch:'tasks',title:PRAY[pi]+' namozi',body:'Namoz vaqti · '+pp.time});}}}catch(e){}
  try{var MQ=[];(N.memos||[]).forEach(function(m){if(!m.on||!m.text)return;(m.times||[]).forEach(function(tm){var q=tm.split(':');for(var d=0;d<30;d++){var dy=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+d),ts=new Date(dy.getFullYear(),dy.getMonth(),dy.getDate(),+q[0],+q[1]).getTime();if(ts>now)MQ.push({id:'mm'+m.id+'_'+tm.replace(':','')+'_'+keyOf(dy),ts:ts,ch:'memo',title:'Eslatma',body:m.text});}});});MQ.sort(function(x,y){return x.ts-y.ts;});MQ.slice(0,3000).forEach(function(x){L.push(x);});}catch(e){}
  try{snMove();var Sn=S.sn||{i:[],d:{}},Pr=(S.f40&&S.f40.prayerReminders)||{};for(var sd=0;sd<60;sd++){var sday=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+sd),sk=keyOf(sday),sck=(Sn.d&&Sn.d[sk])||[];(Sn.i||[]).forEach(function(it){if(sck.indexOf(it.id)>=0||!window.snOn(it,sk))return;if(it.prayer!=null&&it.po!=null){var pp=Pr[it.prayer];if(!pp||!pp.time)return;var q=pp.time.split(':'),base=new Date(sday.getFullYear(),sday.getMonth(),sday.getDate(),+q[0],+q[1]).getTime(),tt=base+(+it.po||0)*60000;if(tt>now&&tt<now+H)L.push({id:'sn'+it.id+'_'+sk,ts:tt,ch:'tasks',title:it.t,body:(+it.po===0?'Namoz vaqtida':Math.abs(+it.po)+' daqiqa '+(+it.po<0?'oldin':'keyin'))+' · '+PRAY[it.prayer]+' ('+pp.time+')'});}else if(it.n!=null&&it.tm){var q2=it.tm.split(':'),t5=new Date(sday.getFullYear(),sday.getMonth(),sday.getDate(),+q2[0],+q2[1]).getTime()-(+it.n||0)*60000;if(t5<=now||t5>=now+H)return;var nm2=+it.n,lb2=nm2>=1440?'1 kun':nm2>=60?nm2/60+' soat':nm2+' daqiqa';L.push({id:'sn'+it.id+'_'+sk,ts:t5,ch:'tasks',title:it.t,body:(nm2?'Vazifaga '+lb2+' qoldi':'Vazifa vaqti keldi')+' · '+it.tm});}});}}catch(e){}
+ try{var TLE=S.tle;if(TLE&&Array.isArray(TLE.i)&&window.tleOn){var tdn=TLE.d||{};for(var td=0;td<60;td++){var tday=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+td),tk2=keyOf(tday),tck=tdn[tk2]||[];TLE.i.forEach(function(it){if(it.n==null||!/^\d{1,2}:\d{2}$/.test(it.tm||'')||!window.tleOn(it,tk2))return;if(it.ty!=='n'&&tck.indexOf(it.id)>=0)return;var q3=it.tm.split(':'),t6=new Date(tday.getFullYear(),tday.getMonth(),tday.getDate(),+q3[0],+q3[1]).getTime()-(+it.n||0)*60000;if(t6<=now||t6>=now+H)return;var nm3=+it.n,lb3=nm3>=1440?'1 kun':nm3>=60?nm3/60+' soat':nm3+' daqiqa';L.push({id:'tle'+it.id+'_'+tk2,ts:t6,ch:'tasks',title:it.t,body:(nm3?'Boshlanishiga '+lb3+' qoldi':'Boshlanish vaqti')+' \u00b7 '+it.tm});});}}}catch(e){}
  L.sort(function(a,b){return a.ts-b.ts;});L.forEach(function(x){x.body=tl(x.body);if(x.ch==='virds')x.title=tl(x.title);});return L.slice(0,4000);}
 var nT=null,NN=0;
 var LIVE_ST='';
@@ -3786,6 +3787,7 @@ function vis(id){var e=$(id);return !!e&&!e.hidden;}
 /* eng yuqori qatlamdan boshlab bitta narsani yopadi. Biror narsa qilsa true, bosh ekranda bo'lsa false */
 function handleBack(){
  try{
+  if(window.tleBackHook&&window.tleBackHook())return true;   /* Timeline muharriri */
   if(window.secretBackHook&&window.secretBackHook())return true;   /* yashirin bo'lim: bitta qadam orqaga */
   if(window.clcBackHook&&window.clcBackHook())return true;   /* Calculator: launcher ustida ochiq bo'lsa, avval shu yopiladi */
    if(window.hmBackHook&&window.hmBackHook())return true;   /* launcher (bosh ekran) */
@@ -6799,7 +6801,7 @@ function secCur(){var b=prMin(0),p=prMin(1),a=prMin(2),s=prMin(3),x=prMin(4);if(
  var d=new Date(),m=d.getHours()*60+d.getMinutes(),st=[0,b,p,a,s],q=1,i;for(i=1;i<5;i++)if(m>=st[i])q=i+1;if(q===5&&x!=null&&m>=x)q=1;return q;}
 /* ---- Timeline vidjeti (bosh ekran, native): ro'yxat vidjetga uzatiladi, vidjetda belgilangan vazifalar shu yerda qo'llanadi ---- */
 function wTog(key){var q=String(key||'').split('|'),t=q[0];
- try{if(t==='sk')pdTog(+q[1]);else if(t==='tk')tog(+q[1]);else if(t==='fk'){if(q[1]==='sun')window.snTog(+q[3]);else window.f40TlTog(q[1],+q[2],+q[3]);}
+ try{if(t==='sk')pdTog(+q[1]);else if(t==='tk')tog(+q[1]);else if(t==='fk'){if(q[1]==='sun')window.snTog(+q[3]);else if(q[1]==='tle')window.tleTog(+q[3]);else window.f40TlTog(q[1],+q[2],+q[3]);}
  else if(t==='bk'){var kk=(+q[1])+'|'+todayKey();if(S.bdone[kk])delete S.bdone[kk];else S.bdone[kk]=1;save();}}catch(e){}}
 function wDrain(){if(!A()||!A().tlQueue)return 0;var a;try{a=JSON.parse(A().tlQueue()||'[]');}catch(e){a=[];}if(!Array.isArray(a))a=[];a.forEach(wTog);return a.length;}
 var WLAST='';
@@ -6807,8 +6809,8 @@ function wPush(html,k){if(!A()||!A().tlSync)return;
  try{var t=document.createElement('div');t.innerHTML=html;var rows=[];
   [].forEach.call(t.querySelectorAll('.hs,.tk'),function(n){var sec=n.classList.contains('hs'),b=n.querySelector('.ck'),key='';
    if(b){if(b.hasAttribute('data-sk'))key='sk|'+b.getAttribute('data-sk');else if(b.hasAttribute('data-tk'))key='tk|'+b.getAttribute('data-tk');else if(b.hasAttribute('data-bk'))key='bk|'+b.getAttribute('data-bk');else if(b.hasAttribute('data-fk'))key='fk|'+b.getAttribute('data-fk');}
-   var tx,sub='';if(sec){var hn=n.querySelector('.hn'),hl=n.querySelector('.hl');tx=hn?hn.textContent:'';sub=hl?hl.textContent:'';}else{var sp=n.querySelector('span');tx=sp?sp.textContent:n.textContent;}
-   rows.push({ty:sec?'s':'k',t:String(tx||'').replace(/\s+/g,' ').trim(),u:sub,k:key,x:n.classList.contains('dn')?1:0,c:n.classList.contains('cur')?1:0,m:sec&&n.getAttribute('data-m')!==''&&n.getAttribute('data-m')!=null?+n.getAttribute('data-m'):-1});});
+   var tx,sub='';if(sec){var hn=n.querySelector('.hn'),hl=n.querySelector('.hl');tx=hn?hn.textContent:'';sub=hl?hl.textContent:'';}else{var sp=n.querySelector('span');if(sp){var c2=sp.cloneNode(true),nn=c2.querySelector('.tln');if(nn){sub=nn.textContent;nn.parentNode.removeChild(nn);}tx=c2.textContent;}else tx=n.textContent;}
+   rows.push({ty:sec?'s':'k',t:String(tx||'').replace(/\s+/g,' ').trim(),u:sub,s:n.getAttribute('data-st')||'',k:key,x:n.classList.contains('dn')?1:0,c:n.classList.contains('cur')?1:0,m:sec&&n.getAttribute('data-m')!==''&&n.getAttribute('data-m')!=null?+n.getAttribute('data-m'):-1});});
   var js=JSON.stringify({d:k,rows:rows});if(js===WLAST)return;WLAST=js;A().tlSync(js);}catch(e){}}
 window.hmWidApply=function(){try{if(wDrain())paintTl();}catch(e){}};
 function paintTl(){try{if(window.tkRoll)window.tkRoll();}catch(e){}var el=$('hmTl');if(!el)return;try{wDrain();}catch(e){}
@@ -6819,9 +6821,9 @@ function paintTl(){try{if(window.tkRoll)window.tkRoll();}catch(e){}var el=$('hmT
  function fxs(q){return FIXT.filter(function(x){return x.id===-q;})[0];}
  [2,3,4,5,1].some(function(q){if(!dn[q]){cur=q;return true;}return false;});
  if(tc)cur=tc;if(preNow)cur=0;
- var F4L=[];try{F4L=(window.f40Tl&&window.f40Tl())||[];}catch(e){}try{F4L=F4L.concat((window.snTl&&window.snTl())||[]);}catch(e){}
+ var F4L=[];try{F4L=(window.f40Tl&&window.f40Tl())||[];}catch(e){}try{F4L=F4L.concat((window.snTl&&window.snTl())||[]);}catch(e){}try{F4L=F4L.concat((window.tleTl&&window.tleTl())||[]);}catch(e){}
  function fMin(x){return /^\d{1,2}:\d{2}$/.test(x.tm||'')?(+x.tm.split(':')[0])*60+(+x.tm.split(':')[1]):null;}
- function fHTML(x,act){return '<div class="tk'+(x.nk?' nk':'')+(x.tab==='sun'?' snk':'')+(x.x?' dn':'')+(act?' cur sv':'')+'"><span>'+(x.tm?'<b>'+h(x.tm)+'</b>  ':'')+h(x.t)+'</span>'+(x.nk?'':'<button class="ck'+(x.x?' on':'')+'" data-fk="'+x.tab+'|'+x.sid+'|'+x.id+'" aria-label="Bajarildi"></button>')+'</div>';}
+ function fHTML(x,act){var tl=x.tr||x.tm,tle=x.tab==='tle',sty=(tle&&window.tleSty)?window.tleSty(x.st,x.x):'';return '<div class="tk'+(x.nk?' nk':'')+(x.tab==='sun'?' snk':'')+(x.x?' dn':'')+(act?' cur sv':'')+'"'+(tle&&x.st&&window.tleSk?' data-st="'+h(window.tleSk(x.st))+'"':'')+'><span>'+(tl?'<b>'+h(tl)+'</b>  ':'')+(tle?'<span class="tlx"'+(sty?' style="'+sty+'"':'')+'>'+h(x.t)+'</span>'+(x.nt?'<small class="tln">'+h(x.nt)+'</small>':''):h(x.t))+'</span>'+(x.nk?'':'<button class="ck'+(x.x?' on':'')+'" data-fk="'+x.tab+'|'+x.sid+'|'+x.id+'" aria-label="Bajarildi"></button>')+'</div>';}
  function secHTML(sec,q,extra){var isD=q<6&&!!dn[q],isC=(q===6)?preNow:(q===cur),L=secTasks(sec.id).filter(function(t){if(t.rp&&t.d0&&!occursRp({d:t.d0,rp:t.rp},k))return false;return !(tc&&tmin(t)!=null);}),ct=null,i,o='';
    if(isC)for(i=0;i<L.length;i++)if(!L[i].x){ct=L[i];break;}
    o+='<div class="sb">'+(q===6?'':'<div class="hs'+(isC?' cur':'')+(isD?' dn':'')+'" data-m="'+(function(){var pm=prMin({2:0,3:1,4:2,5:3,1:4}[q]);return pm==null?'':pm;})()+'"><div class="hn">'+h(sec.hn||String(sec.n).split('\u27B2')[0].trim())+'</div>'+'<button class="ck'+(isD?' on':'')+'" data-sk="'+q+'" aria-label="Bajarildi"></button></div>');
@@ -6872,7 +6874,7 @@ function paintTl(){try{if(window.tkRoll)window.tkRoll();}catch(e){}var el=$('hmT
   el.addEventListener('touchcancel',idle,{passive:true});
   el.addEventListener('scroll',function(){if(Date.now()-(el._pg||0)<900)return;el.classList.add('sc');idle();},{passive:true});
   el.addEventListener('click',function(e){var b=e.target.closest('[data-sk],[data-tk],[data-bk],[data-fk]');if(!b)return;e.preventDefault();
-   try{if(b.hasAttribute('data-fk')){var fq=b.getAttribute('data-fk').split('|');if(fq[0]==='sun')window.snTog(+fq[2]);else window.f40TlTog(fq[0],+fq[1],+fq[2]);}else if(b.hasAttribute('data-sk'))pdTog(+b.getAttribute('data-sk'));else if(b.hasAttribute('data-tk'))tog(+b.getAttribute('data-tk'));else{var id=+b.getAttribute('data-bk'),key=id+'|'+todayKey();if(S.bdone[key])delete S.bdone[key];else S.bdone[key]=1;save();}}catch(x){}
+   try{if(b.hasAttribute('data-fk')){var fq=b.getAttribute('data-fk').split('|');if(fq[0]==='sun')window.snTog(+fq[2]);else if(fq[0]==='tle')window.tleTog(+fq[2]);else window.f40TlTog(fq[0],+fq[1],+fq[2]);}else if(b.hasAttribute('data-sk'))pdTog(+b.getAttribute('data-sk'));else if(b.hasAttribute('data-tk'))tog(+b.getAttribute('data-tk'));else{var id=+b.getAttribute('data-bk'),key=id+'|'+todayKey();if(S.bdone[key])delete S.bdone[key];else S.bdone[key]=1;save();}}catch(x){}
    paintTl();el.classList.add('sc');idle();});
  }}
 function tlCenter(el,smooth){var tb=el&&(el.querySelector('.tk.now')||el.querySelector('.tk.cur')||el.querySelector('.hs.cur')||el.querySelector('.hs'));if(!el||!tb)return;
@@ -7105,6 +7107,7 @@ function bgSheet(){var b=[['Rasm tanlash',function(){pickBg();}]];
  sheet('Background wallpaper',b);}
 function menuSheet(){var dflt=false;try{dflt=!!(A()&&A().homeDefault&&A().homeDefault());}catch(e){}
  var b=[[dflt?'Asosiy ekran sozlamalari':'Asosiy ekran ilovasi qilib o’rnatish',function(){try{if(A()&&A().homeSet)A().homeSet();}catch(e){}}],
+  ['Timeline muharriri (matn, vaqt, takrorlanish)',function(){try{window.tleOpen();}catch(e){}}],
   ['Background wallpaper',bgSheet],
   ['Fokus sozlamalari (vaqt so’rash, bloklash…)',function(){loadAll();settingsSheet();}]];
  if(!dflt)b.push(['Yopish',function(){window.hmClose();}]);
@@ -7779,4 +7782,396 @@ window.__exp={collect:collect,genHtml:genHtml,genJson:genJson,counts:counts};
 })();
 
 </script>
+<style id="tleCss">
+#tleO{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;font-family:var(--font,system-ui,sans-serif);padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+#tleO[hidden]{display:none!important}
+html.lk #tleO,html.lk #hmEd{display:none!important}
+#tleO *{box-sizing:border-box}
+#tleO button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+#tleO .th{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+#tleO .th h2{flex:1;margin:0;font-size:19px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tleO .th .ib{width:42px;height:42px;border-radius:12px;font-size:21px;display:grid;place-items:center}
+#tleO .tb{flex:1;min-height:0;overflow-y:auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+#tleO .tbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd)}
+#tleO .b1,#tleO .b2,#tleO .b3{flex:1;min-height:46px;border-radius:14px;font-weight:700;font-size:15px;padding:8px 10px;text-align:center}
+#tleO .b1{background:var(--ac);color:var(--onac,#fff)}
+#tleO .b2{border:2px solid var(--ac);color:var(--ac)}
+#tleO .b3{border:2px solid var(--rd);color:var(--rd)}
+#tleO .seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+#tleO .seg button,#tleO .chip{white-space:nowrap;min-height:38px;padding:6px 12px;border:2px solid var(--bd);border-radius:12px;background:var(--card,var(--bg));font-size:14px}
+#tleO .seg button.on,#tleO .chip.on{border-color:var(--ac);background:var(--ac);color:var(--onac,#fff);font-weight:700}
+#tleO .fmt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+#tleO .fmt button{width:46px;height:42px;border:2px solid var(--bd);border-radius:12px;background:var(--card,var(--bg));font-size:18px}
+#tleO .fmt button.on{border-color:var(--ac);background:var(--ac);color:var(--onac,#fff)}
+#tleO .sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+#tleO .sw button{width:34px;height:34px;border-radius:50%;border:3px solid var(--bd);font-size:12px}
+#tleO .sw button.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--bg) inset}
+#tleO label.tl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);margin:10px 0}
+#tleO label.tl input,#tleO label.tl textarea,#tleO label.tl select,#tleO .num{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--card,var(--bg));border:2px solid var(--bd);border-radius:12px;padding:10px 12px;outline:0}
+#tleO label.tl textarea{resize:vertical;min-height:56px}
+#tleO .g{margin:14px 0 4px}
+#tleO .g>b{display:block;font-size:13px;color:var(--mu);font-weight:600}
+#tleO .two{display:flex;gap:10px}#tleO .two>*{flex:1;min-width:0}
+#tleO .tpv{border:2px dashed var(--bd);border-radius:16px;padding:14px;text-align:left;font-size:18px;line-height:1.35;word-break:break-word}
+#tleO .tpv small{display:block;font-size:.78em;opacity:.75;font-weight:400;margin-top:2px}
+#tleO .row{display:flex;align-items:center;gap:10px;padding:12px;margin:0 0 10px;border:1px solid var(--bd);border-radius:14px;background:var(--card,var(--bg))}
+#tleO .row.off{opacity:.5}
+#tleO .row .tm{flex:none;min-width:58px;text-align:center;font-weight:700;font-size:15px;color:var(--ac)}
+#tleO .row .tm small{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+#tleO .row .tx{flex:1;min-width:0;text-align:left}
+#tleO .row .tx .pv{font-size:16px;line-height:1.3;word-break:break-word}
+#tleO .row .tx small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+#tleO .sw2{flex:none;width:46px;height:28px;border-radius:14px;background:var(--bd);position:relative}
+#tleO .sw2::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+#tleO .sw2.on{background:var(--ac)}#tleO .sw2.on::after{left:21px}
+#tleO .hint{color:var(--mu);font-size:14px;text-align:center;padding:30px 10px;line-height:1.5}
+#tleO .gh{display:flex;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid var(--bd);font-weight:700;font-size:16px;text-align:left;width:100%}
+#tleO .gh span{flex:1}#tleO .gh small{font-weight:400;color:var(--mu)}
+#tleO .gd{color:var(--mu);font-size:13px;margin:8px 4px}
+#tleO .ci{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd)}
+#tleO .ci input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--ac)}
+#tleO .ci .tx{flex:1;min-width:0;text-align:left}
+#tleO .ci .tx small{display:block;color:var(--mu);font-size:12px;margin-top:2px;line-height:1.35}
+#tleO .ci .ed{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);font-size:17px}
+#hmO #hmEd{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;left:auto;bottom:auto;width:40px;height:40px;min-width:0;margin:0;border-radius:50%;border:2px solid var(--mu);background:transparent;color:var(--tx);font-size:19px;line-height:1;display:grid;place-items:center;opacity:.85;padding:0}
+#hmO.hmImg #hmEd{border-color:rgba(255,255,255,.85);color:#fff;background:rgba(0,0,0,.12)}
+#hmTl .tk .tln{display:block;font-size:.78em;font-weight:400;opacity:.75;margin-top:2px}
+#hmTl .tk .tlx{display:inline}
+</style>
+<script id="tleJs">
+(function(){
+if(window.__tle)return;window.__tle=1;
+var $=function(i){return document.getElementById(i);};
+var SECN=['Xuftondan so’ng','Bomdod ➲ Peshin','Peshin ➲ Asr','Asr ➲ Shom','Shom ➲ Xufton','Bomdoddan avval'];
+var WN=['Ya','Du','Se','Ch','Pa','Ju','Sh'],WO=[1,2,3,4,5,6,0];
+var COLS=[['','Oddiy'],['#2e9e6b','Yashil'],['#3b82f6','Ko’k'],['#e5484d','Qizil'],['#d99a00','Oltin'],['#8b5cf6','Binafsha'],['#ec4899','Pushti']];
+var HLS=[['','Yo’q'],['#fff3a3','Sariq'],['#b8f0c8','Yashil'],['#bfe0ff','Ko’k'],['#ffc9d4','Pushti']];
+var DUS=[0,5,10,15,20,30,45,60,90,120];
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pad(n){return (n<10?'0':'')+n;}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return keyOf(new Date());}
+function pk(k){return new Date(k+'T00:00:00');}
+function addDays(k,n){var d=pk(k);d.setDate(d.getDate()+n);return keyOf(d);}
+function mins(tm){var m=/^(\d{1,2}):(\d{2})$/.exec(tm||'');return m?(+m[1])*60+(+m[2]):null;}
+function hm(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}
+function fd(k){return k?k.slice(8)+'.'+k.slice(5,7)+'.'+k.slice(0,4):'';}
+function isD(k){return /^\d{4}-\d{2}-\d{2}$/.test(k||'');}
+function T(){if(!S.tle)S.tle={};var t=S.tle;if(!Array.isArray(t.i))t.i=[];if(!t.d||typeof t.d!=='object')t.d={};if(!t.n)t.n=1;t.i.forEach(function(x){if(x.id>=t.n)t.n=x.id+1;});return t;}
+function repaint(){try{if(window.hmRepaint)window.hmRepaint();}catch(e){}}
+
+/* ---------- takrorlanish ---------- */
+function dd(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);}
+function wkS(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function hit(r,s,d){var n=Math.max(1,+r.n||1),t=r.t;
+ if(t==='day')return dd(s,d)%n===0;
+ if(t==='week'){var wk=dd(wkS(s),wkS(d))/7;if(wk%n)return false;var wd=(r.wd&&r.wd.length)?r.wd:[s.getDay()];return wd.indexOf(d.getDay())>=0;}
+ if(t==='month'){var mm=(d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth();if(mm<0||mm%n)return false;return d.getDate()===Math.min(s.getDate(),dim(d.getFullYear(),d.getMonth()));}
+ if(t==='year'){var yy=d.getFullYear()-s.getFullYear();if(yy<0||yy%n||d.getMonth()!==s.getMonth())return false;return d.getDate()===Math.min(s.getDate(),dim(d.getFullYear(),s.getMonth()));}
+ return false;}
+function occurs(it,k){if(it.on===0)return false;var d0=it.d0||k;if(k<d0)return false;var r=it.rp;if(!r)return k===d0;
+ if(it.d1&&k>it.d1)return false;var s=pk(d0),d=pk(k);if(!hit(r,s,d))return false;
+ if(it.cnt>0){var c=0,x=s,g=0;while(keyOf(x)<=k&&g++<4000){if(hit(r,s,x))c++;x=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1);}return c<=it.cnt;}
+ return true;}
+function rpTxt(it){var r=it.rp,s;
+ if(!r)return 'Bir marta · '+fd(it.d0);
+ var n=Math.max(1,+r.n||1);
+ if(r.t==='day')s=n>1?'Har '+n+' kunda':'Har kuni';
+ else if(r.t==='week'){s=n>1?'Har '+n+' haftada':'Har hafta';var w=(r.wd||[]).slice().sort(function(a,b){return WO.indexOf(a)-WO.indexOf(b);});if(w.length)s+=' ('+w.map(function(d){return WN[d];}).join(', ')+')';}
+ else if(r.t==='month')s=n>1?'Har '+n+' oyda':'Har oy';
+ else s=n>1?'Har '+n+' yilda':'Har yil';
+ s+=' · '+fd(it.d0)+' dan';
+ if(it.d1)s+=' '+fd(it.d1)+' gacha';else if(it.cnt)s+=' · '+it.cnt+' marta';
+ return s;}
+function rpOf(code,d0){if(!code)return null;var m=/^([dwmy])(\d*)(?::([\d,]+))?$/.exec(code);if(!m)return null;
+ var t={d:'day',w:'week',m:'month',y:'year'}[m[1]],wd=[];
+ if(t==='week')wd=m[3]?m[3].split(',').map(Number):[pk(d0).getDay()];
+ return {t:t,n:+m[2]||1,wd:wd,mo:'num',lim:{t:'none',v:''}};}
+
+/* ---------- matn ko'rinishi ---------- */
+function okc(c){return /^#[0-9a-f]{6}$/i.test(c||'');}
+window.tleSk=function(st){st=st||{};return (st.b?'b':'')+(st.i?'i':'')+(st.u?'u':'')+(st.s?'s':'')+';'+(okc(st.c)?st.c:'')+';'+(+st.z||0)+';'+(okc(st.h)?st.h:'');};
+window.tleSty=function(st,done){st=st||{};var a=[],td=[];
+ if(st.b)a.push('font-weight:700');if(st.i)a.push('font-style:italic');
+ if(st.u)td.push('underline');if(st.s)td.push('line-through');if(td.length)a.push('text-decoration:'+td.join(' '));
+ if(okc(st.h)){a.push('background:'+st.h);a.push('color:#111');a.push('padding:0 4px');a.push('border-radius:5px');}
+ if(okc(st.c)&&!done)a.push('color:'+st.c);
+ var z={'-1':'.88em','1':'1.2em','2':'1.45em'}[String(+st.z||0)];if(z)a.push('font-size:'+z);
+ return a.join(';');};
+function pvHTML(e){var sty=window.tleSty(e.st,false);
+ return '<span style="'+sty+'">'+E(e.t||'Matn namunasi')+'</span>'+(e.nt?'<small>'+E(e.nt)+'</small>':'');}
+
+/* ---------- timeline'ga beriladigan bugungi ro'yxat ---------- */
+window.tleTl=function(){var k=today(),t=T(),dn=t.d[k]||[],o=[];
+ t.i.forEach(function(x){if(!occurs(x,k))return;var m=mins(x.tm),tr=x.tm||'';if(m!=null&&x.du>0)tr=x.tm+'–'+hm(m+x.du);
+  o.push({tab:'tle',sid:0,id:x.id,t:x.t,tm:x.tm||'',tr:tr,x:dn.indexOf(x.id)>=0,sec:x.sec||0,nk:x.ty==='n',st:x.st||null,nt:x.nt||''});});
+ o.sort(function(a,b){var u=mins(a.tm),w=mins(b.tm);if(u==null&&w==null)return a.id-b.id;if(u==null)return 1;if(w==null)return -1;return u-w||a.id-b.id;});
+ return o;};
+window.tleTog=function(id){var k=today(),t=T();t.d[k]=t.d[k]||[];var a=t.d[k],i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);save();rsch();};
+/* nBuild() (eslatmalar) shu kunda matn takrorlanishini so'raydi */
+window.tleOn=function(it,k){try{return occurs(it,k);}catch(e){return false;}};
+/* eslatmalarni qayta rejalashtirish: mavjud nSchedule() -> nSend() -> nBuild() zanjiri */
+function rsch(){try{if(typeof nSchedule==='function')nSchedule();}catch(e){}}
+function rmLbl(n){if(n==null||n==='')return '';var v=+n;if(v===0)return 'aynan vaqtida';if(v>=1440&&v%1440===0)return (v/1440)+' kun oldin';if(v>=60&&v%60===0)return (v/60)+' soat oldin';return v+' daq oldin';}
+function rmSel(v){if(typeof rmOpts==='function')return rmOpts(v);return '<option value="-1">Eslatmasiz</option>';}
+
+/* ---------- tayyor vazifalar katalogi (ikki kitob asosida) ---------- */
+function I(t,o){o=o||{};o.t=t;return o;}
+var G=[
+{id:'mk',n:'Mo’minning 1 kuni · to‘liq kun tartibi',d:'Soatlar namuna (qish, Toshkent: Bomdod 06:00). Pastdagi “Bomdod vaqti” ni o‘zgartirsangiz, hamma soat shunga qarab siljiydi. Namoz qatorlari belgisiz matn: namozni bo‘limlar o‘zi kuzatadi.',items:[
+ I('Passiv vaqt boshlanadi: ekranlarni o‘chirish',{tm:'23:00',du:40,rp:'d',st:'b',nt:'Telefon o‘chiq yoki jim, gaplashish cheklanadi (faqat zarur gap). Qog‘oz kitob, kundalik, shukr ro‘yxati. Kofein yo‘q, kechki ovqat 3 soat oldin tugagan.'}),
+ I('Uyquga tayyorgarlik: tahorat, vitr, duolar',{tm:'23:40',du:20,rp:'d',nt:'Tahorat; 2 rakat tungi namoz + vitr; hammani kechiring; Duxon surasi; niyat: “Bu uyqu ibodatga kuch yig‘ish uchun”.'}),
+ I('Uyqu',{tm:'00:00',du:300,rp:'d',ty:'n',nt:'O‘ng yonbosh, Ayatul-Kursi va uxlash zikrlari (33-33-34). Signal fajrdan 1 soat oldinga, soat xonaning narigi chetida.'}),
+ I('Uyg‘onish (fajrdan 1 soat oldin)',{tm:'05:00',du:10,rp:'d',nt:'Uyg‘onish duosi, Oli Imronning oxirgi 10 oyati, signalni o‘chirib hammomga yuring, tahorat.'}),
+ I('Tahajjud',{tm:'05:10',du:35,rp:'d',nt:'2–8 rakat tahajjud, vitr (o‘qilmagan bo‘lsa), istig‘for va shaxsiy duolar. Istixora kerak bo‘lsa — hozir.'}),
+ I('Azonga tayyorgarlik: masjidga chiqish',{tm:'05:45',du:15,rp:'d',nt:'Uydan chiqish duosi. Azon boshlanganda hamma ishni to‘xtating, muazzinga ergashib takrorlang. Fajr sunnati.'}),
+ I('BOMDOD (jamoat bilan)',{tm:'06:00',du:10,rp:'d',st:'b',ty:'n',nt:'Alloh oldida turganingizni his qiling, namozda bitta aniq duo.'}),
+ I('Zikr va Qur’on (ruhga “nonushta”)',{tm:'06:10',du:40,rp:'d',nt:'Namozdan keyingi zikr, ertalabki zikrlar, Yasin surasi, 30 daqiqa Qur’on. Telefon hali yo‘q.'}),
+ I('Kunni rejalashtirish va M.I.T.',{tm:'06:50',du:30,rp:'d',nt:'Miyani bo‘shatish, 3 ta eng muhim vazifa (har biriga niyat), 4 soha: Islom, ish, oila, rivojlanish. 15–30 daqiqa bufer.'}),
+ I('Quyosh chiqishini kutish (zikr)',{tm:'07:20',du:30,rp:'d',nt:'Fajr o‘qilgan joyda qoling: zikr, tasbeh, Qur’on takrori. Gaplashmang, telefonga qo‘l urmang. Quyosh chiqqach ~15 daqiqa kuting.'}),
+ I('ISHROQ namozi (faol vaqt boshlanadi)',{tm:'07:50',du:10,rp:'d',st:'b',nt:'2 rakat ishroq. Shundan keyin gaplashish, telefon va ish ruxsat etiladi.'}),
+ I('Ertalabki ehson va sadaqa',{tm:'08:00',du:10,rp:'d',nt:'Kichik, lekin doimiy: pul, tabassum, salom, yo‘ldan to‘siqni olib tashlash. Niyat: “Bu sadaqa kunimga barakat bo‘lsin”.'}),
+ I('Jismoniy tayyorgarlik: 30 daqiqa harakat + dush',{tm:'08:15',du:35,rp:'d',nt:'Tez yurish, uy mashqlari yoki yengil yugurish (haftasiga 150 daqiqa). Suv ichish.'}),
+ I('Oila bilan nonushta',{tm:'08:50',du:40,rp:'d',nt:'Bismillah, o‘ng qo‘l, o‘zingizga yaqin joydan. To‘yimli (oqsil + uglevod), me’yor. Oilaga kun rejangizni ayting.'}),
+ I('1-fokus seansi (90 daqiqa): M.I.T. ustida',{tm:'09:30',du:90,rp:'d',st:'b',nt:'Wi‑Fi va bildirishnomalar o‘chiq, stol toza. Eng qiyin vazifa birinchi (“qurbaqani yeng”), Pomodoro 25+5.'}),
+ I('Duho namozi',{tm:'11:00',du:15,rp:'d',nt:'Tahorat, 2 rakat duho. Suv, yengil meva yoki yong‘oq.'}),
+ I('2-blok: aloqa va yig‘ilishlar',{tm:'11:15',du:60,rp:'d',nt:'Pochta va xabarlarni bir marta ko‘rib chiqing: o‘chir, topshir yoki kechiktir. Uchrashuvga 2 rakat nafl va tahorat bilan kiring.'}),
+ I('Namozga tayyorgarlik: ishdan oldin to‘xtash',{tm:'12:15',du:15,rp:'d',nt:'Azon eshitilishi bilan hamma ishni to‘xtating; tahorat.'}),
+ I('PESHIN (jamoat bilan)',{tm:'12:30',du:30,rp:'d',st:'b',ty:'n',nt:'Namozdan keyin shoshmasdan 5 daqiqa zikr, Fath surasi.'}),
+ I('Yengil tushlik va tush qaylulasi (20 daqiqa)',{tm:'13:00',du:45,rp:'d',nt:'Ortiqcha yemang. 13:20–13:40 qaylula: Ayatul-Kursi, yengil ko‘rpa, ko‘z bog‘ich, 20 daqiqadan ko‘p emas.'}),
+ I('2-fokus seansi: yengilroq, takroriy ishlar',{tm:'13:45',du:90,rp:'d',nt:'Energiya pasayganda mayda vazifalar, hisobot, yozishmalar. Kutish vaqtida audio kitob yoki zikr.'}),
+ I('ASR (jamoat bilan)',{tm:'15:15',du:25,rp:'d',st:'b',ty:'n',nt:'Kunning oxirgi energiya “bustri”: tahorat, sekin o‘qish, Naba’ surasi.'}),
+ I('Ijtimoiy xizmat: oila, qarindosh, sadaqa',{tm:'15:40',du:50,rp:'d',nt:'Bitta qarindosh yoki ota-onaga qo‘ng‘iroq (rishta). Sadaqa, ko‘ngillilik loyihasi. Do‘st yoki maslahatchi bilan qisqa suhbat.'}),
+ I('Harakat va tabiat: sayr yoki sport',{tm:'16:30',du:30,rp:'d',nt:'Oila yoki do‘st bilan yurish. Bolalar bilan o‘yin.'}),
+ I('SHOM va kechki zikrlar',{tm:'17:00',du:30,rp:'d',st:'b',ty:'n',nt:'Kechki zikr to‘plami, kunduzgi ishlar uchun shukr, Voqea surasi.'}),
+ I('Kechki ovqat: erta, yengil va birga',{tm:'17:30',du:45,rp:'d',nt:'Yotishdan kamida 3 soat oldin tugasin; og‘ir va achchiq ovqatsiz. Mehmon yoki qo‘shni bilan bo‘lishing.'}),
+ I('XUFTON (jamoat bilan) + vitr',{tm:'18:30',du:40,rp:'d',st:'b',ty:'n',nt:'Tahajjudga turolmaslikdan qo‘rqsangiz, vitrni hozir o‘qing. Mulk surasi.'}),
+ I('Ilm va oila',{tm:'19:15',du:75,rp:'d',nt:'10 daqiqa tafsir yoki foydali kitob; bola/turmush o‘rtog‘i bilan suhbat.'}),
+ I('Kunlik tahlil (ruhiy vaqt auditi)',{tm:'20:30',du:20,rp:'d',nt:'Bugun Alloh uchun qancha vaqt sarfladim? 7 odatdan nechtasi bajarildi? M.I.T.larni belgilang, ertangi 3 vazifa, shukr ro‘yxati va istig‘for.'}),
+ I('Uzilish vaqti: sekinlashish',{tm:'21:30',du:90,rp:'d',nt:'Oila bilan suhbat, yengil o‘qish, ertangi kiyim/sumkani tayyorlash. Chiroqlarni xira qiling, ekransiz muhit.'})]},
+{id:'ru',n:'Productive Muslim · ruhiy odatlar',d:'3-bob (barakat) va 7-bob (7 kunlik ruhiy odat) asosida.',items:[
+ I('Sunnat namozlari',{rp:'d',nt:'Farz namozlari bilan birga o‘qiladigan sunnatlar.'}),
+ I('Namozdan keyingi zikr (5–7 daqiqa)',{rp:'d',du:7,nt:'Namozdan keyin shoshmang: zikr va sunnat namozlari.'}),
+ I('Ertalabki va kechki zikrlar',{tm:'06:10',du:15,rp:'d'}),
+ I('Kechki (tahajjud) namoz',{tm:'05:10',du:30,rp:'d',nt:'Gazzoliy maslahati: kechqurun ko‘p yemang, tush payti uxlang, gunohdan saqlaning, ko‘nglingizni kek-adovatdan tozalang.'}),
+ I('Duho namozi',{tm:'11:00',du:15,rp:'d'}),
+ I('Uxlashdan oldingi duolar',{tm:'23:40',du:10,rp:'d'}),
+ I('Qur’on: kuniga 30 daqiqa',{tm:'06:10',du:30,rp:'d',st:'b',nt:'Tarjima yoki tafsir bilan; hifz uchun ustoz oling: avval yodlang, keyin takrorlang.'}),
+ I('Niyat kundaligi: har ish uchun “nima uchun”',{tm:'06:50',du:10,rp:'d',nt:'To-do ro‘yxatiga “nima uchun” ni ham yozing. Niyat va harakatni to‘g‘rilang, natijani Allohga qoldiring.'}),
+ I('Shukr ro‘yxati',{tm:'21:00',du:5,rp:'d',nt:'Minnatdorchilik ro‘yxati; odamlarga ham rahmat ayting.'}),
+ I('Istig‘for (kuniga ko‘p marta)',{rp:'d',nt:'Siqilganda va unumdorligingiz tushganda ayniqsa.'}),
+ I('Kunlik sadaqa (kichik, lekin doimiy)',{tm:'08:00',du:10,rp:'d',nt:'Pul, vaqt, tabassum yoki yo‘ldan tosh olib tashlash. Avtomatik oylik to‘lov ham yaxshi.'}),
+ I('Fast Forward mashqi',{tm:'19:15',du:15,rp:'w:0',nt:'1, 5, 10, 20 va 40 yildan keyin qayerda bo‘lasiz va Alloh oldida turganingizni tasavvur qiling.'}),
+ I('Ruhiy vaqt auditi',{tm:'20:30',du:10,rp:'d',nt:'Kun oxirida Allohga qancha vaqt sarflaganingizni yozing; odatiy ishlarga niyatni yangilang.'})]},
+{id:'ji',n:'Productive Muslim · uyqu, ovqat, sport',d:'4-bob (jismoniy unumdorlik) asosida.',items:[
+ I('Fajrga turish: signalni 5 daqiqa erta surish',{rp:'w:1',nt:'(1) Fajr soatini oling; (2) signaldan keyin yotoqqa emas, hammomga boring; (3) har hafta signalni 5 daqiqa erta suring. Maqsad: azondan 45 daqiqa oldin.'}),
+ I('Tush qaylulasi (20 daqiqa)',{tm:'13:20',du:20,rp:'d',nt:'Yengil ko‘rpa, ko‘z bog‘ich; uyg‘ongach sovuq suv yoki choy.'}),
+ I('Ekranlarni o‘chirish (uyqudan 60–90 daqiqa oldin)',{tm:'22:30',du:60,rp:'d',nt:'Qog‘oz kitob o‘qing, kundalik yozing.'}),
+ I('Kechki ovqatni tugatish (yotishdan 3 soat oldin)',{tm:'21:00',rp:'d'}),
+ I('Jismoniy mashq (30 daqiqa)',{tm:'08:15',du:30,rp:'d',nt:'Haftasiga 150 daqiqa o‘rtacha yoki 75 daqiqa intensiv. Zinapoya, uzoqroq park, bolalar bilan o‘yin ham hisob.'}),
+ I('Suv ichish (1–2 litr)',{rp:'d',nt:'Oshqozonning 1/3 ovqat, 1/3 suv, 1/3 nafas.'}),
+ I('To‘yimli nonushta',{tm:'08:50',du:30,rp:'d',nt:'Yong‘oq va mevalar; “qorin to‘lmay turib to‘xtang”.'}),
+ I('Ro‘za (dushanba va payshanba)',{rp:'w:1,4',st:'b'}),
+ I('Ro‘za: oyning 13-kuni',{rp:'m',dom:13,nt:'Oyiga 3 kun (13–14–15) ro‘za.'}),
+ I('Ro‘za: oyning 14-kuni',{rp:'m',dom:14}),
+ I('Ro‘za: oyning 15-kuni',{rp:'m',dom:15}),
+ I('Haftalik sport (do‘st yoki oila bilan)',{rp:'w:6',tm:'16:30',du:60}),
+ I('Haftalik menyu rejasi',{rp:'w:0',tm:'19:15',du:20,nt:'Oldindan menyu rejasi, ovqat kundaligi.'})]},
+{id:'fo',n:'Productive Muslim · fokus va vaqt',d:'4-bob (fokus va vaqt) asosida.',items:[
+ I('Miyani bo‘shatish: hamma narsani qog‘ozga',{tm:'06:50',du:10,rp:'d'}),
+ I('M.I.T.: 3 ta eng muhim vazifa',{tm:'07:00',du:10,rp:'d',st:'b'}),
+ I('Chuqur ish seansi (90 daqiqagacha)',{tm:'09:30',du:90,rp:'d',nt:'Wi‑Fi va bildirishnomalar o‘chiq. Qiyin ish ertalab, energiya yuqori paytda.'}),
+ I('Pomodoro: 25 daqiqa ish + 5 daqiqa tanaffus',{du:30,rp:'d',nt:'Prokrastinatsiyaga qarshi: “unumli prokrastinatsiya”ga (muhim ishdan qochib kichik ishlar) e’tibor bering.'}),
+ I('Pochta va xabarlar: bir marta ko‘rib chiqish',{tm:'11:15',du:30,rp:'d',nt:'O‘chir, topshir yoki kechiktir.'}),
+ I('Uzilish vaqti: ertalab telefonsiz',{tm:'06:00',du:60,rp:'d',nt:'Avval namoz va Qur’on, keyin telefon.'}),
+ I('Kunlik tahlil va ertangi 3 vazifa',{tm:'20:30',du:20,rp:'d'}),
+ I('Haftalik reja va tahlil',{tm:'19:15',du:30,rp:'w:0',st:'b',nt:'O‘tgan haftani ko‘rib chiqing, kelgusi haftaning ustuvorliklarini belgilang, oilaga ayting.'}),
+ I('Vaqt auditi: nima qildim?',{rp:'d',r:[0,6],nt:'3–7 kun davomida har 20–60 daqiqada nima qilganingizni yozing (yoki RescueTime). Keyin vaqt o‘g‘rilarini qisqartiring.'}),
+ I('Energiya xaritasi (heatmap) tuzish',{rp:'',nt:'24 soatni rang bilan belgilang, qiyin ishni yuqori energiyaga qo‘ying.'}),
+ I('Stol va uyni tartibga solish',{rp:'w:6',nt:'Keep / Recycle / Donate / Trash. Ish stolidagi fayllarni arxivga ko‘chiring.'})]},
+{id:'ij',n:'Productive Muslim · ijtimoiy unumdorlik',d:'5-bob asosida: oila, qarindosh, xizmat.',items:[
+ I('Qarindoshga qo‘ng‘iroq (qarindoshlik rishtasi)',{tm:'15:40',du:15,rp:'w:5'}),
+ I('Ota-onaga qo‘ng‘iroq yoki ko‘rib kelish',{rp:'w:0'}),
+ I('Oilaviy kechki ovqat',{tm:'17:30',du:45,rp:'w:5'}),
+ I('Ko‘ngillilik yoki xizmat (haftalik)',{rp:'w:6',nt:'Boshqalarga foyda keltiradigan har bir halol ish solihlik.'}),
+ I('Do‘st yoki maslahatchi bilan suhbat',{rp:'w:3',nt:'Ijtimoiy energiya manbai: oila, do‘stlar, hamkasblar, maslahatchilar.'}),
+ I('Qo‘shniga yaxshilik yoki salom',{rp:'d'}),
+ I('Hammani kechirish va nizoni hal qilish',{tm:'23:30',du:10,rp:'d',nt:'24 soat ichida nizoni hal qiling, jahl bilan uxlamang, birinchi bo‘lib salom bering.'}),
+ I('Oylik uchrashuv (maslahat kengashi / mastermind)',{rp:'m'}),
+ I('Rollar bo‘yicha MPL tekshiruvi',{rp:'m',nt:'Barcha rollaringizni 1–10 baholang; hech bir rolni minimal darajadan pastga tushirmang.'}),
+ I('Buvi-bobo bilan suhbatni yozib olish',{rp:'m'}),
+ I('Eski kelishmovchilikni hal qilish',{rp:'m',nt:'Ayniqsa Ramazon va Hayit oldidan.'})]},
+{id:'r30',n:'Productive Muslim · 30 kunlik boshlash rejasi',d:'Har hafta bugundan boshlab alohida sana oralig‘ida chiqadi (boshlanish va tugash sanasi bor).',items:[
+ I('1-hafta: vaqt auditi + niyat kundaligi + uyqu rutini',{rp:'d',r:[0,6],nt:'Uyqu rutini: tahorat, duo, ekranni o‘chirish.'}),
+ I('2-hafta: fajrga turish, 30 daqiqa Qur’on, M.I.T. va Pomodoro',{rp:'d',r:[7,13],nt:'Har hafta fajr signalini 5 daqiqa erta suring.'}),
+ I('3-hafta: kunlik/haftalik reja, bildirishnomalar o‘chiq, stol tartibi, ro‘za',{rp:'d',r:[14,20],nt:'Ro‘za: dushanba va payshanba.'}),
+ I('4-hafta: rollar va MPL, maqsad piramidasi, bitta ijtimoiy xizmat',{rp:'d',r:[21,27],nt:'Qarindosh bilan aloqa yoki sadaqa.'})]},
+{id:'mq',n:'Productive Muslim · maqsad, vizyon, oxirat',d:'6- va 9-boblar asosida.',items:[
+ I('Maqsad piramidasini qayta ko‘rish',{rp:'m3',nt:'Maqsad → Vizyon → Rollar → Qadriyatlar → Vazifalar.'}),
+ I('Ultimate Goal Planner: “Oxirat” ustuni bilan tekshirish',{rp:'m3',nt:'3–6 oylik maqsadlarni aniq qiling, M.I.T.ga aylantirib kunlik/haftalik rejaga qo‘ying.'}),
+ I('Qadriyatlarim (3 ta so‘z) bilan qarorlarni o‘lchash',{rp:'w:0'}),
+ I('Sadaqai joriya uchun bitta ish',{rp:'m',nt:'Masjid, maktab, quduq, yetimxona.'}),
+ I('Foydali ilm ulashish (kitob, blog, video)',{rp:'w:6'}),
+ I('Farzand tarbiyasiga alohida vaqt',{tm:'19:15',du:30,rp:'d',nt:'Solih farzand — vafotdan keyin ham ajr keltiradi.'})]}
+];
+var CAT={};G.forEach(function(g){g.items.forEach(function(c,i){c.g=g.id;CAT[g.id+':'+i]=c;});});
+
+function fajrNow(){try{var p=S.f40&&S.f40.prayerReminders&&S.f40.prayerReminders[0];if(p&&mins(p.time)!=null)return hm(mins(p.time));}catch(e){}return '06:00';}
+function mkEntry(key,delta){var c=CAT[key],d0=today(),d1='';
+ if(c.dom){var x=new Date();for(var i=0;i<40;i++){if(x.getDate()===c.dom)break;x.setDate(x.getDate()+1);}d0=keyOf(x);}
+ if(c.r){d0=addDays(today(),c.r[0]);d1=addDays(today(),c.r[1]);}
+ var tm=c.tm||'';if(tm&&c.g==='mk'&&delta)tm=hm(mins(tm)+delta);
+ var s=c.st||'',st={};if(s.indexOf('b')>=0)st.b=1;if(s.indexOf('i')>=0)st.i=1;if(s.indexOf('u')>=0)st.u=1;if(s.indexOf('s')>=0)st.s=1;
+ var rp=rpOf(c.rp,d0);
+ return {t:c.t,ty:c.ty||'k',tm:tm,du:tm?(c.du||0):0,sec:c.sec||0,nt:c.nt||'',st:st,d0:d0,d1:rp?d1:'',cnt:0,rp:rp,src:key,on:1};}
+
+/* ---------- muharrir holati ---------- */
+var VIEW='list',FILT='all',ED=null,EDFROM='list',CT={open:{},sel:{},fajr:'06:00'},DELT=0;
+function blank(){var d=today();return {id:0,t:'',nt:'',ty:'k',st:{},tm:'',du:0,sec:0,d0:d,rt:'day',rn:1,wd:[pk(d).getDay()],et:'none',ed:'',ec:10,on:1,src:'',n:-1};}
+function toEd(x){var r=x.rp;return {id:x.id||0,t:x.t||'',nt:x.nt||'',ty:x.ty||'k',st:JSON.parse(JSON.stringify(x.st||{})),tm:x.tm||'',du:x.du||0,sec:x.sec||0,d0:x.d0||today(),
+ rt:r?r.t:'none',rn:r?Math.max(1,+r.n||1):1,wd:(r&&r.wd&&r.wd.length)?r.wd.slice():[pk(x.d0||today()).getDay()],
+ et:x.d1?'date':(x.cnt>0?'count':'none'),ed:x.d1||'',ec:x.cnt>0?x.cnt:10,on:x.on===0?0:1,src:x.src||'',n:(x.n==null||isNaN(+x.n))?-1:+x.n};}
+function root(){var o=$('tleO');if(o)return o;o=document.createElement('div');o.id='tleO';o.hidden=true;document.body.appendChild(o);
+ o.addEventListener('click',onClick);o.addEventListener('input',onInput);o.addEventListener('change',onInput);return o;}
+function sc(){var b=$('tleB');return b?b.scrollTop:0;}
+function draw(keep){var o=root(),y=keep?sc():0,h='';
+ if(VIEW==='list')h=listHTML();else if(VIEW==='edit')h=editHTML();else h=catHTML();
+ o.innerHTML=h;var b=$('tleB');if(b&&keep)b.scrollTop=y;}
+window.tleOpen=function(v){VIEW=(v==='cat')?'cat':'list';FILT='all';draw();root().hidden=false;};
+window.tleClose=function(){var o=$('tleO');if(o)o.hidden=true;repaint();};
+window.tleBackHook=function(){var o=$('tleO');if(!o||o.hidden)return false;
+ if(VIEW==='edit'){VIEW=EDFROM;draw();return true;}
+ if(VIEW==='cat'){VIEW='list';draw();return true;}
+ window.tleClose();return true;};
+
+/* ---------- ro'yxat ---------- */
+function sortedItems(){var k=today(),L=T().i.slice();
+ if(FILT==='today')L=L.filter(function(x){return occurs(x,k);});
+ L.sort(function(a,b){var u=mins(a.tm),w=mins(b.tm);if(u==null&&w==null)return a.id-b.id;if(u==null)return 1;if(w==null)return -1;return u-w||a.id-b.id;});return L;}
+function listHTML(){var t=T(),k=today(),n=t.i.length,nt=t.i.filter(function(x){return occurs(x,k);}).length,L=sortedItems(),h;
+ h='<div class="th"><button class="ib" data-a="close" aria-label="Yopish">✕</button><h2>Timeline muharriri</h2><button class="ib" data-a="new" aria-label="Yangi">＋</button></div><div class="tb" id="tleB">';
+ h+='<div class="seg"><button class="'+(FILT==='all'?'on':'')+'" data-a="filt" data-v="all">Hammasi ('+n+')</button><button class="'+(FILT==='today'?'on':'')+'" data-a="filt" data-v="today">Bugun ('+nt+')</button></div><div style="height:10px"></div>';
+ if(!L.length)h+='<div class="hint">'+(n?'Bugun uchun matn yo‘q.':'Hali matn yo‘q.<br>«Yangi matn» bilan o‘zingiznikini yozing yoki «Kitoblardan qo‘shish» orqali tayyor vazifalarni oling — keyin hammasini tahrirlash mumkin.')+'</div>';
+ L.forEach(function(x){var m=mins(x.tm),tm=x.tm?'<div class="tm">'+E(x.tm)+(x.du?'<small>'+E(hm(m+x.du))+' gacha</small>':'')+'</div>':'<div class="tm">—<small>vaqtsiz</small></div>';
+  h+='<div class="row'+(x.on===0?' off':'')+'" data-id="'+x.id+'" data-a="edit">'+tm+'<div class="tx"><div class="pv">'+pvHTML(x)+'</div><small>'+(x.ty==='n'?'Belgisiz matn · ':'')+E(rpTxt(x))+(x.sec&&!x.tm?' · '+E(SECN[x.sec-1]):'')+(x.n!=null&&x.tm?' · 🔔 '+E(rmLbl(x.n)):'')+'</small></div><button class="sw2'+(x.on===0?'':' on')+'" data-a="onoff" data-id="'+x.id+'" aria-label="Yoqish/o‘chirish"></button></div>';});
+ h+='</div><div class="tbar"><button class="b2" data-a="cat">📚 Kitoblardan qo‘shish</button><button class="b1" data-a="new">＋ Yangi matn</button></div>';
+ return h;}
+
+/* ---------- tahrirlash oynasi ---------- */
+function seg(k,opts,cur){return '<div class="seg">'+opts.map(function(o){return '<button class="'+(String(o[0])===String(cur)?'on':'')+'" data-a="set" data-k="'+k+'" data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div>';}
+function editHTML(){var e=ED,st=e.st||{},h,m=mins(e.tm);
+ h='<div class="th"><button class="ib" data-a="back" aria-label="Orqaga">←</button><h2>'+(e.id?'Matnni tahrirlash':'Yangi matn')+'</h2><button class="ib" data-a="save" aria-label="Saqlash">✓</button></div><div class="tb" id="tleB">';
+ h+='<div class="tpv" id="tPv">'+pvHTML(e)+'</div>';
+ h+='<label class="tl">Matn<textarea id="tT" rows="2" placeholder="Masalan: Tahajjud namozi">'+E(e.t)+'</textarea></label>';
+ h+='<label class="tl">Izoh (ixtiyoriy)<textarea id="tN" rows="2" placeholder="Timeline’da matn ostida kichik yozuv bo‘lib chiqadi">'+E(e.nt)+'</textarea></label>';
+ h+='<div class="g"><b>Turi</b>'+seg('ty',[['k','Vazifa (belgilanadi)'],['n','Matn (belgisiz)']],e.ty)+'</div>';
+ h+='<div class="g"><b>Ko‘rinish</b><div class="fmt">'
+  +'<button class="'+(st.b?'on':'')+'" data-a="fmt" data-v="b" style="font-weight:800" aria-label="Qalin">B</button>'
+  +'<button class="'+(st.i?'on':'')+'" data-a="fmt" data-v="i" style="font-style:italic" aria-label="Qiya">I</button>'
+  +'<button class="'+(st.u?'on':'')+'" data-a="fmt" data-v="u" style="text-decoration:underline" aria-label="Tagiga chizilgan">U</button>'
+  +'<button class="'+(st.s?'on':'')+'" data-a="fmt" data-v="s" style="text-decoration:line-through" aria-label="Ustidan chizilgan">S</button></div>';
+ h+='<b style="margin-top:8px">Matn rangi</b><div class="sw">'+COLS.map(function(c){return '<button class="'+((st.c||'')===c[0]?'on':'')+'" data-a="col" data-v="'+c[0]+'" style="background:'+(c[0]||'var(--tx)')+'" aria-label="'+c[1]+'"></button>';}).join('')+'</div>';
+ h+='<b style="margin-top:8px">Fon (marker)</b><div class="sw">'+HLS.map(function(c){return '<button class="'+((st.h||'')===c[0]?'on':'')+'" data-a="hl" data-v="'+c[0]+'" style="background:'+(c[0]||'transparent')+'" aria-label="'+c[1]+'">'+(c[0]?'':'∅')+'</button>';}).join('')+'</div>';
+ h+='<b style="margin-top:8px">Harf o‘lchami</b>'+seg('z',[[-1,'Kichik'],[0,'Oddiy'],[1,'Katta'],[2,'Juda katta']],st.z||0)+'</div>';
+ h+='<div class="g"><b>Vaqt va davomiylik</b><div class="two"><label class="tl" style="margin:6px 0">Boshlanish vaqti<input type="time" id="tTm" value="'+E(e.tm)+'"></label><label class="tl" style="margin:6px 0">Davomiyligi (daqiqa)<input type="number" id="tDu" min="0" max="1440" inputmode="numeric" value="'+(e.du||'')+'" placeholder="0"></label></div>';
+ h+='<div class="seg">'+DUS.map(function(d){return '<button class="chip'+(e.du===d?' on':'')+'" data-a="du" data-v="'+d+'">'+(d?(d>=60&&d%60===0?(d/60)+' soat':d+' daq'):'Yo‘q')+'</button>';}).join('')+'</div>'
+  +(m!=null&&e.du>0?'<div class="gd">Tugash vaqti: <b>'+hm(m+e.du)+'</b></div>':'<div class="gd">Vaqt kiritilsa, matn namoz vaqtiga qarab tegishli bo‘limga o‘zi tushadi.</div>')+'</div>';
+ h+='<label class="tl">Eslatma (bildirishnoma)<select id="tRm">'+rmSel(e.n)+'</select></label>'+(m==null&&e.n>=0?'<div class="gd">Eslatma ishlashi uchun boshlanish vaqtini kiriting.</div>':'');
+ h+='<label class="tl">Bo‘lim (vaqt bo‘lmasa)<select id="tSec"><option value="0">Hozirgi bo‘lim (avtomatik)</option>'+[5,1,2,3,4,0].map(function(j){return '<option value="'+(j+1)+'"'+(e.sec===j+1?' selected':'')+'>'+E(SECN[j])+'</option>';}).join('')+'</select></label>';
+ h+='<div class="g"><b>Takrorlanish</b>'+seg('rt',[['none','Bir marta'],['day','Kunlik'],['week','Haftalik'],['month','Oylik'],['year','Yillik']],e.rt)+'</div>';
+ if(e.rt!=='none'){
+  h+='<label class="tl">Har necha '+({day:'kunda',week:'haftada',month:'oyda',year:'yilda'}[e.rt])+' (1 = har safar)<input type="number" id="tRn" min="1" max="999" inputmode="numeric" value="'+e.rn+'"></label>';
+  if(e.rt==='week')h+='<div class="seg">'+WO.map(function(d){return '<button class="chip'+(e.wd.indexOf(d)>=0?' on':'')+'" data-a="wd" data-v="'+d+'">'+WN[d]+'</button>';}).join('')+'</div>';
+ }
+ h+='<label class="tl">'+(e.rt==='none'?'Sana':'Boshlanish sanasi')+'<input type="date" id="tD0" value="'+E(e.d0)+'"></label>';
+ if(e.rt!=='none'){
+  h+='<div class="g"><b>Tugashi</b>'+seg('et',[['none','Cheklovsiz'],['date','Sanagacha'],['count','Necha marta']],e.et)+'</div>';
+  if(e.et==='date')h+='<label class="tl">Tugash sanasi<input type="date" id="tEd" value="'+E(e.ed)+'"></label>';
+  if(e.et==='count')h+='<label class="tl">Necha marta bajariladi<input type="number" id="tEc" min="1" max="999" inputmode="numeric" value="'+e.ec+'"></label>';
+ }
+ h+='<div class="g"><b>Holati</b>'+seg('on',[[1,'Faol'],[0,'O‘chirilgan (yashirin)']],e.on)+'</div>';
+ h+='</div><div class="tbar">'+(e.id?'<button class="b3" data-a="del">O‘chirish</button><button class="b2" data-a="dup">Nusxa</button>':'')+'<button class="b1" data-a="save">Saqlash</button></div>';
+ return h;}
+function readForm(){if(!ED)return;var g=function(i){var x=$(i);return x?x.value:null;},v;
+ if((v=g('tT'))!==null)ED.t=v;if((v=g('tN'))!==null)ED.nt=v;if((v=g('tTm'))!==null)ED.tm=v;
+ if((v=g('tDu'))!==null)ED.du=Math.max(0,Math.min(1440,parseInt(v,10)||0));
+ if((v=g('tSec'))!==null)ED.sec=+v||0;if((v=g('tD0'))!==null)ED.d0=v;
+ if((v=g('tRm'))!==null)ED.n=isNaN(parseInt(v,10))?-1:parseInt(v,10);
+ if((v=g('tRn'))!==null)ED.rn=Math.max(1,Math.min(999,parseInt(v,10)||1));
+ if((v=g('tEd'))!==null)ED.ed=v;if((v=g('tEc'))!==null)ED.ec=Math.max(1,Math.min(999,parseInt(v,10)||1));}
+function saveEd(){readForm();var e=ED,t=(e.t||'').trim();
+ if(!t){alert('Matnni kiriting');return;}
+ if(!isD(e.d0)){alert('Sanani kiriting');return;}
+ var d1='',cnt=0;
+ if(e.rt!=='none'){if(e.et==='date'){if(!isD(e.ed)){alert('Tugash sanasini kiriting');return;}if(e.ed<e.d0){alert('Tugash sanasi boshlanishdan oldin bo‘lmasin');return;}d1=e.ed;}else if(e.et==='count')cnt=Math.max(1,e.ec||1);}
+ var st={};if(e.st.b)st.b=1;if(e.st.i)st.i=1;if(e.st.u)st.u=1;if(e.st.s)st.s=1;if(okc(e.st.c))st.c=e.st.c;if(okc(e.st.h))st.h=e.st.h;if(+e.st.z)st.z=+e.st.z;
+ var tm=mins(e.tm)!=null?hm(mins(e.tm)):'';
+ var tl=T(),o={id:e.id||tl.n++,t:t,nt:(e.nt||'').trim(),ty:e.ty,st:st,tm:tm,du:tm?(e.du||0):0,sec:e.sec||0,d0:e.d0,d1:d1,cnt:cnt,n:(e.n>=0?e.n:null),
+  rp:e.rt==='none'?null:{t:e.rt,n:Math.max(1,e.rn||1),wd:e.rt==='week'?(e.wd.length?e.wd.slice():[pk(e.d0).getDay()]):[],mo:'num',lim:{t:'none',v:''}},on:e.on===0?0:1,src:e.src||''};
+ var ix=-1;tl.i.forEach(function(x,i){if(x.id===o.id)ix=i;});if(ix>=0)tl.i[ix]=o;else tl.i.push(o);
+ if(o.n!=null){try{if(typeof askNotif==='function')askNotif();}catch(e2){}}
+ save();rsch();repaint();VIEW=EDFROM==='cat'?'list':EDFROM;draw();}
+
+/* ---------- katalog ---------- */
+function catHTML(){var h,nSel=Object.keys(CT.sel).length,delta=(mins(CT.fajr)||360)-360;
+ h='<div class="th"><button class="ib" data-a="back" aria-label="Orqaga">←</button><h2>Kitoblardan qo‘shish</h2></div><div class="tb" id="tleB">';
+ h+='<div class="gd">Kerakli qatorlarni belgilang va pastdagi tugma bilan qo‘shing. Qo‘shilgach har birini “Timeline muharriri”da tahrirlash mumkin. ✎ — qo‘shishdan oldin tahrirlash.</div>';
+ h+='<label class="tl">Bomdod vaqti (“Mo’minning 1 kuni” soatlari shunga moslanadi)<input type="time" id="cFj" value="'+E(CT.fajr)+'"></label>';
+ G.forEach(function(g){var open=!!CT.open[g.id],ks=g.items.map(function(c,i){return g.id+':'+i;}),sel=ks.filter(function(k){return CT.sel[k];}).length;
+  h+='<button class="gh" data-a="gopen" data-v="'+g.id+'"><span>'+E(g.n)+'</span><small>'+(sel?sel+'/':'')+ks.length+'</small><span style="flex:none">'+(open?'▾':'▸')+'</span></button>';
+  if(open){h+='<div class="gd">'+E(g.d)+'</div><div style="padding:0 4px 6px"><button class="chip" data-a="gall" data-v="'+g.id+'">'+(sel===ks.length?'Belgini olib tashlash':'Hammasini belgilash')+'</button></div>';
+   ks.forEach(function(k){var c=CAT[k],en=mkEntry(k,delta),m=mins(en.tm),exist=T().i.some(function(x){return x.src===k;});
+    h+='<div class="ci"><input type="checkbox" data-a="csel" data-k="'+k+'"'+(CT.sel[k]?' checked':'')+'><div class="tx"><div>'+(en.tm?'<b>'+E(en.tm)+(en.du?'–'+E(hm(m+en.du)):'')+'</b> · ':'')+'<span style="'+window.tleSty(en.st,false)+'">'+E(en.t)+'</span>'+(exist?' <small style="display:inline">✓ qo‘shilgan</small>':'')+'</div><small>'+E(rpTxt(en))+(c.nt?' — '+E(c.nt):'')+'</small></div><button class="ed" data-a="cedit" data-k="'+k+'" aria-label="Tahrirlab qo‘shish">✎</button></div>';});}
+ });
+ h+='</div><div class="tbar"><button class="b1" data-a="cadd"'+(nSel?'':' style="opacity:.5"')+'>Tanlanganlarni qo‘shish'+(nSel?' ('+nSel+')':'')+'</button></div>';
+ return h;}
+function addSel(){var keys=Object.keys(CT.sel);if(!keys.length)return;var d=(mins(CT.fajr)||360)-360,t=T(),add=0,skip=0;
+ keys.forEach(function(k){if(!CAT[k])return;if(t.i.some(function(x){return x.src===k;})){skip++;return;}var e=mkEntry(k,d);e.id=t.n++;t.i.push(e);add++;});
+ CT.sel={};save();rsch();repaint();
+ alert(add+' ta qo‘shildi'+(skip?', '+skip+' tasi avval qo‘shilgan edi':''));
+ VIEW='list';FILT='all';draw();}
+
+/* ---------- hodisalar ---------- */
+function onInput(e){var t=e.target;if(!t)return;
+ if(t.id==='tT'||t.id==='tN'){readForm();var p=$('tPv');if(p)p.innerHTML=pvHTML(ED);}
+ else if(t.id==='tTm'||t.id==='tDu'||t.id==='tSec'||t.id==='tD0'||t.id==='tRm'){if(e.type==='change'){readForm();draw(true);}}
+ else if(t.id==='cFj'&&e.type==='change'){CT.fajr=t.value||'06:00';draw(true);}
+ else if(t.getAttribute&&t.getAttribute('data-a')==='csel'){var k=t.getAttribute('data-k');if(t.checked)CT.sel[k]=1;else delete CT.sel[k];draw(true);}}
+function onClick(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),v=b.getAttribute('data-v'),k=b.getAttribute('data-k');
+ if(a==='csel')return;
+ if(a==='close'){window.tleClose();return;}
+ if(a==='new'){ED=blank();EDFROM='list';VIEW='edit';draw();return;}
+ if(a==='filt'){FILT=v;draw();return;}
+ if(a==='cat'){VIEW='cat';draw();return;}
+ if(a==='onoff'){e.stopPropagation();var id=+b.getAttribute('data-id');T().i.forEach(function(x){if(x.id===id)x.on=x.on===0?1:0;});save();rsch();repaint();draw(true);return;}
+ if(a==='edit'){var id2=+b.getAttribute('data-id'),it=null;T().i.forEach(function(x){if(x.id===id2)it=x;});if(it){ED=toEd(it);EDFROM='list';VIEW='edit';draw();}return;}
+ if(a==='back'){window.tleBackHook();return;}
+ if(a==='save'){saveEd();return;}
+ if(a==='del'){if(!DELT){DELT=1;b.textContent='Yana bosing: o‘chiriladi';setTimeout(function(){DELT=0;if(b.isConnected)b.textContent='O‘chirish';},3000);return;}
+  DELT=0;var id3=ED.id;var tl=T();tl.i=tl.i.filter(function(x){return x.id!==id3;});Object.keys(tl.d).forEach(function(d){tl.d[d]=tl.d[d].filter(function(i){return i!==id3;});});save();rsch();repaint();VIEW='list';draw();return;}
+ if(a==='dup'){readForm();ED.id=0;ED.src='';ED.t=(ED.t||'')+' (nusxa)';draw();alert('Nusxa tayyor: Saqlash bosilsa yangi matn bo‘ladi');return;}
+ if(a==='cedit'){var d=(mins(CT.fajr)||360)-360;ED=toEd(mkEntry(k,d));ED.id=0;EDFROM='cat';VIEW='edit';draw();return;}
+ if(a==='gopen'){CT.open[v]=!CT.open[v];draw(true);return;}
+ if(a==='gall'){var g=G.filter(function(x){return x.id===v;})[0],ks=g.items.map(function(c,i){return v+':'+i;}),all=ks.every(function(q){return CT.sel[q];});ks.forEach(function(q){if(all)delete CT.sel[q];else CT.sel[q]=1;});draw(true);return;}
+ if(a==='cadd'){addSel();return;}
+ /* tahrirlash oynasi ichidagi o'zgartirishlar */
+ readForm();
+ if(a==='fmt'){ED.st[v]=ED.st[v]?0:1;}
+ else if(a==='col'){ED.st.c=v;}
+ else if(a==='hl'){ED.st.h=v;}
+ else if(a==='du'){ED.du=+v;}
+ else if(a==='wd'){var n=+v,i=ED.wd.indexOf(n);if(i>=0){if(ED.wd.length>1)ED.wd.splice(i,1);}else ED.wd.push(n);}
+ else if(a==='set'){if(k==='z')ED.st.z=+v;else if(k==='ty')ED.ty=v;else if(k==='rt'){ED.rt=v;if(v==='none'){ED.et='none';}else if(v==='week'&&!ED.wd.length)ED.wd=[pk(isD(ED.d0)?ED.d0:today()).getDay()];ED.rn=1;}else if(k==='et')ED.et=v;else if(k==='on')ED.on=+v;}
+ else return;
+ draw(true);}
+
+/* ---------- kirish nuqtalari ---------- */
+function addBtn(){var o=$('hmO');if(!o||$('hmEd'))return;var b=document.createElement('button');b.id='hmEd';b.type='button';b.setAttribute('aria-label','Timeline muharriri');b.textContent='✎';
+ b.addEventListener('click',function(ev){ev.stopPropagation();window.tleOpen();});o.appendChild(b);}
+addBtn();if(!$('hmEd'))setTimeout(addBtn,800);
+CT.fajr=fajrNow();
+})();
+</script>
+
 </body></html>

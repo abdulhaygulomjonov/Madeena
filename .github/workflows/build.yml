@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir www
           cp index.html manifest.webmanifest icon-192.png icon-512.png www/
+          cp -r img www/ 2>/dev/null || true
       - run: npm install
       - run: npx cap add android
       - name: Native kod

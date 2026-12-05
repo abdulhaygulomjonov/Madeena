@@ -6917,7 +6917,7 @@ function paintTl(){if(!FAKE){try{if(window.tkRoll)window.tkRoll();}catch(e){}}va
    el.classList.remove('sc');
    if(an&&an.isConnected){el._pg=Date.now();el.scrollTop+=an.getBoundingClientRect().top-off;}
   },10000);};
-  el.addEventListener('touchstart',function(){clearTimeout(el._t);el.classList.add('sc');},{passive:true});
+  el.addEventListener('touchstart',function(e){clearTimeout(el._t);tlOpen(el,e.target);},{passive:true});
   el.addEventListener('touchend',idle,{passive:true});
   el.addEventListener('touchcancel',idle,{passive:true});
   el.addEventListener('scroll',function(){if(Date.now()-(el._pg||0)<900)return;el.classList.add('sc');idle();},{passive:true});
@@ -6925,6 +6925,13 @@ function paintTl(){if(!FAKE){try{if(window.tkRoll)window.tkRoll();}catch(e){}}va
    try{if(b.hasAttribute('data-fk')){var fq=b.getAttribute('data-fk').split('|');if(fq[0]==='sun')window.snTog(+fq[2]);else if(fq[0]==='tle')window.tleTog(+fq[2]);else window.f40TlTog(fq[0],+fq[1],+fq[2]);}else if(b.hasAttribute('data-sk'))pdTog(+b.getAttribute('data-sk'));else if(b.hasAttribute('data-tk'))tog(+b.getAttribute('data-tk'));else{var id=+b.getAttribute('data-bk'),key=id+'|'+todayKey();if(S.bdone[key])delete S.bdone[key];else S.bdone[key]=1;save();}}catch(x){}
    paintTl();el.classList.add('sc');idle();});
  }}
+/* nuqtalar kartaga yoyilganda bosilgan (yoki o'rtadagi) element joyida qoladi, ro'yxat orqaga sakramaydi */
+function tlOpen(el,t){if(el.classList.contains('sc'))return;
+ var an=t&&t.closest?t.closest('.hs,.tk'):null;
+ if(!an){var er=el.getBoundingClientRect(),mid=er.top+el.clientHeight/2,ad=1e9;[].forEach.call(el.querySelectorAll('.hs,.tk.sv,.tk.cur'),function(n){var r=n.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-mid);if(r.height&&d<ad){ad=d;an=n;}});}
+ var c=function(n){var r=n.getBoundingClientRect();return r.top+r.height/2;},y=an?c(an):0;
+ el.classList.add('sc');
+ if(an){el._pg=Date.now();el.scrollTop+=c(an)-y;}}
 function tlCenter(el,smooth){var tb=el&&(el.querySelector('.tk.now')||el.querySelector('.tk.cur')||el.querySelector('.hs.cur')||el.querySelector('.hs'));if(!el||!tb)return;
  var er=el.getBoundingClientRect(),tr=tb.getBoundingClientRect();if(!el.clientHeight)return;
  var y=Math.max(0,el.scrollTop+(tr.top-er.top)+tr.height/2-el.clientHeight/2);el._pg=Date.now();

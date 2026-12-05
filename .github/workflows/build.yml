@@ -22,9 +22,11 @@ jobs:
           python-version: "3.12"
       - name: Web fayllarni tayyorlash
         run: |
+          [ -f assets.zip ] && unzip -oq assets.zip
           mkdir www
-          cp index.html manifest.webmanifest icon-192.png icon-512.png www/
+          cp index.html manifest.webmanifest privacy.html sw.js icon-192.png icon-512.png www/
           cp -r img www/ 2>/dev/null || true
+          cp -r assets www/
       - run: npm install
       - run: npx cap add android
       - name: Native kod

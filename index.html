@@ -1423,15 +1423,29 @@ input[type=time],input[type=text],input[type=date],input[type=datetime-local],in
 (function(){
  var g=document.getElementById('gsc'),z=document.getElementById('gz'),d0=0,z0=1,on=false,tm;
  function dist(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
- function say(){z.textContent='Zoom: '+Math.round(GZ*100)+'%';z.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){z.classList.remove('on');},900);}
+ function say(v){z.textContent='Zoom: '+Math.round(v*100)+'%';z.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){z.classList.remove('on');},900);}
+ /* haqiqiy zoom (jadvalni qayta hisoblaydi) — faqat barmoq ko'tarilganda yoki sichqoncha g'ildiragida, bir marta */
  function apply(nz,fx,fy){nz=Math.max(.3,Math.min(3,nz));if(Math.abs(nz-GZ)<.002)return;
   var r=g.getBoundingClientRect(),ox=fx-r.left,oy=fy-r.top,px=(g.scrollLeft+ox)/GZ,py=(g.scrollTop+oy)/GZ;
   GZ=nz;var t=g.querySelector('table');if(t)t.style.zoom=GZ;
-  g.scrollLeft=px*GZ-ox;g.scrollTop=py*GZ-oy;say();}
+  g.scrollLeft=px*GZ-ox;g.scrollTop=py*GZ-oy;say(GZ);}
  function keep(){try{localStorage.setItem('sanalar-gz',String(GZ));}catch(e){}}
- g.addEventListener('touchstart',function(e){if(e.touches.length===2){on=true;d0=dist(e);z0=GZ;e.preventDefault();}},{passive:false});
- g.addEventListener('touchmove',function(e){if(on&&e.touches.length===2){e.preventDefault();var a=e.touches[0],b=e.touches[1];apply(z0*dist(e)/d0,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);}},{passive:false});
- function end(e){if(on&&e.touches.length<2){on=false;keep();}}
+ /* pinch paytida faqat GPU transform (reflow yo'q), kadrda bir marta */
+ var tb=null,nzp=1,fx0=0,fy0=0,raf=0;
+ function frame(){raf=0;if(tb)tb.style.transform='scale('+(nzp/z0)+')';say(nzp);}
+ g.addEventListener('touchstart',function(e){if(e.touches.length===2){on=true;d0=dist(e);z0=GZ;nzp=GZ;e.preventDefault();
+  var a=e.touches[0],b=e.touches[1];fx0=(a.clientX+b.clientX)/2;fy0=(a.clientY+b.clientY)/2;
+  tb=g.querySelector('table');
+  if(tb){var r=g.getBoundingClientRect(),tr=tb.getBoundingClientRect();
+   var ox=(g.scrollLeft+fx0-r.left)/Math.max(1,tr.width)*100,oy=(g.scrollTop+fy0-r.top)/Math.max(1,tr.height)*100;
+   tb.style.transformOrigin=ox+'% '+oy+'%';}
+ }},{passive:false});
+ g.addEventListener('touchmove',function(e){if(on&&e.touches.length===2){e.preventDefault();
+  nzp=Math.max(.3,Math.min(3,z0*dist(e)/d0));if(!raf)raf=requestAnimationFrame(frame);}},{passive:false});
+ function end(e){if(on&&e.touches.length<2){on=false;
+  if(raf){cancelAnimationFrame(raf);raf=0;}
+  if(tb){tb.style.transform='';tb.style.transformOrigin='';}
+  tb=null;apply(nzp,fx0,fy0);keep();}}
  g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
  g.addEventListener('wheel',function(e){if(e.ctrlKey){e.preventDefault();apply(GZ*(e.deltaY<0?1.1:1/1.1),e.clientX,e.clientY);keep();}},{passive:false});
  document.addEventListener('contextmenu',function(e){var n=e.target;if(n&&n.nodeType===3)n=n.parentNode;if(!n||!n.closest||!n.closest('input,textarea,[contenteditable="true"],.rtx'))e.preventDefault();});
@@ -3273,7 +3287,7 @@ body{background:
 
 
 /* yuqori panel */
-.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.topbar{background:color-mix(in srgb,var(--bg) 97%,transparent)!important}
 .topbar h1{font-size:26px!important;font-weight:800!important;letter-spacing:-.03em!important;color:var(--tx)!important}
 .ib{border-radius:18px!important;color:var(--tx)}
 .ib:active{background:color-mix(in srgb,var(--ac) 12%,transparent)!important}
@@ -3281,8 +3295,7 @@ body{background:
 /* pastki panel — suzuvchi kapsula */
 .tabs{left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
  padding:6px!important;border:0!important;border-radius:30px!important;
- background:color-mix(in srgb,var(--card) 88%,transparent)!important;
- backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+ background:color-mix(in srgb,var(--card) 97%,transparent)!important;
  box-shadow:0 10px 34px rgba(123,72,43,.17),0 0 0 1px var(--bd)!important}
 .tabs button{border-radius:24px!important;min-height:54px!important;font-weight:600!important}
 .tabs button.on{background:var(--ac)!important;color:var(--onac)!important}

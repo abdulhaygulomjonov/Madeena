@@ -1,0 +1,49 @@
+name: Build APK from app.zip
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip app.zip
+        run: |
+          mkdir app
+          unzip -q app.zip -d app
+          ls -a app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Download fonts
+        working-directory: app
+        run: |
+          mkdir -p assets/fonts
+          curl -sSL "https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf" -o assets/fonts/BricolageGrotesque-Regular.ttf
+          cp assets/fonts/BricolageGrotesque-Regular.ttf assets/fonts/BricolageGrotesque-SemiBold.ttf
+          cp assets/fonts/BricolageGrotesque-Regular.ttf assets/fonts/BricolageGrotesque-Bold.ttf
+          curl -sSL "https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf" -o assets/fonts/AmiriQuran-Regular.ttf
+          ls -lh assets/fonts/
+      - name: Gradle wrapper
+        working-directory: app
+        run: flutter create --platforms=android --org uz.sanalar .
+      - working-directory: app
+        run: flutter pub get
+      - working-directory: app
+        run: flutter analyze --no-fatal-infos || true
+      - working-directory: app
+        run: flutter test
+      - name: Build release APK
+        working-directory: app
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: madeena-release-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk

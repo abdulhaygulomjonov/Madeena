@@ -40,9 +40,16 @@ jobs:
       - name: Gradle wrapper
         working-directory: app
         run: |
+          rm -rf /tmp/orig && mkdir /tmp/orig && cp -a . /tmp/orig/
           flutter create --platforms=android --org uz.sanalar .
+          # flutter create standart demo fayllarni yozib yuboradi - asl kodni qaytaramiz
+          rm -rf lib && cp -a /tmp/orig/lib lib
+          cp /tmp/orig/pubspec.yaml pubspec.yaml
+          cp -a /tmp/orig/android/. android/
+          [ -d /tmp/orig/test ] && cp -a /tmp/orig/test/. test/ || true
           rm -f android/build.gradle android/settings.gradle android/app/build.gradle
           rm -rf android/app/src/main/kotlin/uz/sanalar/madeena_app
+          echo "--- lib/main.dart ---" && head -12 lib/main.dart
           sed -i 's#gradle-[0-9.]*-\(all\|bin\)\.zip#gradle-8.7-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
           cat android/gradle/wrapper/gradle-wrapper.properties
           ls android android/app

@@ -11,10 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip app.zip
         run: |
-          mkdir app
-          unzip -q app.zip -d app
+          [ -d app ] || { mkdir app; unzip -q app.zip -d app; }
           ls -a app
 
       - uses: actions/setup-java@v4

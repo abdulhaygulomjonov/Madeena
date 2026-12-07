@@ -43,6 +43,8 @@ jobs:
           flutter create --platforms=android --org uz.sanalar .
           rm -f android/build.gradle android/settings.gradle android/app/build.gradle
           rm -rf android/app/src/main/kotlin/uz/sanalar/madeena_app
+          sed -i 's#gradle-[0-9.]*-\(all\|bin\)\.zip#gradle-8.7-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          cat android/gradle/wrapper/gradle-wrapper.properties
           ls android android/app
 
       - name: Remove auto-generated default test

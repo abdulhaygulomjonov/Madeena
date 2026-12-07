@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tl_bg">#FF0C121E</color>
+    <color name="tl_card">#FF172030</color>
+    <color name="tl_stroke">#FF2A3646</color>
+    <color name="tl_ac">#FFD9915A</color>
+    <color name="tl_ac_soft">#26D9915A</color>
+    <color name="tl_tx">#FFF1DFCB</color>
+    <color name="tl_mu">#FFB1977E</color>
+    <color name="tl_line">#6634D399</color>
+    <color name="tl_on_ac">#FF0C121E</color>
+    <color name="tl_cur_bg">#FF34404C</color>
+</resources>

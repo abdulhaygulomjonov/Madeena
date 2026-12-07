@@ -39,7 +39,11 @@ jobs:
 
       - name: Gradle wrapper
         working-directory: app
-        run: flutter create --platforms=android --org uz.sanalar .
+        run: |
+          flutter create --platforms=android --org uz.sanalar .
+          rm -f android/build.gradle android/settings.gradle android/app/build.gradle
+          rm -rf android/app/src/main/kotlin/uz/sanalar/madeena_app
+          ls android android/app
 
       - name: Remove auto-generated default test
         working-directory: app

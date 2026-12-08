@@ -13,11 +13,8 @@ jobs:
 
       - name: Unzip app.zip
         run: |
-          [ -d app ] || { mkdir app; unzip -q app.zip -d app; }
+          if [ -f app.zip ]; then rm -rf app; mkdir app; unzip -q app.zip -d app; fi
           ls -a app
-
-      - name: Yangilanishni qo'shish
-        run: if [ -f jadval-toliq.zip ]; then unzip -o -q jadval-toliq.zip -d app; fi
 
       - uses: actions/setup-java@v4
         with:

@@ -181,6 +181,16 @@ class SettingsScreen extends ConsumerWidget {
             child: Text(drive.status, style: TextStyle(color: t.mu, fontSize: 12.5)),
           ),
         ],
+        const SizedBox(height: 6),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            drive.pending
+                ? 'Yuborilmagan o’zgarish bor. Internet bo’lsa o’zi yuboradi. O’chirishdan oldin “Sinxronlandi” chiqquncha kuting.'
+                : 'Hammasi Google Drive’da saqlangan.',
+            style: TextStyle(color: drive.pending ? t.rd : t.mu, fontSize: 12.5, fontWeight: FontWeight.w700),
+          ),
+        ),
         if (drive.conflict != null) ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(
@@ -237,25 +247,6 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: drive.busy ? null : () => notifier.syncNow(interactive: true),
             child: const Text('Sinxronlash', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
           ),
-        ),
-        const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Avto sinxron (4 soniya)', style: TextStyle(color: t.tx, fontSize: 14)),
-          value: prefs.gsync,
-          onChanged: (v) => ref.read(prefsProvider.notifier).setGsync(v),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Drive’ga yozishga ruxsat', style: TextStyle(color: t.tx, fontSize: 14)),
-          subtitle: Text(
-            drive.writeEnabled
-                ? 'Yoqilgan (yozishdan oldin zaxira olinadi)'
-                : 'O’chiq — xavfsizlik uchun faqat o’qish rejimi',
-            style: TextStyle(color: t.mu, fontSize: 12),
-          ),
-          value: drive.writeEnabled,
-          onChanged: (v) => notifier.setWriteEnabled(v),
         ),
       ],
     );

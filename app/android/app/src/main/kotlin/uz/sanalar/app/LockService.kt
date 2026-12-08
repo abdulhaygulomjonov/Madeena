@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 
 class LockService : Service() {
     companion object {
@@ -87,7 +88,7 @@ class LockService : Service() {
         fun start(c: Context, force: Boolean) {
             try {
                 if (!force) {
-                    if (!enabled(c) || LockScreenActivity.showing || busy(c)) return
+                    if (!enabled(c) || (LockScreenActivity.showing && LockScreenActivity.resumed) || busy(c)) return
                     val km = c.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
                     if (km == null || !km.isKeyguardLocked) return
                 }
@@ -127,6 +128,40 @@ class LockService : Service() {
 
     private var rcv: BroadcastReceiver? = null
     private var usingLive = false
+    private var watchStart = 0L
+    private var lastTry = 0L
+
+    // Qulf ekrani ko'rinmay qolmasligi uchun: ekran holati o'zgargach ~15 soniya davomida
+    // kutishsiz (0 ms) tekshiramiz va Timeline ekrani oldinda bo'lmasa, qayta ochamiz.
+    private val watchR = object : Runnable {
+        override fun run() {
+            try {
+                if (!enabled(this@LockService)) return
+                val age = SystemClock.uptimeMillis() - watchStart
+                if (age > 15000) return
+                val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                val locked = (km != null && km.isKeyguardLocked) || age < 1500
+                if (locked) {
+                    if (!(LockScreenActivity.showing && LockScreenActivity.resumed)) {
+                        // startActivity ni sekundiga ~20 martadan ko'p yubormaymiz (tizim bloklamasligi uchun)
+                        val now = SystemClock.uptimeMillis()
+                        if (now - lastTry >= 50) {
+                            lastTry = now
+                            start(this@LockService, false)
+                        }
+                    }
+                    h.post(this)
+                }
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun watch(c: Context) {
+        watchStart = SystemClock.uptimeMillis()
+        h.removeCallbacks(watchR)
+        h.post(watchR)
+    }
     private val h = Handler(Looper.getMainLooper())
 
     override fun onCreate() {
@@ -135,22 +170,9 @@ class LockService : Service() {
         rcv = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent?) {
                 val a = i?.action
-                if (Intent.ACTION_SCREEN_ON == a) {
-                    // Ba'zi telefonlarda qulf ekrani kechikib ochiladi: urinishlarni uzoqroq davom ettiramiz
-                    bringFront(c)
-                    for (d in intArrayOf(150, 300, 600, 900, 1400, 2000, 3000)) {
-                        h.postDelayed({ bringFront(c) }, d.toLong())
-                    }
-                } else if (Intent.ACTION_SCREEN_OFF == a) {
-                    for (d in intArrayOf(250, 800, 2000, 5500)) {
-                        h.postDelayed({
-                            try {
-                                val pm = c.getSystemService(Context.POWER_SERVICE) as? PowerManager
-                                if (pm != null && !pm.isInteractive) start(c, false)
-                            } catch (_: Throwable) {
-                            }
-                        }, d.toLong())
-                    }
+                if (Intent.ACTION_SCREEN_ON == a || Intent.ACTION_SCREEN_OFF == a) {
+                    // Ekran tez-tez yonib-o'chsa ham har safar qaytadan kuzatuvni boshlaymiz
+                    watch(c)
                 }
             }
         }
@@ -220,6 +242,7 @@ class LockService : Service() {
     override fun onDestroy() {
         running = false
         try {
+            h.removeCallbacks(watchR)
             rcv?.let { unregisterReceiver(it) }
         } catch (_: Throwable) {
         }

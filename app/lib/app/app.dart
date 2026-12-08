@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/cloud/drive_sync.dart';
 import '../core/native_bridge/native_channel.dart';
 import '../core/storage/prefs_store.dart';
 import '../core/widgets/bottom_nav.dart';
@@ -60,6 +61,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     });
     Future.microtask(() async {
       ref.read(homeTimelineProvider.notifier); // timeline + vidjet sinxroni
+      ref.read(driveSyncProvider); // Drive avto-sinxron boshidanoq ishlashi uchun (avval faqat Sozlamalar ochilganda yaratilardi)
       final notifSvc = ref.read(notifServiceProvider);
       await ref.read(unifiedStoreProvider).ensureLoaded();
       final pin = ref.read(prefsStoreProvider).getString('tracker-auth') ?? '';
@@ -109,6 +111,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
           ref.read(navProvider.notifier).setUnlocked(false);
         }
       }
+      ref.read(driveSyncProvider.notifier).onAppResumed();
       setState(() => _now = DateTime.now());
       ref.read(notifServiceProvider).syncLivePrayerNotification();
       ref.read(homeTimelineProvider.notifier).applyWidgetQueue();

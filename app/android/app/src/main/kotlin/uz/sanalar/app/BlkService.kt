@@ -119,7 +119,7 @@ class BlkService : AccessibilityService() {
 
         private fun dtTitle(x: String): Boolean {
             if (DT.any { x == it } || NB.any { x == it }) return true
-            return x.contains("madeena bloklash") || x.contains("madeena bloklash")
+            return x.contains("madeena timeline")
         }
 
         private fun rcHasWord(x: String, w: String): Boolean {
@@ -475,7 +475,7 @@ class BlkService : AccessibilityService() {
         if (id != null && tx != null) {
             val i = id.lowercase(Locale.ROOT)
             if ((i.contains("toolbar") || i.contains("action_bar") || i.contains("app_bar")) &&
-                tx.toString().lowercase(Locale.ROOT).contains("madeena bloklash")
+                tx.toString().lowercase(Locale.ROOT).contains("madeena timeline")
             ) return true
         }
         for (i in 0 until n.childCount) {

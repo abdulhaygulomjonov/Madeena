@@ -32,7 +32,7 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Yordamchi tugma'),
         content: const Text(
           'Tugma boshqa ilovalar ustida ham chiqishi uchun Maxsus imkoniyatlarda '
-          '"Madeena bloklash" xizmatini yoqing. Aks holda u faqat shu ilova ichida ko’rinadi.',
+          '"Madeena timeline" xizmatini yoqing. Aks holda u faqat shu ilova ichida ko’rinadi.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Keyinroq')),

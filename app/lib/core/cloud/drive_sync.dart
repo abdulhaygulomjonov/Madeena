@@ -26,6 +26,7 @@ class DriveSyncState {
   final String email;
   final String displayName;
   final bool writeEnabled;
+  final bool pending; // Drive'ga hali yuborilmagan o'zgarish bor
   final DriveConflictInfo? conflict;
 
   const DriveSyncState({
@@ -34,6 +35,7 @@ class DriveSyncState {
     this.email = '',
     this.displayName = '',
     this.writeEnabled = false,
+    this.pending = false,
     this.conflict,
   });
 
@@ -45,6 +47,7 @@ class DriveSyncState {
     String? email,
     String? displayName,
     bool? writeEnabled,
+    bool? pending,
     DriveConflictInfo? conflict,
     bool clearConflict = false,
   }) {
@@ -54,6 +57,7 @@ class DriveSyncState {
       email: email ?? this.email,
       displayName: displayName ?? this.displayName,
       writeEnabled: writeEnabled ?? this.writeEnabled,
+      pending: pending ?? this.pending,
       conflict: clearConflict ? null : (conflict ?? this.conflict),
     );
   }
@@ -86,9 +90,56 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       : super(DriveSyncState(
           email: _prefs.getString(PrefsKeys.gEmail) ?? '',
           displayName: _resolveName(_prefs),
-          writeEnabled: _prefs.getBool(_writeFlagKey, defaultValue: false),
+          // Maksimal himoya: Drive'ga yozish sukut bo'yicha YOQILGAN (xavfsizlik tekshiruvlari qoladi)
+          writeEnabled: true, // har doim yoniq (sozlamadagi tugma olib tashlandi)
+          pending: _prefs.getString(PrefsKeys.gDriveMeta) == '1' &&
+              (_prefs.getString(PrefsKeys.gEmail) ?? '').isNotEmpty,
         )) {
-    _store.onMutated = scheduleAutoSync;
+    _store.onMutated = () {
+      if (state.linked) state = state.copyWith(pending: true);
+      scheduleAutoSync();
+    };
+    // Yuborilmagan o'zgarish bor ekan, har 30 soniyada qayta uriniladi (internet qaytganini ham ushlaydi)
+    _pendingTimer = Timer.periodic(const Duration(seconds: 30), (_) => _kick());
+    // Ilova ochilishi bilan ham darhol tekshiramiz
+    Future.delayed(const Duration(seconds: 2), _kick);
+  }
+
+  Timer? _pendingTimer;
+  Timer? _retryTimer;
+  int _retryN = 0;
+
+  void _kick() {
+    if (!mounted) return;
+    if (!state.linked) return;
+    if (state.busy || state.conflict != null) return;
+    if (_prefs.getString(PrefsKeys.gDriveMeta) != '1') return;
+    unawaited(syncNow(interactive: false));
+  }
+
+  /// Ilova oldinga qaytganda chaqiriladi.
+  void onAppResumed() => _kick();
+
+  void _refreshPending() {
+    final p = state.linked && _prefs.getString(PrefsKeys.gDriveMeta) == '1';
+    if (p != state.pending) state = state.copyWith(pending: p);
+  }
+
+  void _scheduleRetry() {
+    if (!mounted || !state.linked || _prefs.getString(PrefsKeys.gDriveMeta) != '1') return;
+    const waits = [5, 15, 30, 60, 120];
+    final w = waits[_retryN < waits.length ? _retryN : waits.length - 1];
+    _retryN++;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(Duration(seconds: w), _kick);
+  }
+
+  @override
+  void dispose() {
+    _pendingTimer?.cancel();
+    _retryTimer?.cancel();
+    _autoTimer?.cancel();
+    super.dispose();
   }
 
   static String _resolveName(PrefsStore prefs) {
@@ -255,11 +306,12 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     for (final k in [PrefsKeys.gEmail, PrefsKeys.gName, PrefsKeys.gCname, 'g-su', 'g-last', PrefsKeys.gDriveMeta]) {
       await _prefs.remove(k);
     }
+    _retryTimer?.cancel();
     state = DriveSyncState(writeEnabled: state.writeEnabled, status: 'Akkaunt uzildi');
   }
 
   void scheduleAutoSync() {
-    if (!state.linked || !_prefs.loadPrefs().gsync || !state.writeEnabled) return;
+    if (!state.linked) return;
     _autoTimer?.cancel();
     _autoTimer = Timer(const Duration(seconds: 4), () {
       if (!state.busy) unawaited(syncNow(interactive: false));
@@ -312,8 +364,13 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
   }
 
   void _checkWriteSafety(Map<String, dynamic> localPack, Map<String, dynamic>? remoteEnv) {
-    if (!state.writeEnabled) {
-      throw Exception('Drive yozish himoyasi yoqilgan (avval tiklashni sinab ko’ring).');
+    bool empty(Map<String, dynamic>? p) =>
+        p == null ||
+        (((p['data']?['tb']?['tables'] as List?) ?? const []).isEmpty &&
+            ((p['data']?['tasks'] as List?) ?? const []).isEmpty &&
+            ((p['data']?['dates'] as List?) ?? const []).isEmpty);
+    if (remoteEnv != null && !empty(remoteEnv) && empty(localPack)) {
+      throw Exception('Xavfsizlik to’xtatishi: bo’sh mahalliy nusxa Drive nusxasini bosib ketishiga ruxsat yo’q.');
     }
     final localTables = (localPack['data']?['tb']?['tables'] as List?) ?? const [];
     final remoteTables = (remoteEnv?['data']?['tb']?['tables'] as List?) ?? const [];
@@ -365,12 +422,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       await _store.ensureLoaded();
       final lu = (_store.env['u'] as num?)?.toInt() ?? 0;
       if (f == null) {
-        if (state.writeEnabled) {
-          await _gPut(null, await _gPack(), null);
-        } else {
-          state = state.copyWith(busy: false, status: 'Drive’da tracker-sync.json topilmadi (yozish o’chiq)');
-          return;
-        }
+        await _gPut(null, await _gPack(), null);
       } else {
         final rem = await _gGet('${f['id']}');
         final ru = (rem['u'] as num?)?.toInt() ?? 0;
@@ -394,17 +446,20 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         }
         if (rch && ru != lu) {
           await _applyRemote(rem);
-        } else if (dirty && state.writeEnabled) {
+        } else if (dirty) {
           await _gPut('${f['id']}', await _gPack(), rem);
         }
       }
       await _prefs.setString('g-last', '${DateTime.now().millisecondsSinceEpoch}');
+      _retryN = 0;
+      _refreshPending();
       state = state.copyWith(
         busy: false,
-        status: state.writeEnabled ? 'Sinxronlandi' : 'Tekshirildi (yozish himoyasi yoqilgan)',
+        status: 'Sinxronlandi',
       );
     } catch (e) {
       state = state.copyWith(busy: false, status: _errStatus(e));
+      _scheduleRetry();
     }
   }
 
@@ -414,6 +469,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     state = state.copyWith(busy: true, clearConflict: true, status: 'Mahalliy nusxa yuklanmoqda…');
     try {
       await _gPut(c.fileId, await _gPack(), c.remoteEnvelope);
+      _refreshPending();
       state = state.copyWith(busy: false, status: 'Mahalliy nusxa saqlandi');
     } catch (e) {
       state = state.copyWith(busy: false, status: _errStatus(e));
@@ -426,6 +482,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     state = state.copyWith(busy: true, clearConflict: true, status: 'Google nusxasi yuklanmoqda…');
     try {
       await _applyRemote(c.remoteEnvelope);
+      _refreshPending();
       state = state.copyWith(busy: false, status: 'Google nusxasi yuklandi');
     } catch (e) {
       state = state.copyWith(busy: false, status: _errStatus(e));

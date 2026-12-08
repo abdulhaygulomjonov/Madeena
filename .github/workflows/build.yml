@@ -16,6 +16,9 @@ jobs:
           [ -d app ] || { mkdir app; unzip -q app.zip -d app; }
           ls -a app
 
+      - name: Yangilanishni qo'shish
+        run: if [ -f jadval-toliq.zip ]; then unzip -o -q jadval-toliq.zip -d app; fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

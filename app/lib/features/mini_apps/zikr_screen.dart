@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/theme/app_tokens.dart';
+import '../../core/storage/prefs_store.dart';
+
+class ZikrScreen extends ConsumerStatefulWidget {
+  const ZikrScreen({super.key});
+
+  @override
+  ConsumerState<ZikrScreen> createState() => _ZikrScreenState();
+}
+
+class _ZikrScreenState extends ConsumerState<ZikrScreen> {
+  int _count = 0;
+  int _total = 0;
+  int _target = 33;
+  String _selected = 'Subhanalloh';
+
+  static const _presets = [
+    'Subhanalloh',
+    'Alhamdulillah',
+    'Allohu akbar',
+    'Astag’firulloh',
+    'Laa ilaaha illalloh',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final sp = ref.read(prefsStoreProvider);
+    _total = int.tryParse(sp.getString('zk-total') ?? '0') ?? 0;
+  }
+
+  void _tap() {
+    if (ref.read(prefsProvider).vibe) {
+      HapticFeedback.lightImpact();
+    }
+    setState(() {
+      _count = (_count + 1) % (_target + 1);
+      _total++;
+    });
+    ref.read(prefsStoreProvider).setString('zk-total', '$_total');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _presets.map((p) {
+                final sel = _selected == p;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(p),
+                    selected: sel,
+                    selectedColor: t.ac,
+                    labelStyle: TextStyle(color: sel ? t.onAc : t.tx, fontWeight: FontWeight.w700),
+                    onSelected: (_) => setState(() {
+                      _selected = p;
+                      _count = 0;
+                    }),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _StatPill(label: 'Jami', value: '$_total'),
+              _StatPill(label: 'Maqsad', value: '$_target'),
+            ],
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: _tap,
+            child: Container(
+              width: 220,
+              height: 220,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.card,
+                shape: BoxShape.circle,
+                border: Border.all(color: t.ac, width: 4),
+                boxShadow: t.cardShadow,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$_count',
+                    style: TextStyle(
+                      color: t.tx,
+                      fontSize: 56,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    _selected,
+                    style: TextStyle(color: t.mu, fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => setState(() => _count = 0),
+                icon: Icon(Icons.refresh_rounded, color: t.ac),
+                label: Text('Nolga tushirish', style: TextStyle(color: t.tx)),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton(
+                onPressed: () => setState(() => _target = _target == 33 ? 99 : (_target == 99 ? 100 : 33)),
+                child: Text('Maqsad: $_target', style: TextStyle(color: t.tx)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  final String label;
+  final String value;
+  const _StatPill({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: t.bd),
+      ),
+      child: Text('$label: $value', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+    );
+  }
+}

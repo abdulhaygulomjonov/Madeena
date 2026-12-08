@@ -1,0 +1,50 @@
+package uz.sanalar.app
+
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.os.Process
+import java.io.BufferedReader
+import java.io.FileReader
+import java.io.PrintWriter
+import java.io.StringWriter
+
+/** Ilova ishga tushishida yiqilsa, xatoni alohida oynada ko'rsatadi. */
+class CrashApp : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        try {
+            var pn = ""
+            try {
+                BufferedReader(FileReader("/proc/self/cmdline")).use { r ->
+                    pn = r.readLine() ?: ""
+                }
+            } catch (_: Throwable) {
+            }
+            if (pn.contains(":crash")) return
+            val old = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                try {
+                    val sw = StringWriter()
+                    e.printStackTrace(PrintWriter(sw))
+                    var x = sw.toString()
+                    if (x.length > 6000) x = x.substring(0, 6000)
+                    val i = Intent().apply {
+                        setClassName(base.packageName, "uz.sanalar.app.CrashActivity")
+                        putExtra("log", x)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    }
+                    base.startActivity(i)
+                    Thread.sleep(800)
+                } catch (_: Throwable) {
+                }
+                try {
+                    Process.killProcess(Process.myPid())
+                } catch (_: Throwable) {
+                }
+                old?.uncaughtException(t, e)
+            }
+        } catch (_: Throwable) {
+        }
+    }
+}

@@ -1,0 +1,548 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import '../../features/assistive/assist_store.dart';
+import '../../features/focus/focus_store.dart';
+import '../../features/notifications/notif_service.dart';
+import '../../features/settings/profile_screen.dart';
+import '../native_bridge/native_channel.dart';
+import '../storage/original_import.dart';
+import '../storage/prefs_store.dart';
+import '../storage/unified_store.dart';
+import 'extras_sync.dart';
+
+class DriveConflictInfo {
+  final String fileId;
+  final Map<String, dynamic> remoteEnvelope;
+  final String remoteModified;
+  const DriveConflictInfo({
+    required this.fileId,
+    required this.remoteEnvelope,
+    required this.remoteModified,
+  });
+}
+
+class DriveSyncState {
+  final bool busy;
+  final String status;
+  final String email;
+  final String displayName;
+  final bool writeEnabled;
+  final bool pending; // Drive'ga hali yuborilmagan o'zgarish bor
+  final DriveConflictInfo? conflict;
+
+  const DriveSyncState({
+    this.busy = false,
+    this.status = '',
+    this.email = '',
+    this.displayName = '',
+    this.writeEnabled = false,
+    this.pending = false,
+    this.conflict,
+  });
+
+  bool get linked => email.isNotEmpty;
+
+  DriveSyncState copyWith({
+    bool? busy,
+    String? status,
+    String? email,
+    String? displayName,
+    bool? writeEnabled,
+    bool? pending,
+    DriveConflictInfo? conflict,
+    bool clearConflict = false,
+  }) {
+    return DriveSyncState(
+      busy: busy ?? this.busy,
+      status: status ?? this.status,
+      email: email ?? this.email,
+      displayName: displayName ?? this.displayName,
+      writeEnabled: writeEnabled ?? this.writeEnabled,
+      pending: pending ?? this.pending,
+      conflict: clearConflict ? null : (conflict ?? this.conflict),
+    );
+  }
+}
+
+/// 1:1 Google Drive `appDataFolder` sinxroni (`block-01.js` + `block-06.js`).
+/// Format: `tracker-sync.json` = `{app:'sanalar-va-vazifalar', v:3, u, data:S, ls}`.
+/// Google 2 daqiqa ichida javob qaytarmaganda.
+class _GoogleNoReply implements Exception {
+  const _GoogleNoReply();
+  @override
+  String toString() => 'Google javob bermadi';
+}
+
+class DriveSyncService extends StateNotifier<DriveSyncState> {
+  static const _api = 'https://www.googleapis.com/drive/v3/files';
+  static const _upload = 'https://www.googleapis.com/upload/drive/v3/files';
+  static const _syncFile = 'tracker-sync.json';
+  static const _writeFlagKey = 'drive-write-enabled';
+
+  final NativeChannel _native;
+  final PrefsStore _prefs;
+  final UnifiedStore _store;
+
+  String? _token;
+  DateTime? _tokenExpiry;
+  Timer? _autoTimer;
+
+  /// Drive'dan tiklangandan keyin ekranlar ma'lumotni qayta o'qishi uchun.
+  final void Function() _onRestored;
+  late final ExtrasSync _extras = ExtrasSync(_native, _prefs, gSkip);
+  String? _markedExtras;
+
+  DriveSyncService(this._native, this._prefs, this._store, this._onRestored)
+      : super(DriveSyncState(
+          email: _prefs.getString(PrefsKeys.gEmail) ?? '',
+          displayName: _resolveName(_prefs),
+          // Maksimal himoya: Drive'ga yozish sukut bo'yicha YOQILGAN (xavfsizlik tekshiruvlari qoladi)
+          writeEnabled: true, // har doim yoniq (sozlamadagi tugma olib tashlandi)
+          pending: _prefs.getString(PrefsKeys.gDriveMeta) == '1' &&
+              (_prefs.getString(PrefsKeys.gEmail) ?? '').isNotEmpty,
+        )) {
+    _store.onMutated = () {
+      if (state.linked) state = state.copyWith(pending: true);
+      scheduleAutoSync();
+    };
+    // Har 10 soniyada o'zgarish tekshiriladi; yuborilmagani bor ekan qayta uriniladi (internet qaytganini ham ushlaydi)
+    _pendingTimer = Timer.periodic(const Duration(seconds: 10), (_) => _kick());
+    // Ilova ochilishi bilan ham darhol tekshiramiz
+    Future.delayed(const Duration(seconds: 2), _kick);
+  }
+
+  Timer? _pendingTimer;
+  Timer? _retryTimer;
+  int _retryN = 0;
+
+  /// Fokus, zikr, profil va sozlamalar `UnifiedStore` orqali o'tmaydi:
+  /// oxirgi yuborilgan holat bilan solishtirib, o'zgargan bo'lsa belgilaymiz.
+  Future<void> _markExtrasIfChanged() async {
+    try {
+      final fp = ExtrasSync.fingerprint(await _extras.snapshot());
+      if (fp == _prefs.getString('g-xh')) return;
+      if (fp == _markedExtras && _prefs.getString(PrefsKeys.gDriveMeta) == '1') return;
+      _markedExtras = fp;
+      await _store.touch();
+    } catch (_) {}
+  }
+
+  Future<void> _kick() async {
+    if (!mounted) return;
+    if (!state.linked) return;
+    if (state.busy || state.conflict != null) return;
+    await _markExtrasIfChanged();
+    if (!mounted || state.busy) return;
+    if (_prefs.getString(PrefsKeys.gDriveMeta) != '1') return;
+    unawaited(syncNow(interactive: false));
+  }
+
+  /// Ilova oldinga qaytganda chaqiriladi.
+  void onAppResumed() => _kick();
+
+  void _refreshPending() {
+    final p = state.linked && _prefs.getString(PrefsKeys.gDriveMeta) == '1';
+    if (p != state.pending) state = state.copyWith(pending: p);
+  }
+
+  void _scheduleRetry() {
+    if (!mounted || !state.linked || _prefs.getString(PrefsKeys.gDriveMeta) != '1') return;
+    const waits = [5, 15, 30, 60, 120];
+    final w = waits[_retryN < waits.length ? _retryN : waits.length - 1];
+    _retryN++;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(Duration(seconds: w), _kick);
+  }
+
+  @override
+  void dispose() {
+    _pendingTimer?.cancel();
+    _retryTimer?.cancel();
+    _autoTimer?.cancel();
+    super.dispose();
+  }
+
+  static String _resolveName(PrefsStore prefs) {
+    final c = prefs.getString(PrefsKeys.gCname) ?? '';
+    if (c.isNotEmpty) return c;
+    final n = prefs.getString(PrefsKeys.gName) ?? '';
+    if (n.isNotEmpty) return n;
+    final em = prefs.getString(PrefsKeys.gEmail) ?? '';
+    if (em.isEmpty) return '';
+    final p = em.split('@').first;
+    return p.isEmpty ? '' : '${p[0].toUpperCase()}${p.substring(1)}';
+  }
+
+  bool get hasValidToken =>
+      _token != null &&
+      _token!.isNotEmpty &&
+      _tokenExpiry != null &&
+      DateTime.now().isBefore(_tokenExpiry!.subtract(const Duration(seconds: 60)));
+
+  /// `gSkip(k)` (block-01.js + block-06.js) bilan 1:1
+  static bool gSkip(String k) {
+    if (k.startsWith('g-')) return true;
+    if (RegExp(r'^(tracker-(auth|noauth|bio|lkfail|lastbackup|v1|ring|snz)|sanalar-gz|perm-gate|perm-intro|pg-step)$')
+        .hasMatch(k)) {
+      return true;
+    }
+    if (k == _writeFlagKey || k == PrefsKeys.legacyMigrated) return true;
+    return false;
+  }
+
+  Future<void> setWriteEnabled(bool enabled) async {
+    await _prefs.setBool(_writeFlagKey, enabled);
+    state = state.copyWith(writeEnabled: enabled);
+  }
+
+  static String _errStatus(Object e) =>
+      e is _GoogleNoReply ? e.toString() : 'Xato: $e';
+
+  Future<String> obtainToken({bool interactive = true, bool pickAccount = false}) async {
+    if (!pickAccount && hasValidToken) return _token!;
+    final done = Completer<String>();
+    late StreamSubscription sub;
+    sub = nativeEvents.listen((raw) {
+      if (done.isCompleted || raw is! Map || raw['type'] != 'gTok') return;
+      if (raw['ok'] == true) {
+        final tok = raw['token']?.toString() ?? '';
+        final exp = (raw['expiresSec'] as num?)?.toInt() ?? 3000;
+        if (tok.isNotEmpty) {
+          _token = tok;
+          _tokenExpiry = DateTime.now().add(Duration(seconds: exp));
+          done.complete(tok);
+        } else {
+          done.completeError(Exception('Google token bo’sh qaytdi'));
+        }
+      } else {
+        done.completeError(Exception(raw['err']?.toString() ?? 'Google kirish xatosi'));
+      }
+    });
+
+    try {
+      if (pickAccount) {
+        await _native.gPick();
+      } else {
+        await _native.gAuth(interactive);
+      }
+      return await done.future.timeout(
+        const Duration(minutes: 2),
+        onTimeout: () => throw const _GoogleNoReply(),
+      );
+    } finally {
+      await sub.cancel();
+    }
+  }
+
+  Future<http.Response> _gf(String method, String url, {Map<String, String>? headers, Object? body}) async {
+    Future<http.Response> send(String tok) {
+      final h = <String, String>{...?headers, 'Authorization': 'Bearer $tok'};
+      final uri = Uri.parse(url);
+      final req = switch (method) {
+        'GET' => http.get(uri, headers: h),
+        'POST' => http.post(uri, headers: h, body: body),
+        'PATCH' => http.patch(uri, headers: h, body: body),
+        'DELETE' => http.delete(uri, headers: h),
+        _ => throw UnsupportedError(method),
+      };
+      return req.timeout(
+        const Duration(seconds: 90),
+        onTimeout: () => throw Exception('Internet sekin yoki uzildi. Keyinroq qayta uriniladi.'),
+      );
+    }
+
+    var tok = await obtainToken(interactive: false);
+    var res = await send(tok);
+    if (res.statusCode == 401) {
+      _token = null;
+      tok = await obtainToken(interactive: false);
+      res = await send(tok);
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Google xatosi ${res.statusCode}: ${res.body}');
+    }
+    return res;
+  }
+
+  Future<String> _fetchEmail(String token) async {
+    final res = await http
+        .get(
+          Uri.parse('https://www.googleapis.com/oauth2/v3/userinfo'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(
+          const Duration(seconds: 20),
+          onTimeout: () => throw Exception('Internet sekin yoki ulanish yo’q.'),
+        );
+    if (res.statusCode != 200) throw Exception('Email aniqlanmadi (${res.statusCode})');
+    final j = jsonDecode(res.body) as Map<String, dynamic>;
+    final name = j['name']?.toString() ?? '';
+    if (name.isNotEmpty) {
+      await _prefs.setString(PrefsKeys.gName, name);
+    } else {
+      await _prefs.remove(PrefsKeys.gName);
+    }
+    return j['email']?.toString() ?? '';
+  }
+
+  Future<void> signIn({bool allowSwitch = false}) async {
+    state = state.copyWith(busy: true, status: 'Google akkaunt tanlanmoqda…');
+    try {
+      final tok = await obtainToken(interactive: true, pickAccount: true);
+      final em = await _fetchEmail(tok);
+      if (em.isEmpty) throw Exception('Email aniqlanmadi');
+      final prev = _prefs.getString(PrefsKeys.gEmail) ?? '';
+      if (prev.isNotEmpty && prev != em && !allowSwitch) {
+        _token = null;
+        throw Exception('Bu boshqa akkaunt ($em). Avval hozirgisini uzing.');
+      }
+      if (prev != em) {
+        for (final k in [PrefsKeys.gCname, 'g-su', 'g-last', 'g-xh', PrefsKeys.gDriveMeta]) {
+          await _prefs.remove(k);
+        }
+      }
+      await _prefs.setString(PrefsKeys.gEmail, em);
+      await _native.gSetAcc(em);
+      state = state.copyWith(
+        busy: false,
+        email: em,
+        displayName: _resolveName(_prefs),
+        status: 'Ulandi: $em',
+      );
+      await syncNow(interactive: false);
+    } catch (e) {
+      state = state.copyWith(busy: false, status: _errStatus(e));
+      rethrow;
+    }
+  }
+
+  /// Boshqa Google akkauntga o'tish (akkaunt tanlash oynasi ochiladi).
+  Future<void> switchAccount() => signIn(allowSwitch: true);
+
+  Future<void> signOut() async {
+    _autoTimer?.cancel();
+    _token = null;
+    _tokenExpiry = null;
+    for (final k in [PrefsKeys.gEmail, PrefsKeys.gName, PrefsKeys.gCname, 'g-su', 'g-last', 'g-xh', PrefsKeys.gDriveMeta]) {
+      await _prefs.remove(k);
+    }
+    _retryTimer?.cancel();
+    state = DriveSyncState(writeEnabled: state.writeEnabled, status: 'Akkaunt uzildi');
+  }
+
+  void scheduleAutoSync() {
+    if (!state.linked) return;
+    _autoTimer?.cancel();
+    _autoTimer = Timer(const Duration(seconds: 4), () {
+      if (!state.busy) unawaited(syncNow(interactive: false));
+    });
+  }
+
+  Future<Map<String, dynamic>?> _gFind() async {
+    final url = '$_api?spaces=appDataFolder&fields=${Uri.encodeQueryComponent('files(id,modifiedTime)')}'
+        '&q=${Uri.encodeQueryComponent("name='$_syncFile'")}';
+    final j = jsonDecode(utf8.decode((await _gf('GET', url)).bodyBytes)) as Map<String, dynamic>;
+    final files = (j['files'] as List?) ?? const [];
+    return files.isEmpty ? null : files.first as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> _gGet(String id) async {
+    final bytes = (await _gf('GET', '$_api/$id?alt=media')).bodyBytes;
+    return parseBackup(bytes);
+  }
+
+  /// `gPack()` (block-01.js)
+  Future<Map<String, dynamic>> _gPack() async {
+    final env = await _store.ensureLoaded();
+    final ls = <String, dynamic>{};
+    for (final e in _store.ls.entries) {
+      if (!gSkip(e.key)) ls[e.key] = _prefs.raw(e.key) ?? e.value;
+    }
+    final u = (env['u'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    return {
+      'app': 'sanalar-va-vazifalar',
+      'v': 3,
+      'u': u,
+      'data': env['data'],
+      'ls': ls,
+      'x': await _extras.snapshot(),
+    };
+  }
+
+  Future<void> _backupRemoteBeforeWrite(Map<String, dynamic> remoteEnv) async {
+    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/orig/drive_backups');
+    await dir.create(recursive: true);
+    final file = File('${dir.path}/prewrite_${DateTime.now().millisecondsSinceEpoch}.json');
+    await file.writeAsString(jsonEncode(remoteEnv), flush: true);
+    // Joy cheklangan: faqat oxirgi 3 ta zaxira qoladi.
+    final all = dir.listSync().whereType<File>().where((f) => f.path.contains('prewrite_')).toList()
+      ..sort((a, b) => b.path.compareTo(a.path));
+    for (final oldFile in all.skip(3)) {
+      try {
+        await oldFile.delete();
+      } catch (_) {}
+    }
+  }
+
+  void _checkWriteSafety(Map<String, dynamic> localPack, Map<String, dynamic>? remoteEnv) {
+    bool empty(Map<String, dynamic>? p) =>
+        p == null ||
+        (((p['data']?['tb']?['tables'] as List?) ?? const []).isEmpty &&
+            ((p['data']?['tasks'] as List?) ?? const []).isEmpty &&
+            ((p['data']?['dates'] as List?) ?? const []).isEmpty);
+    if (remoteEnv != null && !empty(remoteEnv) && empty(localPack)) {
+      throw Exception('Xavfsizlik to’xtatishi: bo’sh mahalliy nusxa Drive nusxasini bosib ketishiga ruxsat yo’q.');
+    }
+    final localTables = (localPack['data']?['tb']?['tables'] as List?) ?? const [];
+    final remoteTables = (remoteEnv?['data']?['tb']?['tables'] as List?) ?? const [];
+    if (remoteTables.isNotEmpty && localTables.isEmpty) {
+      throw Exception('Xavfsizlik to’xtatishi: bo’sh jadval ro’yxati Drive nusxasini bosib ketishiga ruxsat yo’q.');
+    }
+    if (remoteTables.isNotEmpty) {
+      final remRows = remoteTables.fold<int>(0, (s, t) => s + ((t['rows'] as List?)?.length ?? 0));
+      final locRows = localTables.fold<int>(0, (s, t) => s + ((t['rows'] as List?)?.length ?? 0));
+      if (remRows > 20 && locRows < (remRows * 0.5)) {
+        throw Exception('Xavfsizlik to’xtatishi: qatorlar soni 50% dan ko’p kamaygan ($locRows < $remRows).');
+      }
+    }
+  }
+
+  Future<void> _gPut(String? id, Map<String, dynamic> pack, Map<String, dynamic>? existingRemote) async {
+    _checkWriteSafety(pack, existingRemote);
+    if (existingRemote != null) {
+      await _backupRemoteBeforeWrite(existingRemote);
+    }
+    final meta = id == null ? {'name': _syncFile, 'parents': ['appDataFolder']} : <String, dynamic>{};
+    final boundary = 'tb${DateTime.now().millisecondsSinceEpoch}';
+    final body = '--$boundary\r\n'
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n'
+        '${jsonEncode(meta)}\r\n'
+        '--$boundary\r\n'
+        'Content-Type: application/json\r\n\r\n'
+        '${jsonEncode(pack)}\r\n'
+        '--$boundary--';
+    final url = '$_upload${id != null ? '/$id' : ''}?uploadType=multipart';
+    await _gf(
+      id != null ? 'PATCH' : 'POST',
+      url,
+      headers: {'Content-Type': 'multipart/related; boundary=$boundary'},
+      body: utf8.encode(body),
+    );
+    final pu = (pack['u'] as num).toInt();
+    await _prefs.setString('g-su', '$pu');
+    await _prefs.setString('g-xh', ExtrasSync.fingerprint(pack['x']));
+    await _prefs.remove(PrefsKeys.gDriveMeta);
+  }
+
+  Future<void> syncNow({bool interactive = true}) async {
+    if (state.busy) return;
+    state = state.copyWith(busy: true, status: 'Sinxronlanmoqda…', clearConflict: true);
+    try {
+      await obtainToken(interactive: interactive);
+      await _markExtrasIfChanged();
+      final f = await _gFind();
+      final su = int.tryParse(_prefs.getString('g-su') ?? '') ?? 0;
+      await _store.ensureLoaded();
+      final lu = (_store.env['u'] as num?)?.toInt() ?? 0;
+      if (f == null) {
+        await _gPut(null, await _gPack(), null);
+      } else {
+        final rem = await _gGet('${f['id']}');
+        final ru = (rem['u'] as num?)?.toInt() ?? 0;
+        final localData = _store.data;
+        final localIsEmpty = ((localData['tb']?['tables'] as List?) ?? const []).isEmpty &&
+            ((localData['tasks'] as List?) ?? const []).isEmpty &&
+            ((localData['dates'] as List?) ?? const []).isEmpty;
+        final dirty = _prefs.getString(PrefsKeys.gDriveMeta) == '1' || (su == 0 && !localIsEmpty);
+        final rch = ru > su;
+        if (rch && dirty && ru != lu && lu > 0 && (su > 0 || !localIsEmpty)) {
+          state = state.copyWith(
+            busy: false,
+            status: 'Ziddiyat aniqlandi',
+            conflict: DriveConflictInfo(
+              fileId: '${f['id']}',
+              remoteEnvelope: rem,
+              remoteModified: '${f['modifiedTime'] ?? ''}',
+            ),
+          );
+          return;
+        }
+        if (rch && ru != lu) {
+          await _applyRemote(rem);
+        } else if (dirty) {
+          await _gPut('${f['id']}', await _gPack(), rem);
+        }
+      }
+      await _prefs.setString('g-last', '${DateTime.now().millisecondsSinceEpoch}');
+      _retryN = 0;
+      _refreshPending();
+      state = state.copyWith(
+        busy: false,
+        status: 'Sinxronlandi',
+      );
+    } catch (e) {
+      state = state.copyWith(busy: false, status: _errStatus(e));
+      _scheduleRetry();
+    }
+  }
+
+  Future<void> resolveKeepLocal() async {
+    final c = state.conflict;
+    if (c == null) return;
+    state = state.copyWith(busy: true, clearConflict: true, status: 'Mahalliy nusxa yuklanmoqda…');
+    try {
+      await _gPut(c.fileId, await _gPack(), c.remoteEnvelope);
+      _refreshPending();
+      state = state.copyWith(busy: false, status: 'Mahalliy nusxa saqlandi');
+    } catch (e) {
+      state = state.copyWith(busy: false, status: _errStatus(e));
+    }
+  }
+
+  Future<void> resolveKeepRemote() async {
+    final c = state.conflict;
+    if (c == null) return;
+    state = state.copyWith(busy: true, clearConflict: true, status: 'Google nusxasi yuklanmoqda…');
+    try {
+      await _applyRemote(c.remoteEnvelope);
+      _refreshPending();
+      state = state.copyWith(busy: false, status: 'Google nusxasi yuklandi');
+    } catch (e) {
+      state = state.copyWith(busy: false, status: _errStatus(e));
+    }
+  }
+
+  Future<void> _applyRemote(Map<String, dynamic> rem) async {
+    final x = rem['x'];
+    await _store.replaceEnvelope(Map<String, dynamic>.from(rem)..remove('x'));
+    if (x is Map<String, dynamic>) {
+      await _extras.restore(x);
+      await _prefs.setString('g-xh', ExtrasSync.fingerprint(await _extras.snapshot()));
+      _onRestored();
+    } else {
+      await _prefs.remove('g-xh'); // eski nusxa: qo'shimcha ma'lumot keyingi sinxronda yuboriladi
+    }
+    final ru = (rem['u'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    await _prefs.setString('g-su', '$ru');
+    await _prefs.remove(PrefsKeys.gDriveMeta);
+  }
+}
+
+final driveSyncProvider = StateNotifierProvider<DriveSyncService, DriveSyncState>((ref) {
+  return DriveSyncService(
+    ref.watch(nativeChannelProvider),
+    ref.watch(prefsStoreProvider),
+    ref.watch(unifiedStoreProvider),
+    () {
+      ref.invalidate(prefsProvider);
+      ref.invalidate(focusProvider);
+      ref.invalidate(profileProvider);
+      ref.read(assistProvider.notifier).pull();
+      ref.read(notifServiceProvider).syncLivePrayerNotification();
+    },
+  );
+});

@@ -58,6 +58,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final tokens = RegExp(r'(\d+\.?\d*|\.\d+|[+\-*/()])').allMatches(clean).map((m) => m.group(0)!).toList();
       var pos = 0;
 
+      late double Function() term;
+      late double Function() factor;
+
       double expr() {
         var v = term();
         while (pos < tokens.length && (tokens[pos] == '+' || tokens[pos] == '-')) {
@@ -68,7 +71,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         return v;
       }
 
-      double term() {
+      term = () {
         var v = factor();
         while (pos < tokens.length && (tokens[pos] == '*' || tokens[pos] == '/')) {
           final op = tokens[pos++];
@@ -76,9 +79,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           v = op == '*' ? v * r : (r == 0 ? 0.0 : v / r);
         }
         return v;
-      }
+      };
 
-      double factor() {
+      factor = () {
         if (pos >= tokens.length) throw const FormatException('end');
         final tok = tokens[pos++];
         if (tok == '-') return -factor();
@@ -92,7 +95,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         final n = double.tryParse(tok);
         if (n == null) throw FormatException(tok);
         return n;
-      }
+      };
 
       final total = expr();
       if (pos != tokens.length) return _result;

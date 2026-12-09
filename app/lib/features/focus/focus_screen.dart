@@ -618,11 +618,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               ),
               if (id != null)
                 IconButton(
-                  tooltip: 'Vazifa sozlamalari',
+                  tooltip: 'Nomini tahrirlash',
                   icon: Icon(Icons.more_horiz, color: t.tx),
-                  onPressed: () {
+                  onPressed: () async {
                     Navigator.pop(ctx);
-                    f.openTask(id);
+                    final n = await askText(context, 'Vazifa nomi', 'Saqlash', initial: name);
+                    if (n != null) f.renameTask(id, n);
                   },
                 ),
             ]),

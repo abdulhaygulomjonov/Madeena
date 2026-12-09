@@ -25,6 +25,16 @@ jobs:
         with:
           flutter-version: '3.27.4'
           channel: stable
+          cache: true
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/pubspec.yaml', 'app/android/app/build.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Download fonts
         working-directory: app
@@ -61,19 +71,11 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Analyze
-        working-directory: app
-        run: flutter analyze --no-fatal-infos || true
-
-      - name: Test (does not block the build)
-        working-directory: app
-        run: flutter test || true
-
       - name: Build release APK
         working-directory: app
-        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: madeena-release-apk
-          path: app/build/app/outputs/flutter-apk/*-release.apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk

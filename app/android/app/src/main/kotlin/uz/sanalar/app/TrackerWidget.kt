@@ -46,10 +46,11 @@ class TrackerWidget : AppWidgetProvider() {
             intArrayOf(32, 10, 15, 1, 8),
             intArrayOf(28, 10, 15, 0, 6),
             intArrayOf(24, 9, 14, 0, 5),
-            intArrayOf(22, 9, 13, 0, 4)
+            intArrayOf(22, 9, 13, 0, 4),
+            intArrayOf(20, 8, 12, 0, 3),
+            intArrayOf(16, 8, 11, 0, 3)
         )
         private const val SAL_FULL = "Alloohumma solli 'alaa Muhammadin va a'laa aali Muhammad"
-        private const val SAL_SHORT = "Alloohumma solli 'alaa Muhammad"
 
         @JvmStatic
         fun updateAll(c: Context) {
@@ -189,49 +190,55 @@ class TrackerWidget : AppWidgetProvider() {
             } else {
                 rv.setViewVisibility(R.id.wck, View.GONE)
             }
+            if (cu.skipKey.isNotEmpty()) {
+                rv.setViewVisibility(R.id.wsk, View.VISIBLE)
+                val sg = Intent(c, TimelineWidget::class.java)
+                    .setAction(TimelineWidget.ACT_SKIP)
+                    .putExtra("k", cu.skipKey)
+                rv.setOnClickPendingIntent(R.id.wsk, PendingIntent.getBroadcast(c, 36, sg, Store.flags()))
+            } else {
+                rv.setViewVisibility(R.id.wsk, View.GONE)
+            }
             applySize(c, rv, wdp, hdp, cu)
             return rv
         }
 
-        /** Salavot HAR DOIM ko'rinadi: razmerga qarab shrift kichrayadi, kerak bo'lsa qisqa shaklga o'tadi. */
+        /** Salavot HAR DOIM TO'LIQ ko'rinadi: qisqa shakl yo'q, razmerga qarab shrift kichrayadi va qatorlarga bo'linadi. */
         private fun applySize(c: Context, rv: RemoteViews, wdp0: Int, hdp0: Int, cu: TimelineWidget.Cur) {
-            val wdp = maxOf(120, wdp0 - 8)
-            val hdp = maxOf(100, hdp0 - 8)
+            val wdp = maxOf(100, wdp0 - 8)
+            val hdp = maxOf(80, hdp0 - 8)
             var pick = LV.size - 1
-            var short = true
-            var palines = 2
+            var palines = 3
             search@ for (i in LV.indices) {
                 val v = LV[i]
                 val pad = v[4]
                 val clock = v[0] * 1.15f + pad * 2
                 val avail = maxOf(60f, wdp - pad * 2 - 16f - 3f)
-                val tw = maxOf(60f, wdp - pad * 2 - 28f - 12f - 48f)
+                val tw = maxOf(60f, wdp - pad * 2 - 28f - 12f - 48f - (if (cu.skipKey.isNotEmpty()) 40f else 0f))
                 val l2 = ceil(cu.text.length * 0.6f * v[2] / tw).toInt().coerceIn(1, 2)
                 val card = 8f + 12f + 12 * 1.3f + l2 * v[2] * 1.3f + (if (v[3] == 1 && cu.sub.isNotEmpty()) 12 * 1.3f else 0f)
-                for (variant in 0..1) {
-                    val txt = if (variant == 0) SAL_FULL else SAL_SHORT
-                    val lines = ceil(txt.length * 0.6f * v[1] / avail).toInt().coerceAtLeast(1)
-                    if (lines > 3) continue
-                    val pill = 15f + lines * v[1] * 1.3f + 10f
-                    if (clock + pill + card <= hdp) {
-                        pick = i
-                        short = variant == 1
-                        palines = lines
-                        break@search
-                    }
-                }
-                if (i == LV.size - 1) {
-                    val lines = ceil(SAL_SHORT.length * 0.6f * v[1] / avail).toInt().coerceIn(1, 3)
+                val lines = ceil(SAL_FULL.length * 0.6f * v[1] / avail).toInt().coerceAtLeast(1)
+                if (lines > 4) continue
+                val pill = 15f + lines * v[1] * 1.3f + 10f
+                if (clock + pill + card <= hdp) {
+                    pick = i
                     palines = lines
+                    break@search
                 }
+            }
+            if (pick == LV.size - 1) {
+                // Hech biri sig'masa ham salavot kesilmaydi: eng kichik shriftda kerakli qatorlar soni.
+                val v = LV[pick]
+                val avail = maxOf(60f, wdp - v[4] * 2 - 16f - 3f)
+                palines = ceil(SAL_FULL.length * 0.6f * v[1] / avail).toInt().coerceIn(1, 6)
             }
             val v = LV[pick]
             val d = c.resources.displayMetrics.density
             rv.setTextViewTextSize(R.id.wclock, TypedValue.COMPLEX_UNIT_SP, v[0].toFloat())
             rv.setViewVisibility(R.id.wpill, View.VISIBLE)
-            rv.setTextViewText(R.id.wpill, if (short) SAL_SHORT else SAL_FULL)
+            rv.setTextViewText(R.id.wpill, SAL_FULL)
             rv.setTextViewTextSize(R.id.wpill, TypedValue.COMPLEX_UNIT_SP, v[1].toFloat())
-            rv.setInt(R.id.wpill, "setMaxLines", maxOf(2, palines))
+            rv.setInt(R.id.wpill, "setMaxLines", minOf(7, palines + 1))
             val ph = ((if (pick <= 2) 8 else 6) * d).toInt()
             val pv = ((if (pick <= 2) 6 else 4) * d).toInt()
             rv.setViewPadding(R.id.wpill, ph, pv, ph, pv)

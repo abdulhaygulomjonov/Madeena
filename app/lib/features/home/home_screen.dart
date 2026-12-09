@@ -320,7 +320,15 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
         // Namoz vaqti sarlavhaning o'zida ko'rinadi (masalan "Shom" tagida 16:54).
         final pr = items.where((i) => i.isPrayer);
         final pTime = pr.isEmpty ? '' : pr.first.subtitle;
-        rows.add({'ty': 's', 't': sec.$2, 'u': pTime, 'k': '', 'x': 0});
+        // Namozning o'zi ham belgilanadigan bo'ladi: bo'lim sarlavhasi (k = namoz id, x = bajarilgani).
+        // Aks holda faqat qo'shimcha vazifalar bajarilsa ham "Barchasi bajarildi" chiqib qolardi.
+        rows.add({
+          'ty': 's',
+          't': sec.$2,
+          'u': pTime,
+          'k': pr.isEmpty ? '' : pr.first.id,
+          'x': pr.isNotEmpty && pr.first.done ? 1 : 0,
+        });
       }
       for (final it in items) {
         // Namoz sarlavhasi tagida shu namozning o'zi qayta ko'rinmasin (qulf ekrani va vidjetda 2 tadan bo'lmasin).

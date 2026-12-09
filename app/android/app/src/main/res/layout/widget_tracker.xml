@@ -146,6 +146,15 @@
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/wsk"
+                android:layout_width="40dp"
+                android:layout_height="48dp"
+                android:contentDescription="O’tkazib yuborish"
+                android:padding="12dp"
+                android:src="@drawable/tl_skip_ic"
+                android:visibility="gone" />
+
+            <ImageView
                 android:id="@+id/wck"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

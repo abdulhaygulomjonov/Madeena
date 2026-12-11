@@ -1,0 +1,147 @@
+import 'dart:math' as math;
+
+/// Toshkent uchun namoz vaqtlarini hisoblash (Sajda ilovasi jadvaliga moslangan).
+/// Asr — Hanafiy (soya = 2x + ob'ekt bo'yi). Quyidagi sozlamalarni o'zgartirib
+/// boshqa manbaga moslash mumkin (kk. [PrayerTimesCalculator.fajrAngle] va h.k.).
+class PrayerTimesResult {
+  final String fajr;
+  final String sunrise;
+  final String dhuhr;
+  final String asr;
+  final String maghrib;
+  final String isha;
+
+  const PrayerTimesResult({
+    required this.fajr,
+    required this.sunrise,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
+  });
+
+  /// Jonli panel, vidjet, qulflash ekrani va bildirishnomalar uchun yagona ro'yxat:
+  /// besh vaqt namoz (Quyosh namoz emas, shuning uchun kirmaydi).
+  List<Map<String, String>> toLiveList() => [
+        {'n': 'Bomdod', 't': fajr},
+        {'n': 'Peshin', 't': dhuhr},
+        {'n': 'Asr', 't': asr},
+        {'n': 'Shom', 't': maghrib},
+        {'n': 'Xufton', 't': isha},
+      ];
+}
+
+/// O'zbekiston Musulmonlar idorasi jadvallariga moslangan hisob (Toshkent va boshqa shaharlar).
+/// Usul Idora jadvallarining 13 shahri (12-dekabr 2026), Toshkentning 12-yanvar va 2-may
+/// 2026 kunlari bilan solishtirib topilgan:
+///  - quyosh holati NOAA aniq formulalari bilan hisoblanadi;
+///  - Bomdod: quyosh ufqdan 15° pastda bo'lgan paytdan 3 daqiqa oldin;
+///  - Peshin: tush vaqtidan 5 daqiqa keyin;
+///  - Asr: Hanafiy (soya 2x + buyum bo'yi), qo'shimcha tuzatishsiz;
+///  - Shom: quyosh botishidan 5 daqiqa keyin;
+///  - Xufton: quyosh ufqdan 15° pastda;
+///  - natija eng yaqin daqiqagacha yaxlitlanadi.
+/// Quyosh chiqishi aniq hisoblanadi (Idora saytidagi kabi); u ilovada ko'rsatilmaydi.
+class PrayerTimesCalculator {
+  PrayerTimesCalculator._();
+
+  /// Bomdod va Xufton burchaklari (daraja).
+  static const double fajrAngle = 15.0;
+  static const double ishaAngle = 15.0;
+
+  /// Daqiqa tuzatishlari (ehtiyot daqiqalari). Bomdod manfiy: Idora jadvalida erta.
+  static const double fajrOffsetMin = -3.0;
+  static const double dhuhrOffsetMin = 5.0;
+  static const double maghribOffsetMin = 5.0;
+
+  static const double _d2r = math.pi / 180.0;
+  static const double _r2d = 180.0 / math.pi;
+
+  static double _sin(double d) => math.sin(d * _d2r);
+  static double _cos(double d) => math.cos(d * _d2r);
+  static double _tan(double d) => math.tan(d * _d2r);
+  static double _arcsin(double x) => math.asin(x.clamp(-1.0, 1.0)) * _r2d;
+  static double _arccos(double x) => math.acos(x.clamp(-1.0, 1.0)) * _r2d;
+  static double _arccot(double x) => math.atan(1.0 / x) * _r2d;
+
+  static double _fixAngle(double a) {
+    var r = a % 360.0;
+    if (r < 0) r += 360.0;
+    return r;
+  }
+
+  static double _fixHour(double h) {
+    var r = h % 24.0;
+    if (r < 0) r += 24.0;
+    return r;
+  }
+
+  /// Quyosh og'ishi (daraja) va vaqt tenglamasi (daqiqa) — NOAA formulalari.
+  static (double, double) _sun(int y, int m, int d, double hourUt) {
+    final yy = m <= 2 ? y - 1 : y;
+    final mm = m <= 2 ? m + 12 : m;
+    final a = yy ~/ 100;
+    final b = 2 - a + a ~/ 4;
+    final jd = (365.25 * (yy + 4716)).floor() + (30.6001 * (mm + 1)).floor() + d + b - 1524.5 + hourUt / 24.0;
+    final t = (jd - 2451545.0) / 36525.0;
+    final l0 = _fixAngle(280.46646 + t * (36000.76983 + t * 0.0003032));
+    final mA = _fixAngle(357.52911 + t * (35999.05029 - 0.0001537 * t));
+    final e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    final c = _sin(mA) * (1.914602 - t * (0.004817 + 0.000014 * t)) +
+        _sin(2 * mA) * (0.019993 - 0.000101 * t) +
+        _sin(3 * mA) * 0.000289;
+    final om = 125.04 - 1934.136 * t;
+    final lam = l0 + c - 0.00569 - 0.00478 * _sin(om);
+    final eps0 = 23.0 + (26.0 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60.0) / 60.0;
+    final eps = eps0 + 0.00256 * _cos(om);
+    final decl = _arcsin(_sin(eps) * _sin(lam));
+    final yv = _tan(eps / 2) * _tan(eps / 2);
+    final l0r = l0 * _d2r, mr = mA * _d2r;
+    final eqt = 4 *
+        _r2d *
+        (yv * math.sin(2 * l0r) -
+            2 * e * math.sin(mr) +
+            4 * e * yv * math.sin(mr) * math.cos(2 * l0r) -
+            0.5 * yv * yv * math.sin(4 * l0r) -
+            1.25 * e * e * math.sin(2 * mr));
+    return (decl, eqt);
+  }
+
+  static PrayerTimesResult calculate(
+    DateTime date, {
+    double lat = 41.2995, // Toshkent
+    double lng = 69.2401,
+    double tz = 5.0,
+  }) {
+    final (decl, eqt) = _sun(date.year, date.month, date.day, 12.0 - tz);
+    final mid = _fixHour(12.0 + tz - lng / 15.0 - eqt / 60.0);
+
+    double sunAngleTime(double angle, bool ccw) {
+      final num = -_sin(angle) - _sin(lat) * _sin(decl);
+      final den = _cos(lat) * _cos(decl);
+      final t = _arccos(num / den) / 15.0;
+      return mid + (ccw ? -t : t);
+    }
+
+    double asrTime(double factor) {
+      final angle = -_arccot(factor + _tan((lat - decl).abs()));
+      return sunAngleTime(angle, false);
+    }
+
+    // Eng yaqin daqiqagacha yaxlitlash.
+    String fmt(double hours) {
+      final total = (hours * 60.0 + 0.5).floor() % 1440;
+      final hh = total ~/ 60, mm = total % 60;
+      return '${hh.toString().padLeft(2, '0')}:${mm.toString().padLeft(2, '0')}';
+    }
+
+    return PrayerTimesResult(
+      fajr: fmt(sunAngleTime(fajrAngle, true) + fajrOffsetMin / 60.0),
+      sunrise: fmt(sunAngleTime(0.833, true)),
+      dhuhr: fmt(mid + dhuhrOffsetMin / 60.0),
+      asr: fmt(asrTime(2.0)), // Hanafiy Asr
+      maghrib: fmt(sunAngleTime(0.833, false) + maghribOffsetMin / 60.0),
+      isha: fmt(sunAngleTime(ishaAngle, false)),
+    );
+  }
+}

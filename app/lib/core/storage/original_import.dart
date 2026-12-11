@@ -1,0 +1,205 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Asl ilova zaxirasini (`madeena-zaxira-*.json`, `tracker-sync.json`)
+/// BAYTMA-BAYT saqlaydi (import qilingan fayllar qayta kodlanmaydi; faqat oxirgi 2 nusxa qoladi).
+/// SQLite ishlatilmaydi: Android'da bitta qator ~2 MB dan oshsa o'qilmaydi.
+
+/// JS dagi `if (v)` bilan bir xil.
+bool jsTruthy(dynamic v) => !(v == null || v == false || v == 0 || v == '');
+
+Map<String, dynamic> parseBackup(Uint8List bytes) {
+  final env = jsonDecode(utf8.decode(bytes));
+  if (env is! Map<String, dynamic>) throw const FormatException('Fayl formati noto\'g\'ri');
+  final data = env['data'];
+  if (data is! Map || data['tb'] is! Map || data['tb']['tables'] is! List) {
+    throw const FormatException('Faylda data.tb.tables yo\'q: asl ilova zaxirasi emas');
+  }
+  return env;
+}
+
+class BackupStats {
+  int tables = 0, rows = 0, cols = 0, filled = 0, checked = 0, colored = 0;
+  final lines = <String>[];
+
+  BackupStats(Map<String, dynamic> env) {
+    for (final t in env['data']['tb']['tables'] as List) {
+      final tc = t['cols'] as List, tr = t['rows'] as List;
+      var f = 0, k = 0, c = 0;
+      for (final r in tr) {
+        final v = (r['v'] as Map?) ?? const {};
+        f += v.values.where(jsTruthy).length;
+        for (final col in tc) {
+          if (col['t'] == 'check' && jsTruthy(v['${col['id']}'])) k++;
+        }
+        c += (r['bg'] as Map?)?.length ?? 0;
+      }
+      tables++;
+      rows += tr.length;
+      cols += tc.length;
+      filled += f;
+      checked += k;
+      colored += c;
+      lines.add('${t['n']}: ${tr.length} qator, ${tc.length} ustun, $f to\'la, $k belgi, $c rangli');
+    }
+  }
+
+  String text() => 'JAMI: $tables jadval, $rows qator, $cols ustun, $filled to\'la, '
+      '$checked belgi, $colored rangli\n\n${lines.join('\n')}';
+}
+
+Future<Directory> _dir() async {
+  final d = Directory('${(await getApplicationDocumentsDirectory()).path}/orig');
+  await d.create(recursive: true);
+  return d;
+}
+
+/// Tahrirlangan ishchi nusxa. Import qilingan asl fayllarga tegilmaydi.
+Future<File> _work() async {
+  final d = Directory('${(await _dir()).path}/work');
+  await d.create(recursive: true);
+  return File('${d.path}/current.json');
+}
+
+Future<Directory> _snapDir() async {
+  final d = Directory('${(await _dir()).path}/work/snaps');
+  await d.create(recursive: true);
+  return d;
+}
+
+/// Faylni o'qib, to'g'ri ma'lumot ekanini tekshiradi (null = yaroqsiz yoki yo'q).
+Future<Map<String, dynamic>?> _tryRead(File f) async {
+  try {
+    if (!await f.exists()) return null;
+    return parseBackup(await f.readAsBytes());
+  } catch (_) {
+    return null;
+  }
+}
+
+/// O'zini tiklaydigan yuklash: current.json → current.json.bak → eng yangi kunlik nusxa →
+/// oxirgi import. Buzilgan fayl topilsa, keyingisiga o'tadi.
+Future<Map<String, dynamic>?> loadBackup() async {
+  await _queue;
+  final work = await _work();
+  final fromWork = await _tryRead(work);
+  if (fromWork != null) return fromWork;
+  final fromBak = await _tryRead(File('${work.path}.bak'));
+  if (fromBak != null) return fromBak;
+  final snaps = (await _snapDir()).listSync().whereType<File>().toList()
+    ..sort((a, b) => b.path.compareTo(a.path));
+  for (final f in snaps) {
+    final m = await _tryRead(f);
+    if (m != null) return m;
+  }
+  final files = (await _dir())
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.json'))
+      .toList()
+    ..sort((a, b) => b.path.compareTo(a.path));
+  for (final f in files) {
+    final m = await _tryRead(f);
+    if (m != null) return m;
+  }
+  return null;
+}
+
+String _encodeEnv(Map<String, dynamic> env) => jsonEncode(env);
+
+Future<void> _queue = Future.value();
+Map<String, dynamic>? _pendingEnv;
+Completer<void>? _pendingDone;
+
+/// Saqlash: ketma-ket tez o'zgarishlar bitta yozuvga birlashtiriladi (oxirgi holat yoziladi),
+/// JSON kodlash alohida oqimda bajariladi, yozuv atomik (.tmp → .bak → almashtirish).
+Future<void> saveWork(Map<String, dynamic> env) {
+  _pendingEnv = env;
+  final existing = _pendingDone;
+  if (existing != null) return existing.future;
+  final done = Completer<void>();
+  _pendingDone = done;
+  _queue = _queue.then((_) async {
+    final latest = _pendingEnv!;
+    _pendingEnv = null;
+    _pendingDone = null;
+    try {
+      final text = await compute(_encodeEnv, latest);
+      final work = await _work();
+      final tmp = File('${work.path}.tmp');
+      final raf = await tmp.open(mode: FileMode.write);
+      try {
+        await raf.writeString(text);
+        await raf.flush();
+      } finally {
+        await raf.close();
+      }
+      final bak = File('${work.path}.bak');
+      if (await work.exists()) {
+        if (await bak.exists()) await bak.delete();
+        await work.rename(bak.path);
+      }
+      await tmp.rename(work.path);
+      await _dailySnapshot(work);
+      done.complete();
+    } catch (e, st) {
+      done.completeError(e, st);
+    }
+  }).catchError((Object _) {});
+  return done.future;
+}
+
+String _dayStamp(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
+
+/// Kuniga bitta nusxa, oxirgi 7 tasi saqlanadi (joy cheklangan).
+Future<void> _dailySnapshot(File work) async {
+  try {
+    final dir = await _snapDir();
+    final snap = File('${dir.path}/snap_${_dayStamp(DateTime.now())}.json');
+    if (!await snap.exists()) {
+      await work.copy(snap.path);
+    }
+    final all = dir.listSync().whereType<File>().where((f) => f.path.contains('snap_')).toList()
+      ..sort((a, b) => b.path.compareTo(a.path));
+    for (final old in all.skip(7)) {
+      await old.delete();
+    }
+  } catch (_) {}
+}
+
+/// Yozadi, qayta o'qib baytlarni solishtiradi, faqat mos bo'lsa qabul qiladi.
+Future<BackupStats> importBackup(Uint8List bytes) async {
+  final stats = BackupStats(parseBackup(bytes));
+  final base = '${(await _dir()).path}/${DateTime.now().millisecondsSinceEpoch}';
+  final tmp = File('$base.tmp');
+  await tmp.writeAsBytes(bytes, flush: true);
+  if (!listEquals(await tmp.readAsBytes(), bytes)) {
+    await tmp.delete();
+    throw const FileSystemException('Yozilgan fayl aslidan farq qildi, import bekor qilindi');
+  }
+  await tmp.rename('$base.json');
+  // Yangi import ko'rinsin: tahrirlangan nusxa o'chirilmaydi, chetga olinadi.
+  await _queue;
+  final work = await _work();
+  if (await work.exists()) await work.rename('$base.edited-old');
+  await _pruneOld();
+  return stats;
+}
+
+/// Import va eski tahrirlangan nusxalardan faqat oxirgi 2 tasi qoladi.
+Future<void> _pruneOld() async {
+  try {
+    final files = (await _dir()).listSync().whereType<File>().toList();
+    for (final ext in ['.json', '.edited-old']) {
+      final group = files.where((f) => f.path.endsWith(ext)).toList()..sort((a, b) => b.path.compareTo(a.path));
+      for (final old in group.skip(2)) {
+        await old.delete();
+      }
+    }
+  } catch (_) {}
+}

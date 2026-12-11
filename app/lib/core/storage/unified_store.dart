@@ -10,12 +10,16 @@ import 'prefs_store.dart';
 class UnifiedStore {
   final PrefsStore _prefs;
   Map<String, dynamic>? _env;
-  bool _loading = false;
+  Future<Map<String, dynamic>>? _loadFuture;
+  final Future<Map<String, dynamic>?> Function() _backupLoader;
   bool _importing = false;
   final _changeCtrl = StreamController<void>.broadcast();
   void Function()? onMutated;
 
-  UnifiedStore(this._prefs);
+  UnifiedStore(
+    this._prefs, {
+    Future<Map<String, dynamic>?> Function()? backupLoader,
+  }) : _backupLoader = backupLoader ?? loadBackup;
 
   Stream<void> get changes => _changeCtrl.stream;
   bool get isLoaded => _env != null;
@@ -64,31 +68,48 @@ class UnifiedStore {
     };
   }
 
-  Future<Map<String, dynamic>> ensureLoaded() async {
-    if (_env != null) return _env!;
-    if (_loading) {
-      await Future.delayed(const Duration(milliseconds: 50));
-      if (_env != null) return _env!;
-    }
-    _loading = true;
+  /// Birinchi yuklashni yagona Future orqali boshqaradi. Bir vaqtdagi barcha
+  /// chaqiruvchilar aynan shu Future natijasini kutadi; vaqtga asoslangan
+  /// polling ishlatilmaydi.
+  Future<Map<String, dynamic>> ensureLoaded() {
+    // Tekshirish tartibi muhim: _env yuklash/sinxronlash tugashidan oldin
+    // tayinlanishi mumkin, shuning uchun avval davom etayotgan Future kutiladi.
+    final inFlight = _loadFuture;
+    if (inFlight != null) return inFlight;
+
+    final current = _env;
+    if (current != null) return Future<Map<String, dynamic>>.value(current);
+
+    late final Future<Map<String, dynamic>> load;
+    load = _loadFromDisk().whenComplete(() {
+      if (identical(_loadFuture, load)) _loadFuture = null;
+    });
+    _loadFuture = load;
+    return load;
+  }
+
+  Future<Map<String, dynamic>> _loadFromDisk() async {
     try {
-      final loaded = await loadBackup();
+      final loaded = await _backupLoader();
       if (loaded != null) {
-        loaded['data'] = gNorm(Map<String, dynamic>.from((loaded['data'] as Map?) ?? {}));
+        loaded['data'] = gNorm(
+          Map<String, dynamic>.from((loaded['data'] as Map?) ?? {}),
+        );
         loaded['ls'] = Map<String, dynamic>.from((loaded['ls'] as Map?) ?? {});
-        (loaded['ls'] as Map).remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
+        loaded['ls'].remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
         _env = loaded;
         // Oddiy ochilishda telefondagi yangiroq qiymat eski `ls` bilan bosilmaydi.
         await _syncLsToPrefs(overwrite: _importing);
-        _importing = false;
       } else {
         _env = _defaultEnvelope();
       }
     } catch (_) {
+      // Saqlangan fayl o'qilmasa ham ilova ochilishi kerak; keyingi chaqiruv
+      // yangi urinish qilishi uchun Future yakunlangach _loadFuture tozalanadi.
       _env = _defaultEnvelope();
-    } finally {
-      _loading = false;
     }
+
+    _importing = false;
     await _purgeLegacyF40();
     return _env!;
   }
@@ -158,6 +179,8 @@ class UnifiedStore {
   }
 
   Future<void> reloadFromDisk() async {
+    final pending = _loadFuture;
+    if (pending != null) await pending;
     _env = null;
     _importing = true;
     await ensureLoaded();

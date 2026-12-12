@@ -126,7 +126,8 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                           firstDate: DateTime(2000),
                           lastDate: DateTime(2100),
                         );
-                        if (picked != null) setState(() => _pickedDate = picked);
+                        if (!mounted || picked == null) return;
+                        setState(() => _pickedDate = picked);
                       },
                       icon: Icon(Icons.calendar_today, size: 16, color: t.ac),
                       label: Text(

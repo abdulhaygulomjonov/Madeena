@@ -24,7 +24,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
     }).catchError((_) {});
   }
 
-  return showAppModal(
+  return showAppModal<void>(
     context: context,
     title: UiStr.sPromoKod,
     isSheet: false,
@@ -82,6 +82,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                       try {
                         final rw = await promo.redeem(raw);
                         ref.invalidate(focusProvider);
+                        if (!ctx.mounted) return;
                         setS(() {
                           busy = false;
                           statusMsg = 'Tabriklaymiz! ${rw.describe()}${rw.msg.isNotEmpty ? ' — ${rw.msg}' : ''}';
@@ -89,6 +90,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                           codeCtrl.clear();
                         });
                       } catch (e) {
+                        if (!ctx.mounted) return;
                         setS(() {
                           busy = false;
                           statusMsg = e.toString().replaceFirst('Exception: ', '');
@@ -116,7 +118,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
         );
       },
     ),
-  );
+  ).whenComplete(codeCtrl.dispose);
 }
 
 void _showPromoAdminModal(BuildContext context, WidgetRef ref) {

@@ -61,21 +61,25 @@ class _RepeatEditorState extends State<_RepeatEditor> {
 
   Future<void> _typeN() async {
     final c = TextEditingController(text: '$_n');
-    final v = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text(UiStr.sNechaMartaOraligida),
-        content: TextField(controller: c, keyboardType: TextInputType.number, autofocus: true),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sBekor)),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, int.tryParse(c.text.trim())),
-            child: const Text(UiStr.sSaqlash),
-          ),
-        ],
-      ),
-    );
-    if (v != null && v > 0 && v < 1000) setState(() => _r['n'] = v);
+    try {
+      final v = await showDialog<int>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text(UiStr.sNechaMartaOraligida),
+          content: TextField(controller: c, keyboardType: TextInputType.number, autofocus: true),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sBekor)),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, int.tryParse(c.text.trim())),
+              child: const Text(UiStr.sSaqlash),
+            ),
+          ],
+        ),
+      );
+      if (mounted && v != null && v > 0 && v < 1000) setState(() => _r['n'] = v);
+    } finally {
+      c.dispose();
+    }
   }
 
   void _toggleWd(int d) {
@@ -94,7 +98,9 @@ class _RepeatEditorState extends State<_RepeatEditor> {
     var type = '${l['t']}';
     var date = type == 'date' ? '${l['v']}' : '';
     final cnt = TextEditingController(text: type == 'count' ? '${l['v']}' : '');
-    final res = await showAppModal<Map<String, dynamic>>(
+    final Map<String, dynamic>? res;
+    try {
+      res = await showAppModal<Map<String, dynamic>>(
       context: context,
       title: UiStr.sLimit,
       child: StatefulBuilder(
@@ -129,7 +135,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                 const SizedBox(height: 10),
                 _pickBox(t, date.isEmpty ? 'Sanani tanlang' : date, () async {
                   final v = await _pickDate(ctx, date.isEmpty ? widget.start : date);
-                  if (v != null) setS(() => date = v);
+                  if (ctx.mounted && v != null) setS(() => date = v);
                 }),
               ],
               if (type == 'count') ...[
@@ -166,6 +172,9 @@ class _RepeatEditorState extends State<_RepeatEditor> {
         },
       ),
     );
+    } finally {
+      cnt.dispose();
+    }
     if (res != null && mounted) setState(() => _r['lim'] = res);
   }
 

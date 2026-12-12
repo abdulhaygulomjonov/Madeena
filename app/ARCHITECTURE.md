@@ -2,17 +2,21 @@
 
 ```
 lib/
-  app/        tema, router, lokalizatsiya (StringsUz, UiStr)
-  core/       storage (UnifiedStore, AppDb), cloud (Drive), security (PIN), native_bridge
-  features/   home, tasks, focus, timeblock, tables, notes, calendar, ...
-android/.../kotlin/uz/sanalar/app/   vidjetlar, qulf ekrani, bildirishnomalar, yordamchi tugma
+  app/        tema (AppTokens), router, lokalizatsiya (StringsUz, UiStr)
+  core/       storage (UnifiedStore, PrefsStore, MigrationService, AppDb),
+              cloud (DriveSyncService, ExtrasSync, CrashReporter),
+              security (PinHash), native_bridge (NativeChannel)
+  features/   home, tasks, focus, timeblock, tables, notes, calendar,
+              library (DaloilScreen, ContentService), onboarding (OnboardingOverlay, PermissionGate, PinLockScreen),
+              promo (PromoService), drawer_apps (AppsScreen, AppDrawer), settings
+android/.../kotlin/uz/sanalar/app/
+  vidjetlar, qulf ekrani, bildirishnomalar, yordamchi tugma, GAuth, CrashApp/CrashActivity
+docs/
+  privacy.html, delete-account.html, admin/index.html
 ```
 
 - **Holat:** Riverpod (global), `setState` (faqat mahalliy UI).
-- **Saqlash:** `UnifiedStore` bitta JSON "envelope" (asl veb-ilova formati bilan mos) + `PrefsStore`.
-  Bir vaqtdagi yuklash bitta `Future` orqali (single-flight).
-- **Katta ekranlar `part` fayllarga bo'lingan** (`focus_*`, `time_block_*`, `original_grid_*`).
-  `part of` fayllar import e'lon qilmaydi; importlar asosiy faylda turadi.
-- **Matnlar:** `StringsUz` (qo'lda) va `UiStr` (ajratilgan). Yangi matnni ekranga qattiq yozmang.
-- **Xatolar:** `catch (_) {}` taqiqlangan; `AppLog.error` ishlating (test bilan himoyalangan).
-- **Chegara:** bitta Dart fayl 1000 qatordan oshmasin (`test/architecture_test.dart`).
+- **Saqlash va Eksport/Import:** `UnifiedStore` bitta JSON "envelope" (`{app, v:3, u, data, ls}`) + `PrefsStore`. `MigrationService` Drive paketi bilan bir xil `{app, v:3, u, data, ls, x}` formatida eksport/import qiladi (PIN, email va `g-*` kalitlarsiz), eski `{v:2, ts, ls}` formatini ham qo‘llab-quvvatlaydi. `AppDb` eski `kv_blobs` migratsiyasi uchun saqlanadi.
+- **Kontent va Monitoring:** `ContentService` Firestore REST orqali `daloil`, `hadiths` va `content_meta/version` ni `g-*` kesh kalitlari bilan yuklaydi. `CrashReporter` release xatolarini `crash_reports` ga yuboradi.
+- **Katta ekranlar `part` fayllarga bo‘lingan** (`focus_*`, `time_block_*`, `original_grid_*`). `part of` fayllar import e'lon qilmaydi.
+- **Chegara:** bitta Dart fayl 1000 qatordan oshmasin (`test/architecture_test.dart`), `catch` bloklarida `AppLog.error` ishlatilsin (`test/no_silent_catch_test.dart`).

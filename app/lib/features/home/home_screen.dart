@@ -1,6 +1,7 @@
 import '../../core/app_log.dart';
 import '../../core/utils/hijri_date.dart';
 import '../../core/utils/prayer_times.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../../app/theme/app_tokens.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/app_db.dart';
 import '../../core/storage/prefs_store.dart';
+import '../library/content_service.dart';
 import '../notifications/notif_service.dart';
 import '../../app/l10n/strings_ui.dart';
 
@@ -498,12 +500,53 @@ final homeTimelineProvider =
   return n;
 });
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  List<HadithItem> _hadiths = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _hadiths = ref.read(contentServiceProvider).getCachedHadiths();
+    unawaited(_syncHadiths());
+  }
+
+  Future<void> _syncHadiths() async {
+    try {
+      final list = await ref.read(contentServiceProvider).syncHadiths();
+      if (!mounted) return;
+      setState(() => _hadiths = list);
+    } catch (e, st) {
+      AppLog.error(e, st, 'home_screen');
+    }
+  }
+
+  HadithItem _todayHadith() {
+    if (_hadiths.isEmpty) {
+      return const HadithItem(
+        id: 'default',
+        arabic: hadith.arabic,
+        translation: hadith.translation,
+        source: hadith.source,
+        order: 0,
+        published: true,
+      );
+    }
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    return _hadiths[dayOfYear % _hadiths.length];
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final hadith = _todayHadith();
 
     // Bosh sahifada faqat sana va hadis: timeline vazifalari bu yerda ko'rsatilmaydi
     // (ular vidjet va qulflash ekranida chiqadi).
@@ -517,7 +560,7 @@ class HomeScreen extends StatelessWidget {
             style: TextStyle(color: t.mu, fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ),
-        _HadithCard(tokens: t),
+        _HadithCard(tokens: t, hadith: hadith),
       ],
     );
   }
@@ -525,7 +568,8 @@ class HomeScreen extends StatelessWidget {
 
 class _HadithCard extends StatelessWidget {
   final AppTokens tokens;
-  const _HadithCard({required this.tokens});
+  final HadithItem hadith;
+  const _HadithCard({required this.tokens, required this.hadith});
 
   @override
   Widget build(BuildContext context) {
@@ -602,7 +646,7 @@ class _HadithCard extends StatelessWidget {
                   StringsUz.homeHadithSrc,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: t.gold,
+                    color: t.ac,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),

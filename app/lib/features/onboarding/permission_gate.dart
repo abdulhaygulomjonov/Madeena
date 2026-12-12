@@ -12,7 +12,7 @@ class _PermStep {
   final String title;
   final String why;
   final String action;
-  const _PermStep(this.key, this.icon, this.title, this.why) : action = 'Ruxsat berish';
+  const _PermStep(this.key, this.icon, this.title, this.why, {this.action = 'Ruxsat berish'});
 }
 
 /// Ruxsatlar tartibi. Kalit `NativeApi.permState()` qaytaradigan nom bilan bir xil.
@@ -83,6 +83,7 @@ class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBin
         _total = miss.length;
         _first = false;
         await ref.read(prefsStoreProvider).setString(_doneKey, '1');
+        if (!mounted) return;
       }
       if (changed) setState(() => _missing = miss);
     } finally {

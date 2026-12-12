@@ -6,6 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.util.Log
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -119,9 +121,14 @@ class MainActivity : FlutterFragmentActivity() {
             val last = cp.getString("last", null)
             if (last != null) {
                 cp.edit().remove("last").apply()
+                Log.e("MadeenaCrash", last)
+                val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
                 AlertDialog.Builder(this)
-                    .setTitle("Xato (skrinshot oling)")
-                    .setMessage(last)
+                    .setTitle(if (isDebug) "Xato (Debug)" else "Kutilmagan xatolik")
+                    .setMessage(
+                        if (isDebug) last
+                        else "Ilova avvalgi ochilishda kutilmaganda to'xtadi. Ma'lumotlaringiz saqlangan."
+                    )
                     .setPositiveButton("OK", null)
                     .show()
             }

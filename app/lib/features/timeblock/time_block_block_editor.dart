@@ -181,7 +181,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
                 _label(t, 'Sana'),
                 _pickBox(t, _date, () async {
                   final v = await _pickDate(context, _date);
-                  if (v != null) setState(() => _date = v);
+                  if (mounted && v != null) setState(() => _date = v);
                 }),
                 Row(
                   children: [
@@ -192,7 +192,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
                           _label(t, 'Boshlanish'),
                           _pickBox(t, _s, () async {
                             final v = await _pickTime(context, _s);
-                            if (v != null) setState(() => _s = v);
+                            if (mounted && v != null) setState(() => _s = v);
                           }),
                         ],
                       ),
@@ -205,7 +205,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
                           _label(t, 'Tugash'),
                           _pickBox(t, _e, () async {
                             final v = await _pickTime(context, _e);
-                            if (v != null) setState(() => _e = v);
+                            if (mounted && v != null) setState(() => _e = v);
                           }),
                         ],
                       ),

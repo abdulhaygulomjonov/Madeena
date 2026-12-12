@@ -19,6 +19,8 @@ import '../assistive/assist_store.dart';
 import '../notifications/notif_settings_screen.dart';
 import '../onboarding/pin_lock_screen.dart';
 import 'profile_screen.dart';
+import '../focus/focus_store.dart';
+import '../home/home_screen.dart';
 import '../promo/promo_service.dart';
 import '../../core/security/pin_hash.dart';
 import '../../app/l10n/strings_ui.dart';
@@ -590,9 +592,16 @@ Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
     );
     if (ok != true) return;
     final n = await ref.read(migrationServiceProvider).importSnapshotJson(raw);
-    await ref.read(unifiedStoreProvider).reloadFromDisk();
+    ref.invalidate(prefsProvider);
+    ref.invalidate(focusProvider);
+    ref.invalidate(profileProvider);
+    ref.invalidate(homeTimelineProvider);
+    ref.read(homeTimelineProvider.notifier);
+    ref.read(assistProvider.notifier).pull();
+    ref.read(notifServiceProvider).syncLivePrayerNotification();
+    if (!context.mounted) return;
     messenger.showSnackBar(
-      SnackBar(content: Text('Tiklandi: $n ta yozuv. To‘liq yangilanishi uchun ilovani qayta oching.')),
+      SnackBar(content: Text('Tiklandi: $n ta yozuv. Barcha bo‘limlar yangilandi.')),
     );
   } on FormatException {
     messenger.showSnackBar(const SnackBar(content: Text(UiStr.sFaylFormatiNotogri)));

@@ -63,5 +63,33 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    match /daloil/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /hadiths/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /content_meta/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /crash_reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['appVersion', 'platform', 'where', 'message', 'at'])
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 32
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 32
+        && request.resource.data.where is string
+        && request.resource.data.where.size() <= 64
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
   }
 }

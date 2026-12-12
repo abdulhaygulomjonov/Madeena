@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// Incremental local SQLite database for Madeena.
-/// Saves per changed record rather than re-serializing the entire JSON blob.
+/// Legacy/migration SQLite database for Madeena (`kv_blobs` + preserved schema).
 class AppDb {
   static const int _version = 1;
   static const String _dbName = 'madeena.db';
@@ -121,61 +120,6 @@ class AppDb {
     final rows = await d.query('kv_blobs', where: 'k = ?', whereArgs: [key]);
     if (rows.isEmpty) return null;
     return rows.first['v'] as String?;
-  }
-
-  Future<void> upsertTableRow({
-    required int tableId,
-    required int rowId,
-    required int rowIndex,
-    required Map<String, dynamic> cells,
-    Map<String, dynamic>? styles,
-  }) async {
-    final d = await db;
-    await d.insert(
-      'table_rows',
-      {
-        'table_id': tableId,
-        'row_id': rowId,
-        'row_index': rowIndex,
-        'cells_json': jsonEncode(cells),
-        'styles_json': styles == null ? null : jsonEncode(styles),
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
-
-  Future<List<Map<String, dynamic>>> loadTableRows(
-    int tableId, {
-    int limit = 200,
-    int offset = 0,
-  }) async {
-    final d = await db;
-    return d.query(
-      'table_rows',
-      where: 'table_id = ?',
-      whereArgs: [tableId],
-      orderBy: 'row_index ASC',
-      limit: limit,
-      offset: offset,
-    );
-  }
-
-  Future<void> upsertTask(Map<String, dynamic> task) async {
-    final d = await db;
-    await d.insert(
-      'tasks',
-      {
-        ...task,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
-
-  Future<void> deleteTask(int id) async {
-    final d = await db;
-    await d.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 }
 

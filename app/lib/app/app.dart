@@ -20,6 +20,7 @@ import '../features/library/daloil_screen.dart';
 import '../features/mini_apps/zikr_screen.dart';
 import '../features/notes/notes_screen.dart';
 import '../features/notifications/notif_service.dart';
+import '../features/onboarding/onboarding_overlay.dart';
 import '../features/onboarding/permission_gate.dart';
 import '../features/onboarding/pin_lock_screen.dart';
 import '../features/onboarding/splash_gate.dart';
@@ -265,6 +266,7 @@ class _MadeenaShell extends ConsumerWidget {
             ),
           if (nav.drawerOpen) const AppDrawer(),
           const PermissionGate(),
+          const OnboardingOverlay(),
         ],
       ),
       ),

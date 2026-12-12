@@ -311,5 +311,5 @@ Future<void> showTaskSheet(
         ],
       ),
     ),
-  );
+  ).whenComplete(ctrl.dispose);
 }

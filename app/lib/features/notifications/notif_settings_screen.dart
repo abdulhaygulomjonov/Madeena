@@ -378,7 +378,7 @@ class _MemoDialogState extends State<_MemoDialog> {
             const SizedBox(height: 6),
             small('+ Vaqt qo’shish', () async {
               final v = await _pick(TimeOfDay.now());
-              if (v != null) _add([_fmt(v)]);
+              if (mounted && v != null) _add([_fmt(v)]);
             }),
             const SizedBox(height: 12),
             Text(UiStr.sOraliqBoyichaToldirish, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
@@ -387,13 +387,13 @@ class _MemoDialogState extends State<_MemoDialog> {
               Expanded(
                   child: small('dan ${_fmt(_from)}', () async {
                 final v = await _pick(_from);
-                if (v != null) setState(() => _from = v);
+                if (mounted && v != null) setState(() => _from = v);
               })),
               const SizedBox(width: 6),
               Expanded(
                   child: small('gacha ${_fmt(_to)}', () async {
                 final v = await _pick(_to);
-                if (v != null) setState(() => _to = v);
+                if (mounted && v != null) setState(() => _to = v);
               })),
               const SizedBox(width: 6),
               SizedBox(

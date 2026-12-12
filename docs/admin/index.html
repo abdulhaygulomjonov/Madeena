@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Madeena — Admin Panel</title>
+  <style>
+    :root { --bg:#f5eadb; --card:#fff9f0; --tx:#14181f; --mu:#6f6150; --ac:#7b482b; --on:#fff8ee; --bd:#e4ccb4; --rd:#a8412a; --ok:#2e6f40; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--tx); }
+    .wrap { max-width:760px; margin:0 auto; padding:14px 14px 64px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    h1 { font-size:20px; margin:0; color:var(--ac); }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:14px; margin-bottom:12px; }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    button { font:inherit; border:none; border-radius:12px; padding:10px 14px; min-height:44px; cursor:pointer; font-weight:700; }
+    .btn { background:var(--ac); color:var(--on); }
+    .btn2 { background:transparent; border:1px solid var(--bd); color:var(--tx); }
+    .btn-del { background:var(--rd); color:#fff; }
+    .tab.active { background:var(--ac); color:var(--on); }
+    label { display:block; font-size:13px; font-weight:700; color:var(--mu); margin:10px 0 4px; }
+    input, textarea { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--bd); border-radius:12px; background:#fff; color:var(--tx); }
+    textarea { min-height:96px; resize:vertical; }
+    .ar { direction:rtl; text-align:right; font-family:'Amiri',serif; font-size:20px; line-height:1.8; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+    .pill { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:99px; }
+    .pill-pub { background:#e2f3e6; color:var(--ok); }
+    .pill-drf { background:#f3e6e2; color:var(--rd); }
+    .msg { padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:14px; font-weight:600; }
+    .msg-err { background:#fbeae6; color:var(--rd); border:1px solid #ecc6bc; }
+    .msg-ok { background:#e8f5ec; color:var(--ok); border:1px solid #c3e4cd; }
+    .hidden { display:none !important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:99; }
+    .modal { background:var(--card); border-radius:18px; max-width:560px; width:100%; max-height:85vh; overflow:auto; padding:18px; border:1px solid var(--bd); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Madeena Admin</h1>
+    <div class="row" style="margin-top:0">
+      <span id="userLabel" style="font-size:13px;color:var(--mu)"></span>
+      <button id="authBtn" class="btn">Google bilan kirish</button>
+    </div>
+  </div>
+
+  <div id="statusBox" class="msg hidden"></div>
+
+  <div id="panel" class="hidden">
+    <div class="tabs">
+      <button class="btn2 tab active" data-tab="daloil">Daloil</button>
+      <button class="btn2 tab" data-tab="hadiths">Hadislar</button>
+      <button class="btn2 tab" data-tab="crash_reports">Xatolar</button>
+    </div>
+
+    <div id="editorCard" class="card">
+      <h2 id="formTitle" style="margin:0 0 8px;font-size:16px">Yangi yozuv</h2>
+      <div id="titleWrap">
+        <label for="fTitle">Bo‘lim nomi</label>
+        <input id="fTitle" type="text" placeholder="Masalan: 1. Dushanba">
+      </div>
+      <label for="fArabic">Arabcha matn (RTL)</label>
+      <textarea id="fArabic" class="ar" placeholder="Arabcha matnni kiriting"></textarea>
+      <label for="fTrans">O‘zbekcha tarjima</label>
+      <textarea id="fTrans" placeholder="Tarjimani kiriting"></textarea>
+      <div id="sourceWrap" class="hidden">
+        <label for="fSource">Manba</label>
+        <input id="fSource" type="text" placeholder="Masalan: Sahihul Buxoriy">
+      </div>
+      <div class="row">
+        <div style="flex:1;min-width:110px">
+          <label for="fOrder">Tartib raqami</label>
+          <input id="fOrder" type="number" value="1">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:24px;cursor:pointer">
+          <input id="fPub" type="checkbox" style="width:auto"> E’lon qilingan
+        </label>
+      </div>
+      <div class="row">
+        <button id="saveBtn" class="btn">Saqlash</button>
+        <button id="previewBtn" class="btn2" type="button">Ko‘rib chiqish</button>
+        <button id="cancelBtn" class="btn2 hidden" type="button">Bekor qilish</button>
+      </div>
+    </div>
+
+    <div id="listBox"></div>
+  </div>
+</div>
+
+<div id="previewModal" class="modal-bg hidden">
+  <div class="modal">
+    <h3 id="pvTitle" style="margin:0 0 10px"></h3>
+    <p id="pvArabic" class="ar"></p>
+    <p id="pvTrans" style="line-height:1.6"></p>
+    <p id="pvSource" style="font-weight:700;color:var(--ac)"></p>
+    <button id="pvClose" class="btn2" type="button">Yopish</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// === BU YERNI FIREBASE CONSOLE WEB APP SOZLAMALARI BILAN TO'LDIRING ===
+const FIREBASE_WEB_CONFIG = {
+  apiKey: "AIzaSyBZjCn9s7IaGr6dUew0GzaZXUHGaxGZ3P4",
+  authDomain: "madeenam.firebaseapp.com",
+  projectId: "madeenam"
+};
+const ADMIN_EMAIL = "abdulkhay.gulomjonov@gmail.com";
+const MAX_DOC_BYTES = 1000000; // 1 MiB chegaradan xavfsiz zaxira bilan
+// ======================================================================
+
+firebase.initializeApp(FIREBASE_WEB_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let curTab = "daloil";
+let editId = null;
+const el = (id) => document.getElementById(id);
+
+function showMsg(text, isErr) {
+  const box = el("statusBox");
+  box.textContent = text;
+  box.className = "msg " + (isErr ? "msg-err" : "msg-ok");
+}
+function hideMsg() { el("statusBox").className = "msg hidden"; }
+
+function resetForm() {
+  editId = null;
+  el("formTitle").textContent = "Yangi yozuv";
+  el("fTitle").value = "";
+  el("fArabic").value = "";
+  el("fTrans").value = "";
+  el("fSource").value = "";
+  el("fOrder").value = "1";
+  el("fPub").checked = false;
+  el("cancelBtn").classList.add("hidden");
+}
+
+function switchTab(tab) {
+  curTab = tab;
+  document.querySelectorAll(".tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  const isCrash = tab === "crash_reports";
+  el("editorCard").classList.toggle("hidden", isCrash);
+  el("titleWrap").classList.toggle("hidden", tab !== "daloil");
+  el("sourceWrap").classList.toggle("hidden", tab !== "hadiths");
+  resetForm();
+  loadList();
+}
+
+document.querySelectorAll(".tab").forEach((b) => {
+  b.addEventListener("click", () => switchTab(b.dataset.tab));
+});
+
+el("authBtn").addEventListener("click", async () => {
+  hideMsg();
+  if (auth.currentUser) {
+    await auth.signOut();
+    return;
+  }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
+  } catch (e) {
+    showMsg("Kirish xatosi: " + (e.message || e), true);
+  }
+});
+
+auth.onAuthStateChanged((user) => {
+  if (!user) {
+    el("userLabel").textContent = "";
+    el("authBtn").textContent = "Google bilan kirish";
+    el("panel").classList.add("hidden");
+    return;
+  }
+  el("userLabel").textContent = user.email || "";
+  el("authBtn").textContent = "Chiqish";
+  if ((user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    el("panel").classList.add("hidden");
+    showMsg("Ruxsat yo‘q: bu sahifa faqat admin uchun.", true);
+    return;
+  }
+  hideMsg();
+  el("panel").classList.remove("hidden");
+  loadList();
+});
+
+function utf8Bytes(obj) {
+  return new Blob([JSON.stringify(obj)]).size;
+}
+
+el("saveBtn").addEventListener("click", async () => {
+  hideMsg();
+  const payload = {
+    arabic: el("fArabic").value.trim(),
+    translation: el("fTrans").value.trim(),
+    order: parseInt(el("fOrder").value, 10) || 0,
+    published: el("fPub").checked
+  };
+  if (curTab === "daloil") {
+    payload.title = el("fTitle").value.trim();
+    if (!payload.title) return showMsg("Bo‘lim nomini kiriting.", true);
+  } else {
+    payload.source = el("fSource").value.trim();
+    if (!payload.arabic && !payload.translation) return showMsg("Matn kiriting.", true);
+  }
+  if (utf8Bytes(payload) > MAX_DOC_BYTES) {
+    return showMsg("Hujjat hajmi 1 MiB chegarasidan oshib ketdi. Matnni bo‘lib saqlang.", true);
+  }
+  try {
+    const batch = db.batch();
+    const col = db.collection(curTab);
+    const ref = editId ? col.doc(editId) : col.doc();
+    batch.set(ref, payload, { merge: true });
+    const metaField = curTab === "daloil" ? "daloilUpdatedAt" : "hadithsUpdatedAt";
+    batch.set(db.collection("content_meta").doc("version"), {
+      [metaField]: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    await batch.commit();
+    showMsg("Saqlandi va versiya yangilandi.", false);
+    resetForm();
+    loadList();
+  } catch (e) {
+    showMsg("Saqlash xatosi: " + (e.message || e), true);
+  }
+});
+
+el("cancelBtn").addEventListener("click", resetForm);
+
+el("previewBtn").addEventListener("click", () => {
+  el("pvTitle").textContent = curTab === "daloil" ? el("fTitle").value.trim() : "Hadis ko‘rinishi";
+  el("pvArabic").textContent = el("fArabic").value.trim();
+  el("pvTrans").textContent = el("fTrans").value.trim();
+  el("pvSource").textContent = curTab === "hadiths" ? el("fSource").value.trim() : "";
+  el("previewModal").classList.remove("hidden");
+});
+el("pvClose").addEventListener("click", () => el("previewModal").classList.add("hidden"));
+
+async function togglePublish(id, currentPub) {
+  try {
+    const batch = db.batch();
+    batch.update(db.collection(curTab).doc(id), { published: !currentPub });
+    const metaField = curTab === "daloil" ? "daloilUpdatedAt" : "hadithsUpdatedAt";
+    batch.set(db.collection("content_meta").doc("version"), {
+      [metaField]: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    await batch.commit();
+    loadList();
+  } catch (e) {
+    showMsg("Holat o‘zgarmadi: " + (e.message || e), true);
+  }
+}
+
+async function deleteDoc(id) {
+  if (!window.confirm("Rostdan ham bu yozuvni o‘chirmoqchimisiz?")) return;
+  try {
+    if (curTab === "crash_reports") {
+      await db.collection("crash_reports").doc(id).delete();
+    } else {
+      const batch = db.batch();
+      batch.delete(db.collection(curTab).doc(id));
+      const metaField = curTab === "daloil" ? "daloilUpdatedAt" : "hadithsUpdatedAt";
+      batch.set(db.collection("content_meta").doc("version"), {
+        [metaField]: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      await batch.commit();
+    }
+    loadList();
+  } catch (e) {
+    showMsg("O‘chirish xatosi: " + (e.message || e), true);
+  }
+}
+
+async function loadList() {
+  const box = el("listBox");
+  box.textContent = "Yuklanmoqda…";
+  try {
+    const snap = curTab === "crash_reports"
+      ? await db.collection("crash_reports").orderBy("at", "desc").limit(50).get()
+      : await db.collection(curTab).orderBy("order", "asc").get();
+    box.textContent = "";
+    if (snap.empty) {
+      const empty = document.createElement("div");
+      empty.className = "card";
+      empty.textContent = "Hozircha yozuvlar yo‘q.";
+      box.appendChild(empty);
+      return;
+    }
+    snap.forEach((doc) => {
+      const d = doc.data();
+      const card = document.createElement("div");
+      card.className = "card";
+
+      if (curTab === "crash_reports") {
+        const hdr = document.createElement("strong");
+        hdr.textContent = (d.where || "app") + " · " + (d.platform || "") + " (" + (d.appVersion || "") + ")";
+        const msg = document.createElement("pre");
+        msg.style.whiteSpace = "pre-wrap";
+        msg.style.fontSize = "12px";
+        msg.textContent = d.message || "";
+        const del = document.createElement("button");
+        del.className = "btn-del";
+        del.textContent = "O‘chirish";
+        del.addEventListener("click", () => deleteDoc(doc.id));
+        card.append(hdr, msg, del);
+        box.appendChild(card);
+        return;
+      }
+
+      const top = document.createElement("div");
+      top.className = "row";
+      top.style.justifyContent = "space-between";
+      top.style.marginTop = "0";
+
+      const title = document.createElement("strong");
+      title.textContent = "#" + (d.order ?? 0) + " — " + (d.title || d.source || doc.id);
+
+      const pill = document.createElement("span");
+      pill.className = "pill " + (d.published ? "pill-pub" : "pill-drf");
+      pill.textContent = d.published ? "E’lon qilingan" : "Qoralama";
+      top.append(title, pill);
+
+      const ar = document.createElement("p");
+      ar.className = "ar";
+      ar.textContent = (d.arabic || "").slice(0, 180);
+
+      const tr = document.createElement("p");
+      tr.style.fontSize = "14px";
+      tr.textContent = (d.translation || "").slice(0, 200);
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      const bEdit = document.createElement("button");
+      bEdit.className = "btn2";
+      bEdit.textContent = "Tahrirlash";
+      bEdit.addEventListener("click", () => {
+        editId = doc.id;
+        el("formTitle").textContent = "Tahrirlash";
+        el("fTitle").value = d.title || "";
+        el("fArabic").value = d.arabic || "";
+        el("fTrans").value = d.translation || "";
+        el("fSource").value = d.source || "";
+        el("fOrder").value = String(d.order ?? 0);
+        el("fPub").checked = d.published === true;
+        el("cancelBtn").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const bPub = document.createElement("button");
+      bPub.className = "btn2";
+      bPub.textContent = d.published ? "Qoralamaga olish" : "E’lon qilish";
+      bPub.addEventListener("click", () => togglePublish(doc.id, d.published === true));
+
+      const bDel = document.createElement("button");
+      bDel.className = "btn-del";
+      bDel.textContent = "O‘chirish";
+      bDel.addEventListener("click", () => deleteDoc(doc.id));
+
+      actions.append(bEdit, bPub, bDel);
+      card.append(top, ar, tr, actions);
+      box.appendChild(card);
+    });
+  } catch (e) {
+    box.textContent = "";
+    showMsg("Ro‘yxatni olishda xato: " + (e.message || e), true);
+  }
+}
+</script>
+</body>
+</html>

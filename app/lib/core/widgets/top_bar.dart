@@ -109,15 +109,20 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
               onPressed: widget.onOpenBadges,
               icon: FocusIcon(FocusGlyph.trophy, color: t.tx),
             ),
-            Semantics(
-              button: true,
-              label: UiStr.sQahramonTanlash,
-              child: GestureDetector(
-              onTap: widget.onOpenChars,
-              child: Container(
-                width: 34,
-                height: 34,
-                margin: const EdgeInsets.only(right: 4),
+            Tooltip(
+              message: UiStr.sQahramonTanlash,
+              child: Semantics(
+                button: true,
+                label: UiStr.sQahramonTanlash,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(24),
+                  onTap: widget.onOpenChars,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    child: Center(
+                      child: Container(
+                        width: 34,
+                        height: 34,
                 decoration: BoxDecoration(
                   color: t.card,
                   shape: BoxShape.circle,
@@ -131,8 +136,11 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
                     errorBuilder: (_, __, ___) => Icon(Icons.favorite, color: t.ac, size: 18),
                   ),
                 ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
             ),
           ] else ...[
             // Kun jadvali (Timeline) tahrirlash.

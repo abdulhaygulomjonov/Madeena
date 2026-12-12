@@ -4,7 +4,9 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.util.Log
 import android.os.Build
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -25,6 +27,9 @@ object GAuth {
     private var interactive = false
     private var pickPending = false
     private var prevAcc = ""
+
+    private fun isDebug(a: Activity): Boolean =
+        (a.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     @JvmStatic
     fun authorize(a: Activity, inter: Boolean) {
@@ -62,7 +67,9 @@ object GAuth {
                 }
                 .addOnFailureListener { e ->
                     val m = e.message ?: ""
-                    done(a, false, "", "Google xatosi [${e.javaClass.simpleName}]: $m APK: ${fp(a)}")
+                    Log.e("MadeenaGAuth", "authorize failed [${e.javaClass.simpleName}]: $m APK: ${fp(a)}", e)
+                    val msg = if (isDebug(a)) "Google xatosi [${e.javaClass.simpleName}]: $m APK: ${fp(a)}" else "Google bilan ulanib bo‘lmadi. Qayta urinib ko‘ring."
+                    done(a, false, "", msg)
                 }
         } catch (_: Throwable) {
             done(a, false, "", "Google xizmati topilmadi (Play Services kerak)")
@@ -186,7 +193,9 @@ object GAuth {
                         info += ", ${t2.javaClass.simpleName} ${t2.message}"
                     }
                 }
-                done(a, false, "", "Kirish bekor qilindi ($info) APK: ${fp(a)}")
+                Log.e("MadeenaGAuth", "onResult canceled ($info) APK: ${fp(a)}")
+                val msg = if (isDebug(a)) "Kirish bekor qilindi ($info) APK: ${fp(a)}" else "Google kirish bekor qilindi"
+                done(a, false, "", msg)
                 return
             }
             val r = Identity.getAuthorizationClient(a).getAuthorizationResultFromIntent(data)

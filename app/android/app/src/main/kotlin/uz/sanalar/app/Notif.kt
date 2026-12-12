@@ -39,7 +39,7 @@ object Notif {
         ch(nm, "prayer", "Namoz vaqtlari", NotificationManager.IMPORTANCE_HIGH, true)
         ch(nm, "virds", "Virdlar", NotificationManager.IMPORTANCE_DEFAULT, true)
         ch(nm, "news", "Yangiliklar", NotificationManager.IMPORTANCE_DEFAULT, true)
-        try { nm.deleteNotificationChannel("alarm") } catch (_: Throwable) {}
+        try { nm.deleteNotificationChannel("alarm") } catch (_e: Throwable) { Store.log(_e) }
         ch(nm, "memo", "Maxsus bildirishnoma", NotificationManager.IMPORTANCE_HIGH, true)
         ch(nm, "live", "Jonli bildirishnoma", NotificationManager.IMPORTANCE_LOW, false)
         ch(nm, "keep", "Fonda ishlash (eslatmalar uchun)", NotificationManager.IMPORTANCE_MIN, false)
@@ -81,8 +81,7 @@ object Notif {
                 val x = nm.getNotificationChannel(ch)
                 if (x != null && x.importance == NotificationManager.IMPORTANCE_NONE) return false
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         return true
     }
 
@@ -96,8 +95,7 @@ object Notif {
                     nm.cancel(s.tag, s.id)
                 }
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @JvmStatic
@@ -143,8 +141,7 @@ object Notif {
                     b.setStyle(Notification.DecoratedCustomViewStyle())
                     b.setCustomContentView(v)
                     b.setCustomBigContentView(v)
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
             }
             if (ch != "memo" && ch != "prayer") {
                 val si = Intent(c, NotifReceiver::class.java).apply {

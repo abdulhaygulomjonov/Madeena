@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:convert';
 import '../../core/storage/prefs_store.dart';
 
@@ -45,7 +46,7 @@ class MemoStore {
     try {
       final v = jsonDecode(_prefs.getString(key) ?? '[]');
       if (v is List) return [for (final e in v) if (Memo.fromJson(e) != null) Memo.fromJson(e)!];
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     return [];
   }
 

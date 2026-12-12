@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -107,7 +108,7 @@ class ExtrasSync {
     if (old.isNotEmpty && old != _prefs.getString(PrefsKeys.pAvatar)) {
       try {
         await File(old).delete();
-      } catch (_) {}
+      } catch (err, stack) { AppLog.error(err, stack); }
     }
   }
 
@@ -121,7 +122,7 @@ class ExtrasSync {
       if (a['init'] == 1) {
         out['ast'] = {'on': a['on'], 'side': a['side'], 'y': a['y'], 'fav': a['fav']};
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     return out;
   }
 

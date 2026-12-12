@@ -1,16 +1,28 @@
+import '../../core/app_log.dart';
+import 'dart:io';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/cloud/drive_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
+import '../../core/storage/migration_service.dart';
 import '../../core/storage/prefs_store.dart';
+import '../../core/storage/unified_store.dart';
+import '../../core/utils/prayer_times.dart';
+import '../notifications/notif_service.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../assistive/assist_store.dart';
 import '../notifications/notif_settings_screen.dart';
 import '../onboarding/pin_lock_screen.dart';
 import 'profile_screen.dart';
 import '../../core/security/pin_hash.dart';
+
+/// Tanlangan shahar identifikatori: qator qiymati shundan yangilanadi.
+final prayerCityProvider = StateProvider<String>((ref) => PrayerLocation.current.id);
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -197,7 +209,7 @@ class SettingsScreen extends ConsumerWidget {
                     : () async {
                         try {
                           await notifier.switchAccount();
-                        } catch (_) {}
+                        } catch (err, stack) { AppLog.error(err, stack); }
                       },
                 icon: const Icon(Icons.swap_horiz_rounded, size: 19),
                 label: const Text('Almashtirish', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -248,6 +260,7 @@ class SettingsScreen extends ConsumerWidget {
     final assistOn = ref.watch(assistProvider.select((s) => s.on));
     final hasPin = (prefsStore.getString('tracker-auth') ?? '').isNotEmpty;
 
+    final cityName = PrayerLocation.byId(ref.watch(prayerCityProvider)).name;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
       children: [
@@ -337,6 +350,24 @@ class SettingsScreen extends ConsumerWidget {
                 title: 'Yordamchi tugma',
                 value: assistOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleAssist(context, ref, !assistOn),
+              ),
+              _PrefRow(
+                icon: Icons.location_city_rounded,
+                title: 'Shahar (namoz vaqtlari)',
+                value: cityName,
+                onTap: () => _pickCity(context, ref),
+              ),
+              _PrefRow(
+                icon: Icons.upload_file_rounded,
+                title: 'Zaxira nusxa olish',
+                value: 'Faylga',
+                onTap: () => _exportBackup(context, ref),
+              ),
+              _PrefRow(
+                icon: Icons.download_rounded,
+                title: 'Zaxiradan tiklash',
+                value: 'Fayldan',
+                onTap: () => _importBackup(context, ref),
               ),
             ],
           ),
@@ -431,5 +462,97 @@ class _ProfileTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+void _pickCity(BuildContext context, WidgetRef ref) {
+  final t = context.tokens;
+  final current = ref.read(prayerCityProvider);
+  showAppModal<void>(
+    context: context,
+    title: 'Shahar (namoz vaqtlari)',
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+      child: ListView(
+        shrinkWrap: true,
+        children: kPrayerCities
+            .map(
+              (c) => ListTile(
+                title: Text(c.name, style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                trailing: current == c.id ? Icon(Icons.check, color: t.ac) : null,
+                onTap: () async {
+                  final nav = Navigator.of(context);
+                  final sp = ref.read(sharedPreferencesProvider);
+                  final svc = ref.read(notifServiceProvider);
+                  PrayerLocation.current = c;
+                  ref.read(prayerCityProvider.notifier).state = c.id;
+                  nav.pop();
+                  try {
+                    await sp.setString(PrayerLocation.prefKey, c.id);
+                    // Bildirishnoma, vidjet va qulf ekrani yangi shahar vaqtlari bilan qayta rejalanadi.
+                    await svc.syncLivePrayerNotification();
+                    await svc.syncAllNotifications();
+                  } catch (err, stack) { AppLog.error(err, stack); }
+                },
+              ),
+            )
+            .toList(),
+      ),
+    ),
+  );
+}
+
+Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final json = await ref.read(migrationServiceProvider).exportSnapshotJson();
+    final dir = await getTemporaryDirectory();
+    final d = DateTime.now();
+    final file = File('${dir.path}/madeena-zaxira-${d.year}-${_two(d.month)}-${_two(d.day)}.json');
+    await file.writeAsString(json);
+    await Share.shareXFiles(
+      [XFile(file.path, mimeType: 'application/json')],
+      subject: 'Madeena zaxira nusxasi',
+    );
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text('Zaxira nusxa yaratib bo‘lmadi')));
+  }
+}
+
+Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final picked = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'JSON', extensions: ['json'], mimeTypes: ['application/json']),
+      ],
+    );
+    if (picked == null) return;
+    final raw = await picked.readAsString();
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Zaxiradan tiklash'),
+        content: const Text('Fayldagi ma’lumotlar joriy ma’lumotlar ustiga yoziladi. Davom etasizmi?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Bekor qilish')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Tiklash')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final n = await ref.read(migrationServiceProvider).importSnapshotJson(raw);
+    await ref.read(unifiedStoreProvider).reloadFromDisk();
+    messenger.showSnackBar(
+      SnackBar(content: Text('Tiklandi: $n ta yozuv. To‘liq yangilanishi uchun ilovani qayta oching.')),
+    );
+  } on FormatException {
+    messenger.showSnackBar(const SnackBar(content: Text('Fayl formati noto‘g‘ri')));
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text('Tiklab bo‘lmadi')));
   }
 }

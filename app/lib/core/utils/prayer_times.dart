@@ -42,6 +42,42 @@ class PrayerTimesResult {
 ///  - Xufton: quyosh ufqdan 15° pastda;
 ///  - natija eng yaqin daqiqagacha yaxlitlanadi.
 /// Quyosh chiqishi aniq hisoblanadi (Idora saytidagi kabi); u ilovada ko'rsatilmaydi.
+/// O'zbekistonning yirik shaharlari (namoz vaqtlari hisobi uchun koordinatalar).
+class PrayerCity {
+  final String id;
+  final String name;
+  final double lat;
+  final double lng;
+  const PrayerCity(this.id, this.name, this.lat, this.lng);
+}
+
+const List<PrayerCity> kPrayerCities = [
+  PrayerCity('tashkent', 'Toshkent', 41.2995, 69.2401),
+  PrayerCity('samarkand', 'Samarqand', 39.6542, 66.9597),
+  PrayerCity('bukhara', 'Buxoro', 39.7747, 64.4286),
+  PrayerCity('andijan', 'Andijon', 40.7821, 72.3442),
+  PrayerCity('namangan', 'Namangan', 40.9983, 71.6726),
+  PrayerCity('fergana', 'Farg‘ona', 40.3864, 71.7864),
+  PrayerCity('nukus', 'Nukus', 42.4531, 59.6103),
+  PrayerCity('urgench', 'Urganch', 41.5500, 60.6333),
+  PrayerCity('termez', 'Termiz', 37.2242, 67.2783),
+  PrayerCity('qarshi', 'Qarshi', 38.8606, 65.7891),
+  PrayerCity('navoi', 'Navoiy', 40.0844, 65.3792),
+  PrayerCity('jizzakh', 'Jizzax', 40.1158, 67.8422),
+  PrayerCity('gulistan', 'Guliston', 40.4897, 68.7842),
+];
+
+/// Tanlangan shahar (sozlamalarda o'zgartiriladi, ilova ishga tushganda yuklanadi).
+/// Butun ilova (bosh sahifa, bildirishnomalar, vidjet, qulf ekrani) shu joydan oladi.
+class PrayerLocation {
+  PrayerLocation._();
+  static const String prefKey = 'prayer-city';
+  static PrayerCity current = kPrayerCities.first;
+
+  static PrayerCity byId(String? id) =>
+      kPrayerCities.firstWhere((c) => c.id == id, orElse: () => kPrayerCities.first);
+}
+
 class PrayerTimesCalculator {
   PrayerTimesCalculator._();
 
@@ -109,22 +145,25 @@ class PrayerTimesCalculator {
 
   static PrayerTimesResult calculate(
     DateTime date, {
-    double lat = 41.2995, // Toshkent
-    double lng = 69.2401,
+    double? lat, // berilmasa: tanlangan shahar (standart Toshkent)
+    double? lng,
     double tz = 5.0,
   }) {
+    final city = PrayerLocation.current;
+    final lat0 = lat ?? city.lat;
+    final lng0 = lng ?? city.lng;
     final (decl, eqt) = _sun(date.year, date.month, date.day, 12.0 - tz);
-    final mid = _fixHour(12.0 + tz - lng / 15.0 - eqt / 60.0);
+    final mid = _fixHour(12.0 + tz - lng0 / 15.0 - eqt / 60.0);
 
     double sunAngleTime(double angle, bool ccw) {
-      final num = -_sin(angle) - _sin(lat) * _sin(decl);
-      final den = _cos(lat) * _cos(decl);
+      final num = -_sin(angle) - _sin(lat0) * _sin(decl);
+      final den = _cos(lat0) * _cos(decl);
       final t = _arccos(num / den) / 15.0;
       return mid + (ccw ? -t : t);
     }
 
     double asrTime(double factor) {
-      final angle = -_arccot(factor + _tan((lat - decl).abs()));
+      final angle = -_arccot(factor + _tan((lat0 - decl).abs()));
       return sunAngleTime(angle, false);
     }
 

@@ -29,8 +29,7 @@ class KeepService : Service() {
                 } else if (running) {
                     a.stopService(Intent(a, KeepService::class.java))
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -46,8 +45,7 @@ class KeepService : Service() {
         fun setEnabled(c: Context, on: Boolean) {
             try {
                 Store.p(c).edit().putBoolean("keep", on).apply()
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             ensure(c)
         }
 
@@ -81,8 +79,7 @@ class KeepService : Service() {
                     nid = Live.ID
                     usingLive = true
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             if (n == null) {
                 val pi = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), Store.flags())
                 val b = Notif.builder(this, "keep")
@@ -94,7 +91,7 @@ class KeepService : Service() {
                 if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN)
                 n = b.build()
             }
-            if (Build.VERSION.SDK_INT >= 34) startForeground(nid, n, 0x40000000)
+            if (Build.VERSION.SDK_INT >= 34) startForeground(nid, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             else startForeground(nid, n)
         } catch (_: Throwable) {
             running = false
@@ -103,8 +100,7 @@ class KeepService : Service() {
         }
         try {
             Store.scheduleNotifs(this, true, false)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         if (!usingLive || !wanted(this)) {
             stopSelf()
             return START_NOT_STICKY
@@ -115,8 +111,7 @@ class KeepService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         try {
             Store.scheduleNotifs(this, true, false)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onTaskRemoved(rootIntent)
     }
 
@@ -128,8 +123,7 @@ class KeepService : Service() {
                 if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH)
                 else stopForeground(false)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onDestroy()
     }
 

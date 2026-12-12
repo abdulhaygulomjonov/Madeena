@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -137,7 +138,7 @@ class _GridState extends State<OriginalGridScreen> {
       final sp = await SharedPreferences.getInstance();
       await sp.setDouble('$key-y', y);
       if (x != null) await sp.setDouble('$key-x', x);
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
   }
 
   /// Jadval ochilganda oxirgi turgan joyga qaytadi; birinchi marta bo'lsa
@@ -148,7 +149,7 @@ class _GridState extends State<OriginalGridScreen> {
       final sp = await SharedPreferences.getInstance();
       y = sp.getDouble('$_posKey-y');
       x = sp.getDouble('$_posKey-x');
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     if (y == null) {
       var last = -1;
       for (var i = 0; i < rows.length; i++) {

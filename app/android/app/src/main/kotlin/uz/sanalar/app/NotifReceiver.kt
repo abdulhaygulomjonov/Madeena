@@ -37,12 +37,10 @@ class NotifReceiver : BroadcastReceiver() {
                 )
             }
             Store.fireDue(c)
-        } catch (_: Throwable) {
-        } finally {
+        } catch (_e: Throwable) { Store.log(_e) } finally {
             try {
                 Store.scheduleNotifs(c, false, false)
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -50,8 +48,7 @@ class NotifReceiver : BroadcastReceiver() {
         val id = i.getIntExtra("id", 1)
         try {
             (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         val whenMs = System.currentTimeMillis() + Notif.SNOOZE_MS
         val `in` = Intent(c, NotifReceiver::class.java).apply {
             putExtra("id", id)

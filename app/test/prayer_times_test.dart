@@ -34,4 +34,59 @@ void main() {
       _near(PrayerTimesCalculator.calculate(DateTime(2026, 12, 12), lat: c.$1, lng: c.$2), c.$3);
     }
   });
+
+  test('tanlangan shahar standart hisobga ta’sir qiladi', () {
+    final d = DateTime(2026, 12, 12);
+    final prev = PrayerLocation.current;
+    addTearDown(() => PrayerLocation.current = prev);
+
+    PrayerLocation.current = PrayerLocation.byId('tashkent');
+    final tosh = PrayerTimesCalculator.calculate(d);
+    PrayerLocation.current = PrayerLocation.byId('nukus');
+    final nukus = PrayerTimesCalculator.calculate(d);
+
+    // Nukus Toshkentdan g'arbda: peshin kechroq bo'ladi.
+    expect(_m(nukus.dhuhr), greaterThan(_m(tosh.dhuhr)));
+    // Aniq koordinata berilsa, tanlangan shahar e'tiborga olinmaydi.
+    expect(
+      PrayerTimesCalculator.calculate(d, lat: 41.2995, lng: 69.2401).dhuhr,
+      tosh.dhuhr,
+    );
+    // Noma'lum id Toshkentga qaytadi.
+    expect(PrayerLocation.byId('yoq').id, 'tashkent');
+  });
+
+  group('shaharlar', () {
+    test('ro‘yxat yaxlitligi', () {
+      expect(kPrayerCities.first.id, 'tashkent');
+      expect(kPrayerCities.map((c) => c.id).toSet(), hasLength(kPrayerCities.length));
+      for (final c in kPrayerCities) {
+        expect(c.lat, inInclusiveRange(37, 43), reason: c.id);
+        expect(c.lng, inInclusiveRange(55, 73), reason: c.id);
+      }
+    });
+
+    test('barcha shaharlarda yil davomida vaqtlar to‘g‘ri tartibda', () {
+      final days = [DateTime(2026, 3, 20), DateTime(2026, 6, 21), DateTime(2026, 9, 23), DateTime(2026, 12, 21)];
+      for (final c in kPrayerCities) {
+        for (final d in days) {
+          final r = PrayerTimesCalculator.calculate(d, lat: c.lat, lng: c.lng);
+          final t = [r.fajr, r.sunrise, r.dhuhr, r.asr, r.maghrib, r.isha].map(_m).toList();
+          for (var i = 1; i < t.length; i++) {
+            expect(t[i], greaterThan(t[i - 1]), reason: '${c.id} ${d.month}/${d.day}: $t');
+          }
+        }
+      }
+    });
+
+    test('sharqdagi shaharda peshin ertaroq', () {
+      int dhuhr(String id) {
+        final c = PrayerLocation.byId(id);
+        return _m(PrayerTimesCalculator.calculate(DateTime(2026, 12, 12), lat: c.lat, lng: c.lng).dhuhr);
+      }
+
+      expect(dhuhr('andijan'), lessThan(dhuhr('samarkand')));
+      expect(dhuhr('samarkand'), lessThan(dhuhr('nukus')));
+    });
+  });
 }

@@ -16,13 +16,13 @@ class BootReceiver : BroadcastReceiver() {
                 || a == "android.intent.action.QUICKBOOT_POWERON"
                 || a == "com.htc.intent.action.QUICKBOOT_POWERON")
         val restart = boot || (a != null && a == Intent.ACTION_MY_PACKAGE_REPLACED)
-        try { Notif.channels(c) } catch (_: Exception) {}
-        try { Store.scheduleNotifs(c, true, restart) } catch (_: Exception) {}
-        try { LockService.ensure(c) } catch (_: Exception) {}
-        try { TrackerWidget.updateAll(c) } catch (_: Exception) {}
+        try { Notif.channels(c) } catch (_e: Exception) { Store.log(_e) }
+        try { Store.scheduleNotifs(c, true, restart) } catch (_e: Exception) { Store.log(_e) }
+        try { LockService.ensure(c) } catch (_e: Exception) { Store.log(_e) }
+        try { TrackerWidget.updateAll(c) } catch (_e: Exception) { Store.log(_e) }
         try {
             TimelineWidget.updateAll(c, true)
             TimelineWidget.schedule(c)
-        } catch (_: Exception) {}
+        } catch (_e: Exception) { Store.log(_e) }
     }
 }

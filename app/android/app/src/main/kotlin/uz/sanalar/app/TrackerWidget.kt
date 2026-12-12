@@ -58,8 +58,7 @@ class TrackerWidget : AppWidgetProvider() {
                 val m = AppWidgetManager.getInstance(c)
                 val ids = m.getAppWidgetIds(ComponentName(c, TrackerWidget::class.java))
                 for (id in ids) m.updateAppWidget(id, build(c, m, id))
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -76,8 +75,7 @@ class TrackerWidget : AppWidgetProvider() {
                 i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, m.getAppWidgetIds(ComponentName(c, TrackerWidget::class.java)))
                 val pi = PendingIntent.getBroadcast(c, 9, i, Store.flags())
                 Store.am(c).set(AlarmManager.RTC, x.timeInMillis, pi)
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -129,8 +127,7 @@ class TrackerWidget : AppWidgetProvider() {
                 val land = c.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
                 wdp = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wdp)
                 hdp = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, hdp)
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             val rv = RemoteViews(c.packageName, R.layout.widget_tracker)
             var title = "Madeena"
             var theme = "dark"
@@ -145,8 +142,7 @@ class TrackerWidget : AppWidgetProvider() {
                     bgData = o.optString("bg", "")
                     dim = o.optInt("dim", 0)
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             val bg = when (theme) {
                 "light" -> R.drawable.widget_bg_light
                 "glass" -> R.drawable.widget_bg_glass

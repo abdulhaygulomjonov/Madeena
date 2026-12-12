@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ import 'time_block_widgets.dart';
 void _resyncNotifs(WidgetRef ref) {
   try {
     ref.read(notifServiceProvider).syncAllNotifications();
-  } catch (_) {}
+  } catch (err, stack) { AppLog.error(err, stack); }
 }
 
 bool _isDone(Map bdone, String key) {
@@ -401,7 +402,7 @@ Future<String?> _pickTime(BuildContext ctx, String cur) async {
   try {
     h = int.parse(cur.split(':')[0]);
     m = int.parse(cur.split(':')[1]);
-  } catch (_) {}
+  } catch (err, stack) { AppLog.error(err, stack); }
   final r = await showTimePicker(
     context: ctx,
     initialTime: TimeOfDay(hour: h, minute: m),
@@ -417,7 +418,7 @@ Future<String?> _pickDate(BuildContext ctx, String cur) async {
   var init = DateTime.now();
   try {
     init = pk(cur);
-  } catch (_) {}
+  } catch (err, stack) { AppLog.error(err, stack); }
   final r = await showDatePicker(
     context: ctx,
     initialDate: init,

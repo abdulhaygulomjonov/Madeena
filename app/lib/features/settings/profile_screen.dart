@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +71,7 @@ class ProfileNotifier extends StateNotifier<ProfileData> {
     try {
       final f = File(old);
       if (await f.exists()) await f.delete();
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
   }
 }
 

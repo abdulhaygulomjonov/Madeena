@@ -30,8 +30,7 @@ class TimelineWidget : AppWidgetProvider() {
         for (id in ids) m.updateAppWidget(id, build(c, id, false))
         try {
             m.notifyAppWidgetViewDataChanged(ids, R.id.tl_list)
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         schedule(c)
     }
 
@@ -97,8 +96,7 @@ class TimelineWidget : AppWidgetProvider() {
         fun setOpen(c: Context, v: Boolean) {
             try {
                 Store.p(c).edit().putBoolean(OPEN, v).apply()
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         /** Bugun o'tkazib yuborilgan vazifa kalitlari (kun almashganda avtomatik tozalanadi). */
@@ -112,8 +110,7 @@ class TimelineWidget : AppWidgetProvider() {
                     val v = a.optString(i)
                     if (v.startsWith(pre)) out.add(v.substring(pre.length))
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             return out
         }
 
@@ -136,8 +133,7 @@ class TimelineWidget : AppWidgetProvider() {
                 }
                 n.put(pre + key)
                 Store.p(c).edit().putString(SKIPS, n.toString()).apply()
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -259,8 +255,7 @@ class TimelineWidget : AppWidgetProvider() {
         fun save(c: Context, json: String?) {
             try {
                 Store.p(c).edit().putString(SNAP, json ?: "").apply()
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             updateAll(c)
         }
 
@@ -270,8 +265,7 @@ class TimelineWidget : AppWidgetProvider() {
             try {
                 val s = Store.p(c).getString(SNAP, "") ?: ""
                 if (s.isNotEmpty()) return roll(c, JSONObject(s))
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             return null
         }
 
@@ -341,8 +335,7 @@ class TimelineWidget : AppWidgetProvider() {
                 }
                 q.put("${todayKey()}@$key")
                 Store.p(c).edit().putString(QUEUE, q.toString()).apply()
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -355,8 +348,7 @@ class TimelineWidget : AppWidgetProvider() {
                 if (ids == null || ids.isEmpty()) return
                 for (id in ids) m.updateAppWidget(id, build(c, id, scroll))
                 m.notifyAppWidgetViewDataChanged(ids, R.id.tl_list)
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -398,10 +390,8 @@ class TimelineWidget : AppWidgetProvider() {
                         }
                     }
                 }
-                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, best, pi)
-                else am.set(android.app.AlarmManager.RTC_WAKEUP, best, pi)
-            } catch (_: Exception) {
-            }
+                Store.setAt(am, best, pi)
+            } catch (_e: Exception) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -453,8 +443,7 @@ class TimelineWidget : AppWidgetProvider() {
                     }
                     if (tot > 0) prog = "$dn / $tot"
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             rv.setTextViewText(R.id.tl_title, title)
             rv.setTextViewText(R.id.tl_prog, prog)
             rv.setTextViewText(R.id.tl_sal, "Alloohumma solli 'alaa Muhammadin va a'laa aali Muhammad")
@@ -469,8 +458,7 @@ class TimelineWidget : AppWidgetProvider() {
                 if (scroll) {
                     try {
                         rv.setScrollPosition(R.id.tl_list, maxOf(0, cu.idx - 1))
-                    } catch (_: Exception) {
-                    }
+                    } catch (_e: Exception) { Store.log(_e) }
                 }
             } else {
                 rv.setTextViewText(R.id.tl_sec, cu.sec)

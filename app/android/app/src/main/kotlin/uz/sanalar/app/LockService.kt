@@ -37,8 +37,7 @@ class LockService : Service() {
         fun setEnabled(c: Context, on: Boolean) {
             try {
                 Store.p(c).edit().putBoolean("lockscr", on).commit()
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             ensure(c)
         }
 
@@ -54,8 +53,7 @@ class LockService : Service() {
                 } else if (running) {
                     a.stopService(Intent(a, LockService::class.java))
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -66,8 +64,7 @@ class LockService : Service() {
                 val i = Intent(a, LockService::class.java)
                 if (Build.VERSION.SDK_INT >= 26) a.startForegroundService(i)
                 else a.startService(i)
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -101,8 +98,7 @@ class LockService : Service() {
                     )
                 }
                 c.startActivity(i)
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -121,8 +117,7 @@ class LockService : Service() {
                     )
                 }
                 c.startActivity(i)
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -155,8 +150,7 @@ class LockService : Service() {
                     }
                     if (age < 15000) h.post(this) else h.postDelayed(this, 1000L)
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -207,8 +201,7 @@ class LockService : Service() {
                         usingLive = true
                     }
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             if (n == null) {
                 val pi = PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java), Store.flags())
                 val b = Notif.builder(this, "keep")
@@ -222,7 +215,7 @@ class LockService : Service() {
                 if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MIN)
                 n = b.build()
             }
-            if (Build.VERSION.SDK_INT >= 34) startForeground(nid, n, 0x40000000)
+            if (Build.VERSION.SDK_INT >= 34) startForeground(nid, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             else startForeground(nid, n)
         } catch (_: Throwable) {
             running = false
@@ -236,8 +229,7 @@ class LockService : Service() {
         // Ilova so'nggi ilovalardan o'chirilganda xizmat qayta tiklanishini ta'minlaymiz
         try {
             Store.scheduleNotifs(this, true, false)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onTaskRemoved(rootIntent)
     }
 
@@ -247,15 +239,13 @@ class LockService : Service() {
         try {
             h.removeCallbacks(watchR)
             rcv?.let { unregisterReceiver(it) }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         try {
             if (usingLive && Live.on(this)) {
                 if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH)
                 else stopForeground(false)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onDestroy()
     }
 

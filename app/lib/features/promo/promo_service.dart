@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -80,7 +81,7 @@ class PromoService {
     try {
       final d = jsonDecode(body);
       if (d is Map<String, dynamic>) return d;
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     return <String, dynamic>{};
   }
 
@@ -300,7 +301,7 @@ class PromoService {
     try {
       final raw = _prefs.getString(_shopKey);
       if (raw != null && raw.isNotEmpty) shop = jsonDecode(raw) as Map<String, dynamic>;
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     final grants = (shop['grants'] as Map<String, dynamic>?) ?? {};
     if (grants[code] != null) return false;
     final own = ((shop['own'] as List?) ?? []).map((e) => e.toString()).toList();

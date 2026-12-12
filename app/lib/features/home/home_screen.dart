@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import '../../core/utils/hijri_date.dart';
 import '../../core/utils/prayer_times.dart';
 import 'dart:convert';
@@ -258,7 +259,7 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
         state = _sorted(list);
         if (fromDb || fixed) await _save();
         return;
-      } catch (_) {}
+      } catch (err, stack) { AppLog.error(err, stack); }
     }
     _day = today;
     state = _sorted([
@@ -417,7 +418,7 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
           return;
         }
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     await _syncNativeWidget();
   }
 

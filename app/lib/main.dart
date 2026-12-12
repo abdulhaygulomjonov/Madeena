@@ -1,12 +1,40 @@
+import 'dart:ui' show PlatformDispatcher;
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
+import 'core/app_log.dart';
 import 'core/storage/prefs_store.dart';
+import 'core/utils/prayer_times.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Hech qanday xato jim o'tib ketmasin: framework va platforma xatolari logga yoziladi.
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    AppLog.error(details.exception, details.stack, 'flutter');
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    AppLog.error(error, stack, 'platform');
+    return true;
+  };
+  if (kReleaseMode) {
+    // Qizil "xato ekrani" o'rniga foydalanuvchiga tushunarli xabar.
+    ErrorWidget.builder = (details) => const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Kutilmagan xatolik. Ekranni yangilab ko‘ring.', textAlign: TextAlign.center),
+            ),
+          ),
+        );
+  }
+
   final sp = await SharedPreferences.getInstance();
+  PrayerLocation.current = PrayerLocation.byId(sp.getString(PrayerLocation.prefKey));
 
   runApp(
     ProviderScope(

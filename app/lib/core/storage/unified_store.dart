@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,7 +124,7 @@ class UnifiedStore {
         lsMap.remove(k);
         if (_prefs.raw(k) != null) await _prefs.remove(k);
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
   }
 
   Map<String, dynamic> get env => _env ?? _defaultEnvelope();

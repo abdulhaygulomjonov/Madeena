@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
             tags: ((it['g'] as List?) ?? const []).map((e) => '$e').toList(),
           ));
         }
-      } catch (_) {}
+      } catch (err, stack) { AppLog.error(err, stack); }
     }
     if (!mounted) return;
     setState(() => _notes = list);
@@ -136,7 +137,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
       try {
         final d = jsonDecode(raw);
         if (d is Map<String, dynamic>) doc = d;
-      } catch (_) {}
+      } catch (err, stack) { AppLog.error(err, stack); }
     }
     final items = List<dynamic>.from((doc['items'] as List?) ?? const []);
     final idx = items.indexWhere((x) => x is Map && '${x['id']}' == note.id);

@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -195,7 +196,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       if (fp == _markedExtras && _prefs.getString(PrefsKeys.gDriveMeta) == '1') return;
       _markedExtras = fp;
       await _store.touch();
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
   }
 
   DateTime _lastExtrasCheck = DateTime.fromMillisecondsSinceEpoch(0);
@@ -469,7 +470,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     for (final oldFile in all.skip(3)) {
       try {
         await oldFile.delete();
-      } catch (_) {}
+      } catch (err, stack) { AppLog.error(err, stack); }
     }
   }
 

@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -169,7 +170,7 @@ Future<void> _dailySnapshot(File work) async {
     for (final old in all.skip(7)) {
       await old.delete();
     }
-  } catch (_) {}
+  } catch (err, stack) { AppLog.error(err, stack); }
 }
 
 /// Yozadi, qayta o'qib baytlarni solishtiradi, faqat mos bo'lsa qabul qiladi.
@@ -201,5 +202,5 @@ Future<void> _pruneOld() async {
         await old.delete();
       }
     }
-  } catch (_) {}
+  } catch (err, stack) { AppLog.error(err, stack); }
 }

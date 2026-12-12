@@ -49,14 +49,12 @@ class TimelineService : RemoteViewsService() {
                     sb.setSpan(BackgroundColorSpan(Color.parseColor(hl)), 0, n, f)
                     sb.setSpan(ForegroundColorSpan(Color.parseColor("#14181F")), 0, n, f)
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             try {
                 if (col.length == 7 && !done && hl.length != 7) {
                     sb.setSpan(ForegroundColorSpan(Color.parseColor(col)), 0, n, f)
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             val z = try {
                 if (p.size > 2 && p[2].isNotEmpty()) p[2].toInt() else 0
             } catch (_: Exception) {
@@ -135,8 +133,7 @@ class TimelineService : RemoteViewsService() {
                         out.add(r)
                     }
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             rows = out
         }
 

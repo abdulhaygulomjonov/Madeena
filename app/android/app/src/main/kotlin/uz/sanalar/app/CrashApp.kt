@@ -19,8 +19,7 @@ class CrashApp : Application() {
                 BufferedReader(FileReader("/proc/self/cmdline")).use { r ->
                     pn = r.readLine() ?: ""
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             if (pn.contains(":crash")) return
             val old = Thread.getDefaultUncaughtExceptionHandler()
             Thread.setDefaultUncaughtExceptionHandler { t, e ->
@@ -36,15 +35,12 @@ class CrashApp : Application() {
                     }
                     base.startActivity(i)
                     Thread.sleep(800)
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
                 try {
                     Process.killProcess(Process.myPid())
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
                 old?.uncaughtException(t, e)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 }

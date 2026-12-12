@@ -38,8 +38,7 @@ class MainActivity : FlutterFragmentActivity() {
                 val m = INST?.get()
                 if (m == null || m.isFinishing) return
                 m.runOnUiThread { m.emitEvent(type, data) }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
 
         @JvmStatic
@@ -59,8 +58,7 @@ class MainActivity : FlutterFragmentActivity() {
             val payload = HashMap<String, Any?>(data)
             payload["type"] = type
             eventSink?.success(payload)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -88,8 +86,7 @@ class MainActivity : FlutterFragmentActivity() {
             i.removeExtra("ast")
             FloatBtn.pending = k
             emitEvent("astPoll")
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -112,8 +109,7 @@ class MainActivity : FlutterFragmentActivity() {
                 e.printStackTrace(PrintWriter(sw))
                 val x = sw.toString()
                 cp.edit().putString("last", if (x.length > 3000) x.substring(0, 3000) else x).commit()
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             old?.uncaughtException(t, e)
         }
         super.onCreate(savedInstanceState)
@@ -129,23 +125,20 @@ class MainActivity : FlutterFragmentActivity() {
                     .setPositiveButton("OK", null)
                     .show()
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
 
         Store.firstRun(this)
         Notif.channels(this)
         try {
             window.setWindowAnimations(R.style.LauncherNoAnim)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         try {
             if (Build.VERSION.SDK_INT >= 28) {
                 val lp = window.attributes
                 lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 window.attributes = lp
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         INST = WeakReference(this)
         lkRegister()
         Store.scheduleNotifs(this)
@@ -156,8 +149,7 @@ class MainActivity : FlutterFragmentActivity() {
         lkSync()
         try {
             Store.cleanLegacy(this)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @Deprecated("Deprecated in Java")
@@ -187,8 +179,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onDestroy() {
         try {
             lkRcv?.let { unregisterReceiver(it) }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onDestroy()
     }
 
@@ -203,8 +194,7 @@ class MainActivity : FlutterFragmentActivity() {
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -225,8 +215,7 @@ class MainActivity : FlutterFragmentActivity() {
                 return
             }
             emitEvent("lkSync", mapOf("locked" to locked))
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     fun lkUnlocked() {
@@ -237,8 +226,7 @@ class MainActivity : FlutterFragmentActivity() {
         try {
             if (!(lkVis || System.currentTimeMillis() - lkStopAt < 1500)) return
             lkSync(true)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun lkRegister() {
@@ -256,7 +244,6 @@ class MainActivity : FlutterFragmentActivity() {
             }
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(lkRcv, f, Context.RECEIVER_NOT_EXPORTED)
             else registerReceiver(lkRcv, f)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 }

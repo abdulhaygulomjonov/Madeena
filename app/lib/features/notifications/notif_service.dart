@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/native_bridge/native_channel.dart';
@@ -102,7 +103,7 @@ class NotifService {
           }
         }
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
 
     // 2b. Time block eslatmalari (bugundan 7 kungacha, takrorlanishi hisobga olinadi).
     try {
@@ -116,7 +117,7 @@ class NotifService {
           'body': r.body,
         });
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
 
     // 3. Maxsus bildirishnoma: yozilgan matn belgilangan vaqtlarda har kuni (30 kun oldinga).
     try {
@@ -140,7 +141,7 @@ class NotifService {
       }
       memos.sort((a, b) => (a['ts'] as int).compareTo(b['ts'] as int));
       list.addAll(memos.take(3000));
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
 
     // 4. Namoz vaqti bildirishnomalari: besh vaqt namoz, 14 kun oldinga (sozlamalardan o'chirish mumkin).
     try {
@@ -164,7 +165,7 @@ class NotifService {
           }
         }
       }
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
 
     // Native tomon ro'yxatni tartib bo'yicha rejalaydi: eng yaqinlari birinchi.
     list.sort((a, b) => (a['ts'] as int).compareTo(b['ts'] as int));

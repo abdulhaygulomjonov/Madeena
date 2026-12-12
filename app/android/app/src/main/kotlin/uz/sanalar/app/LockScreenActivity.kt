@@ -87,8 +87,7 @@ class LockScreenActivity : Activity() {
                     lastSig = sig
                     render()
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             tickH.postDelayed(this, 30000)
         }
     }
@@ -111,8 +110,7 @@ class LockScreenActivity : Activity() {
         val w = window
         try {
             w.setBackgroundDrawable(ColorDrawable(0xFF0A1224.toInt()))
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         try {
             w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
             w.statusBarColor = Color.TRANSPARENT
@@ -124,8 +122,7 @@ class LockScreenActivity : Activity() {
             w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         build()
         rcv = object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent?) {
@@ -349,8 +346,7 @@ class LockScreenActivity : Activity() {
         resumed = false
         try {
             rcv?.let { unregisterReceiver(it) }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         super.onDestroy()
     }
 
@@ -385,8 +381,7 @@ class LockScreenActivity : Activity() {
             else Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(i)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         finish()
     }
 
@@ -395,8 +390,7 @@ class LockScreenActivity : Activity() {
             TimelineWidget.toggle(this, key)
             TimelineWidget.updateAll(this)
             MainActivity.emitGlobalEvent("hmWidApply", emptyMap())
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         render()
     }
 
@@ -404,8 +398,7 @@ class LockScreenActivity : Activity() {
         try {
             TimelineWidget.skip(this, key)
             TimelineWidget.updateAll(this)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         render()
     }
 
@@ -425,8 +418,7 @@ class LockScreenActivity : Activity() {
                 }
                 if (tot > 0) prog = "$dn / $tot"
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         val d = Calendar.getInstance()
         val wd = arrayOf("yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba")
         val mn = arrayOf(
@@ -623,8 +615,7 @@ class LockScreenActivity : Activity() {
                 if (cur && focus == null) focus = v
                 try {
                     (v as FrameLayout).getChildAt(0).setBackgroundColor(0xFFC9804F.toInt())
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
                 allRows.add(v)
                 if (!sec && !hot) {
                     val dot = View(this).apply {
@@ -664,8 +655,7 @@ class LockScreenActivity : Activity() {
                     return true
                 }
             })
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun rowAt(y: Float): View? {

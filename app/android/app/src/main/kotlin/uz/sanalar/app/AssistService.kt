@@ -27,8 +27,7 @@ class AssistService : AccessibilityService() {
             s.hd.post {
                 try {
                     s.fb?.refresh()
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
             }
         }
 
@@ -67,8 +66,7 @@ class AssistService : AccessibilityService() {
                 for (x in s.split(":")) {
                     if (x.equals(full, ignoreCase = true) || x.equals(short, ignoreCase = true)) return true
                 }
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             return false
         }
     }
@@ -81,8 +79,7 @@ class AssistService : AccessibilityService() {
         try {
             fb?.stop()
             fb = FloatBtn(this).also { it.start() }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {
@@ -90,25 +87,24 @@ class AssistService : AccessibilityService() {
             if (e != null && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 fb?.windowChanged(e.packageName)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
-        try { fb?.reclamp() } catch (_: Throwable) {}
+        try { fb?.reclamp() } catch (_e: Throwable) { Store.log(_e) }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
         if (INST === this) INST = null
-        try { fb?.stop() } catch (_: Throwable) {}
+        try { fb?.stop() } catch (_e: Throwable) { Store.log(_e) }
         fb = null
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         if (INST === this) INST = null
-        try { fb?.stop() } catch (_: Throwable) {}
+        try { fb?.stop() } catch (_e: Throwable) { Store.log(_e) }
         fb = null
         super.onDestroy()
     }

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.UserManager
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -36,19 +37,16 @@ object Store {
                     var unlocked = true
                     try {
                         unlocked = (a.getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
-                    } catch (_: Exception) {
-                    }
+                    } catch (_e: Exception) { Store.log(_e) }
                     if (unlocked) {
                         try {
                             d.moveSharedPreferencesFrom(a, "tracker_native")
-                        } catch (_: Exception) {
-                        }
+                        } catch (_e: Exception) { Store.log(_e) }
                         moved = true
                     }
                 }
                 return d
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
         return a
     }
@@ -83,8 +81,7 @@ object Store {
             val e = sp.edit()
             if (sp.all.isEmpty()) e.putBoolean("lockscr", false).putBoolean("ast_on", true)
             e.putBoolean("defaults_v1", true).apply()
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @JvmStatic
@@ -97,15 +94,51 @@ object Store {
     @JvmStatic
     fun am(c: Context): AlarmManager = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    /** Rejalashtirilgan vaqtda (Doze paytida ham) ishga tushadigan oddiy signal. */
+    /** Xatoni jim yutmasdan logcat'ga yozadi (release'da ham ko'rinadi: Log.w). */
+    @JvmStatic
+    fun log(t: Throwable) {
+        try {
+            Log.w("Madeena", t.toString(), t)
+        } catch (_: Throwable) {
+            // logning o'zi xato bersa, boshqa ilojimiz yo'q: rekursiyaga yo'l qo'ymaymiz
+        }
+    }
+
+    /** Aniq signal ruxsati berilganmi (Android 12+ da foydalanuvchi o'chirib qo'yishi mumkin). */
+    @JvmStatic
+    fun canExact(am: AlarmManager): Boolean {
+        return try {
+            Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+        } catch (t: Throwable) {
+            log(t)
+            false
+        }
+    }
+
+    /**
+     * Rejalashtirilgan vaqtda (Doze paytida ham) ishga tushadigan signal.
+     * Ruxsat bo'lsa aniq (namoz va eslatmalar kechikmaydi), bo'lmasa oddiy signalga qaytadi.
+     */
     @JvmStatic
     fun setAt(am: AlarmManager, ts: Long, pi: PendingIntent): Boolean {
         return try {
-            if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ts, pi)
-            else am.set(AlarmManager.RTC_WAKEUP, ts, pi)
+            if (Build.VERSION.SDK_INT >= 23) {
+                if (canExact(am)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ts, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ts, pi)
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, ts, pi)
+            }
             true
-        } catch (_: Exception) {
-            false
+        } catch (t: Exception) {
+            // SecurityException (ruxsat olib qo'yilgan) bo'lsa ham eslatma yo'qolmasin
+            log(t)
+            try {
+                am.set(AlarmManager.RTC_WAKEUP, ts, pi)
+                true
+            } catch (t2: Exception) {
+                log(t2)
+                false
+            }
         }
     }
 
@@ -136,15 +169,13 @@ object Store {
                     try {
                         val code = s.split("|")[0].toInt()
                         am.cancel(PendingIntent.getBroadcast(c, code, Intent(c, NotifReceiver::class.java), flags()))
-                    } catch (_: Exception) {
-                    }
+                    } catch (_e: Exception) { Store.log(_e) }
                 }
             } else {
                 for (s in old) {
                     try {
                         if (s.split("|")[1].toLong() > cur) now.add(s)
-                    } catch (_: Exception) {
-                    }
+                    } catch (_e: Exception) { Store.log(_e) }
                 }
             }
             val arr = JSONArray(sp.getString(NOT, "[]") ?: "[]")
@@ -171,23 +202,19 @@ object Store {
                     if (!setAt(am, ts, pi)) break
                     now.add("$code|$ts")
                     n++
-                } catch (_: Exception) {
-                }
+                } catch (_e: Exception) { Store.log(_e) }
             }
             val h = Intent(c, NotifReceiver::class.java).apply { putExtra("hb", true) }
             val hp = PendingIntent.getBroadcast(c, HB_CODE, h, flags())
             if (n > 0 || Live.on(c) || LockService.enabled(c)) setAt(am, cur + HB_MS, hp)
             else am.cancel(hp)
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         try {
             p(c).edit().putStringSet(NCODES, now).apply()
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         try {
             Live.refresh(c)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         KeepService.ensure(c)
         LockService.ensure(c)
     }
@@ -210,8 +237,7 @@ object Store {
                     if (o.optString("id").isEmpty()) continue
                     if (!Notif.canShow(c, o.optString("ch", "dates"))) continue
                     if (cur - ts <= FRESH_MS) fresh.add(o) else stale.add(o)
-                } catch (_: Exception) {
-                }
+                } catch (_e: Exception) { Store.log(_e) }
             }
             val byTs = Comparator<JSONObject> { x, y ->
                 x.optLong("ts", 0).compareTo(y.optLong("ts", 0))
@@ -230,8 +256,7 @@ object Store {
                 if (i < skip) claim(c, o.optString("id"), o.optLong("ts"))
                 else showDue(c, o)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun showDue(c: Context, o: JSONObject) {
@@ -241,8 +266,7 @@ object Store {
             val ch = o.optString("ch", "dates")
             if (!claim(c, id, ts)) return
             Notif.show(c, ("n$id").hashCode(), ch, o.optString("title", ""), o.optString("body", ""), ts)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @Synchronized
@@ -271,8 +295,7 @@ object Store {
             val b = JSONArray()
             for (i in maxOf(0, keep.size - 1500) until keep.size) b.put(keep[i])
             sp.edit().putString(SHOWN, b.toString()).apply()
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return true
     }
 

@@ -130,8 +130,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "bgCancel" -> {
                 try {
                     SyncWorker.cancel(a)
-                } catch (_: Exception) {
-                }
+                } catch (_e: Exception) { Store.log(_e) }
                 result.success(null)
             }
             else -> result.notImplemented()
@@ -155,8 +154,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             o.put("a11y", a11yOn()).put("media", mediaOk())
             if (oemAuto()) o.put("auto", Store.p(a).getBoolean("auto_done", false))
             
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return o.toString()
     }
 
@@ -193,8 +191,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 if (a.packageManager.resolveActivity(i, 0) == null) continue
                 a.startActivity(i)
                 return true
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
         return false
     }
@@ -238,8 +235,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             } catch (_: Exception) {
                 try {
                     a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.packageName}")))
-                } catch (_: Exception) {
-                }
+                } catch (_e: Exception) { Store.log(_e) }
             }
         }
     }
@@ -283,8 +279,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 a.startActivity(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, a.packageName)
                 )
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
     }
 
@@ -302,8 +297,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             }
             list.sortWith { x, y -> x[0].compareTo(y[0], ignoreCase = true) }
             for (x in list) arr.put(JSONObject().put("n", x[0]).put("p", x[1]))
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return arr.toString()
     }
 
@@ -317,8 +311,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             var d: Drawable? = null
             try {
                 pm.getLaunchIntentForPackage(pkg)?.let { d = pm.getActivityIcon(it) }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             if (d == null) d = pm.getApplicationIcon(pkg)
             val sz = 120
             val bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
@@ -339,8 +332,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
     fun openA11y() {
         try {
             a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
     }
 
     fun winBg(css: String) {
@@ -351,11 +343,9 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 try {
                     a.window.setBackgroundDrawable(ColorDrawable(col))
                     a.window.decorView.setBackgroundColor(col)
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @Suppress("DEPRECATION")
@@ -377,8 +367,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                     else v and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
                 }
                 w.decorView.systemUiVisibility = v
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
     }
 
@@ -398,8 +387,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
         afterUnlock {
             try {
                 (a as? MainActivity)?.lkUnlocked()
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -411,14 +399,13 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 if (km != null && km.isKeyguardLocked && Build.VERSION.SDK_INT >= 26) {
                     km.requestDismissKeyguard(a, object : KeyguardManager.KeyguardDismissCallback() {
                         override fun onDismissSucceeded() {
-                            try { go.run() } catch (_: Throwable) {}
+                            try { go.run() } catch (_e: Throwable) { Store.log(_e) }
                         }
                     })
                     return@runOnUiThread
                 }
-            } catch (_: Throwable) {
-            }
-            try { go.run() } catch (_: Throwable) {}
+            } catch (_e: Throwable) { Store.log(_e) }
+            try { go.run() } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
@@ -439,8 +426,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
     }
 
     fun setWall(dataUrl: String?): Boolean {
@@ -457,8 +443,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                     } else {
                         wm.setBitmap(bm)
                     }
-                } catch (_: Throwable) {
-                }
+                } catch (_e: Throwable) { Store.log(_e) }
             }.start()
             true
         } catch (_: Throwable) {
@@ -472,16 +457,14 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
         } catch (_: Exception) {
             try {
                 a.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
         }
     }
 
     fun shortcuts(pkg: String): String {
         try {
             if (Build.VERSION.SDK_INT >= 25) return shortcutsImpl(pkg)
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return "[]"
     }
 
@@ -511,8 +494,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
     fun startShortcut(pkg: String, id: String): Boolean {
         try {
             if (Build.VERSION.SDK_INT >= 25) return startShortcutImpl(pkg, id)
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return false
     }
 
@@ -640,8 +622,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             if (Build.VERSION.SDK_INT >= 23) {
                 return a.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE") == PackageManager.PERMISSION_GRANTED
             }
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return true
     }
 
@@ -654,7 +635,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 arrayOf("android.permission.READ_EXTERNAL_STORAGE")
             }
             a.runOnUiThread {
-                try { a.requestPermissions(p, 7711) } catch (_: Exception) {}
+                try { a.requestPermissions(p, 7711) } catch (_e: Exception) { Store.log(_e) }
             }
         }
         return ok
@@ -692,8 +673,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                     k++
                 }
             }
-        } catch (_: Exception) {
-        }
+        } catch (_e: Exception) { Store.log(_e) }
         return sb.append("]").toString()
     }
 
@@ -718,7 +698,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
         } catch (_: Exception) {
             ""
         } finally {
-            try { pfd?.close() } catch (_: Exception) {}
+            try { pfd?.close() } catch (_e: Exception) { Store.log(_e) }
         }
     }
 

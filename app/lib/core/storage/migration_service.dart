@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ class MigrationService {
           final p = UserPrefs.fromJson(jsonDecode(strVal) as Map<String, dynamic>);
           await _prefs.savePrefs(p);
           importedCount++;
-        } catch (_) {}
+        } catch (err, stack) { AppLog.error(err, stack); }
       } else if (k.startsWith('tracker-') ||
           k.startsWith('g-') ||
           k == PrefsKeys.gridZoom ||

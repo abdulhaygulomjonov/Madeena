@@ -78,8 +78,7 @@ class FloatBtn(private val s: AssistService) {
                     .put("y", p.getFloat(K_Y, 0.62f).toDouble())
                     .put("fav", fav)
                     .put("a11y", AssistService.enabled(c))
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             return o.toString()
         }
 
@@ -94,8 +93,7 @@ class FloatBtn(private val s: AssistService) {
                 o.optJSONArray("fav")?.let { e.putString(K_FAV, it.toString()) }
                 o.optJSONObject("th")?.let { if (it.length() > 0) e.putString(K_TH, it.toString()) }
                 e.putBoolean(K_INIT, true).apply()
-            } catch (_: Exception) {
-            }
+            } catch (_e: Exception) { Store.log(_e) }
             AssistService.floatRefresh()
         }
 
@@ -130,8 +128,7 @@ class FloatBtn(private val s: AssistService) {
                     val a = m.group(4)?.let { (it.toFloat() * 255f).roundToInt() } ?: 255
                     return Color.argb(a, m.group(1)!!.toInt(), m.group(2)!!.toInt(), m.group(3)!!.toInt())
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             return d
         }
 
@@ -161,8 +158,7 @@ class FloatBtn(private val s: AssistService) {
         override fun run() {
             try {
                 apply()
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             if (running) hd.postDelayed(this, 1000)
         }
     }
@@ -241,8 +237,7 @@ class FloatBtn(private val s: AssistService) {
             cTx = parseCol(t.optString("tx", ""), 0xFF14181F.toInt())
             cBg = parseCol(t.optString("bg", ""), 0xFFF5EADB.toInt())
             cMu = parseCol(t.optString("mu", ""), 0xFF6F6150.toInt())
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     @Suppress("DEPRECATION")
@@ -274,8 +269,7 @@ class FloatBtn(private val s: AssistService) {
                 it.cancel()
                 wm.removeView(it)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         btn = null
     }
 
@@ -293,8 +287,7 @@ class FloatBtn(private val s: AssistService) {
     private fun upd() {
         try {
             if (btn != null && blp != null) wm.updateViewLayout(btn, blp)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private inner class Btn(c: Context) : View(c) {
@@ -435,8 +428,7 @@ class FloatBtn(private val s: AssistService) {
         val p = panel ?: return
         try {
             wm.removeView(p)
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         panel = null
     }
 
@@ -562,8 +554,7 @@ class FloatBtn(private val s: AssistService) {
                     val ic = if (d != null) Ic(s, d) else Ic(s, APPS)
                     cells.add(tile("pkg:$pk", o.optString("n", pk), ic, false))
                 }
-            } catch (_: Throwable) {
-            }
+            } catch (_e: Throwable) { Store.log(_e) }
             cells.add(tile("pick", "Qo\u2019shish", Ic(s, PLUS), false))
             var i = 0
             while (i < cells.size) {
@@ -638,8 +629,7 @@ class FloatBtn(private val s: AssistService) {
                 out.add(arrayOf(pk, lb?.toString() ?: pk, d))
             }
             out.sortWith { a, b -> (a[1] as String).compareTo(b[1] as String, ignoreCase = true) }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         appCache = out
         appCacheAt = System.currentTimeMillis()
         return out
@@ -650,7 +640,7 @@ class FloatBtn(private val s: AssistService) {
         appCache?.let { if (System.currentTimeMillis() - appCacheAt < 120000) return }
         appLoading = true
         Thread {
-            try { loadApps() } catch (_: Throwable) {}
+            try { loadApps() } catch (_e: Throwable) { Store.log(_e) }
             appLoading = false
         }.start()
     }
@@ -681,8 +671,7 @@ class FloatBtn(private val s: AssistService) {
                 out.put(o)
             }
             p.edit().putString(K_FAV, out.toString()).putBoolean(K_INIT, true).apply()
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun addFav(pk: String, nm: String) {
@@ -699,8 +688,7 @@ class FloatBtn(private val s: AssistService) {
             }
             fav.put(JSONObject().put("p", pk).put("n", nm))
             p.edit().putString(K_FAV, fav.toString()).putBoolean(K_INIT, true).apply()
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun buildPick(items: List<Array<Any?>>?) {
@@ -746,8 +734,7 @@ class FloatBtn(private val s: AssistService) {
             for (i in 0 until fav.length()) {
                 fav.optJSONObject(i)?.let { have.add(it.optString("p", "")) }
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
 
         if (items == null) {
             val ld = label("Yuklanmoqda\u2026", 14f, false, cMu).apply {
@@ -832,8 +819,7 @@ class FloatBtn(private val s: AssistService) {
                 }
                 k.startsWith("pkg:") -> s.packageManager.getLaunchIntentForPackage(k.substring(4))?.let { launch(it) }
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
     }
 
     private fun launch(i: Intent) {
@@ -879,8 +865,7 @@ class FloatBtn(private val s: AssistService) {
                 }
                 if (pm.resolveActivity(f, 0) != null) res = f
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_e: Throwable) { Store.log(_e) }
         sysCache[k] = res
         return res
     }

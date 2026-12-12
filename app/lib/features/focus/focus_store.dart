@@ -1,5 +1,6 @@
 // Fokus holati va taymer. Saqlash kalitlari veb ilova bilan bir xil:
 // nd-v1, nd-shop, nd-char, nd-theme.
+import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -100,7 +101,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final v = jsonDecode(_sp.getString(key) ?? '{}');
       if (v is Map<String, dynamic>) return v;
-    } catch (_) {}
+    } catch (err, stack) { AppLog.error(err, stack); }
     return <String, dynamic>{};
   }
 

@@ -408,6 +408,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     _token = null;
     _tokenExpiry = null;
     await _native.bgCancel();
+    await _native.gForget();
     await _prefs.remove('g-bu');
     for (final k in [PrefsKeys.gEmail, PrefsKeys.gName, PrefsKeys.gCname, 'g-su', 'g-last', 'g-xh', PrefsKeys.gDriveMeta]) {
       await _prefs.remove(k);

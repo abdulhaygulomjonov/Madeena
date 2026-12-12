@@ -9,7 +9,6 @@ import android.os.Build
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.common.AccountPicker
 import com.google.android.gms.common.api.Scope
 import java.security.MessageDigest
 
@@ -78,11 +77,12 @@ object GAuth {
         prevAcc = sp.getString("acc", "") ?: ""
         pickPending = true
         try {
-            val opts = AccountPicker.AccountChooserOptions.Builder()
-                .setAllowableAccountsTypes(listOf("com.google"))
-                .setAlwaysShowAccountPicker(true)
-                .build()
-            a.startActivityForResult(AccountPicker.newChooseAccountIntent(opts), REQ_PICK)
+            // Tizimning o'z tanlagichi: alwaysPrompt=true, ro'yxat har safar ko'rsatiladi.
+            @Suppress("DEPRECATION")
+            val i = AccountManager.newChooseAccountIntent(
+                null, null, arrayOf("com.google"), true, null, null, null, null
+            )
+            a.startActivityForResult(i, REQ_PICK)
         } catch (_: Throwable) {
             // Akkaunt tanlagich ochilmasa, eski usul: ruxsat oynasi orqali.
             sp.edit().remove("acc").apply()
@@ -99,6 +99,12 @@ object GAuth {
         }
         a.getSharedPreferences("gauth", 0).edit().putString("acc", name).apply()
         authorize(a, true)
+    }
+
+    /** Chiqishda saqlangan akkauntni unutadi. */
+    @JvmStatic
+    fun forget(a: Activity) {
+        a.getSharedPreferences("gauth", 0).edit().remove("acc").apply()
     }
 
     /** Tanlangan akkaunt emailini saqlaydi (keyingi jim kirishlar shu akkaunt bilan). */

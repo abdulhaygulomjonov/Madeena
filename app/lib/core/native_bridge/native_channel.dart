@@ -105,6 +105,7 @@ class NativeChannel {
   Future<void> gAuth(bool interactive) =>
       _invoke('gAuth', {'interactive': interactive});
   Future<void> gPick() => _invoke('gPick');
+  Future<void> gForget() => _invoke('gForget');
 
   // --- Ilova yopiq paytda yuborish (SyncWorker) ---
   Future<bool> bgSave(String pack, {required String email, required int su, required int u, required String mine}) async =>

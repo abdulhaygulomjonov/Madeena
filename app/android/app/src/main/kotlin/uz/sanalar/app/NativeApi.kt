@@ -108,6 +108,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "astTake" -> result.success(astTake())
             "gAuth" -> { gAuth(call.argument<Boolean>("interactive") ?: false); result.success(null) }
             "gPick" -> { gPick(); result.success(null) }
+            "gForget" -> { GAuth.forget(a); result.success(null) }
             "gSetAcc" -> { GAuth.setAcc(a, call.argument<String>("email")); result.success(null) }
             "bgSave" -> result.success(
                 try {

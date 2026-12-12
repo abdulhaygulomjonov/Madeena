@@ -76,4 +76,7 @@ class StringsUz {
   static const String close = 'Yopish';
   static const String search = 'Qidirish';
   static const String today = 'Bugun';
+  static const String a11yOchirish = 'Oxirgi belgini o‘chirish';
+  static const String a11yZikrSanash = 'Zikrni sanash';
+  static const String a11yDaraxt = 'Bog‘dagi daraxt';
 }

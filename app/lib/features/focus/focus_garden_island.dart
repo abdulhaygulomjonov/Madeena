@@ -123,7 +123,7 @@ class _GardenIslandState extends State<_GardenIsland> {
                   child: AnimatedScale(
                     scale: sel == tree.$1 ? 1.12 : 1,
                     duration: const Duration(milliseconds: 150),
-                    child: Image.asset(treeAsset(tree.$3, 10)),
+                    child: Image.asset(treeAsset(tree.$3, 10), semanticLabel: StringsUz.a11yDaraxt),
                   ),
                 ),
               ),

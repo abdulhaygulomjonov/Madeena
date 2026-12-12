@@ -106,6 +106,8 @@ class UnifiedStore {
       }
     } catch (caughtError, caughtStack) {
       AppLog.error(caughtError, caughtStack, 'unified_store');
+      // Bo'sh holat keyingi saqlashda faylni bosishi mumkin: avval nusxa olamiz.
+      await preserveWork();
       // Saqlangan fayl o'qilmasa ham ilova ochilishi kerak; keyingi chaqiruv
       // yangi urinish qilishi uchun Future yakunlangach _loadFuture tozalanadi.
       _env = _defaultEnvelope();

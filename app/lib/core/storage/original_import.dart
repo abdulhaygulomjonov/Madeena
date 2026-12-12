@@ -83,6 +83,24 @@ Future<Map<String, dynamic>?> _tryRead(File f) async {
   }
 }
 
+/// Ustidan yozilishidan oldin fayl nusxasini saqlab qoladi (kuniga bitta, borini bosmaydi).
+Future<void> preserveCopy(File f) async {
+  try {
+    if (!await f.exists()) return;
+    final copy = File('${f.path}.rescue-${_dayStamp(DateTime.now())}');
+    if (!await copy.exists()) await f.copy(copy.path);
+  } catch (err, stack) { AppLog.error(err, stack, 'original_import'); }
+}
+
+/// Yuklash umuman yiqilganda ishchi fayl va zaxirasini asrab qoladi.
+Future<void> preserveWork() async {
+  try {
+    final work = await _work();
+    await preserveCopy(work);
+    await preserveCopy(File('${work.path}.bak'));
+  } catch (err, stack) { AppLog.error(err, stack, 'original_import'); }
+}
+
 /// O'zini tiklaydigan yuklash: current.json → current.json.bak → eng yangi kunlik nusxa →
 /// oxirgi import. Buzilgan fayl topilsa, keyingisiga o'tadi.
 Future<Map<String, dynamic>?> loadBackup() async {
@@ -90,6 +108,9 @@ Future<Map<String, dynamic>?> loadBackup() async {
   final work = await _work();
   final fromWork = await _tryRead(work);
   if (fromWork != null) return fromWork;
+  // current.json yo'q yoki buzilgan: keyingi saqlashdan oldin nusxa olinadi.
+  await preserveCopy(work);
+  await preserveCopy(File('${work.path}.bak'));
   final fromBak = await _tryRead(File('${work.path}.bak'));
   if (fromBak != null) return fromBak;
   final snaps = (await _snapDir()).listSync().whereType<File>().toList()

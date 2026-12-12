@@ -20,6 +20,7 @@ Future<void> _tap(WidgetTester tester, List<String> keys) async {
 }
 
 void main() {
+  divisionByZeroTests();
   testWidgets('7 + 5 = 12 jonli natija', (tester) async {
     await _pump(tester);
     await _tap(tester, ['7', '+', '5']);
@@ -52,5 +53,13 @@ void main() {
     await _pump(tester);
     await _tap(tester, ['.']);
     expect(AppLog.recent, isEmpty);
+  });
+}
+
+void divisionByZeroTests() {
+  testWidgets('0 ga bo‘lish raqam ko‘rsatmaydi', (tester) async {
+    await _pump(tester);
+    await _tap(tester, ['8', '÷', '0']);
+    expect(find.text('—'), findsOneWidget);
   });
 }

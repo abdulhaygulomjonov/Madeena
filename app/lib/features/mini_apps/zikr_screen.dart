@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../app/l10n/strings_ui.dart';
@@ -95,7 +96,10 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> {
             ],
           ),
           const Spacer(),
-          GestureDetector(
+          Semantics(
+            button: true,
+            label: StringsUz.a11yZikrSanash,
+            child: GestureDetector(
             onTap: _tap,
             child: Container(
               width: 220,
@@ -125,6 +129,7 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> {
                 ],
               ),
             ),
+          ),
           ),
           const Spacer(),
           Row(

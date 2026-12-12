@@ -1,5 +1,6 @@
 import '../../core/app_log.dart';
 import 'package:flutter/material.dart';
+import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 
 /// Full-screen Calculator (Hisoblagich) filling both portrait and landscape with zero white strip.
@@ -78,7 +79,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         while (pos < tokens.length && (tokens[pos] == '*' || tokens[pos] == '/')) {
           final op = tokens[pos++];
           final r = factor();
-          v = op == '*' ? v * r : (r == 0 ? 0.0 : v / r);
+          v = op == '*' ? v * r : v / r; // 0 ga bo'lish pastda ushlanadi
         }
         return v;
       };
@@ -101,6 +102,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
       final total = expr();
       if (pos != tokens.length) return _result;
+      if (!total.isFinite) return '—';
       if (total == total.roundToDouble()) return total.toInt().toString();
       return total.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
     } on FormatException {
@@ -126,6 +128,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           child: Center(
             child: Text(
               k,
+              semanticsLabel: k == '⌫' ? StringsUz.a11yOchirish : null,
               style: TextStyle(
                 color: isEq ? t.onAc : (isOp ? t.ac : t.tx),
                 fontSize: 22,

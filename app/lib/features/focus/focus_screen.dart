@@ -450,7 +450,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final isl = kFocusIslands[f.island];
     final species = !running
         ? f.nextTree
-        : (f.isBreak ? f.lastTree : (run?['sp'] as num?)?.toInt() ?? 0);
+        : (f.isBreak ? f.lastTree : (run['sp'] as num?)?.toInt() ?? 0);
     final stage = !running ? 1 : (f.isBreak ? 10 : f.stage);
 
     if (running) return _runView(f, name, species, stage, seconds);

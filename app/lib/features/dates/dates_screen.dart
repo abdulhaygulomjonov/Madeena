@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/unified_store.dart';
 

@@ -5,7 +5,6 @@ import '../../app/theme/app_tokens.dart';
 import '../../core/cloud/drive_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/prefs_store.dart';
-import '../../core/storage/unified_store.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../assistive/assist_store.dart';
 import '../notifications/notif_settings_screen.dart';
@@ -73,7 +72,6 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _managePin(BuildContext context, WidgetRef ref, bool hasPin) async {
     final prefs = ref.read(prefsStoreProvider);
-    final store = ref.read(unifiedStoreProvider);
     if (hasPin) {
       final act = await showDialog<String>(
         context: context,

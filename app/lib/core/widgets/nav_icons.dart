@@ -34,7 +34,6 @@ class _NavPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..color = color;
     final soft = Paint()..color = color.withValues(alpha: 0.28);
-    final solid = Paint()..color = color;
 
     switch (g) {
       case NavGlyph.home:

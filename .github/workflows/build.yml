@@ -2,8 +2,13 @@ name: Build APK from app.zip
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -40,10 +45,14 @@ jobs:
         working-directory: app
         run: |
           mkdir -p assets/fonts
-          curl -sSL "https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf" -o assets/fonts/BricolageGrotesque-Regular.ttf
-          cp assets/fonts/BricolageGrotesque-Regular.ttf assets/fonts/BricolageGrotesque-SemiBold.ttf
-          cp assets/fonts/BricolageGrotesque-Regular.ttf assets/fonts/BricolageGrotesque-Bold.ttf
-          curl -sSL "https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf" -o assets/fonts/AmiriQuran-Regular.ttf
+          pip install --quiet fonttools
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf" -o /tmp/bricolage-var.ttf
+          # Bitta o'zgaruvchan shriftdan haqiqiy 400/600/700 vaznlar yasaladi.
+          for pair in Regular:400 SemiBold:600 Bold:700; do
+            name="${pair%%:*}"; w="${pair##*:}"
+            fonttools varLib.instancer /tmp/bricolage-var.ttf wght=$w wdth=100 opsz=14 -o "assets/fonts/BricolageGrotesque-$name.ttf"
+          done
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf" -o assets/fonts/AmiriQuran-Regular.ttf
           ls -lh assets/fonts/
 
       - name: Gradle wrapper
@@ -74,11 +83,16 @@ jobs:
       # Tekshiruvlar endi majburiy: analyzer XATOSI yoki yiqilgan test bo'lsa APK yig'ilmaydi.
       - name: Analyze
         working-directory: app
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos
 
       - name: Test
         working-directory: app
-        run: flutter test
+        run: flutter test --coverage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: app/coverage/lcov.info
 
       # Ixtiyoriy: secrets berilsa, release APK o'z kalitingiz bilan imzolanadi.
       # Berilmasa, avvalgidek debug.keystore ishlatiladi.
@@ -91,7 +105,8 @@ jobs:
             echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
             echo "Release kaliti topildi"
           else
-            echo "Release kaliti berilmagan: debug.keystore ishlatiladi"
+            echo "::warning::Release kaliti berilmagan: APK debug kalit bilan imzolanadi (Play Store uchun yaroqsiz)"
+            echo "ALLOW_DEBUG_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
       - name: Build release APK

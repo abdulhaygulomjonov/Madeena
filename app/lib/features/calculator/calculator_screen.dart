@@ -21,6 +21,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _result = '0';
       } else if (key == '⌫') {
         if (_expr.isNotEmpty) _expr = _expr.substring(0, _expr.length - 1);
+        _result = _eval(_expr);
       } else if (key == '=') {
         _result = _eval(_expr);
       } else if (key == '( )') {

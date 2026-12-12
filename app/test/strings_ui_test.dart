@@ -21,6 +21,7 @@ void main() {
     final missing = <String>{};
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
+      if (f.path.endsWith('strings_ui.dart')) continue; // `UiStr._()` konstruktori
       for (final m in used.allMatches(f.readAsStringSync())) {
         if (!declared.contains(m.group(1))) missing.add('${f.path}: ${m.group(1)}');
       }

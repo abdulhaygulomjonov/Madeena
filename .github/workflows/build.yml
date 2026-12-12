@@ -82,8 +82,26 @@ jobs:
         run: flutter test
         continue-on-error: true
 
+      # Ixtiyoriy: secrets berilsa, release APK o'z kalitingiz bilan imzolanadi.
+      # Berilmasa, avvalgidek debug.keystore ishlatiladi.
+      - name: Decode release keystore (optional)
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Release kaliti topildi"
+          else
+            echo "Release kaliti berilmagan: debug.keystore ishlatiladi"
+          fi
+
       - name: Build release APK
         working-directory: app
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4

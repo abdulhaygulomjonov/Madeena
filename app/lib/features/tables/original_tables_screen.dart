@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/router.dart';
@@ -270,7 +271,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
           });
         }
       case 'dup':
-        final copy = jsonDecode(jsonEncode(t)) as Map<String, dynamic>;
+        // Katta jadvalni nusxalash UI oqimini to'xtatmasligi uchun alohida oqimda bajariladi.
+        final copy = await compute(_cloneJson, t);
+        if (!mounted) return;
         copy['id'] = newId();
         copy['n'] = '${t['n']} (nusxa)';
         copy['m'] = DateTime.now().millisecondsSinceEpoch;
@@ -562,3 +565,5 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
     );
   }
 }
+
+Map<String, dynamic> _cloneJson(Map t) => jsonDecode(jsonEncode(t)) as Map<String, dynamic>;

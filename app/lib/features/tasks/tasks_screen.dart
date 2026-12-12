@@ -95,9 +95,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     return Stack(
       children: [
-        ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
-          children: [
+        CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
             Text(
               _todayHeader(),
               style: TextStyle(
@@ -259,8 +262,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   ],
                 ),
               )
-            else
-              ...filtered.map((task) {
+                ]),
+              ),
+            ),
+            // Vazifalar faqat ekranda ko'rinadiganlari quriladi (100+ vazifada tez).
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+              sliver: SliverList.builder(
+                itemCount: filtered.length,
+                itemBuilder: (context, index) {
+                final task = filtered[index];
                 final meta = taskMeta(task);
                 final overdue = task.isPastOnce(now) && !task.done;
                 return RepaintBoundary(
@@ -311,7 +322,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     ),
                   ),
                 );
-              }),
+                },
+              ),
+            ),
           ],
         ),
         Positioned(

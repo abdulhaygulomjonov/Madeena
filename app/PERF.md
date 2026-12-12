@@ -26,5 +26,11 @@ flutter run --profile
 - Native vidjetga bir xil ma'lumot qayta yuborilmaydi; yordamchi tugma holati takror yuborilmaydi.
 - Ishga tushirishda og'ir ishlar (fayl o'qish, eslatmalar) birinchi kadrdan keyin boshlanadi.
 - Kichik ko'rsatiladigan rasmlar `cacheWidth` bilan dekodlanadi.
+- `TasksScreen`: vazifalar ro'yxati `CustomScrollView` + `SliverList.builder` orqali lazy quriladi (avval barcha vazifalar bir yo'la qurilardi). Tekshirilmagan: Flutter SDK bilan kompilyatsiya qilinmagan.
 
 Yuqoridagi maqsadlar (UI < 8 ms, raster < 10 ms, start < 450 ms) hali qurilmada tasdiqlanmagan.
+- Release build: R8 `minify` va `shrinkResources` yoqildi (`proguard-rules.pro`; `uz.sanalar.app.**` saqlanadi). Tekshirilmagan: release APK da vidjet, qulf ekrani, bildirishnoma va Google kirish qo'lda sinab ko'rilishi shart.
+- Jadval nusxasi (`dup`): JSON nusxalash `compute` orqali alohida oqimda bajariladi.
+- `focus_screen.dart` `part` fayllarga bo'lindi (1314 → 749 qator + 4 ta fayl); mantiq o'zgarmagan.
+
+Barcha yuqoridagilar Flutter SDK siz yozilgan; `flutter analyze`, `flutter test` va qurilmada profil hali bajarilmagan.

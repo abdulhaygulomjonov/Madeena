@@ -86,7 +86,7 @@ class MigrationService {
         final rawX = Map<String, dynamic>.from(decoded['x'] as Map);
         if (rawX['prefs'] is Map) {
           final xPrefs = Map<String, dynamic>.from(rawX['prefs'] as Map);
-          xPrefs.removeWhere((k, _) => _isSensitiveOrLocalKey('$k'));
+          xPrefs.removeWhere((k, _) => _isSensitiveOrLocalKey(k.toString()));
           rawX['prefs'] = xPrefs;
         }
         await _extras.restore(rawX);

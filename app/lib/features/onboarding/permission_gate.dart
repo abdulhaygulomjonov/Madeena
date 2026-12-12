@@ -11,8 +11,8 @@ class _PermStep {
   final IconData icon;
   final String title;
   final String why;
-  final String action;
-  const _PermStep(this.key, this.icon, this.title, this.why, {this.action = 'Ruxsat berish'});
+  String get action => 'Ruxsat berish';
+  const _PermStep(this.key, this.icon, this.title, this.why);
 }
 
 /// Ruxsatlar tartibi. Kalit `NativeApi.permState()` qaytaradigan nom bilan bir xil.

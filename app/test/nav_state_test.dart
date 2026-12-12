@@ -1,36 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madeena_app/app/router.dart';
 
+(ProviderContainer, NavNotifier) _nav() {
+  final c = ProviderContainer();
+  addTearDown(c.dispose);
+  return (c, c.read(navProvider.notifier));
+}
+
 void main() {
   test('boshlang‘ich holat: bosh sahifa va pastki panel', () {
-    final n = NavNotifier();
-    expect(n.debugState.tab, MainTab.home);
-    expect(n.debugState.showBottomBar, isTrue);
+    final (c, _) = _nav();
+    expect(c.read(navProvider).tab, MainTab.home);
+    expect(c.read(navProvider).showBottomBar, isTrue);
   });
 
   test('jadvaldan orqaga: avval ro‘yxat, keyin bosh sahifa', () {
-    final n = NavNotifier()..openTable(7);
-    expect(n.debugState.openTableId, 7);
+    final (c, n) = _nav();
+    n.openTable(7);
+    expect(c.read(navProvider).openTableId, 7);
     n.backApp();
-    expect(n.debugState.openTableId, isNull);
-    expect(n.debugState.app, MiniApp.tables);
+    expect(c.read(navProvider).openTableId, isNull);
+    expect(c.read(navProvider).app, MiniApp.tables);
     n.backApp();
-    expect(n.debugState.tab, MainTab.home);
+    expect(c.read(navProvider).tab, MainTab.home);
   });
 
   test('mini ilova va sozlamalarda pastki panel yashirin', () {
-    final n = NavNotifier()..openApp(MiniApp.zikr);
-    expect(n.debugState.showBottomBar, isFalse);
+    final (c, n) = _nav();
+    n.openApp(MiniApp.zikr);
+    expect(c.read(navProvider).showBottomBar, isFalse);
     n.showTab(MainTab.settings);
-    expect(n.debugState.showBottomBar, isFalse);
+    expect(c.read(navProvider).showBottomBar, isFalse);
   });
 
   test('overlay steki tartib bilan yopiladi', () {
-    final n = NavNotifier()
-      ..pushOverlay('a')
-      ..pushOverlay('b');
+    final (c, n) = _nav();
+    n.pushOverlay('a');
+    n.pushOverlay('b');
     expect(n.popOverlay(), isTrue);
-    expect(n.debugState.overlayStack, ['a']);
+    expect(c.read(navProvider).overlayStack, ['a']);
     expect(n.popOverlay(), isTrue);
     expect(n.popOverlay(), isFalse);
   });

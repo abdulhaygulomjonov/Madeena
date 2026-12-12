@@ -121,7 +121,6 @@ class AppDrawer extends ConsumerWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: InkWell(
-                        // ekran o'qigich uchun nom rasmda (semanticLabel)
                         onTap: () => launchUrl(
                           Uri.parse('https://t.me/Medcoders'),
                           mode: LaunchMode.externalApplication,
@@ -131,7 +130,6 @@ class AppDrawer extends ConsumerWidget {
                           padding: const EdgeInsets.all(6),
                           child: Image.asset(
                             'assets/img/embedded-a0c6a4bf15ad.png',
-                            semanticLabel: 'Telegram: Medcoders',
                             width: 32,
                             height: 32,
                             cacheWidth: 96,

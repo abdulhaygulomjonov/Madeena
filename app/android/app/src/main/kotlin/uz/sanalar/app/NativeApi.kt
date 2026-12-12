@@ -97,6 +97,8 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "recents" -> result.success(recents())
             "a11yOn" -> result.success(a11yOn())
             "bioAvail" -> result.success(bioAvail())
+            "ksSign" -> result.success(ksSign(call.argument<String>("data")))
+            "ksHas" -> result.success(ksHas())
             "bioAuth" -> { bioAuth(); result.success(null) }
             "exitApp" -> { exitApp(); result.success(null) }
             "recentPerm" -> result.success(recentPerm(call.argument<Boolean>("ask") ?: false))
@@ -552,6 +554,40 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
 
     fun recents(): Int = AssistService.recents()
     fun a11yOn(): Boolean = try { AssistService.enabled(a) } catch (_: Exception) { false }
+
+    // --- PIN uchun Android Keystore (kalit qurilmadan chiqmaydi, zaxiraga tushmaydi) ---
+    private val ksAlias = "madeena_pin_hmac_v1"
+
+    private fun ksOpen(): java.security.KeyStore =
+        java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    /** true/false = aniq javob; null = Keystore xatosi (bunda PIN o'chirilmaydi). */
+    fun ksHas(): Boolean? = try { ksOpen().containsAlias(ksAlias) } catch (_: Exception) { null }
+
+    /** base64 ma'lumotni HMAC-SHA256 qiladi (kalit yo'q bo'lsa yaratadi). Xato bo'lsa null. */
+    fun ksSign(b64: String?): String? {
+        if (b64.isNullOrEmpty()) return null
+        return try {
+            val ks = ksOpen()
+            val key: javax.crypto.SecretKey = (ks.getKey(ksAlias, null) as? javax.crypto.SecretKey) ?: run {
+                val kg = javax.crypto.KeyGenerator.getInstance(
+                    android.security.keystore.KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore"
+                )
+                kg.init(
+                    android.security.keystore.KeyGenParameterSpec.Builder(
+                        ksAlias, android.security.keystore.KeyProperties.PURPOSE_SIGN
+                    ).build()
+                )
+                kg.generateKey()
+            }
+            val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+            mac.init(key)
+            val out = mac.doFinal(android.util.Base64.decode(b64, android.util.Base64.NO_WRAP))
+            android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun bioAvail(): Boolean {
         return try {

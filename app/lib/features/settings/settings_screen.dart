@@ -96,7 +96,10 @@ class SettingsScreen extends ConsumerWidget {
         builder: (ctx) => PinLockScreen(
           setupMode: true,
           onPinSet: (pin) async {
-            await prefs.setString('tracker-auth', PinHash.hash(pin));
+            await prefs.setString(
+              'tracker-auth',
+              await PinHash.create(pin, (b) => ref.read(nativeChannelProvider).ksSign(b)),
+            );
             if (ctx.mounted) Navigator.of(ctx).pop();
           },
         ),

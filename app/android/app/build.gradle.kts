@@ -28,12 +28,29 @@ android {
         versionName = flutter.versionName
     }
 
+    // Haqiqiy release kaliti muhit o'zgaruvchilari orqali beriladi (CI secrets).
+    // Berilmasa, avvalgi xatti-harakat saqlanadi: debug.keystore (in-place yangilanish va
+    // Google OAuth SHA-1 uchun). Play Store ga chiqarishdan oldin albatta o'z kalitingizni bering.
+    val relStore = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+    val relStorePass = System.getenv("RELEASE_KEYSTORE_PASSWORD").orEmpty()
+    val relAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
+    val relKeyPass = System.getenv("RELEASE_KEY_PASSWORD").orEmpty()
+    val hasReleaseKey = relStore != null && relStorePass.isNotEmpty() &&
+        relAlias.isNotEmpty() && relKeyPass.isNotEmpty()
+
     signingConfigs {
         create("release") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            if (hasReleaseKey) {
+                storeFile = file(relStore!!)
+                storePassword = relStorePass
+                keyAlias = relAlias
+                keyPassword = relKeyPass
+            } else {
+                storeFile = file("debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
         getByName("debug") {
             storeFile = file("debug.keystore")

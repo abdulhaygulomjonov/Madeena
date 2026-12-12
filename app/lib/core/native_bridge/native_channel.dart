@@ -56,6 +56,12 @@ class NativeChannel {
   Future<bool> bioAvail() async => (await _invoke<bool>('bioAvail')) ?? false;
   Future<void> bioAuth() => _invoke('bioAuth');
 
+  /// Android Keystore'dagi PIN kaliti bilan HMAC-SHA256 (base64 → base64). Xato bo'lsa null.
+  Future<String?> ksSign(String dataBase64) => _invoke<String>('ksSign', {'data': dataBase64});
+
+  /// Kalit mavjudmi? `null` = noma'lum (xato): bunda PIN hech qachon o'chirilmaydi.
+  Future<bool?> ksHas() => _invoke<bool>('ksHas');
+
   // --- Notifications ---
   Future<void> notifSync(String json) => _invoke('notifSync', {'json': json});
   Future<bool> notifTest() async => (await _invoke<bool>('notifTest')) ?? false;

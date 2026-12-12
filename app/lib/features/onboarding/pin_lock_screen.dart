@@ -30,16 +30,25 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   String _firstPin = '';
   bool _error = false;
   bool _bioAvail = false;
-  int _attempts = 0;
+  // Xato urinishlar va blokirovka ilova qayta ochilsa ham saqlanadi (aylanib o'tib bo'lmaydi).
+  static const _kFails = 'g-pin-fails';
+  static const _kLockUntil = 'g-pin-lock';
+  int _fails = 0;
   DateTime? _lockedUntil;
+  bool _busy = false;
+  // Zaxiradan boshqa qurilmaga tiklanganda Keystore kaliti yo'q: eski PIN tekshirib bo'lmaydi.
+  bool _recovery = false;
   StreamSubscription? _bioSub;
 
   @override
   void initState() {
     super.initState();
+    _loadLockState();
+    _checkKeystoreLoss();
     _checkBio();
     _bioSub = nativeEvents.listen((raw) {
       if (raw is Map && raw['type'] == 'lkBio' && raw['ok'] == true) {
+        _clearLockState();
         ref.read(navProvider.notifier).setUnlocked(true);
       }
     });
@@ -49,6 +58,46 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   void dispose() {
     _bioSub?.cancel();
     super.dispose();
+  }
+
+  void _loadLockState() {
+    final prefs = ref.read(prefsStoreProvider);
+    _fails = int.tryParse(prefs.getString(_kFails) ?? '') ?? 0;
+    final until = int.tryParse(prefs.getString(_kLockUntil) ?? '');
+    if (until != null) _lockedUntil = DateTime.fromMillisecondsSinceEpoch(until);
+  }
+
+  /// Har 5 ta xato urinishdan keyin kutish ikki baravar oshadi: 30 s, 60 s, 2 min ... eng ko'pi 1 soat.
+  Duration _lockDelay(int fails) {
+    final step = (fails ~/ 5).clamp(1, 8);
+    final seconds = 30 * (1 << (step - 1));
+    return Duration(seconds: seconds > 3600 ? 3600 : seconds);
+  }
+
+  void _clearLockState() {
+    final prefs = ref.read(prefsStoreProvider);
+    _fails = 0;
+    _lockedUntil = null;
+    prefs.remove(_kFails);
+    prefs.remove(_kLockUntil);
+  }
+
+  Future<String?> _sign(String b64) => ref.read(nativeChannelProvider).ksSign(b64);
+
+  /// PIN Keystore'ga bog'langan, lekin kalit yo'q (yangi telefon / zaxiradan tiklash):
+  /// eski PIN ishlamaydi, yangisini o'rnatish so'raladi. Keystore xatosida (`null`) hech narsa o'zgarmaydi.
+  Future<void> _checkKeystoreLoss() async {
+    if (widget.setupMode) return;
+    final stored = widget.expectedPin ?? ref.read(prefsStoreProvider).getString('tracker-auth') ?? '';
+    if (!PinHash.isBound(stored)) return;
+    final has = await ref.read(nativeChannelProvider).ksHas();
+    if (has == false && mounted) {
+      setState(() {
+        _recovery = true;
+        _firstPin = '';
+        _pin = '';
+      });
+    }
   }
 
   Future<void> _checkBio() async {
@@ -61,8 +110,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     }
   }
 
-  void _tapDigit(String d) {
-    if (_lockedUntil != null && DateTime.now().isBefore(_lockedUntil!)) {
+  Future<void> _tapDigit(String d) async {
+    if (_busy) return;
+    if (!_recovery && _lockedUntil != null && DateTime.now().isBefore(_lockedUntil!)) {
       return;
     }
     if (_pin.length >= 4) return;
@@ -70,57 +120,86 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
       _error = false;
       _pin += d;
     });
-    if (_pin.length == 4) {
-      if (widget.setupMode) {
-        if (_firstPin.isEmpty) {
-          setState(() {
-            _firstPin = _pin;
-            _pin = '';
-          });
-        } else if (_firstPin == _pin) {
-          widget.onPinSet?.call(_pin);
-          ref.read(navProvider.notifier).setUnlocked(true);
-        } else {
-          setState(() {
-            _error = true;
-            _firstPin = '';
-            _pin = '';
-          });
-        }
-      } else {
-        final savedPin = widget.expectedPin ?? ref.read(prefsStoreProvider).getString('tracker-auth');
-        if (savedPin == null || savedPin.isEmpty || PinHash.verify(_pin, savedPin)) {
-          if (savedPin != null && savedPin.isNotEmpty && !PinHash.isHashed(savedPin)) {
-            // Eski ochiq PIN birinchi muvaffaqiyatli kirishda xeshga almashtiriladi.
-            ref.read(prefsStoreProvider).setString('tracker-auth', PinHash.hash(_pin));
+    if (_pin.length != 4) return;
+
+    final prefs = ref.read(prefsStoreProvider);
+    if (widget.setupMode || _recovery) {
+      if (_firstPin.isEmpty) {
+        setState(() {
+          _firstPin = _pin;
+          _pin = '';
+        });
+      } else if (_firstPin == _pin) {
+        if (_recovery && widget.onPinSet == null) {
+          _busy = true;
+          try {
+            await prefs.setString('tracker-auth', await PinHash.create(_pin, _sign));
+          } finally {
+            _busy = false;
           }
-          _attempts = 0;
-          ref.read(navProvider.notifier).setUnlocked(true);
+          _clearLockState();
+          if (!mounted) return;
+          setState(() => _recovery = false);
         } else {
-          _attempts++;
-          setState(() {
-            _error = true;
-            _pin = '';
-            if (_attempts >= 5) {
-              _lockedUntil = DateTime.now().add(const Duration(seconds: 30));
-              _attempts = 0;
-            }
-          });
+          widget.onPinSet?.call(_pin);
+        }
+        ref.read(navProvider.notifier).setUnlocked(true);
+      } else {
+        setState(() {
+          _error = true;
+          _firstPin = '';
+          _pin = '';
+        });
+      }
+      return;
+    }
+
+    _busy = true;
+    var ok = false;
+    try {
+      final saved = widget.expectedPin ?? prefs.getString('tracker-auth') ?? '';
+      ok = saved.isEmpty || await PinHash.check(_pin, saved, _sign);
+      if (ok && saved.isNotEmpty && !PinHash.isBound(saved)) {
+        // Eski (ochiq yoki v2) PIN birinchi muvaffaqiyatli kirishda Keystore'ga bog'langan xeshga almashtiriladi.
+        final upgraded = await PinHash.create(_pin, _sign);
+        if (PinHash.isBound(upgraded) || !PinHash.isHashed(saved)) {
+          await prefs.setString('tracker-auth', upgraded);
         }
       }
+    } finally {
+      _busy = false;
+    }
+    if (!mounted) return;
+    if (ok) {
+      _clearLockState();
+      ref.read(navProvider.notifier).setUnlocked(true);
+    } else {
+      _fails++;
+      prefs.setString(_kFails, '$_fails');
+      setState(() {
+        _error = true;
+        _pin = '';
+        if (_fails % 5 == 0) {
+          _lockedUntil = DateTime.now().add(_lockDelay(_fails));
+          prefs.setString(_kLockUntil, '${_lockedUntil!.millisecondsSinceEpoch}');
+        }
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final isLockedOut = _lockedUntil != null && DateTime.now().isBefore(_lockedUntil!);
-    final title = widget.setupMode
+    final isLockedOut = !_recovery && _lockedUntil != null && DateTime.now().isBefore(_lockedUntil!);
+    final setup = widget.setupMode || _recovery;
+    final title = setup
         ? (_firstPin.isEmpty ? StringsUz.pinSetupTitle : 'PINni tasdiqlang')
         : StringsUz.pinUnlockTitle;
     final prompt = isLockedOut
-        ? 'Ko’p xato urinish. 30 soniya kuting.'
-        : (widget.setupMode ? StringsUz.pinSetupPrompt : StringsUz.pinUnlockPrompt);
+        ? 'Ko’p xato urinish. Birozdan keyin qayta urining.'
+        : (_recovery && _firstPin.isEmpty
+            ? 'Bu qurilmada eski PIN ishlamaydi. Yangi PIN o’rnating.'
+            : (setup ? StringsUz.pinSetupPrompt : StringsUz.pinUnlockPrompt));
 
     return Scaffold(
       backgroundColor: t.bg,

@@ -156,6 +156,8 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
   final PrefsStore _prefs;
   final NativeChannel _native;
   String _day = '';
+  // Native vidjetga oxirgi muvaffaqiyatli yuborilgan ma'lumot: bir xil bo'lsa qayta yuborilmaydi.
+  String _lastWidgetJson = '';
 
   /// Foydalanuvchi o'zgartirganda chaqiriladi (eslatmalarni qayta rejalash uchun).
   void Function()? onUserChange;
@@ -471,11 +473,14 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
       ]);
       next[_dayKey(day)] = _rowsOf(items, day);
     }
-    await _native.tlSync(jsonEncode({
+    final payload = jsonEncode({
       'd': _dayKey(now),
       'rows': _rowsOf(state, now),
       'next': next,
-    }));
+    });
+    if (payload == _lastWidgetJson) return;
+    await _native.tlSync(payload);
+    _lastWidgetJson = payload;
   }
 }
 

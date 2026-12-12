@@ -122,7 +122,7 @@ class GrowingTree extends StatelessWidget {
           child: Transform.scale(scale: scale, alignment: Alignment.bottomCenter, child: child),
         );
       },
-      child: Image.asset(treeAsset(species, stage), alignment: Alignment.bottomCenter, gaplessPlayback: true),
+      child: Image.asset(treeAsset(species, stage), cacheWidth: 320, alignment: Alignment.bottomCenter, gaplessPlayback: true),
     );
   }
 }

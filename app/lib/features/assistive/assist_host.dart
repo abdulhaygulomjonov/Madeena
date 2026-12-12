@@ -24,6 +24,7 @@ class AssistHost extends ConsumerStatefulWidget {
 
 class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObserver {
   Timer? _poll;
+  bool? _lastVis;
   Timer? _idleTimer;
   bool _idle = false;
   bool _panelOpen = false;
@@ -53,6 +54,7 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
     if (state == AppLifecycleState.resumed) {
       _sync();
     } else if (state == AppLifecycleState.paused) {
+      _lastVis = null; // qaytganda holat qayta yuboriladi
       native.astVis(true); // boshqa ilovalar ustida native tugma ko'rinsin
     }
   }
@@ -62,7 +64,11 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
     final life = WidgetsBinding.instance.lifecycleState;
     if (life != null && life != AppLifecycleState.resumed) return;
     // Qulf ekranida native tugma ham yashirinadi.
-    await ref.read(nativeChannelProvider).astVis(ref.read(navProvider).unlocked);
+    final vis = ref.read(navProvider).unlocked;
+    if (_lastVis != vis) {
+      _lastVis = vis;
+      await ref.read(nativeChannelProvider).astVis(vis);
+    }
     if (!mounted) return;
     await ref.read(assistProvider.notifier).pull();
   }

@@ -116,7 +116,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     };
     _native.onSettingChanged = _checkSoon;
     // Har 10 soniyada o'zgarish tekshiriladi; yuborilmagani bor ekan qayta uriniladi (internet qaytganini ham ushlaydi)
-    _pendingTimer = Timer.periodic(const Duration(seconds: 10), (_) => _kick());
+    _pendingTimer = Timer.periodic(const Duration(seconds: 10), (_) => _kick(throttle: true));
     // Ilova ochilishi bilan ham darhol tekshiramiz
     Future.delayed(const Duration(seconds: 2), _kick);
   }
@@ -188,6 +188,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
   /// Fokus, zikr, profil va sozlamalar `UnifiedStore` orqali o'tmaydi:
   /// oxirgi yuborilgan holat bilan solishtirib, o'zgargan bo'lsa belgilaymiz.
   Future<void> _markExtrasIfChanged() async {
+    _lastExtrasCheck = DateTime.now();
     try {
       final fp = ExtrasSync.fingerprint(await _extras.snapshot());
       if (fp == _prefs.getString('g-xh')) return;
@@ -197,11 +198,17 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     } catch (_) {}
   }
 
-  Future<void> _kick() async {
+  DateTime _lastExtrasCheck = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// [throttle] — davriy taymer uchun: to'liq snapshot (sozlamalar + native holat + xesh)
+  /// daqiqada bir martadan ko'p olinmaydi. Sozlama o'zgarganda `_checkSoon` baribir darhol tekshiradi.
+  Future<void> _kick({bool throttle = false}) async {
     if (!mounted) return;
     if (!state.linked) return;
     if (state.busy || state.conflict != null) return;
-    await _markExtrasIfChanged();
+    if (!throttle || DateTime.now().difference(_lastExtrasCheck) >= const Duration(seconds: 60)) {
+      await _markExtrasIfChanged();
+    }
     if (!mounted || state.busy) return;
     if (_prefs.getString(PrefsKeys.gDriveMeta) != '1') return;
     unawaited(syncNow(interactive: false));

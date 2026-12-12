@@ -17,3 +17,14 @@ flutter run --profile
    - Target **UI thread frame time:** `< 8 ms` (60 fps budget = `16.6 ms`)
    - Target **Raster thread frame time:** `< 10 ms`
    - Target **Cold start to first frame:** `< 450 ms` (verified via `flutter run --profile --trace-startup`)
+
+## Kod darajasidagi yaxshilanishlar (o'lchanmagan — qurilmada profil kerak)
+- Fokus taymeri: har soniyada faqat vaqt vidjetlari yangilanadi (`FocusStore.ticks`), butun ekran emas.
+- Seanslar ro'yxati, kunlik daqiqalar va jami daqiqa keshlanadi (`streak` endi O(kunlar)).
+- `AppTheme.build` natijasi keshlanadi; avto-tema taymeri faqat rang almashganda qayta quradi.
+- Drive sinxroni: profil rasmi keshlanadi, to'liq snapshot davriy taymerda daqiqada bir marta.
+- Native vidjetga bir xil ma'lumot qayta yuborilmaydi; yordamchi tugma holati takror yuborilmaydi.
+- Ishga tushirishda og'ir ishlar (fayl o'qish, eslatmalar) birinchi kadrdan keyin boshlanadi.
+- Kichik ko'rsatiladigan rasmlar `cacheWidth` bilan dekodlanadi.
+
+Yuqoridagi maqsadlar (UI < 8 ms, raster < 10 ms, start < 450 ms) hali qurilmada tasdiqlanmagan.

@@ -5,9 +5,21 @@ import 'app_tokens.dart';
 class AppTheme {
   AppTheme._();
 
+  static final Map<String, ThemeData> _cache = {};
+
   static ThemeData build({
     required Brightness brightness,
     String colorTheme = 'std',
+  }) {
+    return _cache.putIfAbsent(
+      '${brightness.index}|$colorTheme',
+      () => _build(brightness: brightness, colorTheme: colorTheme),
+    );
+  }
+
+  static ThemeData _build({
+    required Brightness brightness,
+    required String colorTheme,
   }) {
     final baseTokens = brightness == Brightness.dark ? AppTokens.dark : AppTokens.light;
     final tokens = _tint(baseTokens, brightness, colorTheme);

@@ -119,6 +119,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
                 child: ClipOval(
                   child: Image.asset(
                     charAsset(ref.watch(focusProvider.select((f) => f.character))),
+                    cacheWidth: 160,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => Icon(Icons.favorite, color: t.ac, size: 18),
                   ),

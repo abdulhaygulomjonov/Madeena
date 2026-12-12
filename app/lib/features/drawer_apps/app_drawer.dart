@@ -131,6 +131,7 @@ class AppDrawer extends ConsumerWidget {
                             'assets/img/embedded-a0c6a4bf15ad.png',
                             width: 32,
                             height: 32,
+                            cacheWidth: 96,
                             semanticLabel: 'Telegram',
                           ),
                         ),

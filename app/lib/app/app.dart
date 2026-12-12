@@ -58,17 +58,28 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _autoThemeTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (!mounted) return;
+      final now = DateTime.now();
+      final prefs = ref.read(prefsProvider);
+      final changed = prefs.theme == 'auto' &&
+          AppTheme.isAutoDark(prefs.dk, prefs.lt, _now) != AppTheme.isAutoDark(prefs.dk, prefs.lt, now);
+      _now = now;
+      // Tema o'zgarmasa MaterialApp'ni qayta qurish shart emas.
+      if (changed) setState(() {});
     });
     Future.microtask(() async {
       ref.read(homeTimelineProvider.notifier); // timeline + vidjet sinxroni
       ref.read(driveSyncProvider); // Drive avto-sinxron boshidanoq ishlashi uchun (avval faqat Sozlamalar ochilganda yaratilardi)
       final notifSvc = ref.read(notifServiceProvider);
-      await ref.read(unifiedStoreProvider).ensureLoaded();
+      // PIN qulfi darhol qo'yiladi (kalit sozlamalardan o'qiladi, yuklashni kutish shart emas).
       final pin = ref.read(prefsStoreProvider).getString('tracker-auth') ?? '';
       if (pin.isNotEmpty && mounted) {
         ref.read(navProvider.notifier).setUnlocked(false);
       }
+      // Og'ir ishlar (fayl o'qish, eslatmalarni rejalash) birinchi kadr chizilgandan keyin boshlanadi.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      await ref.read(unifiedStoreProvider).ensureLoaded();
       await notifSvc.syncLivePrayerNotification();
       await notifSvc.syncAllNotifications();
       _storeSub = ref.read(unifiedStoreProvider).changes.listen((_) {

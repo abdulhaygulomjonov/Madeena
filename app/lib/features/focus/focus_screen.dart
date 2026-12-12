@@ -23,7 +23,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   @override
   Widget build(BuildContext context) {
     final f = ref.watch(focusProvider);
-    if (f.timerOpen) return _timerView(f);
+    if (f.timerOpen) {
+      if (f.run == null) return _timerView(f);
+      return ValueListenableBuilder<int>(
+        valueListenable: f.ticks,
+        builder: (_, __, ___) => _timerView(f),
+      );
+    }
     return f.section != null ? _sectionView(f) : _home(f);
   }
 
@@ -200,7 +206,11 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               Text('${f.task(f.run?['k'] as String?)?['n'] ?? 'Fokus seansi'}', style: TextStyle(color: t.mu, fontSize: 13)),
             ]),
           ),
-          Text(f.isStopwatch ? clock(f.shown) : mmss(f.left), style: TextStyle(color: t.tx, fontSize: 18, fontWeight: FontWeight.w800)),
+          ValueListenableBuilder<int>(
+            valueListenable: f.ticks,
+            builder: (_, __, ___) => Text(f.isStopwatch ? clock(f.shown) : mmss(f.left),
+                style: TextStyle(color: t.tx, fontSize: 18, fontWeight: FontWeight.w800)),
+          ),
           Icon(Icons.chevron_right, color: t.mu),
         ]),
       ),
@@ -298,7 +308,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             border: onTap == null ? null : Border.all(color: selected ? t.ac : t.bd, width: selected ? 2 : 1.5),
           ),
           child: Column(children: [
-            Image.asset(treeAsset(i, 10), width: 44, height: 44),
+            Image.asset(treeAsset(i, 10), width: 44, height: 44, cacheWidth: 132),
             Text('$count', style: TextStyle(color: t.ac, fontSize: 16, fontWeight: FontWeight.w800)),
             Text(kTreeNames[i], textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: t.mu, fontSize: 11)),
           ]),

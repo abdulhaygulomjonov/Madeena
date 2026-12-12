@@ -69,16 +69,26 @@ class ExtrasSync {
     }
   }
 
+  // Rasm o'zgarmaguncha base64 qayta hisoblanmaydi (fayl yo'li + hajmi + o'zgargan vaqti bo'yicha).
+  String? _avatarKey;
+  Map<String, dynamic>? _avatarCache;
+
   Future<Map<String, dynamic>?> _readAvatar() async {
     final path = _prefs.getString(PrefsKeys.pAvatar) ?? '';
     if (path.isEmpty) return null;
     final f = File(path);
-    if (!await f.exists()) return null;
+    final st = await f.stat();
+    if (st.type == FileSystemEntityType.notFound) return null;
+    final key = '$path|${st.size}|${st.modified.millisecondsSinceEpoch}';
+    if (key == _avatarKey && _avatarCache != null) return _avatarCache;
     final dot = path.lastIndexOf('.');
-    return {
+    final out = <String, dynamic>{
       'ext': dot >= 0 && path.length - dot <= 5 ? path.substring(dot) : '.jpg',
       'b64': base64Encode(await f.readAsBytes()),
     };
+    _avatarKey = key;
+    _avatarCache = out;
+    return out;
   }
 
   Future<void> _writeAvatar(Object? avatar) async {

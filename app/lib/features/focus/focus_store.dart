@@ -38,6 +38,10 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _timer;
   FocusEvent? event;
 
+  /// Har soniyada oshadi. Faqat vaqt ko'rsatadigan vidjetlar shunga quloq soladi,
+  /// shuning uchun butun ekran har soniyada qayta qurilmaydi.
+  final ValueNotifier<int> ticks = ValueNotifier<int>(0);
+
   FocusStore(this._sp) {
     d = _read('nd-v1');
     _migrateOldKeys();
@@ -131,8 +135,36 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // ---- o'qish ----
-  List<Map<String, dynamic>> get sessions =>
-      ((d['ses'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+  // Seanslar ro'yxati, kunlik daqiqalar va jami daqiqa faqat `d['ses']` almashganda qayta hisoblanadi.
+  Object? _sesSrc;
+  List<Map<String, dynamic>> _sesCache = const [];
+  Map<String, int> _dayMins = const {};
+  int _totalMins = 0;
+
+  void _refreshSessions() {
+    final src = d['ses'];
+    if (src != null && identical(src, _sesSrc)) return;
+    _sesSrc = src;
+    final list = src is List
+        ? src.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList()
+        : <Map<String, dynamic>>[];
+    final days = <String, int>{};
+    var total = 0;
+    for (final s in list) {
+      final m = _int(s['m']);
+      total += m;
+      final k = dayKey(DateTime.fromMillisecondsSinceEpoch(_int(s['t'])));
+      days[k] = (days[k] ?? 0) + m;
+    }
+    _sesCache = list;
+    _dayMins = days;
+    _totalMins = total;
+  }
+
+  List<Map<String, dynamic>> get sessions {
+    _refreshSessions();
+    return _sesCache;
+  }
   List<Map<String, dynamic>> get tasks =>
       ((d['tasks'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
   Map<String, dynamic>? task(String? id) {
@@ -204,14 +236,15 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   int get lastTree => sessions.isEmpty ? 0 : speciesOf(sessions.last);
 
   int minutesOn(DateTime day) {
-    final k = dayKey(day);
-    return sessions
-        .where((s) => dayKey(DateTime.fromMillisecondsSinceEpoch(_int(s['t']))) == k)
-        .fold(0, (a, s) => a + _int(s['m']));
+    _refreshSessions();
+    return _dayMins[dayKey(day)] ?? 0;
   }
 
   int get todayMinutes => minutesOn(DateTime.now());
-  int get totalMinutes => sessions.fold(0, (a, s) => a + _int(s['m']));
+  int get totalMinutes {
+    _refreshSessions();
+    return _totalMins;
+  }
   int get streak {
     final n = DateTime.now();
     var day = DateTime(n.year, n.month, n.day, 12);
@@ -449,13 +482,13 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     if (isStopwatch) {
-      if (!paused) notifyListeners();
+      if (!paused) ticks.value++;
       return;
     }
     if (!paused && left <= 0) {
       _finish();
     } else if (!paused) {
-      notifyListeners();
+      ticks.value++;
     }
   }
 

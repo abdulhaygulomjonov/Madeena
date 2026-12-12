@@ -102,6 +102,7 @@ class AppBottomNav extends ConsumerWidget {
                             child: ClipOval(
                               child: Image.asset(
                                 'assets/img/nav_bog.webp',
+                                cacheWidth: 160,
                                 fit: BoxFit.cover,
                                 filterQuality: FilterQuality.medium,
                               ),

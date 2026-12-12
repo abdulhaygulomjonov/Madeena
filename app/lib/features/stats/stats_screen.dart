@@ -98,7 +98,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             children: [
               Row(
                 children: [
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yOldingi, 
                     onPressed: () => shift(-1),
                     icon: Icon(Icons.chevron_left_rounded, color: t.mu),
                   ),
@@ -109,7 +109,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       style: TextStyle(color: t.tx, fontSize: 15, fontWeight: FontWeight.w800),
                     ),
                   ),
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yKeyingi, 
                     onPressed: () => shift(1),
                     icon: Icon(Icons.chevron_right_rounded, color: t.mu),
                   ),
@@ -302,7 +302,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               Row(
                 children: [
                   Expanded(child: Text(title, style: TextStyle(color: tk.tx, fontSize: 16, fontWeight: FontWeight.w800))),
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yQoshimcha, 
                     icon: Icon(Icons.more_vert_rounded, color: tk.mu),
                     onPressed: () async {
                       final act = await pickMenu(context, title, {

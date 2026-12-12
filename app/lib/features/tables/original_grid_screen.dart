@@ -718,7 +718,7 @@ class _GridState extends State<OriginalGridScreen> {
       child: Scaffold(
         appBar: selecting
             ? AppBar(
-                leading: IconButton(onPressed: _exitSelection, icon: const Icon(Icons.close)),
+                leading: IconButton(tooltip: UiStr.sYopish, onPressed: _exitSelection, icon: const Icon(Icons.close)),
                 title: Text('${(q!.width + 1) * (q.height + 1)} ta katak'),
                 actions: [
                   IconButton(
@@ -742,6 +742,7 @@ class _GridState extends State<OriginalGridScreen> {
                       _searching = !_searching;
                       _query = '';
                     }),
+                    tooltip: _searching ? UiStr.sYopish : UiStr.sQidirish,
                     icon: Icon(_searching ? Icons.close : Icons.search),
                   ),
                   IconButton(tooltip: UiStr.sQatorQoshish, onPressed: _addRows, icon: const Icon(Icons.add)),

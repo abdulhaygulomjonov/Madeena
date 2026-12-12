@@ -101,9 +101,6 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "ksHas" -> result.success(ksHas())
             "bioAuth" -> { bioAuth(); result.success(null) }
             "exitApp" -> { exitApp(); result.success(null) }
-            "recentPerm" -> result.success(recentPerm(call.argument<Boolean>("ask") ?: false))
-            "recentFiles" -> result.success(recentFiles(call.argument<Int>("n") ?: 20))
-            "readMedia" -> result.success(readMedia(call.argument<String>("id") ?: "0", call.argument<Int>("idx") ?: 0))
             "astGet" -> result.success(astGet())
             "astSet" -> { astSet(call.argument<String>("json")); result.success(null) }
             "astNative" -> result.success(astNative())
@@ -151,7 +148,7 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                 (a.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(a.packageName)
             } else true
             o.put("notif", notif).put("overlay", overlay).put("battery", battery)
-            o.put("a11y", a11yOn()).put("media", mediaOk())
+            o.put("a11y", a11yOn())
             if (oemAuto()) o.put("auto", Store.p(a).getBoolean("auto_done", false))
             
         } catch (_e: Exception) { Store.log(_e) }
@@ -188,7 +185,6 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
         for (x in t) {
             try {
                 val i = Intent().setComponent(ComponentName(x[0], x[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                if (a.packageManager.resolveActivity(i, 0) == null) continue
                 a.startActivity(i)
                 return true
             } catch (_e: Exception) { Store.log(_e) }
@@ -219,17 +215,11 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
                     }
                     "overlay" -> i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse(pkg))
                     "a11y" -> openA11y()
-                    "media" -> {
-                        val asked = Store.p(a).getBoolean("media_asked", false)
-                        Store.p(a).edit().putBoolean("media_asked", true).apply()
-                        if (!asked) recentPerm(true)
-                        else i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse(pkg))
-                    }
                     "auto" -> {
                         Store.p(a).edit().putBoolean("auto_done", true).apply()
                         if (!openAutoStart()) i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse(pkg))
                     }
-                    "battery" -> i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse(pkg))
+                    "battery" -> i = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                 }
                 if (i != null) a.startActivity(i)
             } catch (_: Exception) {
@@ -611,95 +601,6 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
 
     fun exitApp() {
         a.runOnUiThread { a.finish() }
-    }
-
-    private fun mediaOk(): Boolean {
-        try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                return a.checkSelfPermission("android.permission.READ_MEDIA_IMAGES") == PackageManager.PERMISSION_GRANTED ||
-                    a.checkSelfPermission("android.permission.READ_MEDIA_VIDEO") == PackageManager.PERMISSION_GRANTED
-            }
-            if (Build.VERSION.SDK_INT >= 23) {
-                return a.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE") == PackageManager.PERMISSION_GRANTED
-            }
-        } catch (_e: Exception) { Store.log(_e) }
-        return true
-    }
-
-    fun recentPerm(ask: Boolean): Boolean {
-        val ok = mediaOk()
-        if (!ok && ask) {
-            val p = if (Build.VERSION.SDK_INT >= 33) {
-                arrayOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO")
-            } else {
-                arrayOf("android.permission.READ_EXTERNAL_STORAGE")
-            }
-            a.runOnUiThread {
-                try { a.requestPermissions(p, 7711) } catch (_e: Exception) { Store.log(_e) }
-            }
-        }
-        return ok
-    }
-
-    @Suppress("DEPRECATION")
-    fun recentFiles(n: Int): String {
-        val sb = StringBuilder("[")
-        try {
-            if (!mediaOk()) return "[]"
-            val base = MediaStore.Files.getContentUri("external")
-            val sel = "${MediaStore.Files.FileColumns.SIZE}>0 AND ${MediaStore.Files.FileColumns.MEDIA_TYPE} IN (1,2,3${if (Build.VERSION.SDK_INT < 33) ",0" else ""})"
-            a.contentResolver.query(
-                base,
-                arrayOf(
-                    MediaStore.MediaColumns._ID,
-                    MediaStore.MediaColumns.DISPLAY_NAME,
-                    MediaStore.MediaColumns.SIZE,
-                    MediaStore.MediaColumns.MIME_TYPE,
-                    MediaStore.MediaColumns.DATE_ADDED
-                ),
-                sel,
-                null,
-                "${MediaStore.MediaColumns.DATE_ADDED} DESC"
-            )?.use { c ->
-                var k = 0
-                while (c.moveToNext() && k < n) {
-                    val nm = c.getString(1) ?: continue
-                    if (k > 0) sb.append(",")
-                    sb.append("{\"id\":").append(c.getLong(0))
-                        .append(",\"name\":").append(JSONObject.quote(nm))
-                        .append(",\"size\":").append(c.getLong(2))
-                        .append(",\"type\":").append(JSONObject.quote(c.getString(3) ?: ""))
-                        .append(",\"t\":").append(c.getLong(4)).append("}")
-                    k++
-                }
-            }
-        } catch (_e: Exception) { Store.log(_e) }
-        return sb.append("]").toString()
-    }
-
-    fun readMedia(id: String, idx: Int): String {
-        var pfd: ParcelFileDescriptor? = null
-        return try {
-            val u = ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id.toLong())
-            pfd = a.contentResolver.openFileDescriptor(u, "r") ?: return ""
-            val input = FileInputStream(pfd.fileDescriptor)
-            val ch = input.channel
-            val off = idx.toLong() * 786432L
-            if (off >= ch.size()) return ""
-            ch.position(off)
-            val b = ByteArray(786432)
-            var n = 0
-            while (n < b.size) {
-                val r = input.read(b, n, b.size - n)
-                if (r <= 0) break
-                n += r
-            }
-            Base64.encodeToString(b, 0, n, Base64.NO_WRAP)
-        } catch (_: Exception) {
-            ""
-        } finally {
-            try { pfd?.close() } catch (_e: Exception) { Store.log(_e) }
-        }
     }
 
     fun astGet(): String = FloatBtn.get(a)

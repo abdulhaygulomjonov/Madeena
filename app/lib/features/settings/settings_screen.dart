@@ -19,6 +19,7 @@ import '../assistive/assist_store.dart';
 import '../notifications/notif_settings_screen.dart';
 import '../onboarding/pin_lock_screen.dart';
 import 'profile_screen.dart';
+import '../promo/promo_service.dart';
 import '../../core/security/pin_hash.dart';
 import '../../app/l10n/strings_ui.dart';
 
@@ -43,8 +44,11 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text(UiStr.sYordamchiTugma),
         content: const Text(
-          'Tugma boshqa ilovalar ustida ham chiqishi uchun Maxsus imkoniyatlarda '
-          '"Madeena yordamchi tugma" xizmatini yoqing. Aks holda u faqat shu ilova ichida ko’rinadi.',
+          'Madeena Maxsus imkoniyatlar (AccessibilityService) xizmatidan faqat yordamchi '
+          'tugmani boshqa ilovalar ustida ko’rsatish va uning amallarini bajarish uchun foydalanadi. '
+          'Xizmat ochiq oyna almashganini sezadi. Ekrandagi matnlar o’qilmaydi, ma’lumot '
+          'yig’ilmaydi va hech qayerga yuborilmaydi.\n\n'
+          'Rozi bo’lsangiz, sozlamalarda "Madeena yordamchi tugma" xizmatini yoqing.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UiStr.sKeyinroq)),
@@ -231,8 +235,36 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        TextButton(
+          onPressed: drive.busy ? null : () => _confirmDeleteAccount(context, ref),
+          child: Text(UiStr.delTitle, style: TextStyle(color: t.rd)),
+        ),
       ],
     );
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(UiStr.delTitle),
+        content: const Text(UiStr.delBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(UiStr.sBekor)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sOchirish)),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(promoServiceProvider).deleteAccount();
+      await ref.read(driveSyncProvider.notifier).signOut();
+      messenger.showSnackBar(const SnackBar(content: Text(UiStr.delDone)));
+    } catch (err, stack) {
+      AppLog.error(err, stack, 'delete_account');
+      messenger.showSnackBar(SnackBar(content: Text('$err')));
+    }
   }
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {

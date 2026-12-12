@@ -102,12 +102,6 @@ class NativeChannel {
   Future<int> openSysLauncher() async => (await _invoke<int>('openSysLauncher')) ?? 0;
 
   // --- Storage & Google Auth ---
-  Future<bool> recentPerm(bool ask) async =>
-      (await _invoke<bool>('recentPerm', {'ask': ask})) ?? false;
-  Future<String> recentFiles(int n) async =>
-      (await _invoke<String>('recentFiles', {'n': n})) ?? '[]';
-  Future<String> readMedia(String id, int idx) async =>
-      (await _invoke<String>('readMedia', {'id': id, 'idx': idx})) ?? '';
   Future<void> gAuth(bool interactive) =>
       _invoke('gAuth', {'interactive': interactive});
   Future<void> gPick() => _invoke('gPick');

@@ -318,6 +318,52 @@ class PromoService {
     return true;
   }
 
+  /// Promo akkauntini o'chiradi: avval yozuvlardagi email tozalanadi, keyin Firebase akkaunti.
+  Future<void> deleteAccount() async {
+    await _ensureAuth();
+    final res = await _net(http.post(
+      Uri.parse('$_base:runQuery'),
+      headers: {'Authorization': 'Bearer $_idToken', 'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'structuredQuery': {
+          'from': [
+            {'collectionId': 'redemptions'}
+          ],
+          'where': {
+            'fieldFilter': {
+              'field': {'fieldPath': 'uid'},
+              'op': 'EQUAL',
+              'value': {'stringValue': _uid},
+            }
+          },
+        }
+      }),
+    ));
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Akkaunt o’chirilmadi (${res.statusCode})');
+    }
+    for (final x in jsonDecode(res.body) as List) {
+      if (x is! Map || x['document'] is! Map) continue;
+      final id = x['document']['name'].toString().split('/').last;
+      await _api('PATCH', '/redemptions/${Uri.encodeComponent(id)}?updateMask.fieldPaths=email', {
+        'fields': {'email': _enc('')}
+      });
+    }
+    final del = await _net(http.post(
+      Uri.parse(
+        'https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
+      ),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'idToken': _idToken}),
+    ));
+    if (del.statusCode < 200 || del.statusCode >= 300) {
+      throw Exception('Akkaunt o’chirilmadi (${del.statusCode})');
+    }
+    _idToken = '';
+    _uid = '';
+    _email = '';
+  }
+
   Future<List<PromoDoc>> listPromos() async {
     await _ensureAuth();
     if (_email != FirebasePromoConfig.adminEmail.toLowerCase()) {

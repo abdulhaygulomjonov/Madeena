@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'abdulkhay.gulomjonov@gmail.com';
+    }
+
+    // Oddiy foydalanuvchi promo hujjatiga faqat "uses" maydonini +1 qila oladi
+    // va faqat shu so'rovning o'zida o'z "redemptions" hujjatini yaratgan bo'lsa.
+    function isRedeemBump(code) {
+      let rdoc = /databases/$(database)/documents/redemptions/$(code + '_' + request.auth.uid);
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+        && request.resource.data.uses == resource.data.uses + 1
+        && !exists(rdoc)
+        && existsAfter(rdoc);
+    }
+
+    function validRedeem(rid) {
+      let d = request.resource.data;
+      let pref = /databases/$(database)/documents/promos/$(d.code);
+      let p = get(pref).data;
+      return d.keys().hasOnly(['uid', 'code', 'email', 'reward', 'at'])
+        && rid == d.code + '_' + request.auth.uid
+        && d.uid == request.auth.uid
+        && d.email == request.auth.token.email
+        && d.at == request.time
+        && d.reward == p.reward
+        && p.active == true
+        && (p.get('expiresAt', null) == null || p.expiresAt > request.time)
+        && (p.get('maxUses', null) == null || p.uses < p.maxUses)
+        && (p.get('onlyEmail', null) == null || p.onlyEmail == ''
+            || p.onlyEmail.lower() == request.auth.token.email.lower())
+        && getAfter(pref).data.uses == p.uses + 1;
+    }
+
+    match /promos/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && code.matches('[A-Z0-9_-]{3,32}')
+        && request.resource.data.uses == 0;
+      allow update: if isAdmin() || isRedeemBump(code);
+      allow delete: if isAdmin();
+    }
+
+    match /redemptions/{rid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn() && validRedeem(rid);
+      // Akkaunt o'chirilganda egasi faqat emailni bo'shata oladi.
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email'])
+        && request.resource.data.email == '';
+      allow delete: if isAdmin();
+    }
+
+    match /articles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

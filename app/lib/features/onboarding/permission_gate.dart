@@ -37,12 +37,6 @@ const _steps = <_PermStep>[
     action: 'Sozlamalarni ochish',
   ),
   _PermStep(
-    'media',
-    Icons.photo_library_outlined,
-    'Rasm va media fayllar',
-    'Yaqinda olingan rasm va fayllarni yordamchi panelda ko’rsatish uchun.',
-  ),
-  _PermStep(
     'battery',
     Icons.battery_charging_full_rounded,
     'Batareya cheklovidan chiqarish',

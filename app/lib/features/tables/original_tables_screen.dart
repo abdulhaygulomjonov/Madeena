@@ -551,7 +551,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                                         ],
                                       ),
                                     ),
-                                    IconButton(
+                                    IconButton(tooltip: UiStr.a11yQoshimcha, 
                                       onPressed: () => _tableMenu(t),
                                       icon: Icon(Icons.more_vert_rounded, color: tk.mu),
                                     ),

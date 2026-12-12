@@ -64,6 +64,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
       child: Row(
         children: [
           IconButton(
+            tooltip: (nav.inMiniApp || nav.tab == MainTab.settings) ? UiStr.a11yOrqaga : UiStr.sMenyu,
             onPressed: () {
               if (nav.inMiniApp) {
                 notifier.backApp();

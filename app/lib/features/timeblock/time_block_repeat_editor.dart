@@ -210,17 +210,17 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                   child: Text(title, style: TextStyle(color: t.tx, fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
                 if (on && type != 'none') ...[
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yQolda, 
                     visualDensity: VisualDensity.compact,
                     onPressed: _typeN,
                     icon: Icon(Icons.keyboard_outlined, color: t.mu),
                   ),
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yKamaytirish, 
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _step(-1),
                     icon: Icon(Icons.remove_rounded, color: t.tx),
                   ),
-                  IconButton(
+                  IconButton(tooltip: UiStr.a11yKopaytirish, 
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _step(1),
                     icon: Icon(Icons.add_rounded, color: t.tx),

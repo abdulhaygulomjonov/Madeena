@@ -174,7 +174,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                 it.remindDays == null ? it.dateIso : '${it.dateIso} · ${it.remindDays == 0 ? 'shu kuni' : '${it.remindDays} kun oldin'}, ${it.remindTime ?? '09:00'}',
                 style: TextStyle(color: t.mu, fontSize: 12.5),
               ),
-              trailing: IconButton(
+              trailing: IconButton(tooltip: UiStr.sOchirish, 
                 icon: Icon(Icons.delete_outline, color: t.mu),
                 onPressed: () async {
                   await ref.read(unifiedStoreProvider).mutateData((data) {

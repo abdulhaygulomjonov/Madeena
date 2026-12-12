@@ -165,7 +165,7 @@ void _showPromoAdminModal(BuildContext context, WidgetRef ref) {
                               '${p.active ? 'faol' : 'o’chiq'} · ${p.uses}${p.maxUses != null ? ' / ${p.maxUses}' : ' marta'}$expText · ${p.reward.describe()}',
                               style: TextStyle(color: t.mu, fontSize: 12),
                             ),
-                            trailing: IconButton(
+                            trailing: IconButton(tooltip: UiStr.sOchirish, 
                               icon: Icon(Icons.delete_outline, color: t.rd),
                               onPressed: () async {
                                 await promo.deletePromo(p.id);
@@ -236,7 +236,7 @@ void _showPromoEditor(BuildContext context, WidgetRef ref, PromoDoc? existing) {
                 title: const Text(UiStr.sMuddatBoshCheksiz),
                 subtitle: Text(expLabel),
                 trailing: expiresAt != null
-                    ? IconButton(
+                    ? IconButton(tooltip: UiStr.sTozalash, 
                         icon: const Icon(Icons.clear),
                         onPressed: () => setS(() => expiresAt = null),
                       )

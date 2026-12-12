@@ -156,7 +156,7 @@ Future<void> showTaskSheet(
                       ),
                     ),
                     if (time.isNotEmpty)
-                      IconButton(
+                      IconButton(tooltip: UiStr.sYopish, 
                         icon: Icon(Icons.close_rounded, color: t.mu),
                         onPressed: () => setS(() {
                           time = '';

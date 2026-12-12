@@ -38,6 +38,7 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
     final up = n.canMove(it.id, -1);
     final dn = n.canMove(it.id, 1);
     Widget arrow(IconData icon, bool on, int dir) => IconButton(
+          tooltip: dir < 0 ? UiStr.a11yYuqoriga : UiStr.a11yPastga,
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 34, minHeight: 40),
@@ -51,7 +52,7 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
           arrow(Icons.keyboard_arrow_up_rounded, up, -1),
           arrow(Icons.keyboard_arrow_down_rounded, dn, 1),
         ],
-        IconButton(
+        IconButton(tooltip: UiStr.sOchirish, 
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
@@ -77,7 +78,7 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
                   style: TextStyle(color: t.mu, fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
               ),
-              IconButton(
+              IconButton(tooltip: UiStr.sQoshish, 
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.add_circle_outline_rounded, color: t.ac),
                 onPressed: () => _itemSheet(section: sec.$1),

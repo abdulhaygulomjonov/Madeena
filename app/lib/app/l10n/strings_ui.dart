@@ -176,4 +176,18 @@ class UiStr {
   static const String sZaxiradanTiklash = 'Zaxiradan tiklash';
   static const String sZiddiyatniHalQilish = 'Ziddiyatni hal qilish';
   static const String sZikrHisoblagich = 'Zikr hisoblagich';
+  static const String a11yQoshimcha = 'Qo’shimcha amallar';
+  static const String a11yOldingi = 'Oldingi';
+  static const String a11yKeyingi = 'Keyingi';
+  static const String a11yQolda = 'Qo’lda kiritish';
+  static const String a11yKamaytirish = 'Kamaytirish';
+  static const String a11yKopaytirish = 'Ko’paytirish';
+  static const String a11yOrqaga = 'Orqaga';
+  static const String a11yBajarildi = 'Bajarildi deb belgilash';
+  static const String a11yBekor = 'Belgini olib tashlash';
+  static const String a11yYuqoriga = 'Yuqoriga ko’chirish';
+  static const String a11yPastga = 'Pastga ko’chirish';
+  static const String delTitle = 'Akkauntni o’chirish';
+  static const String delBody = 'Promo akkauntingiz va undagi email o’chiriladi. Telefondagi ma’lumotlar qoladi.';
+  static const String delDone = 'Akkaunt o’chirildi';
 }

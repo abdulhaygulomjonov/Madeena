@@ -297,7 +297,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
       children: [
         Row(
           children: [
-            IconButton(
+            IconButton(tooltip: UiStr.a11yOldingi, 
               onPressed: () => _shift(-1),
               icon: Icon(Icons.chevron_left_rounded, color: t.mu),
             ),
@@ -308,7 +308,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
                 style: TextStyle(color: t.tx, fontSize: 15, fontWeight: FontWeight.w800),
               ),
             ),
-            IconButton(
+            IconButton(tooltip: UiStr.a11yKeyingi, 
               onPressed: () => _shift(1),
               icon: Icon(Icons.chevron_right_rounded, color: t.mu),
             ),

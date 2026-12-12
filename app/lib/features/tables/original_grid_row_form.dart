@@ -58,7 +58,7 @@ class _RowFormState extends State<_RowForm> {
         return ListTile(
           title: Text('${c['n']}'),
           subtitle: Text(shortDate('${v[id] ?? ''}')),
-          trailing: IconButton(onPressed: () => put(null), icon: const Icon(Icons.clear)),
+          trailing: IconButton(tooltip: UiStr.sTozalash, onPressed: () => put(null), icon: const Icon(Icons.clear)),
           onTap: () async {
             final d = await showDatePicker(
               context: context,
@@ -73,7 +73,7 @@ class _RowFormState extends State<_RowForm> {
         return ListTile(
           title: Text('${c['n']}'),
           leading: v[id] is String ? SizedBox(width: 56, child: _image(v[id] as String)) : null,
-          trailing: IconButton(onPressed: () => put(null), icon: const Icon(Icons.clear)),
+          trailing: IconButton(tooltip: UiStr.sTozalash, onPressed: () => put(null), icon: const Icon(Icons.clear)),
           onTap: () async {
             final url = await _pickImage();
             if (url != null && mounted) put(url);

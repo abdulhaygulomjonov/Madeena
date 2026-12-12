@@ -287,6 +287,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       contentPadding: const EdgeInsets.only(left: 6, right: 4),
                       onTap: () => _openSheet(edit: task),
                       leading: IconButton(
+                        tooltip: task.done ? UiStr.a11yBekor : UiStr.a11yBajarildi,
                         icon: Icon(
                           task.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                           color: task.done ? t.ac : t.mu,
@@ -316,7 +317,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                 fontSize: 12.5,
                               ),
                             ),
-                      trailing: IconButton(
+                      trailing: IconButton(tooltip: UiStr.sOchirish, 
                         icon: Icon(Icons.delete_outline_rounded, color: t.mu, size: 20),
                         onPressed: () => ref.read(homeTimelineProvider.notifier).remove(task.id),
                       ),

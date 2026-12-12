@@ -4,9 +4,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val relStore = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val relStorePass = System.getenv("RELEASE_KEYSTORE_PASSWORD").orEmpty()
+val relAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
+val relKeyPass = System.getenv("RELEASE_KEY_PASSWORD").orEmpty()
+val hasReleaseKey = relStore != null && relStorePass.isNotEmpty() &&
+    relAlias.isNotEmpty() && relKeyPass.isNotEmpty()
+
 android {
     namespace = "uz.sanalar.app"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -20,24 +27,14 @@ android {
 
     defaultConfig {
         applicationId = "uz.madeena.app"
-        // SINOV: eski ilova ustiga o'rnatilmasligi uchun alohida paket.
-        applicationIdSuffix = ".test"
-        minSdk = 23
-        targetSdk = 35
+        minSdk = 24
+        targetSdk = 36
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()) ?: flutter.versionCode
         versionName = flutter.versionName
     }
 
     // Haqiqiy release kaliti muhit o'zgaruvchilari orqali beriladi (CI secrets).
-    // Berilmasa, avvalgi xatti-harakat saqlanadi: debug.keystore (in-place yangilanish va
-    // Google OAuth SHA-1 uchun). Play Store ga chiqarishdan oldin albatta o'z kalitingizni bering.
-    val relStore = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
-    val relStorePass = System.getenv("RELEASE_KEYSTORE_PASSWORD").orEmpty()
-    val relAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
-    val relKeyPass = System.getenv("RELEASE_KEY_PASSWORD").orEmpty()
-    val hasReleaseKey = relStore != null && relStorePass.isNotEmpty() &&
-        relAlias.isNotEmpty() && relKeyPass.isNotEmpty()
-
+    // Berilmasa release build to'xtaydi. Faqat sinov uchun ALLOW_DEBUG_SIGNING=true.
     signingConfigs {
         create("release") {
             if (hasReleaseKey) {
@@ -73,6 +70,17 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+}
+
+// Release kalitsiz release yig'ilmasin (debug build ta'sirlanmaydi).
+gradle.taskGraph.whenReady {
+    val isRelease = allTasks.any {
+        it.project == project && it.name.contains("Release") &&
+            (it.name.startsWith("package") || it.name.startsWith("sign"))
+    }
+    if (isRelease && !hasReleaseKey && System.getenv("ALLOW_DEBUG_SIGNING") != "true") {
+        throw GradleException("Release kaliti berilmagan. SECURITY.md ga qarang.")
     }
 }
 

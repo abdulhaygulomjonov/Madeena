@@ -193,6 +193,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     // Bajarildi belgisi faqat bugun uchun (Timeline ham shunday).
                     leading: isToday
                         ? IconButton(
+                            tooltip: it.done ? UiStr.a11yBekor : UiStr.a11yBajarildi,
                             icon: Icon(
                               it.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                               color: it.done ? t.ac : t.mu,
@@ -276,7 +277,7 @@ class _MonthGrid extends StatelessWidget {
             height: 40,
             child: Row(
               children: [
-                IconButton(
+                IconButton(tooltip: UiStr.a11yOldingi, 
                   visualDensity: VisualDensity.compact,
                   onPressed: onPrev,
                   icon: Icon(Icons.chevron_left_rounded, color: t.mu),
@@ -297,7 +298,7 @@ class _MonthGrid extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: TextStyle(color: t.mu, fontSize: 14, fontWeight: FontWeight.w700)),
                 ),
-                IconButton(
+                IconButton(tooltip: UiStr.a11yKeyingi, 
                   visualDensity: VisualDensity.compact,
                   onPressed: onNext,
                   icon: Icon(Icons.chevron_right_rounded, color: t.mu),
@@ -426,7 +427,7 @@ class _DayBar extends StatelessWidget {
                 ),
               ),
               if (onAdd != null)
-                IconButton(
+                IconButton(tooltip: UiStr.sQoshish, 
                   onPressed: onAdd,
                   icon: Icon(Icons.add_circle_rounded, color: t.ac, size: 30),
                 ),

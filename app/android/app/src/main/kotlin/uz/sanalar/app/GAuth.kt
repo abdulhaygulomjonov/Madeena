@@ -1,6 +1,7 @@
 package uz.sanalar.app
 
 import android.accounts.Account
+import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -8,6 +9,7 @@ import android.os.Build
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.AccountPicker
 import com.google.android.gms.common.api.Scope
 import java.security.MessageDigest
 
@@ -17,6 +19,7 @@ import java.security.MessageDigest
  */
 object GAuth {
     const val REQ = 9101
+    const val REQ_PICK = 9102
     private var interactive = false
     private var pickPending = false
     private var prevAcc = ""
@@ -64,13 +67,37 @@ object GAuth {
         }
     }
 
-    /** Akkaunt tanlash: Google'ning ruxsat oynasi ochiladi (hisob tanlash shu oynaning ichida). */
+    /**
+     * Akkaunt tanlash: avval Google akkauntlar ro'yxati (AccountPicker) ochiladi,
+     * tanlangan akkaunt bilan ruxsat so'raladi. Ruxsat avval berilgan bo'lsa Authorization API
+     * hech qanday oyna ko'rsatmay eski akkauntni qaytarar edi.
+     */
     @JvmStatic
     fun pick(a: Activity) {
         val sp = a.getSharedPreferences("gauth", 0)
         prevAcc = sp.getString("acc", "") ?: ""
         pickPending = true
-        sp.edit().remove("acc").apply()
+        try {
+            val opts = AccountPicker.AccountChooserOptions.Builder()
+                .setAllowableAccountsTypes(listOf("com.google"))
+                .setAlwaysShowAccountPicker(true)
+                .build()
+            a.startActivityForResult(AccountPicker.newChooseAccountIntent(opts), REQ_PICK)
+        } catch (_: Throwable) {
+            // Akkaunt tanlagich ochilmasa, eski usul: ruxsat oynasi orqali.
+            sp.edit().remove("acc").apply()
+            authorize(a, true)
+        }
+    }
+
+    @JvmStatic
+    fun onPickResult(a: Activity, resultCode: Int, data: Intent?) {
+        val name = if (resultCode == Activity.RESULT_OK) data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) else null
+        if (name.isNullOrEmpty()) {
+            done(a, false, "", "Akkaunt tanlash bekor qilindi")
+            return
+        }
+        a.getSharedPreferences("gauth", 0).edit().putString("acc", name).apply()
         authorize(a, true)
     }
 

@@ -154,6 +154,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == GAuth.REQ_PICK) {
+            GAuth.onPickResult(this, resultCode, data)
+            return
+        }
         if (requestCode == GAuth.REQ) {
             GAuth.onResult(this, resultCode, data)
             return

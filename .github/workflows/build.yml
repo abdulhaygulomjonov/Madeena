@@ -71,6 +71,17 @@ jobs:
         working-directory: app
         run: flutter pub get
 
+      # Tekshiruvlar APK yig'ilishini to'xtatmaydi, lekin natijasi logda ko'rinadi.
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos
+        continue-on-error: true
+
+      - name: Test
+        working-directory: app
+        run: flutter test
+        continue-on-error: true
+
       - name: Build release APK
         working-directory: app
         run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}

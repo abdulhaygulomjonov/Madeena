@@ -11,7 +11,6 @@ import '../../core/cloud/drive_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/migration_service.dart';
 import '../../core/storage/prefs_store.dart';
-import '../../core/storage/unified_store.dart';
 import '../../core/utils/prayer_times.dart';
 import '../notifications/notif_service.dart';
 import '../../core/widgets/modal_sheet.dart';

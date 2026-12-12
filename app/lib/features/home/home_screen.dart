@@ -531,9 +531,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (_hadiths.isEmpty) {
       return const HadithItem(
         id: 'default',
-        arabic: hadith.arabic,
-        translation: hadith.translation,
-        source: hadith.source,
+        arabic: StringsUz.homeHadithAr,
+        translation: StringsUz.homeHadithUz,
+        source: StringsUz.homeHadithSrc,
         order: 0,
         published: true,
       );
@@ -602,7 +602,7 @@ class _HadithCard extends StatelessWidget {
               children: [
                 const SizedBox(height: 6),
                 Text(
-                  StringsUz.homeHadithAr,
+                  hadith.arabic,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
@@ -632,7 +632,7 @@ class _HadithCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  StringsUz.homeHadithUz,
+                  hadith.translation,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: t.tx,
@@ -643,7 +643,7 @@ class _HadithCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  StringsUz.homeHadithSrc,
+                  hadith.source,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: t.ac,

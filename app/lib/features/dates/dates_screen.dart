@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/unified_store.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class DateItem {
   final int id;
@@ -108,7 +109,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                 controller: _titleCtrl,
                 style: TextStyle(color: t.tx),
                 decoration: InputDecoration(
-                  hintText: 'Sana nomi…',
+                  hintText: UiStr.sSanaNomi,
                   hintStyle: TextStyle(color: t.mu),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 ),
@@ -137,13 +138,13 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                   const SizedBox(width: 8),
                   DropdownButton<int?>(
                     value: _remindDays,
-                    hint: Text('Eslatma', style: TextStyle(color: t.mu)),
+                    hint: Text(UiStr.sEslatma, style: TextStyle(color: t.mu)),
                     items: const [
-                      DropdownMenuItem(value: null, child: Text('Kerak emas')),
-                      DropdownMenuItem(value: 0, child: Text('Shu kuni')),
-                      DropdownMenuItem(value: 1, child: Text('1 kun oldin')),
-                      DropdownMenuItem(value: 3, child: Text('3 kun oldin')),
-                      DropdownMenuItem(value: 7, child: Text('1 hafta oldin')),
+                      DropdownMenuItem(value: null, child: Text(UiStr.sKerakEmas)),
+                      DropdownMenuItem(value: 0, child: Text(UiStr.sShuKuni)),
+                      DropdownMenuItem(value: 1, child: Text(UiStr.s1KunOldin)),
+                      DropdownMenuItem(value: 3, child: Text(UiStr.s3KunOldin)),
+                      DropdownMenuItem(value: 7, child: Text(UiStr.s1HaftaOldin)),
                     ],
                     onChanged: (v) => setState(() => _remindDays = v),
                   ),
@@ -153,7 +154,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: t.ac, foregroundColor: t.onAc),
                 onPressed: _add,
-                child: const Text('Sana qo’shish'),
+                child: const Text(UiStr.sSanaQoshish),
               ),
             ],
           ),

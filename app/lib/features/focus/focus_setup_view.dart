@@ -115,7 +115,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
     if (n == null || n == old || !mounted) return;
     final dup = f.tasks.any((x) => x['id'] != id && '${x['n']}'.toLowerCase() == n.toLowerCase());
     if (dup) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Bunday nom allaqachon bor')));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text(UiStr.sBundayNomAllaqachonBor)));
       return;
     }
     f.renameTask(id, n);
@@ -126,7 +126,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
     showFocusDialog<void>(context, (ctx) {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         dialogTitle('“$name” o’chirilsinmi?'),
-        const Text('Faqat ro’yxatdan o’chadi. Mavjud daraxtlar, Bog’ va statistika saqlanadi.', textAlign: TextAlign.center),
+        const Text(UiStr.sFaqatRoyxatdanOchadiMavjud, textAlign: TextAlign.center),
         FocusButton('O’chirish', onTap: () {
           f.deleteTask(id);
           if (_name.text.trim().toLowerCase() == name.toLowerCase()) setState(() => _name.clear());
@@ -188,7 +188,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
             ),
           ),
           const SizedBox(width: 10),
-          Text('Yangi seans', style: TextStyle(color: t.tx, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(UiStr.sYangiSeans, style: TextStyle(color: t.tx, fontSize: 20, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 10),
 
@@ -214,7 +214,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
           textCapitalization: TextCapitalization.sentences,
           style: TextStyle(color: t.tx, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
-            hintText: 'Nima ustida ishlaysiz?',
+            hintText: UiStr.sNimaUstidaIshlaysiz,
             errorText: _nameError ? 'Seansni boshlash uchun nom kiriting' : null,
             counterText: '',
             filled: true,
@@ -243,7 +243,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
           textCapitalization: TextCapitalization.sentences,
           style: TextStyle(color: t.tx, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
-            hintText: 'Izoh (ixtiyoriy)',
+            hintText: UiStr.sIzohIxtiyoriy,
             counterText: '',
             filled: true,
             fillColor: t.card,
@@ -311,7 +311,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Bismillahir Rohmanir Rohiym',
+                  UiStr.sBismillahirRohmanirRohiym,
                   maxLines: 1,
                   softWrap: false,
                   style: TextStyle(color: isl.onBtn, fontSize: 18, fontWeight: FontWeight.w800),

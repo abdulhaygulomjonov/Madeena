@@ -1,0 +1,13 @@
+# Flutter / Dart
+.dart_tool/
+build/
+coverage/
+.flutter-plugins*
+*.iml
+# Android
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+*.jks
+# Maxfiy
+.env

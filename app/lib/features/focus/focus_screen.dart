@@ -7,6 +7,7 @@ import 'focus_data.dart';
 import 'focus_shop.dart';
 import 'focus_store.dart';
 import 'focus_widgets.dart';
+import '../../app/l10n/strings_ui.dart';
 
 part 'focus_island_picker.dart';
 part 'focus_garden_island.dart';
@@ -110,7 +111,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final weekTotal = weekMin.fold<int>(0, (a, b) => a + b);
     String short(int m) => m == 0 ? '–' : (m >= 60 ? '${m ~/ 60}s${m % 60 == 0 ? '' : ' ${m % 60}d'}' : '${m}d');
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Bugun', style: TextStyle(color: t.mu, fontSize: 13, fontWeight: FontWeight.w700)),
+      Text(UiStr.sBugun, style: TextStyle(color: t.mu, fontSize: 13, fontWeight: FontWeight.w700)),
       const SizedBox(height: 2),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
         Text(today == 0 ? '0 daq' : fmtMinutes(today),
@@ -120,7 +121,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       ]),
       const SizedBox(height: 14),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('Haftalik fokus', style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
+        Text(UiStr.sHaftalikFokus, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
         Text('Jami: ${fmtMinutes(weekTotal)}', style: TextStyle(color: t.ac, fontWeight: FontWeight.w800, fontSize: 14)),
       ]),
       const SizedBox(height: 2),
@@ -435,7 +436,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         ),
         if (list.length > 36) Text('+${list.length - 36} ta oldingi daraxt', style: TextStyle(color: t.mu, fontSize: 12)),
         if (list.isEmpty)
-          Text('Bu davrda hali daraxt yo’q. Seansni tugating — daraxt Bog’ga qo’shiladi.',
+          Text(UiStr.sBuDavrdaHaliDaraxt,
               textAlign: TextAlign.center, style: TextStyle(color: t.mu, fontSize: 12))
         else
           _treeGrid(f, _counts(f, list)),
@@ -650,7 +651,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Image.asset(poseAsset(f.character, 3), width: 150),
         dialogTitle('Seansni to’xtatasizmi?'),
-        const Text('Vazifa yakunlanmasa daraxtingiz o’smaydi.'),
+        const Text(UiStr.sVazifaYakunlanmasaDaraxtingizO),
         FocusButton('Davom etish', onTap: () => Navigator.pop(ctx)),
         FocusButton('Ha, to’xtatish', kind: BtnKind.outline, onTap: () {
           f.stop();
@@ -719,7 +720,7 @@ class _FocusEventHostState extends ConsumerState<FocusEventHost> {
         FocusEvent.breakDone => [
             Image.asset('assets/img/qalb-happy.png', width: 110),
             dialogTitle('Tanaffus tugadi'),
-            const Text('Yana fokusga tayyormisiz?'),
+            const Text(UiStr.sYanaFokusgaTayyormisiz),
             close,
           ],
         FocusEvent.swDone => [
@@ -732,7 +733,7 @@ class _FocusEventHostState extends ConsumerState<FocusEventHost> {
         FocusEvent.swShort => [
             Image.asset(poseAsset(f.character, 3), width: 150),
             dialogTitle('Seans juda qisqa'),
-            const Text('1 daqiqadan qisqa seans bog’ga daraxt qo’shmaydi.'),
+            const Text(UiStr.s1DaqiqadanQisqaSeans),
             close,
           ],
       });

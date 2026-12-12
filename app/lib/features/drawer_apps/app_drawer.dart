@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Side navigation drawer matching `06_drawer.png` (`dw`).
 class AppDrawer extends ConsumerWidget {
@@ -84,12 +85,12 @@ class AppDrawer extends ConsumerWidget {
                         _SectionLabel(text: 'VOSITALAR', color: t.mu),
                         _DrawerTile(
                           icon: Icons.notifications_outlined,
-                          label: 'Bildirishnomalar',
+                          label: UiStr.sBildirishnomalar,
                           onTap: () => notifier.showTab(MainTab.settings),
                         ),
                         _DrawerTile(
                           icon: Icons.auto_awesome_outlined,
-                          label: 'Zikr hisoblagich',
+                          label: UiStr.sZikrHisoblagich,
                           onTap: () => notifier.openApp(MiniApp.zikr),
                         ),
                         _DrawerTile(
@@ -99,7 +100,7 @@ class AppDrawer extends ConsumerWidget {
                         ),
                         _DrawerTile(
                           icon: Icons.calculate_outlined,
-                          label: 'Kalkulyator',
+                          label: UiStr.sKalkulyator,
                           onTap: () => notifier.openApp(MiniApp.calculator),
                         ),
                         _DrawerTile(

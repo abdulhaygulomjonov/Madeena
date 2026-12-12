@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'core/app_log.dart';
 import 'core/storage/prefs_store.dart';
 import 'core/utils/prayer_times.dart';
+import 'app/l10n/strings_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +28,7 @@ Future<void> main() async {
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Kutilmagan xatolik. Ekranni yangilab ko‘ring.', textAlign: TextAlign.center),
+              child: Text(UiStr.sKutilmaganXatolikEkranniYangil, textAlign: TextAlign.center),
             ),
           ),
         );

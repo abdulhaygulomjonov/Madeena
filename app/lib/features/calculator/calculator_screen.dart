@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'package:flutter/material.dart';
 import '../../app/theme/app_tokens.dart';
 
@@ -101,7 +102,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       if (pos != tokens.length) return _result;
       if (total == total.roundToDouble()) return total.toInt().toString();
       return total.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
-    } catch (_) {
+    } on FormatException {
+      // Tugallanmagan ifoda yozilayotganda kutilgan holat: oxirgi natija qoladi.
+      return _result;
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'calculator_screen');
       return _result;
     }
   }

@@ -14,81 +14,10 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import '../../core/storage/original_import.dart';
 import 'original_common.dart';
 import 'original_text.dart';
+import '../../app/l10n/strings_ui.dart';
 
-/// Rasm: asl ilovadagidek 240 px, JPEG 72, data URL.
-Future<String?> _pickImage() async {
-  final file = await openFile(acceptedTypeGroups: const [XTypeGroup(label: 'Rasm', mimeTypes: ['image/*'])]);
-  if (file == null) return null;
-  var im = img.decodeImage(await file.readAsBytes());
-  if (im == null) return null;
-  im = img.bakeOrientation(im);
-  final s = math.min(1.0, 240 / math.max(im.width, im.height));
-  final small = img.copyResize(im,
-      width: math.max(1, (im.width * s).round()), height: math.max(1, (im.height * s).round()));
-  return 'data:image/jpeg;base64,${base64Encode(img.encodeJpg(small, quality: 72))}';
-}
-
-final _images = <String, Uint8List?>{};
-Widget _image(String url) {
-  final bytes = _images.putIfAbsent(url, () {
-    try {
-      return base64Decode(url.substring(url.indexOf(',') + 1));
-    } on FormatException {
-      return null;
-    }
-  });
-  return bytes == null ? const Icon(Icons.broken_image_outlined) : Image.memory(bytes, gaplessPlayback: true);
-}
-
-class _ViewRow {
-  final Map r;
-  final int index;
-  _ViewRow(this.r, this.index);
-}
-
-class _Snap {
-  final Map row;
-  final String col;
-  final bool hadValue, hadBg;
-  final dynamic value, bg;
-  _Snap(this.row, this.col)
-      : hadValue = (row['v'] as Map).containsKey(col),
-        value = row['v'][col],
-        hadBg = (row['bg'] as Map?)?.containsKey(col) ?? false,
-        bg = (row['bg'] as Map?)?[col];
-}
-
-class _Clip {
-  final String tsv;
-  /// Har katak: [qiymat, ustun turi, rang]
-  final List<List<List<dynamic>>> cells;
-  _Clip(this.tsv, this.cells);
-}
-
-_Clip? _clip;
-
-void _setBg(Map row, String col, dynamic hex) {
-  final bg = Map<String, dynamic>.from((row['bg'] as Map?) ?? const {});
-  if (hex == null || hex == '') {
-    bg.remove(col);
-  } else {
-    bg[col] = hex;
-  }
-  if (bg.isEmpty) {
-    row.remove('bg');
-  } else {
-    row['bg'] = bg;
-  }
-}
-
-void _setValue(Map row, String col, dynamic v) {
-  final values = row['v'] as Map;
-  if (v == null || v == '') {
-    values.remove(col);
-  } else {
-    values[col] = v;
-  }
-}
+part 'original_grid_helpers.dart';
+part 'original_grid_row_form.dart';
 
 class OriginalGridScreen extends StatefulWidget {
   final Map<String, dynamic> env;
@@ -204,7 +133,7 @@ class _GridState extends State<OriginalGridScreen> {
       ..showSnackBar(SnackBar(
         content: Text(text),
         duration: Duration(seconds: undo == null ? 2 : 6),
-        action: undo == null ? null : SnackBarAction(label: 'Qaytarish', onPressed: undo),
+        action: undo == null ? null : SnackBarAction(label: UiStr.sQaytarish, onPressed: undo),
       ));
   }
 
@@ -793,7 +722,7 @@ class _GridState extends State<OriginalGridScreen> {
                 title: Text('${(q!.width + 1) * (q.height + 1)} ta katak'),
                 actions: [
                   IconButton(
-                    tooltip: 'Hammasini tanlash',
+                    tooltip: UiStr.sHammasiniTanlash,
                     onPressed: () => _select(0, 0, view.length - 1, shown.length - 1),
                     icon: const Icon(Icons.select_all),
                   ),
@@ -803,7 +732,7 @@ class _GridState extends State<OriginalGridScreen> {
                 title: _searching
                     ? TextField(
                         autofocus: true,
-                        decoration: const InputDecoration(hintText: 'Qidirish'),
+                        decoration: const InputDecoration(hintText: UiStr.sQidirish),
                         onChanged: (v) => setState(() => _query = v),
                       )
                     : Text('${t['n']}'),
@@ -815,27 +744,27 @@ class _GridState extends State<OriginalGridScreen> {
                     }),
                     icon: Icon(_searching ? Icons.close : Icons.search),
                   ),
-                  IconButton(tooltip: 'Qator qo\'shish', onPressed: _addRows, icon: const Icon(Icons.add)),
-                  IconButton(tooltip: 'Menyu', onPressed: _gridMenu, icon: const Icon(Icons.menu)),
+                  IconButton(tooltip: UiStr.sQatorQoshish, onPressed: _addRows, icon: const Icon(Icons.add)),
+                  IconButton(tooltip: UiStr.sMenyu, onPressed: _gridMenu, icon: const Icon(Icons.menu)),
                 ],
               ),
         bottomNavigationBar: !selecting
             ? null
             : SafeArea(
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  TextButton(onPressed: _paste, child: const Text('Joylash')),
+                  TextButton(onPressed: _paste, child: const Text(UiStr.sJoylash)),
                   TextButton(
                     onPressed: () async {
                       final hex = await pickColor(context);
                       if (hex != null) _eachSelected((r, c) => _setBg(r, c, hex), 'Rang o\'zgardi');
                     },
-                    child: const Text('Rang'),
+                    child: const Text(UiStr.sRang),
                   ),
                   TextButton(
                     onPressed: () => _eachSelected((r, c) => (r['v'] as Map).remove(c), 'Tozalandi'),
-                    child: const Text('O\'chirish'),
+                    child: const Text(UiStr.sOchirish2),
                   ),
-                  TextButton(onPressed: _copy, child: const Text('Nusxa')),
+                  TextButton(onPressed: _copy, child: const Text(UiStr.sNusxa)),
                 ]),
               ),
         body: Listener(
@@ -957,106 +886,5 @@ class _GridState extends State<OriginalGridScreen> {
         ),
       ),
     );
-  }
-}
-
-/// Qator formasi. Natija JSON matn: {action: save|more|del|ins, v: {...}}.
-class _RowForm extends StatefulWidget {
-  final Map table, row;
-  final bool isNew;
-  const _RowForm(this.table, this.row, {required this.isNew});
-  @override
-  State<_RowForm> createState() => _RowFormState();
-}
-
-class _RowFormState extends State<_RowForm> {
-  late final Map<String, dynamic> v = Map<String, dynamic>.from(widget.row['v'] as Map);
-
-  void _done(String action) => Navigator.of(context).pop(jsonEncode({'action': action, 'v': v}));
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.isNew ? 'Yangi qator' : 'Qator'), actions: [
-        TextButton(onPressed: () => _done('save'), child: const Text('Saqlash')),
-      ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        for (final c in widget.table['cols'] as List)
-          if (c['t'] != 'formula') _field(c as Map),
-        if (widget.isNew)
-          OutlinedButton(onPressed: () => _done('more'), child: const Text('Saqlash va yana qo\'shish'))
-        else ...[
-          OutlinedButton(onPressed: () => _done('ins'), child: const Text('Pastiga bo\'sh qator qo\'shish')),
-          TextButton(
-            onPressed: () async {
-              if (await confirmDelete(context, 'Qator o\'chirilsinmi?') && mounted) _done('del');
-            },
-            child: const Text('Qatorni o\'chirish'),
-          ),
-        ],
-      ]),
-    );
-  }
-
-  Widget _field(Map c) {
-    final id = '${c['id']}';
-    void put(dynamic x) => setState(() {
-          if (x == null || x == '') {
-            v.remove(id);
-          } else {
-            v[id] = x;
-          }
-        });
-    switch (c['t']) {
-      case 'check':
-        return CheckboxListTile(
-          title: Text('${c['n']}'),
-          value: jsTruthy(v[id]),
-          onChanged: (on) => put(on == true ? 1 : null),
-        );
-      case 'date':
-        return ListTile(
-          title: Text('${c['n']}'),
-          subtitle: Text(shortDate('${v[id] ?? ''}')),
-          trailing: IconButton(onPressed: () => put(null), icon: const Icon(Icons.clear)),
-          onTap: () async {
-            final d = await showDatePicker(
-              context: context,
-              initialDate: DateTime.tryParse('${v[id]}') ?? DateTime.now(),
-              firstDate: DateTime(1900),
-              lastDate: DateTime(2200),
-            );
-            if (d != null && mounted) put(isoDate(d));
-          },
-        );
-      case 'image':
-        return ListTile(
-          title: Text('${c['n']}'),
-          leading: v[id] is String ? SizedBox(width: 56, child: _image(v[id] as String)) : null,
-          trailing: IconButton(onPressed: () => put(null), icon: const Icon(Icons.clear)),
-          onTap: () async {
-            final url = await _pickImage();
-            if (url != null && mounted) put(url);
-          },
-        );
-      default:
-        final amount = c['t'] == 'amount';
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: TextFormField(
-            initialValue: '${v[id] ?? ''}',
-            decoration: InputDecoration(labelText: '${c['n']}'),
-            keyboardType: amount ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
-            onChanged: (s) {
-              final x = amount ? num.tryParse(s.replaceAll(',', '.')) : s;
-              if (x == null || x == '') {
-                v.remove(id);
-              } else {
-                v[id] = x;
-              }
-            },
-          ),
-        );
-    }
   }
 }

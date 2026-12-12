@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,8 @@ class AssistNotifier extends StateNotifier<AssistState> {
           fav: AssistApp.parseList(o['fav']),
         );
       }
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'assist_store');
       // Android bo'lmagan muhit: standart holat qoladi.
     }
     final same = next.on == state.on &&

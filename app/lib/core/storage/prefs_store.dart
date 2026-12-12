@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +99,8 @@ class PrefsStore {
     try {
       final map = jsonDecode(raw) as Map<String, dynamic>;
       return UserPrefs.fromJson(map);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'prefs_store');
       return const UserPrefs();
     }
   }

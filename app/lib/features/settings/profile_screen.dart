@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/cloud/drive_sync.dart';
 import '../../core/storage/prefs_store.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Foydalanuvchi profili (faqat shu telefonda saqlanadi).
 class ProfileData {
@@ -148,7 +149,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _save() async {
     await ref.read(profileProvider.notifier).setNames(_name.text, _surname.text);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saqlandi')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(UiStr.sSaqlandi)));
     Navigator.of(context).pop();
   }
 
@@ -178,7 +179,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         backgroundColor: t.bg,
         elevation: 0,
         iconTheme: IconThemeData(color: t.tx),
-        title: Text('Profil', style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
+        title: Text(UiStr.sProfil, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -208,7 +209,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         children: [
                           Icon(Icons.delete_outline, size: 18, color: t.rd),
                           const SizedBox(width: 8),
-                          Text('Olib tashlash',
+                          Text(UiStr.sOlibTashlash,
                               style: TextStyle(color: t.rd, fontWeight: FontWeight.w700)),
                         ],
                       ),
@@ -260,7 +261,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Google akkaunt', style: TextStyle(color: t.mu, fontSize: 12)),
+                      Text(UiStr.sGoogleAkkaunt, style: TextStyle(color: t.mu, fontSize: 12)),
                       const SizedBox(height: 2),
                       Text(
                         drive.linked ? drive.email : 'Ulanmagan (Guest — ma’lumot faqat telefonda)',
@@ -281,7 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             onPressed: _save,
-            child: const Text('Saqlash', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            child: const Text(UiStr.sSaqlash, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
           ),
         ],
       ),

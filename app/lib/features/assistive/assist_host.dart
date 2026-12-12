@@ -7,6 +7,7 @@ import '../../app/theme/app_tokens.dart';
 import '../../core/native_bridge/native_channel.dart';
 import 'assist_panel.dart';
 import 'assist_store.dart';
+import '../../app/l10n/strings_ui.dart';
 
 const double _size = 54;
 const double _margin = 6;
@@ -131,7 +132,7 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
             top: top,
             child: Semantics(
               button: true,
-              label: 'Yordamchi tugma',
+              label: UiStr.sYordamchiTugma,
               child: GestureDetector(
                 onTapDown: (_) => _wake(),
                 onTap: _open,

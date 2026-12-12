@@ -90,7 +90,8 @@ class MigrationService {
       // Mark checked; actual LevelDB key extraction is delegated to native helper if present.
       await _prefs.setBool(PrefsKeys.legacyMigrated, true);
       return true;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'migration_service');
       return false;
     }
   }

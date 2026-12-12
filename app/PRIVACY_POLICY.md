@@ -1,0 +1,14 @@
+# Maxfiylik siyosati (shablon, nashr oldidan yuridik tekshiruv kerak)
+
+**Ilova:** Madeena. **Aloqa:** <email manzilingiz>.
+
+1. **Qurilmada saqlanadigan ma'lumotlar:** vazifalar, eslatmalar, jadvallar, fokus tarixi, sozlamalar.
+   PIN faqat tuzlangan xesh ko'rinishida saqlanadi.
+2. **Google bilan kirish (ixtiyoriy):** faqat `drive.appdata` va `userinfo.email` ruxsatlari. Ma'lumotlar
+   sizning Google Drive'ingizdagi ilova papkasiga zaxira sifatida yoziladi; biz serverimizda saqlamaymiz.
+3. **Promo kodlar (Firebase):** kod tekshirilganda email va kod ma'lumoti Firebase'ga yuboriladi.
+4. **Maxsus ruxsatlar:** yordamchi tugma (accessibility) ekran mazmunini o'qimaydi va yig'maydi;
+   ilovalar ro'yxati faqat tugmadan ilova ochish uchun ishlatiladi.
+5. **Uchinchi tomonga berish:** reklama yoki sotish yo'q.
+6. **O'chirish:** Sozlamalar orqali ma'lumotlarni o'chirish yoki ilovani o'chirish mumkin; Drive zaxirasini
+   Google hisobingizdan o'chirasiz.

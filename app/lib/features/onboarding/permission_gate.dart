@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/native_bridge/native_channel.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class _PermStep {
   final String key;
@@ -187,7 +188,7 @@ class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBin
                 const SizedBox(height: 6),
                 TextButton(
                   onPressed: () => setState(() => _skipped.add(cur.key)),
-                  child: Text('Keyinroq', style: TextStyle(color: t.mu, fontWeight: FontWeight.w700)),
+                  child: Text(UiStr.sKeyinroq, style: TextStyle(color: t.mu, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),

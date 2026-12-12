@@ -8,6 +8,7 @@ import '../focus/focus_data.dart';
 import '../focus/focus_store.dart';
 import '../home/home_screen.dart';
 import '../timeline_editor/task_sheet.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Vazifalar bo'limi — Timeline bilan BIR manba (`homeTimelineProvider`):
 /// bu yerda qo'shilgan / bajarilgan / o'chirilgan vazifa Timeline, vidjet va
@@ -168,7 +169,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                 color: t.gold, size: 17),
                             const SizedBox(width: 6),
                             Text(
-                              'Seriyani boshlang',
+                              UiStr.sSeriyaniBoshlang,
                               style: TextStyle(
                                 color: t.tx,
                                 fontSize: 13,
@@ -255,7 +256,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Yangi vazifa qo’shish uchun pastdagi tugmani bosing',
+                      UiStr.sYangiVazifaQoshishUchun,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: t.mu, fontSize: 13),
                     ),

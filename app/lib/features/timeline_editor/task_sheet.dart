@@ -4,6 +4,7 @@ import '../../app/theme/app_tokens.dart';
 import '../../core/utils/hijri_date.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../home/home_screen.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Vazifalar va Timeline uchun YAGONA qo'shish / tahrirlash oynasi.
 /// Saqlangan vazifa `homeTimelineProvider`ga yoziladi — shuning uchun u bir vaqtda
@@ -119,7 +120,7 @@ Future<void> showTaskSheet(
                     autofocus: edit == null && (title ?? '').isEmpty,
                     style: TextStyle(color: t.tx),
                     decoration: InputDecoration(
-                      hintText: 'Vazifa nomi…',
+                      hintText: UiStr.sVazifaNomi,
                       hintStyle: TextStyle(color: t.mu),
                       filled: true,
                       fillColor: t.bg,
@@ -176,13 +177,13 @@ Future<void> showTaskSheet(
                         final v = await showDialog<int>(
                           context: ctx,
                           builder: (dc) => AlertDialog(
-                            title: const Text('Davomiylik (daqiqa)'),
+                            title: const Text(UiStr.sDavomiylikDaqiqa),
                             content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.number),
                             actions: [
-                              TextButton(onPressed: () => Navigator.pop(dc), child: const Text('Bekor')),
+                              TextButton(onPressed: () => Navigator.pop(dc), child: const Text(UiStr.sBekor)),
                               FilledButton(
                                 onPressed: () => Navigator.pop(dc, int.tryParse(c.text.trim())),
-                                child: const Text('OK'),
+                                child: const Text(UiStr.sOk),
                               ),
                             ],
                           ),
@@ -263,7 +264,7 @@ Future<void> showTaskSheet(
                     if (hijriTab && hLen == 29)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text('Bu oy 29 kun: 30-kun tanlansa, faqat 30 kunlik oylarda chiqadi',
+                        child: Text(UiStr.sBuOy29Kun,
                             style: TextStyle(color: t.mu, fontSize: 11.5)),
                       ),
                   ],
@@ -271,7 +272,7 @@ Future<void> showTaskSheet(
                   // ---- Eslatma ----
                   label('Eslatma'),
                   if (time.isEmpty)
-                    Text('Eslatma qo‘yish uchun avval vaqtni tanlang',
+                    Text(UiStr.sEslatmaQoyishUchunAvval,
                         style: TextStyle(color: t.mu, fontSize: 12.5))
                   else
                     Wrap(spacing: 6, runSpacing: 6, children: [
@@ -305,7 +306,7 @@ Future<void> showTaskSheet(
               }
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
-            child: const Text('Saqlash', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(UiStr.sSaqlash, style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),

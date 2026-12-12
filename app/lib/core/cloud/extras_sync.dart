@@ -65,7 +65,8 @@ class ExtrasSync {
       final m = jsonDecode(value) as Map<String, dynamic>;
       m['run'] = null;
       return jsonEncode(m);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'extras_sync');
       return value;
     }
   }

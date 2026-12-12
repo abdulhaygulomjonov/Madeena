@@ -104,7 +104,8 @@ class UnifiedStore {
       } else {
         _env = _defaultEnvelope();
       }
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'unified_store');
       // Saqlangan fayl o'qilmasa ham ilova ochilishi kerak; keyingi chaqiruv
       // yangi urinish qilishi uchun Future yakunlangach _loadFuture tozalanadi.
       _env = _defaultEnvelope();

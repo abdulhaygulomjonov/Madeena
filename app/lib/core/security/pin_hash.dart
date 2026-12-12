@@ -1,3 +1,4 @@
+import '../app_log.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
@@ -29,7 +30,8 @@ class PinHash {
     String? mac;
     try {
       mac = await sign(base64.encode(dk));
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'pin_hash');
       mac = null;
     }
     if (mac == null || mac.isEmpty) return hash(pin);
@@ -49,12 +51,14 @@ class PinHash {
       String? mac;
       try {
         mac = await sign(base64.encode(dk));
-      } catch (_) {
+      } catch (caughtError, caughtStack) {
+        AppLog.error(caughtError, caughtStack, 'pin_hash');
         mac = null;
       }
       if (mac == null || mac.isEmpty) return false;
       return _constEq(base64.decode(mac), expected);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'pin_hash');
       return false;
     }
   }
@@ -92,7 +96,8 @@ class PinHash {
         diff |= got[i] ^ expected[i];
       }
       return diff == 0;
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'pin_hash');
       return false;
     }
   }

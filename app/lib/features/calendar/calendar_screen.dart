@@ -7,6 +7,7 @@ import '../../core/utils/hijri_date.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../home/home_screen.dart';
 import '../timeline_editor/task_sheet.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Kalendar: tepada hijriy oy, pastda milodiy oy — ikkalasi bitta ekranga sig'adi.
 /// Bir kalendarda kun tanlansa, ikkinchisi ham o'sha kunga o'tadi.
@@ -173,7 +174,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           if (list.isEmpty) {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('Bu kunda vazifa yo’q', style: TextStyle(color: t.mu))),
+              child: Center(child: Text(UiStr.sBuKundaVazifaYoq, style: TextStyle(color: t.mu))),
             );
           }
           return ListView(

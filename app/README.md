@@ -1,23 +1,23 @@
-# Madeena / Madeena (Flutter + Kotlin)
+# Madeena (Flutter + Kotlin)
 
-1:1 native Flutter + Kotlin rewrite of the Madeena / Madeena Android app.
+- **Application ID:** `uz.madeena.app` (sinov suffiksi olib tashlangan)
+- **Native Kotlin paket:** `uz.sanalar.app`
+- **Shriftlar:** CI `fonttools` bilan BricolageGrotesque dan 400/600/700 vaznlarni avtomatik yasaydi.
+  Mahalliy build uchun `assets/fonts/` ga shu 3 ta fayl va `AmiriQuran-Regular.ttf` qo'ying.
 
-- **Application ID:** `uz.madeena.app`
-- **Native Kotlin Package:** `uz.sanalar.app`
-- **Signing Keystore:** `android/app/debug.keystore` (`androiddebugkey` / `android`) — preserves in-place updates and Google OAuth SHA-1.
+## Build
+```bash
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+RELEASE_KEYSTORE_PATH=... RELEASE_KEYSTORE_PASSWORD=... RELEASE_KEY_ALIAS=... RELEASE_KEY_PASSWORD=... \
+  flutter build apk --release
+```
+Release kalit berilmasa build to'xtaydi. Faqat sinov uchun: `ALLOW_DEBUG_SIGNING=true`.
 
-## Build Steps
-1. Place bundled TTF fonts into `assets/fonts/`:
-   - `BricolageGrotesque-Regular.ttf`, `BricolageGrotesque-SemiBold.ttf`, `BricolageGrotesque-Bold.ttf`
-   - `AmiriQuran-Regular.ttf`
-2. Run:
-   ```bash
-   flutter pub get
-   flutter analyze
-   flutter test
-   flutter build apk --release
-   ```
+## Ma'lumotlarni tiklash
+Google Drive (`appDataFolder`) orqali: Sozlamalar → Google bilan kirish → tiklash.
 
-## User Data Migration ("Ma’lumotlarni tiklash")
-1. **Google Drive (`appDataFolder`):** Sign in with the same Google account in **Sozlamalar → Google bilan kirish** and restore your cloud snapshot.
-2. **In-place APK update:** Installing over the previous Capacitor app preserves the `uz.madeena.app` UID and internal storage.
+Tekshiruv ro'yxati: `VERIFICATION.md`. Play Store asoslari: `PLAY_STORE.md`.
+
+Hujjatlar: `ARCHITECTURE.md`, `PRIVACY_POLICY.md`, `CHANGELOG.md`.

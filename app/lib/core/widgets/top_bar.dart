@@ -7,6 +7,7 @@ import '../../features/focus/focus_data.dart';
 import '../../features/focus/focus_store.dart';
 import '../../features/focus/focus_widgets.dart';
 import 'timeline_glyph.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class AppTopBar extends ConsumerStatefulWidget {
   final VoidCallback? onOpenShop;
@@ -98,14 +99,19 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
           ],
           if (nav.tab == MainTab.focus && !nav.inMiniApp) ...[
             IconButton(
+              tooltip: UiStr.sDokon,
               onPressed: widget.onOpenShop,
               icon: FocusIcon(FocusGlyph.cart, color: t.tx),
             ),
             IconButton(
+              tooltip: UiStr.sYutuqlar,
               onPressed: widget.onOpenBadges,
               icon: FocusIcon(FocusGlyph.trophy, color: t.tx),
             ),
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: UiStr.sQahramonTanlash,
+              child: GestureDetector(
               onTap: widget.onOpenChars,
               child: Container(
                 width: 34,
@@ -125,6 +131,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
                   ),
                 ),
               ),
+            ),
             ),
           ] else ...[
             // Kun jadvali (Timeline) tahrirlash.

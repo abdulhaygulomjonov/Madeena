@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Full-text editor supporting free writing, cursor movement, select/copy/delete,
 /// and `**bold**` / `_italic_` / `__underline__` markers compatible with `rtHtml` in `block-03.js`.
@@ -84,7 +85,7 @@ class _RichTextMarkerEditorState extends State<RichTextMarkerEditor> {
                   _FmtBtn(label: 'I', italic: true, onTap: () => _wrapSelection('_', '_')),
                   _FmtBtn(label: 'U', underline: true, onTap: () => _wrapSelection('__', '__')),
                   _FmtBtn(
-                    label: 'Hammasini tanlash',
+                    label: UiStr.sHammasiniTanlash,
                     onTap: () => _ctrl.selection = TextSelection(
                       baseOffset: 0,
                       extentOffset: _ctrl.text.length,
@@ -116,7 +117,7 @@ class _RichTextMarkerEditorState extends State<RichTextMarkerEditor> {
               ),
               decoration: const InputDecoration(
                 border: InputBorder.none,
-                hintText: 'Matn yozing…',
+                hintText: UiStr.sMatnYozing,
               ),
             ),
           ),

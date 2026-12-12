@@ -7,6 +7,7 @@ import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/unified_store.dart';
 import '../../core/widgets/rich_text_editor.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class NoteEntry {
   final String id;
@@ -181,7 +182,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
               onChanged: (_) => _scheduleSave(),
               style: TextStyle(color: t.tx, fontSize: 18, fontWeight: FontWeight.w800),
               decoration: InputDecoration(
-                hintText: 'Sarlavha',
+                hintText: UiStr.sSarlavha,
                 hintStyle: TextStyle(color: t.mu),
                 border: InputBorder.none,
               ),
@@ -231,7 +232,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
               child: filtered.isEmpty
                   ? Center(
                       child: Text(
-                        'Hali eslatma yo’q.\nYangisini qo’shish uchun + ni bosing.',
+                        UiStr.sHaliEslatmaYoqNyangisini,
                         textAlign: TextAlign.center,
                         style: TextStyle(color: t.mu, fontSize: 14),
                       ),

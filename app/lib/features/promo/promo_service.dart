@@ -359,7 +359,8 @@ class PromoService {
     dynamic arr;
     try {
       arr = jsonDecode(res.body);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'promo_service');
       return 0;
     }
     if (arr is! List) return 0;

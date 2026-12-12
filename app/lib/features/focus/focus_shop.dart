@@ -7,6 +7,7 @@ import '../promo/promo_dialog.dart';
 import 'focus_data.dart';
 import 'focus_store.dart';
 import 'focus_widgets.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class ShopItem {
   final String key, name, image, big;
@@ -217,7 +218,7 @@ class _FocusPageViewState extends ConsumerState<FocusPageView> {
         _image(it.image, opacity: has ? 1 : .55),
         _name(it.name),
         if (has)
-          Text('Olingan ✓', style: TextStyle(color: context.tokens.ac, fontSize: 12, fontWeight: FontWeight.w800))
+          Text(UiStr.sOlingan, style: TextStyle(color: context.tokens.ac, fontSize: 12, fontWeight: FontWeight.w800))
         else
           _price(it),
       ],

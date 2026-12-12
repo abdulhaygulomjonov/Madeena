@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/storage/original_import.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Asl ilova (block-01/04.js) bilan bir xil yordamchilar.
 const palette = [
@@ -102,9 +103,9 @@ Future<String?> askText(BuildContext context, String title, String initial, {Tex
         onChanged: (v) => value = v,
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Bekor')),
-        TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Tozalash')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, value), child: const Text('Saqlash')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sBekor)),
+        TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text(UiStr.sTozalash)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, value), child: const Text(UiStr.sSaqlash)),
       ],
     ),
   );
@@ -156,11 +157,11 @@ Future<String?> pickColor(BuildContext context, [List<String> colors = palette])
                 TextButton.icon(
                   onPressed: () => Navigator.pop(ctx, '__custom__'),
                   icon: const Icon(Icons.colorize_rounded),
-                  label: const Text('Ixtiyoriy rang…'),
+                  label: const Text(UiStr.sIxtiyoriyRang),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, ''),
-                  child: const Text('Rangsiz'),
+                  child: const Text(UiStr.sRangsiz),
                 ),
               ],
             ),
@@ -182,7 +183,7 @@ Future<String?> _pickCustomHexColor(BuildContext context) {
         final col = Color.fromARGB(255, r.round(), g.round(), b.round());
         final hex = toHex(col);
         return AlertDialog(
-          title: const Text('Ixtiyoriy rang'),
+          title: const Text(UiStr.sIxtiyoriyRang2),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -221,8 +222,8 @@ Future<String?> _pickCustomHexColor(BuildContext context) {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Bekor')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, hex), child: const Text('Tanlash')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sBekor)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, hex), child: const Text(UiStr.sTanlash)),
           ],
         );
       },
@@ -234,8 +235,8 @@ Future<bool> confirmDelete(BuildContext context, String text) async =>
     await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(content: Text(text), actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Bekor')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('O\'chirish')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(UiStr.sBekor)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sOchirish2)),
       ]),
     ) ??
     false;

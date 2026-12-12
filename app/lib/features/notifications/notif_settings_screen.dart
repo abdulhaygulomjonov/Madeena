@@ -6,6 +6,7 @@ import '../../core/storage/prefs_store.dart';
 import '../../core/widgets/modal_sheet.dart';
 import 'memo_store.dart';
 import 'notif_service.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class NotifSettingsScreen extends ConsumerStatefulWidget {
   const NotifSettingsScreen({super.key});
@@ -75,9 +76,9 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
   Widget _memoSection(AppTokens t) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 22),
-      Text('Maxsus bildirishnoma', style: TextStyle(color: t.tx, fontSize: 17, fontWeight: FontWeight.w800)),
+      Text(UiStr.sMaxsusBildirishnoma, style: TextStyle(color: t.tx, fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text('O’zingiz yozgan matn kunning istalgan vaqtlarida bildirishnoma bo’lib keladi va to’liq ko’rinadi',
+      Text(UiStr.sOzingizYozganMatnKunning,
           style: TextStyle(color: t.mu, fontSize: 12.5)),
       const SizedBox(height: 8),
       Container(
@@ -107,7 +108,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
           ListTile(
             onTap: () => _editMemo(null),
             leading: Icon(Icons.add_rounded, color: t.ac),
-            title: Text('Yangi maxsus bildirishnoma', style: TextStyle(color: t.ac, fontWeight: FontWeight.w800)),
+            title: Text(UiStr.sYangiMaxsusBildirishnoma, style: TextStyle(color: t.ac, fontWeight: FontWeight.w800)),
           ),
         ]),
       ),
@@ -125,7 +126,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
       appBar: AppBar(
         backgroundColor: t.bg,
         foregroundColor: t.tx,
-        title: const Text('Bildirishnomalar', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(UiStr.sBildirishnomalar, style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -139,8 +140,8 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
             child: Column(
               children: [
                 SwitchListTile(
-                  title: Text('Jonli namoz bildirishnomasi', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
-                  subtitle: Text('Keyingi namozgacha qolgan vaqt panelda turadi', style: TextStyle(color: t.mu, fontSize: 12.5)),
+                  title: Text(UiStr.sJonliNamozBildirishnomasi, style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                  subtitle: Text(UiStr.sKeyingiNamozgachaQolganVaqt, style: TextStyle(color: t.mu, fontSize: 12.5)),
                   value: _liveOn,
                   activeColor: t.ac,
                   onChanged: (v) async {
@@ -151,8 +152,8 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                 ),
                 Divider(height: 1, color: t.bd),
                 SwitchListTile(
-                  title: Text('Namoz vaqti bildirishnomasi', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
-                  subtitle: Text('Har bir namoz vaqti kirganda xabar keladi', style: TextStyle(color: t.mu, fontSize: 12.5)),
+                  title: Text(UiStr.sNamozVaqtiBildirishnomasi, style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                  subtitle: Text(UiStr.sHarBirNamozVaqti, style: TextStyle(color: t.mu, fontSize: 12.5)),
                   value: _prayerOn,
                   activeColor: t.ac,
                   onChanged: (v) async {
@@ -167,8 +168,8 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                 ),
                 Divider(height: 1, color: t.bd),
                 SwitchListTile(
-                  title: Text('Fonda ishlash xizmati', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
-                  subtitle: Text('Eslatmalar o’z vaqtida kelishi uchun', style: TextStyle(color: t.mu, fontSize: 12.5)),
+                  title: Text(UiStr.sFondaIshlashXizmati, style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                  subtitle: Text(UiStr.sEslatmalarOzVaqtidaKelishi, style: TextStyle(color: t.mu, fontSize: 12.5)),
                   value: _keepOn,
                   activeColor: t.ac,
                   onChanged: (v) async {
@@ -178,7 +179,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                 ),
                 Divider(height: 1, color: t.bd),
                 SwitchListTile(
-                  title: Text('Qulflash ekrani Timeline’i', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                  title: Text(UiStr.sQulflashEkraniTimelinei, style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
                   value: _lockScrOn,
                   activeColor: t.ac,
                   onChanged: (v) async {
@@ -200,7 +201,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                 ),
                 if (_lockScrOn)
                   ListTile(
-                    title: Text('Qulf ekranini sinab ko’rish', style: TextStyle(color: t.ac, fontWeight: FontWeight.w700)),
+                    title: Text(UiStr.sQulfEkraniniSinabKorish, style: TextStyle(color: t.ac, fontWeight: FontWeight.w700)),
                     trailing: Icon(Icons.open_in_new_rounded, color: t.ac),
                     onTap: () => native.lockScrTest(),
                   ),
@@ -227,12 +228,12 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
               }
             },
             icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Sinov bildirishnomasi (5s)', style: TextStyle(fontWeight: FontWeight.w800)),
+            label: const Text(UiStr.sSinovBildirishnomasi5s, style: TextStyle(fontWeight: FontWeight.w800)),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => native.notifSettings(),
-            child: Text('Tizim bildirishnoma sozlamalari', style: TextStyle(color: t.ac)),
+            child: Text(UiStr.sTizimBildirishnomaSozlamalari, style: TextStyle(color: t.ac)),
           ),
         ],
       ),
@@ -332,7 +333,7 @@ class _MemoDialogState extends State<_MemoDialog> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Maxsus bildirishnoma', style: TextStyle(color: t.tx, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(UiStr.sMaxsusBildirishnoma, style: TextStyle(color: t.tx, fontSize: 19, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             TextField(
               controller: _text,
@@ -342,20 +343,20 @@ class _MemoDialogState extends State<_MemoDialog> {
               textCapitalization: TextCapitalization.sentences,
               style: TextStyle(color: t.tx, fontWeight: FontWeight.w600),
               decoration: InputDecoration(
-                labelText: 'Matn',
-                hintText: 'Masalan: Ey nafs, o’lim bor, unutma!',
+                labelText: UiStr.sMatn,
+                hintText: UiStr.sMasalanEyNafsOlim,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
             const SizedBox(height: 8),
-            Text('Vaqtlar', style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
+            Text(UiStr.sVaqtlar, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             small('+ Vaqt qo’shish', () async {
               final v = await _pick(TimeOfDay.now());
               if (v != null) _add([_fmt(v)]);
             }),
             const SizedBox(height: 12),
-            Text('Oraliq bo’yicha to’ldirish', style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
+            Text(UiStr.sOraliqBoyichaToldirish, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Row(children: [
               Expanded(
@@ -378,7 +379,7 @@ class _MemoDialogState extends State<_MemoDialog> {
                   textAlign: TextAlign.center,
                   maxLength: 4,
                   decoration: InputDecoration(
-                    labelText: 'daq.',
+                    labelText: UiStr.sDaq,
                     counterText: '',
                     isDense: true,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -396,7 +397,7 @@ class _MemoDialogState extends State<_MemoDialog> {
             }),
             const SizedBox(height: 12),
             if (_times.isEmpty)
-              Text('Hali vaqt qo’shilmagan', style: TextStyle(color: t.mu, fontSize: 13))
+              Text(UiStr.sHaliVaqtQoshilmagan, style: TextStyle(color: t.mu, fontSize: 13))
             else
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final x in shown)
@@ -413,11 +414,11 @@ class _MemoDialogState extends State<_MemoDialog> {
                   Expanded(
                       child: Text('… jami ${_times.length} ta vaqt (${_times.length - 12} tasi yashirilgan)',
                           style: TextStyle(color: t.mu, fontSize: 12))),
-                  TextButton(onPressed: () => setState(() => _showAll = true), child: const Text('Hammasi')),
+                  TextButton(onPressed: () => setState(() => _showAll = true), child: const Text(UiStr.sHammasi)),
                 ]),
               )
             else if (_times.length > 50)
-              TextButton(onPressed: () => setState(() => _showAll = false), child: const Text('Yashirish')),
+              TextButton(onPressed: () => setState(() => _showAll = false), child: const Text(UiStr.sYashirish)),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),

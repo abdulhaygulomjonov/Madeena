@@ -10,6 +10,7 @@ import '../../core/storage/unified_store.dart';
 import 'original_common.dart';
 import 'original_grid_screen.dart';
 import 'original_text.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Asl formatdagi jadvallar (`S.tb`).
 class OriginalTablesScreen extends ConsumerStatefulWidget {
@@ -209,8 +210,8 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(exists ? 'Bu allaqachon Statistikada bor' : 'Statistikaga qo\'shildi'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Yopish')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Statistikani ochish')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(UiStr.sYopish)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sStatistikaniOchish)),
         ],
       ),
     );
@@ -249,9 +250,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
           context: context,
           builder: (ctx) => StatefulBuilder(
             builder: (ctx, redraw) => AlertDialog(
-              title: const Text('Teglar'),
+              title: const Text(UiStr.sTeglar),
               content: _tags.isEmpty
-                  ? const Text('Teg yo\'q. Avval yarating.')
+                  ? const Text(UiStr.sTegYoqAvvalYarating)
                   : Wrap(spacing: 8, children: [
                       for (final g in _tags)
                         FilterChip(
@@ -260,7 +261,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                           onSelected: (on) => redraw(() => on ? chosen.add(g['id']) : chosen.remove(g['id'])),
                         ),
                     ]),
-              actions: [FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Saqlash'))],
+              actions: [FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sSaqlash))],
             ),
           ),
         );
@@ -398,13 +399,13 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
               backgroundColor: tk.ac,
               foregroundColor: tk.onAc,
               onPressed: _newTable,
-              label: const Text('+ Jadval', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: const Text(UiStr.sJadval, style: TextStyle(fontWeight: FontWeight.w800)),
             )
           : null,
       body: _error != null
           ? Center(child: SelectableText(_error!))
           : !ready
-              ? Center(child: FilledButton(onPressed: _pickBackup, child: const Text('Zaxira faylini tanlash')))
+              ? Center(child: FilledButton(onPressed: _pickBackup, child: const Text(UiStr.sZaxiraFayliniTanlash)))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                   children: [
@@ -420,7 +421,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                             child: TextField(
                               style: TextStyle(color: tk.tx, fontSize: 14.5),
                               decoration: InputDecoration(
-                                hintText: 'Jadvallardan qidirish…',
+                                hintText: UiStr.sJadvallardanQidirish,
                                 hintStyle: TextStyle(color: tk.mu),
                                 prefixIcon: Icon(Icons.search_rounded, color: tk.mu, size: 20),
                                 border: InputBorder.none,
@@ -432,12 +433,12 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                         ),
                         const SizedBox(width: 8),
                         IconButton(
-                          tooltip: 'Saralash',
+                          tooltip: UiStr.sSaralash,
                           onPressed: _sortMenu,
                           icon: Icon(Icons.sort_rounded, color: tk.tx),
                         ),
                         IconButton(
-                          tooltip: 'CSV / Zaxira',
+                          tooltip: UiStr.sCsvZaxira,
                           onPressed: () async {
                             final act = await pickMenu(context, 'Jadvallar', {
                               'tags': 'Teglarni boshqarish',

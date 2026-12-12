@@ -77,7 +77,8 @@ Future<Map<String, dynamic>?> _tryRead(File f) async {
   try {
     if (!await f.exists()) return null;
     return parseBackup(await f.readAsBytes());
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    AppLog.error(caughtError, caughtStack, 'original_import');
     return null;
   }
 }

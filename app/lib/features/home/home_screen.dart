@@ -10,6 +10,7 @@ import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/app_db.dart';
 import '../../core/storage/prefs_store.dart';
 import '../notifications/notif_service.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class TimelineItem {
   final String id;
@@ -263,11 +264,11 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
     }
     _day = today;
     state = _sorted([
-      TimelineItem(id: 'p_fajr', section: 'fajr', title: 'Bomdod namozi', subtitle: pt.fajr, isPrayer: true),
-      TimelineItem(id: 'p_dhuhr', section: 'dhuhr', title: 'Peshin namozi', subtitle: pt.dhuhr, isPrayer: true),
-      TimelineItem(id: 'p_asr', section: 'asr', title: 'Asr namozi', subtitle: pt.asr, isPrayer: true),
-      TimelineItem(id: 'p_maghrib', section: 'maghrib', title: 'Shom namozi', subtitle: pt.maghrib, isPrayer: true),
-      TimelineItem(id: 'p_isha', section: 'isha', title: 'Xufton namozi', subtitle: pt.isha, isPrayer: true),
+      TimelineItem(id: 'p_fajr', section: 'fajr', title: UiStr.sBomdodNamozi, subtitle: pt.fajr, isPrayer: true),
+      TimelineItem(id: 'p_dhuhr', section: 'dhuhr', title: UiStr.sPeshinNamozi, subtitle: pt.dhuhr, isPrayer: true),
+      TimelineItem(id: 'p_asr', section: 'asr', title: UiStr.sAsrNamozi, subtitle: pt.asr, isPrayer: true),
+      TimelineItem(id: 'p_maghrib', section: 'maghrib', title: UiStr.sShomNamozi, subtitle: pt.maghrib, isPrayer: true),
+      TimelineItem(id: 'p_isha', section: 'isha', title: UiStr.sXuftonNamozi, subtitle: pt.isha, isPrayer: true),
     ]);
     await _save();
   }

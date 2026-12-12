@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/prefs_store.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class ZikrScreen extends ConsumerStatefulWidget {
   const ZikrScreen({super.key});
@@ -89,8 +90,8 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _StatPill(label: 'Jami', value: '$_total'),
-              _StatPill(label: 'Maqsad', value: '$_target'),
+              _StatPill(label: UiStr.sJami, value: '$_total'),
+              _StatPill(label: UiStr.sMaqsad, value: '$_target'),
             ],
           ),
           const Spacer(),
@@ -135,7 +136,7 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> {
                   _remember();
                 },
                 icon: Icon(Icons.refresh_rounded, color: t.ac),
-                label: Text('Nolga tushirish', style: TextStyle(color: t.tx)),
+                label: Text(UiStr.sNolgaTushirish, style: TextStyle(color: t.tx)),
               ),
               const SizedBox(width: 12),
               OutlinedButton(

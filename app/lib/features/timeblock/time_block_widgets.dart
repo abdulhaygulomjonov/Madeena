@@ -5,6 +5,7 @@ import 'package:path_drawing/path_drawing.dart';
 import '../../app/theme/app_tokens.dart';
 import 'time_block_consts.dart';
 import 'time_block_logic.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Tanlangan kun (`yyyy-MM-dd`). Asl ilovadagi `V` kabi: Sectograph va
 /// Time block bir xil kunni ko'rsatadi.
@@ -210,7 +211,7 @@ class DayChart extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 6, 0, 10),
             child: Text(
-              'Bu kunda blok yo’q. “Time block” bo’limidan blok qo’shing.',
+              UiStr.sBuKundaBlokYoq,
               textAlign: TextAlign.center,
               style: TextStyle(color: t.mu, fontSize: 13),
             ),

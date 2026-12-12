@@ -176,7 +176,8 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
           mine: recent,
         );
       } while (_queueAgain);
-    } catch (_) {
+    } catch (caughtError, caughtStack) {
+      AppLog.error(caughtError, caughtStack, 'drive_sync');
       // Fon navbati qo'shimcha himoya: xato bo'lsa oddiy sinxron ishlayveradi.
     } finally {
       _queuing = false;

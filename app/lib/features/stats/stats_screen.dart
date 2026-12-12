@@ -10,6 +10,7 @@ import '../timeblock/time_block_logic.dart';
 import '../timeblock/time_block_view.dart';
 import '../timeblock/time_block_widgets.dart';
 import '../tables/original_grid_screen.dart';
+import '../../app/l10n/strings_ui.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -259,7 +260,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         final shown = top.take(8).toList();
         final mx = shown.isEmpty ? 1 : shown.first.value;
         body = shown.isEmpty
-            ? Text('Ma’lumot yo’q', style: TextStyle(color: tk.mu))
+            ? Text(UiStr.sMalumotYoq, style: TextStyle(color: tk.mu))
             : Column(
                 children: [
                   for (final e in shown)

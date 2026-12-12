@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../../app/router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/native_bridge/native_channel.dart';
 import 'assist_store.dart';
+import '../../app/l10n/strings_ui.dart';
 
 const _siteTq = 'https://abdulhaygulomjonov.github.io/Tibbul-qulub/';
 const _siteIb = 'https://abdulhaygulomjonov.github.io/ibn-sina-academy/';
@@ -45,7 +47,8 @@ Future<Uint8List?> _loadIcon(NativeChannel native, String pkg) async {
   if (!uri.startsWith('data:image/') || comma < 0) return null;
   try {
     return _iconCache[pkg] = base64Decode(uri.substring(comma + 1).replaceAll(RegExp(r'\s'), ''));
-  } catch (_) {
+  } catch (caughtError, caughtStack) {
+    AppLog.error(caughtError, caughtStack, 'assist_panel');
     return null;
   }
 }
@@ -104,7 +107,7 @@ class _AssistPanelState extends ConsumerState<_AssistPanel> {
         builder: (ctx) => AlertDialog(
           content: Text(text),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('OK')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text(UiStr.sOk)),
           ],
         ),
       );
@@ -242,7 +245,7 @@ class _AssistPanelState extends ConsumerState<_AssistPanel> {
                 .read(assistProvider.notifier)
                 .setFav(fav.where((e) => e.pkg != app.pkg).toList()),
           ),
-        _tile(label: 'Qo’shish', icon: _ringIcon(Icons.add_rounded), onTap: _pick),
+        _tile(label: UiStr.sQoshish, icon: _ringIcon(Icons.add_rounded), onTap: _pick),
       ];
 
   @override
@@ -270,7 +273,7 @@ class _AssistPanelState extends ConsumerState<_AssistPanel> {
             pill(
               const Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [Icon(Icons.arrow_back_rounded, size: 20), SizedBox(width: 6), Text('Ilovalar')],
+                children: [Icon(Icons.arrow_back_rounded, size: 20), SizedBox(width: 6), Text(UiStr.sIlovalar)],
               ),
               () => setState(() => _apps = false),
             ),
@@ -296,7 +299,7 @@ class _AssistPanelState extends ConsumerState<_AssistPanel> {
           ),
           if (!_apps) ...[
             const SizedBox(height: 10),
-            pill(const Text('Tugmani yashirish'), () {
+            pill(const Text(UiStr.sTugmaniYashirish), () {
               ref.read(assistProvider.notifier).setOn(false);
               _close();
             }),
@@ -338,11 +341,11 @@ class _AppPickerState extends ConsumerState<_AppPicker> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Tezkor ilovalarni tanlang',
+          Text(UiStr.sTezkorIlovalarniTanlang,
               style: TextStyle(color: t.tx, fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           TextField(
-            decoration: const InputDecoration(hintText: 'Qidirish'),
+            decoration: const InputDecoration(hintText: UiStr.sQidirish),
             onChanged: (v) => setState(() => _query = v),
           ),
           Expanded(
@@ -368,7 +371,7 @@ class _AppPickerState extends ConsumerState<_AppPicker> {
                     },
                   ),
           ),
-          FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Tayyor')),
+          FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text(UiStr.sTayyor)),
         ],
       ),
     );

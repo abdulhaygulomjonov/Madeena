@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
 import '../home/home_screen.dart';
 import 'task_sheet.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Kun jadvali tahrirlash ekrani.
 /// Bu yerda qo'shilgan vazifalar bosh sahifadagi timeline, vidjet va
@@ -120,7 +121,7 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
           child: Row(
             children: [
               ChoiceChip(
-                label: const Text('Kun jadvali'),
+                label: const Text(UiStr.sKunJadvali),
                 selected: true,
                 showCheckmark: false,
                 selectedColor: t.ac,
@@ -132,7 +133,7 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
                 style: FilledButton.styleFrom(backgroundColor: t.ac, foregroundColor: t.onAc),
                 onPressed: () => _itemSheet(),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Vazifa'),
+                label: const Text(UiStr.sVazifa),
               ),
             ],
           ),

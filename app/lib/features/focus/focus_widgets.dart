@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../app/theme/app_tokens.dart';
 import 'focus_data.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Orol va ko'lmakda turgan Qalb (nafas olish va suv halqalari animatsiyasi).
 class IslandScene extends StatefulWidget {
@@ -485,7 +486,7 @@ Future<String?> askNote(BuildContext context, String title, {String initial = ''
         maxLines: 6,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          hintText: 'Izoh (ixtiyoriy)',
+          hintText: UiStr.sIzohIxtiyoriy,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
         ),
         onChanged: (v) => value = v,

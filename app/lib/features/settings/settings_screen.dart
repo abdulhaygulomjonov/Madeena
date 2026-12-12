@@ -20,6 +20,7 @@ import '../notifications/notif_settings_screen.dart';
 import '../onboarding/pin_lock_screen.dart';
 import 'profile_screen.dart';
 import '../../core/security/pin_hash.dart';
+import '../../app/l10n/strings_ui.dart';
 
 /// Tanlangan shahar identifikatori: qator qiymati shundan yangilanadi.
 final prayerCityProvider = StateProvider<String>((ref) => PrayerLocation.current.id);
@@ -40,14 +41,14 @@ class SettingsScreen extends ConsumerWidget {
     final open = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Yordamchi tugma'),
+        title: const Text(UiStr.sYordamchiTugma),
         content: const Text(
           'Tugma boshqa ilovalar ustida ham chiqishi uchun Maxsus imkoniyatlarda '
           '"Madeena yordamchi tugma" xizmatini yoqing. Aks holda u faqat shu ilova ichida ko’rinadi.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Keyinroq')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Sozlamalarni ochish')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UiStr.sKeyinroq)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text(UiStr.sSozlamalarniOchish)),
         ],
       ),
     );
@@ -58,19 +59,19 @@ class SettingsScreen extends ConsumerWidget {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Ma’lumotlar farq qiladi'),
+        title: const Text(UiStr.sMalumotlarFarqQiladi),
         content: Text(
           'Telefondagi va Google’dagi nusxa (${conflict.remoteModified}) ikkalasi ham o’zgargan. Qaysi biri saqlansin?',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Keyinroq')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sKeyinroq)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'local'),
-            child: const Text('Shu qurilmadagi'),
+            child: const Text(UiStr.sShuQurilmadagi),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, 'remote'),
-            child: const Text('Google’dagini olish'),
+            child: const Text(UiStr.sGoogledaginiOlish),
           ),
         ],
       ),
@@ -88,11 +89,11 @@ class SettingsScreen extends ConsumerWidget {
       final act = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('PIN qulf'),
+          title: const Text(UiStr.sPinQulf),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Bekor')),
-            TextButton(onPressed: () => Navigator.pop(ctx, 'off'), child: const Text('O’chirish')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, 'change'), child: const Text('O’zgartirish')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sBekor)),
+            TextButton(onPressed: () => Navigator.pop(ctx, 'off'), child: const Text(UiStr.sOchirish)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, 'change'), child: const Text(UiStr.sOzgartirish)),
           ],
         ),
       );
@@ -124,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
       children: [
         Icon(Icons.phone_android_rounded, color: t.ac, size: 34),
         const SizedBox(height: 8),
-        Text('Guest', style: TextStyle(color: t.tx, fontSize: 20, fontWeight: FontWeight.w800)),
+        Text(UiStr.sGuest, style: TextStyle(color: t.tx, fontSize: 20, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(
           drive.status.isNotEmpty
@@ -145,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             onPressed: drive.busy ? null : () => ref.read(driveSyncProvider.notifier).signIn(),
             icon: const Icon(Icons.login_rounded, size: 19),
-            label: const Text('Google bilan kirish', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+            label: const Text(UiStr.sGoogleBilanKirish, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
           ),
         ),
       ],
@@ -174,7 +175,7 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Google akkaunt', style: TextStyle(color: t.mu, fontSize: 12)),
+                  Text(UiStr.sGoogleAkkaunt, style: TextStyle(color: t.mu, fontSize: 12)),
                   const SizedBox(height: 2),
                   Text(
                     drive.email,
@@ -192,7 +193,7 @@ class SettingsScreen extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: () => _showConflictDialog(context, ref, drive.conflict!),
             icon: Icon(Icons.warning_amber_rounded, color: t.rd),
-            label: const Text('Ziddiyatni hal qilish'),
+            label: const Text(UiStr.sZiddiyatniHalQilish),
           ),
         ],
         const SizedBox(height: 14),
@@ -212,7 +213,7 @@ class SettingsScreen extends ConsumerWidget {
                         } catch (err, stack) { AppLog.error(err, stack); }
                       },
                 icon: const Icon(Icons.swap_horiz_rounded, size: 19),
-                label: const Text('Almashtirish', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const Text(UiStr.sAlmashtirish, style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(width: 8),
@@ -225,7 +226,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 onPressed: drive.busy ? null : () => _confirmSignOut(context, ref),
                 icon: const Icon(Icons.logout_rounded, size: 19),
-                label: const Text('Chiqish', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const Text(UiStr.sChiqish, style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ],
@@ -238,13 +239,13 @@ class SettingsScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Akkauntdan chiqish'),
+        title: const Text(UiStr.sAkkauntdanChiqish),
         content: const Text(
-          'Ma’lumot Google’da qoladi, lekin sinxron to’xtaydi. Telefondagi ma’lumot Guest rejimida saqlanib qoladi.',
+          UiStr.sMalumotGoogledaQoladiLekin,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Bekor')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Chiqish')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(UiStr.sBekor)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sChiqish)),
         ],
       ),
     );
@@ -333,13 +334,13 @@ class SettingsScreen extends ConsumerWidget {
               ),
               _PrefRow(
                 icon: Icons.lock_outline_rounded,
-                title: 'PIN qulf',
+                title: UiStr.sPinQulf,
                 value: hasPin ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _managePin(context, ref, hasPin),
               ),
               _PrefRow(
                 icon: Icons.notifications_outlined,
-                title: 'Bildirishnomalar',
+                title: UiStr.sBildirishnomalar,
                 value: 'Sozlash',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const NotifSettingsScreen()),
@@ -347,25 +348,25 @@ class SettingsScreen extends ConsumerWidget {
               ),
               _PrefRow(
                 icon: Icons.radio_button_checked_rounded,
-                title: 'Yordamchi tugma',
+                title: UiStr.sYordamchiTugma,
                 value: assistOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleAssist(context, ref, !assistOn),
               ),
               _PrefRow(
                 icon: Icons.location_city_rounded,
-                title: 'Shahar (namoz vaqtlari)',
+                title: UiStr.sShaharNamozVaqtlari,
                 value: cityName,
                 onTap: () => _pickCity(context, ref),
               ),
               _PrefRow(
                 icon: Icons.upload_file_rounded,
-                title: 'Zaxira nusxa olish',
+                title: UiStr.sZaxiraNusxaOlish,
                 value: 'Faylga',
                 onTap: () => _exportBackup(context, ref),
               ),
               _PrefRow(
                 icon: Icons.download_rounded,
-                title: 'Zaxiradan tiklash',
+                title: UiStr.sZaxiradanTiklash,
                 value: 'Fayldan',
                 onTap: () => _importBackup(context, ref),
               ),
@@ -439,7 +440,7 @@ class _ProfileTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Profil', style: TextStyle(color: t.mu, fontSize: 12)),
+                  Text(UiStr.sProfil, style: TextStyle(color: t.mu, fontSize: 12)),
                   const SizedBox(height: 2),
                   Text(
                     shown,
@@ -473,7 +474,7 @@ void _pickCity(BuildContext context, WidgetRef ref) {
   final current = ref.read(prayerCityProvider);
   showAppModal<void>(
     context: context,
-    title: 'Shahar (namoz vaqtlari)',
+    title: UiStr.sShaharNamozVaqtlari,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
       child: ListView(
@@ -517,8 +518,9 @@ Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
       [XFile(file.path, mimeType: 'application/json')],
       subject: 'Madeena zaxira nusxasi',
     );
-  } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('Zaxira nusxa yaratib bo‘lmadi')));
+  } catch (caughtError, caughtStack) {
+    AppLog.error(caughtError, caughtStack, 'settings_screen');
+    messenger.showSnackBar(const SnackBar(content: Text(UiStr.sZaxiraNusxaYaratibBolmadi)));
   }
 }
 
@@ -527,7 +529,7 @@ Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
   try {
     final picked = await openFile(
       acceptedTypeGroups: const [
-        XTypeGroup(label: 'JSON', extensions: ['json'], mimeTypes: ['application/json']),
+        XTypeGroup(label: UiStr.sJson, extensions: ['json'], mimeTypes: ['application/json']),
       ],
     );
     if (picked == null) return;
@@ -536,11 +538,11 @@ Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Zaxiradan tiklash'),
-        content: const Text('Fayldagi ma’lumotlar joriy ma’lumotlar ustiga yoziladi. Davom etasizmi?'),
+        title: const Text(UiStr.sZaxiradanTiklash),
+        content: const Text(UiStr.sFayldagiMalumotlarJoriyMalumot),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Bekor qilish')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Tiklash')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UiStr.sBekorQilish)),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text(UiStr.sTiklash)),
         ],
       ),
     );
@@ -551,8 +553,9 @@ Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
       SnackBar(content: Text('Tiklandi: $n ta yozuv. To‘liq yangilanishi uchun ilovani qayta oching.')),
     );
   } on FormatException {
-    messenger.showSnackBar(const SnackBar(content: Text('Fayl formati noto‘g‘ri')));
-  } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('Tiklab bo‘lmadi')));
+    messenger.showSnackBar(const SnackBar(content: Text(UiStr.sFaylFormatiNotogri)));
+  } catch (caughtError, caughtStack) {
+    AppLog.error(caughtError, caughtStack, 'settings_screen');
+    messenger.showSnackBar(const SnackBar(content: Text(UiStr.sTiklabBolmadi)));
   }
 }

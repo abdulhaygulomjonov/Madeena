@@ -6,6 +6,7 @@ import '../../core/cloud/drive_sync.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../focus/focus_store.dart';
 import 'promo_service.dart';
+import '../../app/l10n/strings_ui.dart';
 
 Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
   final codeCtrl = TextEditingController();
@@ -25,7 +26,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
 
   return showAppModal(
     context: context,
-    title: 'Promo kod',
+    title: UiStr.sPromoKod,
     isSheet: false,
     child: StatefulBuilder(
       builder: (ctx, setS) {
@@ -35,7 +36,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Kodni kiriting va mukofotni oling.',
+              UiStr.sKodniKiritingVaMukofotni,
               style: TextStyle(color: t.mu, fontSize: 13.5),
             ),
             const SizedBox(height: 10),
@@ -45,7 +46,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
               textAlign: TextAlign.center,
               style: TextStyle(color: t.tx, fontWeight: FontWeight.w800, letterSpacing: 1.5),
               decoration: InputDecoration(
-                hintText: 'KOD',
+                hintText: UiStr.sKod,
                 hintStyle: TextStyle(color: t.mu),
                 filled: true,
                 fillColor: t.bg,
@@ -95,7 +96,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                         });
                       }
                     },
-              child: const Text('Faollashtirish'),
+              child: const Text(UiStr.sFaollashtirish),
             ),
             if (promo.isAdminLocal) ...[
               const SizedBox(height: 6),
@@ -104,7 +105,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                   Navigator.of(ctx).pop();
                   _showPromoAdminModal(context, ref);
                 },
-                child: const Text('Admin: kodlarni boshqarish'),
+                child: const Text(UiStr.sAdminKodlarniBoshqarish),
               ),
             ],
             TextButton(
@@ -122,7 +123,7 @@ void _showPromoAdminModal(BuildContext context, WidgetRef ref) {
   final promo = ref.read(promoServiceProvider);
   showAppModal(
     context: context,
-    title: 'Promo kodlar',
+    title: UiStr.sPromoKodlar,
     child: FutureBuilder<List<PromoDoc>>(
       future: promo.listPromos(),
       builder: (ctx, snap) {
@@ -145,12 +146,12 @@ void _showPromoAdminModal(BuildContext context, WidgetRef ref) {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: t.ac, foregroundColor: t.onAc),
                 onPressed: () => _showPromoEditor(ctx, ref, null),
-                child: const Text('+ Yangi kod'),
+                child: const Text(UiStr.sYangiKod),
               ),
               const SizedBox(height: 10),
               Expanded(
                 child: rows.isEmpty
-                    ? Center(child: Text('Hali kod yo’q.', style: TextStyle(color: t.mu)))
+                    ? Center(child: Text(UiStr.sHaliKodYoq, style: TextStyle(color: t.mu)))
                     : ListView.builder(
                         itemCount: rows.length,
                         itemBuilder: (_, i) {
@@ -214,25 +215,25 @@ void _showPromoEditor(BuildContext context, WidgetRef ref, PromoDoc? existing) {
                 controller: codeCtrl,
                 enabled: isNew,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(labelText: 'Kod (A–Z, 0–9, _ -)'),
+                decoration: const InputDecoration(labelText: UiStr.sKodAz09),
               ),
               TextField(
                 controller: starsCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Yulduz miqdori'),
+                decoration: const InputDecoration(labelText: UiStr.sYulduzMiqdori),
               ),
               TextField(
                 controller: msgCtrl,
-                decoration: const InputDecoration(labelText: 'Xabar (ixtiyoriy)'),
+                decoration: const InputDecoration(labelText: UiStr.sXabarIxtiyoriy),
               ),
               TextField(
                 controller: limitCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Umumiy limit (bo’sh = cheksiz)'),
+                decoration: const InputDecoration(labelText: UiStr.sUmumiyLimitBoshCheksiz),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Muddat (bo’sh = cheksiz)'),
+                title: const Text(UiStr.sMuddatBoshCheksiz),
                 subtitle: Text(expLabel),
                 trailing: expiresAt != null
                     ? IconButton(
@@ -255,11 +256,11 @@ void _showPromoEditor(BuildContext context, WidgetRef ref, PromoDoc? existing) {
               TextField(
                 controller: emailCtrl,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Faqat shu email uchun (bo’sh = hamma)'),
+                decoration: const InputDecoration(labelText: UiStr.sFaqatShuEmailUchun),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Faol'),
+                title: const Text(UiStr.sFaol),
                 value: active,
                 onChanged: (v) => setS(() => active = v),
               ),

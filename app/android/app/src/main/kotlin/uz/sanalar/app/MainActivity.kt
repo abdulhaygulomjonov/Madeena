@@ -158,6 +158,10 @@ class MainActivity : FlutterFragmentActivity() {
             GAuth.onPickResult(this, resultCode, data)
             return
         }
+        if (requestCode == GAuth.REQ_SYSTEM_PICK) {
+            GAuth.onSystemPickResult(this, resultCode, data)
+            return
+        }
         if (requestCode == GAuth.REQ) {
             GAuth.onResult(this, resultCode, data)
             return

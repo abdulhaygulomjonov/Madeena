@@ -13,8 +13,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
-import android.os.SystemClock
 
 class LockService : Service() {
     companion object {
@@ -123,39 +121,24 @@ class LockService : Service() {
 
     private var rcv: BroadcastReceiver? = null
     private var usingLive = false
-    private var watchStart = 0L
-    private var lastTry = 0L
+    private var step = 0
 
-    // Qulf ekrani ko'rinmay qolmasligi uchun: ekran holati o'zgargach ~15 soniya davomida
-    // kutishsiz (0 ms) tekshiramiz va Timeline ekrani oldinda bo'lmasa, qayta ochamiz.
+    // Ekran holati o'zgargach bir necha marta tekshiramiz (jami ~5 soniya) va to'xtaymiz.
+    private val waits = longArrayOf(0L, 200L, 600L, 1500L, 3000L)
     private val watchR = object : Runnable {
         override fun run() {
             try {
                 if (!enabled(this@LockService)) return
-                val age = SystemClock.uptimeMillis() - watchStart
-                // Tez bosqich: 15 soniya (har ~50 ms). Sekin bosqich: 3 daqiqagacha (har 1 soniya) —
-                // yuz orqali ochish urinishi, bildirishnoma yoki OEM tizimi Timeline'ni yopib qo'ysa ham qaytaramiz.
-                if (age > 180000) return
-                val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-                val locked = (km != null && km.isKeyguardLocked) || age < 1500
-                if (locked) {
-                    if (!(LockScreenActivity.showing && LockScreenActivity.resumed)) {
-                        // startActivity ni tez bosqichda sekundiga ~20 martadan ko'p yubormaymiz (tizim bloklamasligi uchun)
-                        val now = SystemClock.uptimeMillis()
-                        val gap = if (age < 15000) 50L else 1000L
-                        if (now - lastTry >= gap) {
-                            lastTry = now
-                            start(this@LockService, false)
-                        }
-                    }
-                    if (age < 15000) h.post(this) else h.postDelayed(this, 1000L)
-                }
+                // start() o'zi qulf holatini va ekran ochiqligini tekshiradi
+                start(this@LockService, false)
+                step++
+                if (step < waits.size) h.postDelayed(this, waits[step])
             } catch (_e: Throwable) { Store.log(_e) }
         }
     }
 
     private fun watch(c: Context) {
-        watchStart = SystemClock.uptimeMillis()
+        step = 0
         h.removeCallbacks(watchR)
         h.post(watchR)
     }

@@ -65,7 +65,10 @@ class SettingsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text(UiStr.sMalumotlarFarqQiladi),
         content: Text(
-          'Telefondagi va Google’dagi nusxa (${conflict.remoteModified}) ikkalasi ham o’zgargan. Qaysi biri saqlansin?',
+          conflict.shrinkReason.isEmpty
+              ? 'Telefondagi va Google’dagi nusxa (${conflict.remoteModified}) ikkalasi ham o’zgargan. Qaysi biri saqlansin?'
+              : '${conflict.shrinkReason}\n\nO’zingiz o’chirgan bo’lsangiz, shu qurilmadagi nusxani tanlang. '
+                  'Aks holda Google’dagini oling.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sKeyinroq)),
@@ -384,6 +387,13 @@ class SettingsScreen extends ConsumerWidget {
                 value: assistOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleAssist(context, ref, !assistOn),
               ),
+              if (assistOn)
+                _PrefRow(
+                  icon: Icons.accessibility_new_rounded,
+                  title: 'Tugma xizmati (ilovadan tashqarida)',
+                  value: 'Sozlash',
+                  onTap: () => _toggleAssist(context, ref, true),
+                ),
               _PrefRow(
                 icon: Icons.location_city_rounded,
                 title: UiStr.sShaharNamozVaqtlari,

@@ -1,6 +1,6 @@
 # Maxfiylik siyosati (shablon, nashr oldidan yuridik tekshiruv kerak)
 
-**Ilova:** Madeena. **Aloqa:** <email manzilingiz>.
+**Ilova:** Madeena. **Aloqa:** abdulkhay.gulomjonov@gmail.com.
 
 1. **Qurilmada saqlanadigan ma'lumotlar:** vazifalar, eslatmalar, jadvallar, fokus tarixi, sozlamalar.
    PIN faqat tuzlangan xesh ko'rinishida saqlanadi.

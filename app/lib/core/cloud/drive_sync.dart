@@ -20,7 +20,11 @@ class DriveConflictInfo {
   final String fileId;
   final Map<String, dynamic> remoteEnvelope;
   final String remoteModified;
+
+  /// Bo'sh bo'lmasa: telefondagi nusxa keskin kichraygan, yuborish uchun tasdiq kerak.
+  final String shrinkReason;
   const DriveConflictInfo({
+    this.shrinkReason = '',
     required this.fileId,
     required this.remoteEnvelope,
     required this.remoteModified,
@@ -77,6 +81,14 @@ class _GoogleNoReply implements Exception {
   const _GoogleNoReply();
   @override
   String toString() => 'Google javob bermadi';
+}
+
+/// Yuborish Drive'dagi ko'p ma'lumotni o'chirib yuboradigan holat.
+class UnsafeWrite implements Exception {
+  final String reason;
+  const UnsafeWrite(this.reason);
+  @override
+  String toString() => reason;
 }
 
 class DriveSyncService extends StateNotifier<DriveSyncState> {
@@ -476,31 +488,34 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     }
   }
 
-  void _checkWriteSafety(Map<String, dynamic> localPack, Map<String, dynamic>? remoteEnv) {
+  /// Xavfli kichrayish sababi; xavf bo'lmasa `null`.
+  static String? unsafeShrink(Map<String, dynamic> localPack, Map<String, dynamic>? remoteEnv) {
     bool empty(Map<String, dynamic>? p) =>
         p == null ||
         (((p['data']?['tb']?['tables'] as List?) ?? const []).isEmpty &&
             ((p['data']?['tasks'] as List?) ?? const []).isEmpty &&
             ((p['data']?['dates'] as List?) ?? const []).isEmpty);
     if (remoteEnv != null && !empty(remoteEnv) && empty(localPack)) {
-      throw Exception('Xavfsizlik to’xtatishi: bo’sh mahalliy nusxa Drive nusxasini bosib ketishiga ruxsat yo’q.');
+      return 'Telefondagi nusxa bo’sh, Google’da esa ma’lumot bor.';
     }
     final localTables = (localPack['data']?['tb']?['tables'] as List?) ?? const [];
     final remoteTables = (remoteEnv?['data']?['tb']?['tables'] as List?) ?? const [];
-    if (remoteTables.isNotEmpty && localTables.isEmpty) {
-      throw Exception('Xavfsizlik to’xtatishi: bo’sh jadval ro’yxati Drive nusxasini bosib ketishiga ruxsat yo’q.');
+    if (remoteTables.isEmpty) return null;
+    if (localTables.isEmpty) return 'Telefonda birorta ham jadval qolmagan.';
+    int rows(List tables) => tables.fold<int>(0, (s, t) => s + ((t['rows'] as List?)?.length ?? 0));
+    final remRows = rows(remoteTables);
+    final locRows = rows(localTables);
+    if (remRows > 20 && locRows < (remRows * 0.5)) {
+      return 'Jadval qatorlari $remRows tadan $locRows taga kamaygan.';
     }
-    if (remoteTables.isNotEmpty) {
-      final remRows = remoteTables.fold<int>(0, (s, t) => s + ((t['rows'] as List?)?.length ?? 0));
-      final locRows = localTables.fold<int>(0, (s, t) => s + ((t['rows'] as List?)?.length ?? 0));
-      if (remRows > 20 && locRows < (remRows * 0.5)) {
-        throw Exception('Xavfsizlik to’xtatishi: qatorlar soni 50% dan ko’p kamaygan ($locRows < $remRows).');
-      }
-    }
+    return null;
   }
 
-  Future<void> _gPut(String? id, Map<String, dynamic> pack, Map<String, dynamic>? existingRemote) async {
-    _checkWriteSafety(pack, existingRemote);
+  /// [confirmed] — foydalanuvchi kichraygan nusxani yuborishni o'zi tasdiqlagan.
+  Future<void> _gPut(String? id, Map<String, dynamic> pack, Map<String, dynamic>? existingRemote,
+      {bool confirmed = false}) async {
+    final risk = confirmed ? null : unsafeShrink(pack, existingRemote);
+    if (risk != null) throw UnsafeWrite(risk);
     if (existingRemote != null) {
       await _backupRemoteBeforeWrite(existingRemote);
     }
@@ -560,6 +575,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         final dirty = _prefs.getString(PrefsKeys.gDriveMeta) == '1' || (su == 0 && !localIsEmpty);
         final rch = ru > su;
         if (rch && dirty && ru != lu && lu > 0 && (su > 0 || !localIsEmpty)) {
+          final shrink = unsafeShrink(await _gPack(), rem) ?? '';
           state = state.copyWith(
             busy: false,
             status: 'Ziddiyat aniqlandi',
@@ -567,6 +583,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
               fileId: '${f['id']}',
               remoteEnvelope: rem,
               remoteModified: '${f['modifiedTime'] ?? ''}',
+              shrinkReason: shrink,
             ),
           );
           return;
@@ -574,7 +591,23 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         if (rch && ru != lu) {
           await _applyRemote(rem);
         } else if (dirty) {
-          await _gPut('${f['id']}', await _gPack(), rem);
+          try {
+            await _gPut('${f['id']}', await _gPack(), rem);
+          } on UnsafeWrite catch (risk) {
+            // Qayta-qayta urinmaymiz: qarorni foydalanuvchi qabul qiladi.
+            await _native.bgCancel();
+            state = state.copyWith(
+              busy: false,
+              status: 'Tasdiq kerak: ${risk.reason}',
+              conflict: DriveConflictInfo(
+                fileId: '${f['id']}',
+                remoteEnvelope: rem,
+                remoteModified: '${f['modifiedTime'] ?? ''}',
+                shrinkReason: risk.reason,
+              ),
+            );
+            return;
+          }
         }
       }
       await _prefs.setString('g-last', '${DateTime.now().millisecondsSinceEpoch}');
@@ -595,11 +628,12 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     if (c == null) return;
     state = state.copyWith(busy: true, clearConflict: true, status: 'Mahalliy nusxa yuklanmoqda…');
     try {
-      await _gPut(c.fileId, await _gPack(), c.remoteEnvelope);
+      await _gPut(c.fileId, await _gPack(), c.remoteEnvelope, confirmed: true);
       _refreshPending();
       state = state.copyWith(busy: false, status: 'Mahalliy nusxa saqlandi');
     } catch (e) {
-      state = state.copyWith(busy: false, status: _errStatus(e));
+      // Xato bo'lsa savol saqlanadi: aks holda tasdiq yo'qolib qoladi.
+      state = state.copyWith(busy: false, status: _errStatus(e), conflict: c);
     }
   }
 

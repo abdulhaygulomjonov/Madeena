@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/native_bridge/native_channel.dart';
+import '../../core/storage/prefs_store.dart';
 import '../../app/l10n/strings_ui.dart';
 
 class _PermStep {
@@ -22,38 +23,10 @@ const _steps = <_PermStep>[
     'Bildirishnomalar',
     'Eslatma, vazifa va namoz vaqtlari haqida o’z vaqtida xabar berish uchun.',
   ),
-  _PermStep(
-    'overlay',
-    Icons.layers_outlined,
-    'Boshqa ilovalar ustida ko’rsatish',
-    'Yordamchi tugma boshqa ilovalar ustida ham ko’rinishi uchun.',
-  ),
-  _PermStep(
-    'a11y',
-    Icons.accessibility_new_rounded,
-    'Maxsus imkoniyatlar',
-    'Ro’yxatdan “Madeena yordamchi tugma” xizmatini topib yoqing. '
-        'Tugma ekranni qulflash va oxirgi ilovalarni ochish uchun kerak.',
-    action: 'Sozlamalarni ochish',
-  ),
-  _PermStep(
-    'battery',
-    Icons.battery_charging_full_rounded,
-    'Batareya cheklovidan chiqarish',
-    'Telefon ilovani fonda o’chirib qo’ymasligi va eslatmalar kechikmasligi uchun.',
-  ),
-  _PermStep(
-    'auto',
-    Icons.rocket_launch_outlined,
-    'Avtomatik ishga tushish',
-    'Telefon qayta yonganda eslatmalar tiklanishi uchun ilovaga avto-ishga tushishga ruxsat bering.',
-    action: 'Sozlamalarni ochish',
-  ),
 ];
 
-/// Ilovaga har safar kirilganda yetishmayotgan ruxsatlarni BIRIN-KETIN so'raydi.
-/// Berilgan ruxsat qayta so'ralmaydi; o'chiq qolgani keyingi kirishda yana so'raladi.
-/// "Keyinroq" bosilsa, shu seans davomida o'sha ruxsat o'tkazib yuboriladi.
+/// Birinchi ochilishda faqat bildirishnoma ruxsati, bir marta so'raladi.
+/// Qolgan ruxsatlar kerakli funksiya yoqilganda so'raladi (sozlamalar ekranlari).
 class PermissionGate extends ConsumerStatefulWidget {
   const PermissionGate({super.key});
 
@@ -62,6 +35,7 @@ class PermissionGate extends ConsumerStatefulWidget {
 }
 
 class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBindingObserver {
+  static const _doneKey = 'g-perm-intro';
   final Set<String> _skipped = {};
   List<String> _missing = const [];
   int _total = 0;
@@ -94,6 +68,8 @@ class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBin
 
   Future<void> _check() async {
     if (_checking) return;
+    // Oldin ko'rsatilgan bo'lsa, qayta so'ramaymiz.
+    if (_first && ref.read(prefsStoreProvider).getString(_doneKey) == '1') return;
     _checking = true;
     try {
       final s = await ref.read(nativeChannelProvider).permState();
@@ -106,6 +82,7 @@ class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBin
       if (_first) {
         _total = miss.length;
         _first = false;
+        await ref.read(prefsStoreProvider).setString(_doneKey, '1');
       }
       if (changed) setState(() => _missing = miss);
     } finally {
@@ -151,7 +128,7 @@ class _PermissionGateState extends ConsumerState<PermissionGate> with WidgetsBin
                   ),
                 ),
                 const SizedBox(height: 28),
-                Text(
+                if (_total > 1) Text(
                   'Ruxsat $step / $_total',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: t.mu, fontWeight: FontWeight.w700, fontSize: 13),

@@ -6,6 +6,8 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
@@ -19,6 +21,7 @@ import java.security.MessageDigest
 object GAuth {
     const val REQ = 9101
     const val REQ_PICK = 9102
+    const val REQ_SYSTEM_PICK = 9103
     private var interactive = false
     private var pickPending = false
     private var prevAcc = ""
@@ -67,9 +70,9 @@ object GAuth {
     }
 
     /**
-     * Akkaunt tanlash: avval Google akkauntlar ro'yxati (AccountPicker) ochiladi,
-     * tanlangan akkaunt bilan ruxsat so'raladi. Ruxsat avval berilgan bo'lsa Authorization API
-     * hech qanday oyna ko'rsatmay eski akkauntni qaytarar edi.
+     * Akkaunt tanlash: Google'ning o'z oynasi (rasm, ism va email bilan), keyin ruxsat so'raladi.
+     * Oldin signOut qilinadi, aks holda oxirgi akkaunt jimgina qaytadi.
+     * Oyna ishlamasa, Android'ning tizim ro'yxati ochiladi.
      */
     @JvmStatic
     fun pick(a: Activity) {
@@ -77,27 +80,59 @@ object GAuth {
         prevAcc = sp.getString("acc", "") ?: ""
         pickPending = true
         try {
-            // Tizimning o'z tanlagichi: alwaysPrompt=true, ro'yxat har safar ko'rsatiladi.
+            val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestEmail()
+                .build()
+            val client = GoogleSignIn.getClient(a, options)
+            client.signOut().addOnCompleteListener {
+                try {
+                    a.startActivityForResult(client.signInIntent, REQ_PICK)
+                } catch (_: Throwable) {
+                    systemPick(a)
+                }
+            }
+        } catch (_: Throwable) {
+            systemPick(a)
+        }
+    }
+
+    private fun systemPick(a: Activity) {
+        try {
             @Suppress("DEPRECATION")
             val i = AccountManager.newChooseAccountIntent(
                 null, null, arrayOf("com.google"), true, null, null, null, null
             )
-            a.startActivityForResult(i, REQ_PICK)
+            a.startActivityForResult(i, REQ_SYSTEM_PICK)
         } catch (_: Throwable) {
-            // Akkaunt tanlagich ochilmasa, eski usul: ruxsat oynasi orqali.
-            sp.edit().remove("acc").apply()
+            a.getSharedPreferences("gauth", 0).edit().remove("acc").apply()
             authorize(a, true)
         }
     }
 
     @JvmStatic
     fun onPickResult(a: Activity, resultCode: Int, data: Intent?) {
-        val name = if (resultCode == Activity.RESULT_OK) data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) else null
-        if (name.isNullOrEmpty()) {
-            done(a, false, "", "Akkaunt tanlash bekor qilindi")
-            return
+        try {
+            val email = GoogleSignIn.getSignedInAccountFromIntent(data)
+                .getResult(ApiException::class.java).email
+            if (email.isNullOrEmpty()) systemPick(a) else use(a, email)
+        } catch (e: ApiException) {
+            // 12501: foydalanuvchi bekor qildi
+            if (e.statusCode == 12501) done(a, false, "", "Akkaunt tanlash bekor qilindi")
+            else systemPick(a)
+        } catch (_: Throwable) {
+            systemPick(a)
         }
-        a.getSharedPreferences("gauth", 0).edit().putString("acc", name).apply()
+    }
+
+    @JvmStatic
+    fun onSystemPickResult(a: Activity, resultCode: Int, data: Intent?) {
+        val name = if (resultCode == Activity.RESULT_OK) data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) else null
+        if (name.isNullOrEmpty()) done(a, false, "", "Akkaunt tanlash bekor qilindi")
+        else use(a, name)
+    }
+
+    private fun use(a: Activity, email: String) {
+        a.getSharedPreferences("gauth", 0).edit().putString("acc", email).apply()
         authorize(a, true)
     }
 

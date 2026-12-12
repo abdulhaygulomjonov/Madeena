@@ -208,6 +208,31 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          Container(
+            decoration: BoxDecoration(
+              color: t.card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: t.bd),
+            ),
+            child: Column(children: [
+              ListTile(
+                title: Text('Eslatmalar kechiksa: batareya', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                subtitle: Text('Ro’yxatda “All apps” ni tanlab, Madeena’ga ruxsat bering',
+                    style: TextStyle(color: t.mu, fontSize: 12.5)),
+                trailing: Icon(Icons.open_in_new_rounded, color: t.ac),
+                onTap: () => native.perm('battery'),
+              ),
+              Divider(height: 1, color: t.bd),
+              ListTile(
+                title: Text('Avtomatik ishga tushish', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+                subtitle: Text('Telefon qayta yonganda eslatmalar tiklanishi uchun',
+                    style: TextStyle(color: t.mu, fontSize: 12.5)),
+                trailing: Icon(Icons.open_in_new_rounded, color: t.ac),
+                onTap: () => native.perm('auto'),
+              ),
+            ]),
+          ),
           _memoSection(t),
           const SizedBox(height: 14),
           FilledButton.icon(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:http/http.dart' as http;
 import '../../features/promo/promo_service.dart';
@@ -11,7 +12,15 @@ import '../app_log.dart';
 class CrashReporter {
   CrashReporter._();
 
-  static const String _appVersion = '1.0.0+1';
+  /// CI `--dart-define=APP_VERSION=1.0.0+<build raqami>` beradi.
+  static const String _appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+
+  /// `firestore.rules` dagi kunlik chegara bilan bir xil bo'lishi shart.
+  static const int dailySlots = 200;
+
+  static String docId(DateTime now, int slot) =>
+      '${now.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay}_$slot';
+
   static DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
   static String _lastMsg = '';
 
@@ -38,28 +47,30 @@ class CrashReporter {
 
   static Future<void> _send(String message, String where) async {
     try {
-      final uri = Uri.parse(
-        'https://firestore.googleapis.com/v1/projects/${FirebasePromoConfig.projectId}'
-        '/databases/(default)/documents/crash_reports'
-        '?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
-      );
       final w = where.length > 64 ? where.substring(0, 64) : where;
       final plat = Platform.operatingSystem;
-      await http
-          .post(
-            uri,
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'fields': {
-                'appVersion': {'stringValue': _appVersion},
-                'platform': {'stringValue': plat.length > 32 ? plat.substring(0, 32) : plat},
-                'where': {'stringValue': w},
-                'message': {'stringValue': message},
-                'at': {'timestampValue': DateTime.now().toUtc().toIso8601String()},
-              },
-            }),
-          )
-          .timeout(const Duration(seconds: 8));
+      final body = jsonEncode({
+        'fields': {
+          'appVersion': {'stringValue': _appVersion},
+          'platform': {'stringValue': plat.length > 32 ? plat.substring(0, 32) : plat},
+          'where': {'stringValue': w},
+          'message': {'stringValue': message},
+          'at': {'timestampValue': DateTime.now().toUtc().toIso8601String()},
+        },
+      });
+      // Tanlangan o'rin band bo'lsa (409) yana ikki marta boshqasini sinaymiz.
+      for (var attempt = 0; attempt < 3; attempt++) {
+        final uri = Uri.parse(
+          'https://firestore.googleapis.com/v1/projects/${FirebasePromoConfig.projectId}'
+          '/databases/(default)/documents/crash_reports'
+          '?documentId=${docId(DateTime.now(), Random().nextInt(dailySlots))}'
+          '&key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
+        );
+        final res = await http
+            .post(uri, headers: {'Content-Type': 'application/json'}, body: body)
+            .timeout(const Duration(seconds: 8));
+        if (res.statusCode != 409) return;
+      }
     } catch (e, st) {
       AppLog.error(e, st, 'crash_reporter');
     }

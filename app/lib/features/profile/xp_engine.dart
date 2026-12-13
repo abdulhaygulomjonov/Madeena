@@ -16,6 +16,11 @@ const int kCancelGraceSeconds = 60;
 /// Kunlik maqsad (daqiqa) boshlang'ich qiymati.
 const int kDefaultDailyGoal = 25;
 
+/// Reytingga yuboriladigan eng katta qiymatlar (`firestore.rules` `validPer` bilan bir xil).
+const int kLbMaxDayXp = 1600;
+const int kLbMaxWeekXp = 7 * kLbMaxDayXp;
+const int kLbMaxMonthXp = 31 * kLbMaxDayXp;
+
 int _i(Object? v, [int def = 0]) => v is num ? v.toInt() : def;
 
 class XpLevel {
@@ -150,7 +155,13 @@ class XpSummary {
     final out = <String, int>{};
     for (final p in XpPeriod.values) {
       final v = xpFor(p);
-      if (v > 0) out[periodId(p, now)] = v;
+      final cap = switch (p) {
+        XpPeriod.today => kLbMaxDayXp,
+        XpPeriod.week => kLbMaxWeekXp,
+        XpPeriod.month => kLbMaxMonthXp,
+      };
+      // Chegaradan oshsa server butun yozuvni rad etadi, shuning uchun qisqartiramiz.
+      if (v > 0) out[periodId(p, now)] = min(v, cap);
     }
     return out;
   }

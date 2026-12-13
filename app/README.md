@@ -2,8 +2,8 @@
 
 - **Application ID:** `uz.madeena.app` (sinov suffiksi olib tashlangan)
 - **Native Kotlin paket:** `uz.sanalar.app`
-- **Shriftlar:** CI `fonttools` bilan BricolageGrotesque dan 400/600/700 vaznlarni avtomatik yasaydi.
-  Mahalliy build uchun `assets/fonts/` ga shu 3 ta fayl va `AmiriQuran-Regular.ttf` qo'ying.
+- **Shriftlar:** `assets/fonts/` ichida tayyor turadi (OFL litsenziyasi yonida), build paytida yuklab olinmaydi.
+- **Flutter:** 3.35.7. Bog'liqliklarni qulflash: Actions → "Lock dependencies" (bir marta).
 
 ## Build
 ```bash

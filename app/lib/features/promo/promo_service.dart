@@ -16,10 +16,6 @@ class FirebasePromoConfig {
     'ML_FB_PROJECT_ID',
     defaultValue: 'madeenam',
   );
-  static const String adminEmail = String.fromEnvironment(
-    'ML_FB_ADMIN',
-    defaultValue: 'abdulkhay.gulomjonov@gmail.com',
-  );
 }
 
 class PromoReward {
@@ -83,14 +79,6 @@ class PromoService {
       if (d is Map<String, dynamic>) return d;
     } catch (err, stack) { AppLog.error(err, stack); }
     return <String, dynamic>{};
-  }
-
-  bool get isAdminLocal {
-    final adm = FirebasePromoConfig.adminEmail.toLowerCase();
-    final e1 = (_prefs.getString(PrefsKeys.gEmail) ?? '').trim().toLowerCase();
-    final e2 = (_store.getLs('g-email') ?? '').trim().toLowerCase();
-    final e3 = _email.trim().toLowerCase();
-    return e1 == adm || e2 == adm || e3 == adm;
   }
 
   String get _root =>
@@ -391,18 +379,6 @@ class PromoService {
     _email = '';
   }
 
-  Future<List<PromoDoc>> listPromos() async {
-    await _ensureAuth();
-    if (_email != FirebasePromoConfig.adminEmail.toLowerCase()) {
-      throw Exception('Bu akkaunt admin emas');
-    }
-    final j = await _api('GET', '/promos?pageSize=300');
-    final docs = (j['documents'] as List?) ?? [];
-    final list = docs.map((d) => _decDoc(d as Map<String, dynamic>)).toList();
-    list.sort((a, b) => a.id.compareTo(b.id));
-    return list;
-  }
-
   /// Boshqa qurilma / qayta o'rnatishdan keyin oldingi kodlarni tiklash (`promo.js` `restore()`).
   Future<int> restoreRedemptions() async {
     await _ensureAuth();
@@ -456,47 +432,6 @@ class PromoService {
     return count;
   }
 
-  Future<void> savePromo({
-    required String code,
-    required bool isNew,
-    required int stars,
-    required List<String> items,
-    required bool active,
-    String? msg,
-    int? maxUses,
-    String? onlyEmail,
-    DateTime? expiresAt,
-  }) async {
-    final normCode = _norm(code);
-    if (!RegExp(r'^[A-Z0-9_-]{3,32}$').hasMatch(normCode)) {
-      throw Exception('Kod 3–32 ta belgi: A–Z, 0–9, _ yoki -');
-    }
-    if (stars <= 0 && items.isEmpty) {
-      throw Exception('Yulduz yoki narsa tanlang');
-    }
-    await _ensureAuth();
-    final rw = <String, dynamic>{'stars': stars, 'items': items};
-    if (msg != null && msg.trim().isNotEmpty) rw['msg'] = msg.trim();
-    final fields = <String, dynamic>{
-      'active': _enc(active),
-      'reward': _enc(rw),
-      'maxUses': maxUses != null ? _enc(maxUses) : _enc(null),
-      'expiresAt': expiresAt != null ? _enc(expiresAt) : _enc(null),
-      'onlyEmail': (onlyEmail != null && onlyEmail.trim().isNotEmpty) ? _enc(onlyEmail.trim().toLowerCase()) : _enc(null),
-    };
-    final path = '/promos/${Uri.encodeComponent(normCode)}';
-    if (isNew) {
-      fields['uses'] = _enc(0);
-      await _api('PATCH', '$path?currentDocument.exists=false', {'fields': fields});
-    } else {
-      final mask = fields.keys.map((k) => 'updateMask.fieldPaths=$k').join('&');
-      await _api('PATCH', '$path?$mask', {'fields': fields});
-    }
-  }
-
-  Future<void> deletePromo(String code) async {
-    await _api('DELETE', '/promos/${Uri.encodeComponent(code)}');
-  }
 }
 
 class FirestoreApiException implements Exception {

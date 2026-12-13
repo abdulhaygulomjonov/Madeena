@@ -50,6 +50,8 @@
     <div class="tabs">
       <button class="btn2 tab active" data-tab="daloil">Daloil</button>
       <button class="btn2 tab" data-tab="hadiths">Hadislar</button>
+      <button class="btn2 tab" data-tab="promos">Promo kodlar</button>
+      <button class="btn2 tab" data-tab="leaderboard">Reyting</button>
       <button class="btn2 tab" data-tab="crash_reports">Xatolar</button>
     </div>
 
@@ -80,6 +82,29 @@
         <button id="saveBtn" class="btn">Saqlash</button>
         <button id="previewBtn" class="btn2" type="button">Ko‘rib chiqish</button>
         <button id="cancelBtn" class="btn2 hidden" type="button">Bekor qilish</button>
+      </div>
+    </div>
+
+    <div id="promoCard" class="card hidden">
+      <h2 id="promoTitle" style="margin:0 0 8px;font-size:16px">Yangi promo kod</h2>
+      <label for="pCode">Kod (A–Z, 0–9, _ yoki -)</label>
+      <input id="pCode" type="text" maxlength="32" autocapitalize="characters">
+      <label for="pStars">Yulduz miqdori</label>
+      <input id="pStars" type="number" min="0" value="0">
+      <label for="pMsg">Xabar (ixtiyoriy)</label>
+      <input id="pMsg" type="text">
+      <label for="pMax">Umumiy limit (bo‘sh — cheksiz)</label>
+      <input id="pMax" type="number" min="1">
+      <label for="pExp">Muddat (bo‘sh — cheksiz)</label>
+      <input id="pExp" type="date">
+      <label for="pEmail">Faqat shu email uchun (ixtiyoriy)</label>
+      <input id="pEmail" type="email">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input id="pActive" type="checkbox" style="width:auto" checked> Faol
+      </label>
+      <div class="row">
+        <button id="pSave" class="btn">Saqlash</button>
+        <button id="pCancel" class="btn2 hidden" type="button">Bekor qilish</button>
       </div>
     </div>
 
@@ -144,8 +169,9 @@ function switchTab(tab) {
   document.querySelectorAll(".tab").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === tab);
   });
-  const isCrash = tab === "crash_reports";
-  el("editorCard").classList.toggle("hidden", isCrash);
+  el("editorCard").classList.toggle("hidden", tab !== "daloil" && tab !== "hadiths");
+  el("promoCard").classList.toggle("hidden", tab !== "promos");
+  resetPromo();
   el("titleWrap").classList.toggle("hidden", tab !== "daloil");
   el("sourceWrap").classList.toggle("hidden", tab !== "hadiths");
   resetForm();
@@ -275,12 +301,142 @@ async function deleteDoc(id) {
   }
 }
 
+// --- Promo kodlar va reyting ---
+let editPromo = null; // tahrirlanayotgan hujjat
+
+function resetPromo() {
+  editPromo = null;
+  el("promoTitle").textContent = "Yangi promo kod";
+  ["pCode", "pMsg", "pMax", "pExp", "pEmail"].forEach((id) => { el(id).value = ""; });
+  el("pStars").value = "0";
+  el("pActive").checked = true;
+  el("pCode").disabled = false;
+  el("pCancel").classList.add("hidden");
+}
+el("pCancel").addEventListener("click", resetPromo);
+
+const pad = (n) => String(n).padStart(2, "0");
+const dateValue = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+
+el("pSave").addEventListener("click", async () => {
+  hideMsg();
+  const code = el("pCode").value.trim().toUpperCase().replace(/\s+/g, "");
+  const stars = parseInt(el("pStars").value, 10) || 0;
+  // Ilovada yaratilgan sovg'a narsalari (items) tahrirlashda saqlanib qoladi.
+  const items = (editPromo && editPromo.reward && editPromo.reward.items) || [];
+  if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return showMsg("Kod 3–32 ta belgi: A–Z, 0–9, _ yoki -", true);
+  if (stars <= 0 && !items.length) return showMsg("Yulduz miqdorini kiriting.", true);
+  const reward = { stars: stars, items: items };
+  if (el("pMsg").value.trim()) reward.msg = el("pMsg").value.trim();
+  const max = parseInt(el("pMax").value, 10);
+  const exp = el("pExp").value;
+  const data = {
+    active: el("pActive").checked,
+    reward: reward,
+    maxUses: max > 0 ? max : null,
+    expiresAt: exp ? firebase.firestore.Timestamp.fromDate(new Date(exp + "T23:59:59")) : null,
+    onlyEmail: el("pEmail").value.trim().toLowerCase() || null
+  };
+  try {
+    const ref = db.collection("promos").doc(code);
+    if (editPromo) {
+      await ref.update(data);
+    } else {
+      // Mavjud kodni bilmasdan ustiga yozib yubormaslik uchun.
+      if ((await ref.get()).exists) return showMsg("Bunday kod allaqachon bor.", true);
+      data.uses = 0;
+      await ref.set(data);
+    }
+    showMsg("Promo kod saqlandi.", false);
+    resetPromo();
+    loadList();
+  } catch (e) {
+    showMsg("Saqlash xatosi: " + (e.message || e), true);
+  }
+});
+
+function listCard(titleText, lines, buttons) {
+  const card = document.createElement("div");
+  card.className = "card";
+  const title = document.createElement("strong");
+  title.textContent = titleText;
+  card.appendChild(title);
+  lines.forEach((text) => {
+    const p = document.createElement("p");
+    p.style.fontSize = "14px";
+    p.textContent = text;
+    card.appendChild(p);
+  });
+  const row = document.createElement("div");
+  row.className = "row";
+  buttons.forEach(([label, cls, fn]) => {
+    const b = document.createElement("button");
+    b.className = cls;
+    b.textContent = label;
+    b.addEventListener("click", fn);
+    row.appendChild(b);
+  });
+  card.appendChild(row);
+  return card;
+}
+
+async function removeItem(col, id, question) {
+  if (!window.confirm(question)) return;
+  try {
+    await db.collection(col).doc(id).delete();
+    loadList();
+  } catch (e) {
+    showMsg("O‘chirish xatosi: " + (e.message || e), true);
+  }
+}
+
+function promoItem(doc) {
+  const d = doc.data();
+  const reward = d.reward || {};
+  const exp = d.expiresAt ? dateValue(d.expiresAt.toDate()) : "";
+  return listCard(doc.id, [
+    (d.active ? "Faol" : "O‘chiq") + " · ishlatilgan: " + (d.uses || 0) + (d.maxUses ? " / " + d.maxUses : "") +
+      (exp ? " · " + exp + " gacha" : "") + " · ★ " + (reward.stars || 0) +
+      ((reward.items || []).length ? " + " + reward.items.join(", ") : "")
+  ], [
+    ["Tahrirlash", "btn2", () => {
+      editPromo = d;
+      el("promoTitle").textContent = "Tahrirlash: " + doc.id;
+      el("pCode").value = doc.id;
+      el("pCode").disabled = true;
+      el("pStars").value = String(reward.stars || 0);
+      el("pMsg").value = reward.msg || "";
+      el("pMax").value = d.maxUses || "";
+      el("pExp").value = exp;
+      el("pEmail").value = d.onlyEmail || "";
+      el("pActive").checked = d.active === true;
+      el("pCancel").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }],
+    ["O‘chirish", "btn-del", () => removeItem("promos", doc.id, doc.id + " kodi o‘chirilsinmi?")]
+  ]);
+}
+
+function leaderItem(doc, place) {
+  const d = doc.data();
+  const per = Object.entries(d.per || {}).map(([k, v]) => k + ": " + v).join(", ");
+  return listCard(place + ". " + (d.nick || doc.id), [
+    "Jami ball: " + (d.xp || 0) + " · seriya: " + (d.streak || 0) + (per ? " · " + per : "")
+  ], [
+    ["O‘chirish", "btn-del", () => removeItem("leaderboard", doc.id, "Bu yozuv reytingdan o‘chirilsinmi?")]
+  ]);
+}
+
 async function loadList() {
   const box = el("listBox");
   box.textContent = "Yuklanmoqda…";
   try {
     const snap = curTab === "crash_reports"
       ? await db.collection("crash_reports").orderBy("at", "desc").limit(50).get()
+      : curTab === "promos"
+      ? await db.collection("promos").limit(300).get()
+      : curTab === "leaderboard"
+      ? await db.collection("leaderboard").orderBy("xp", "desc").limit(50).get()
       : await db.collection(curTab).orderBy("order", "asc").get();
     box.textContent = "";
     if (snap.empty) {
@@ -290,7 +446,10 @@ async function loadList() {
       box.appendChild(empty);
       return;
     }
+    let place = 0;
     snap.forEach((doc) => {
+      if (curTab === "promos") return void box.appendChild(promoItem(doc));
+      if (curTab === "leaderboard") return void box.appendChild(leaderItem(doc, ++place));
       const d = doc.data();
       const card = document.createElement("div");
       card.className = "card";

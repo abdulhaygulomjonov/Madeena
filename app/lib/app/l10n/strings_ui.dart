@@ -3,6 +3,13 @@
 class UiStr {
   UiStr._();
 
+  static const String sPushSarlavha = 'Madeena yangiliklari (push)';
+  static const String sPushIzoh = 'Admin yuborgan e’lon va yangiliklar';
+  static const String sPushRozilik = 'Yoqsangiz, Google akkauntingiz bilan kirasiz va qurilmangizning xabar tokeni serverda saqlanadi. Admin ro‘yxatida faqat laqabingiz yoki qisqa kod ko‘rinadi. Istalgan payt o‘chirishingiz mumkin.';
+  static const String sPushRoziman = 'Roziman';
+  static const String sPushRuxsatYoq = 'Bildirishnoma ruxsati berilmadi';
+  static const String sPushMavjudEmas = 'Bu qurilmada push xizmati mavjud emas';
+  static const String sPushXato = 'Push xabarni yoqib bo‘lmadi. Internetni tekshirib, qayta urining.';
   static const String s1DaqiqadanQisqaSeans = '1 daqiqadan qisqa seans bog’ga daraxt qo’shmaydi.';
   static const String s1HaftaOldin = '1 hafta oldin';
   static const String s1KunOldin = '1 kun oldin';

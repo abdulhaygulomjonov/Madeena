@@ -40,6 +40,7 @@ object Notif {
         ch(nm, "virds", "Virdlar", NotificationManager.IMPORTANCE_DEFAULT, true)
         ch(nm, "news", "Yangiliklar", NotificationManager.IMPORTANCE_DEFAULT, true)
         try { nm.deleteNotificationChannel("alarm") } catch (_e: Throwable) { Store.log(_e) }
+        ch(nm, "push", "Yangiliklar va e'lonlar", NotificationManager.IMPORTANCE_HIGH, true)
         ch(nm, "memo", "Maxsus bildirishnoma", NotificationManager.IMPORTANCE_HIGH, true)
         ch(nm, "live", "Jonli bildirishnoma", NotificationManager.IMPORTANCE_LOW, false)
         ch(nm, "keep", "Fonda ishlash (eslatmalar uchun)", NotificationManager.IMPORTANCE_MIN, false)

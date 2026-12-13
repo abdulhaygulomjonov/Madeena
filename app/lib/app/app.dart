@@ -1,3 +1,4 @@
+import '../features/notifications/push_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -75,6 +76,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       ref.read(leaderboardProvider); // reyting: seans tugasa ballar avtomatik yuboriladi
       ref.read(driveSyncProvider); // Drive avto-sinxron boshidanoq ishlashi uchun (avval faqat Sozlamalar ochilganda yaratilardi)
       final notifSvc = ref.read(notifServiceProvider);
+      unawaited(ref.read(pushServiceProvider).sync()); // rozi bo'lganlar uchun token yangilanadi
       // PIN qulfi darhol qo'yiladi (kalit sozlamalardan o'qiladi, yuklashni kutish shart emas).
       final pin = ref.read(prefsStoreProvider).getString('tracker-auth') ?? '';
       if (pin.isNotEmpty && mounted) {

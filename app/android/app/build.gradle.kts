@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase config bo'lmasa ham build yiqilmaydi: push shunchaki "mavjud emas" bo'ladi.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val relStore = System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 val relStorePass = System.getenv("RELEASE_KEYSTORE_PASSWORD").orEmpty()
 val relAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
@@ -89,6 +94,8 @@ flutter {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.work:work-runtime:2.9.1")

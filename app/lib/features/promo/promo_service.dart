@@ -131,6 +131,13 @@ class PromoService {
   /// `interactive: false` — Google oynasini ochmaydi (fon sinxroni uchun).
   Future<void> ensureAuth({bool interactive = true}) => _ensureAuth(interactive: interactive);
 
+  /// Keshlangan Firebase sessiyasini unutadi (keyingi so'rov qayta kiradi).
+  void resetAuth() {
+    _idToken = '';
+    _uid = '';
+    _email = '';
+  }
+
   /// Firebase foydalanuvchi identifikatori (kirgandan keyin).
   String get uid => _uid;
 

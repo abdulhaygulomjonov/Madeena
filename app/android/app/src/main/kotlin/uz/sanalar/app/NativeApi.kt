@@ -87,6 +87,10 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             }
             "isHome" -> result.success(isHome())
             "homeDefault" -> result.success(homeDefault())
+            "pushState" -> result.success(Push.state(a))
+            "pushSave" -> { Push.save(a, call.argument<Boolean>("on") ?: false, call.argument<String>("uid") ?: ""); result.success(null) }
+            "pushToken" -> Push.token(a, result)
+            "pushDelete" -> Push.delete(a, result)
             "unlockNow" -> { unlockNow(); result.success(null) }
             "launchApp" -> result.success(launchApp(call.argument<String>("pkg") ?: ""))
             "appInfo" -> { appInfo(call.argument<String>("pkg") ?: ""); result.success(null) }

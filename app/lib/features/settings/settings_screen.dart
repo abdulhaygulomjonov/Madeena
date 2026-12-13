@@ -1,3 +1,4 @@
+import '../notifications/push_service.dart';
 import '../../core/app_log.dart';
 import 'dart:io';
 import 'package:file_selector/file_selector.dart';
@@ -217,6 +218,7 @@ class SettingsScreen extends ConsumerWidget {
                     ? null
                     : () async {
                         try {
+                          await ref.read(pushServiceProvider).disable();
                           await notifier.switchAccount();
                         } catch (err, stack) { AppLog.error(err, stack); }
                       },
@@ -262,6 +264,7 @@ class SettingsScreen extends ConsumerWidget {
     if (ok != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
+      await ref.read(pushServiceProvider).disable();
       await ref.read(promoServiceProvider).deleteAccount();
       await ref.read(driveSyncProvider.notifier).signOut();
       messenger.showSnackBar(const SnackBar(content: Text(UiStr.delDone)));
@@ -285,6 +288,7 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+    if (ok == true) await ref.read(pushServiceProvider).disable();
     if (ok == true) await ref.read(driveSyncProvider.notifier).signOut();
   }
 

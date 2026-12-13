@@ -3,4 +3,5 @@
     <include domain="database" path="." />
     <include domain="file" path="." />
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="push.xml" />
 </full-backup-content>

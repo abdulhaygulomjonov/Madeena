@@ -6,6 +6,7 @@ import '../../core/storage/prefs_store.dart';
 import '../../core/widgets/modal_sheet.dart';
 import 'memo_store.dart';
 import 'notif_service.dart';
+import 'push_tile.dart';
 import '../../app/l10n/strings_ui.dart';
 
 class NotifSettingsScreen extends ConsumerStatefulWidget {
@@ -131,6 +132,8 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          const PushTile(),
+          const SizedBox(height: 14),
           Container(
             decoration: BoxDecoration(
               color: t.card,

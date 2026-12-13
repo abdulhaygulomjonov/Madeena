@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -51,12 +54,6 @@ jobs:
             flutter pub get
           fi
 
-      - name: Upload pubspec.lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: pubspec-lock
-          path: app/pubspec.lock
-
       # Tekshiruvlar endi majburiy: analyzer XATOSI yoki yiqilgan test bo'lsa APK yig'ilmaydi.
       - name: Analyze
         working-directory: app
@@ -65,11 +62,6 @@ jobs:
       - name: Test
         working-directory: app
         run: flutter test --coverage
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: coverage-lcov
-          path: app/coverage/lcov.info
 
       - name: App version
         working-directory: app
@@ -116,13 +108,14 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
-      - uses: actions/upload-artifact@v4
-        if: env.RELEASE_KEYSTORE_PATH != ''
-        with:
-          name: madeena-release-aab
-          path: app/build/app/outputs/bundle/release/app-release.aab
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: madeena-release-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+      # Artifact kvotasi to'lib qolmasligi uchun APK/AAB "Releases" sahifasiga qo'yiladi.
+      - name: Publish to Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out=app/build/app/outputs
+          files=("$out/flutter-apk/app-release.apk")
+          if [ -f "$out/bundle/release/app-release.aab" ]; then files+=("$out/bundle/release/app-release.aab"); fi
+          gh release create "build-${{ github.run_number }}" "${files[@]}" \
+            --target "$GITHUB_SHA" --title "Madeena $APP_VERSION" --notes "Build #${{ github.run_number }}"

@@ -41,44 +41,15 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('app/pubspec.yaml', 'app/android/app/build.gradle.kts') }}
           restore-keys: gradle-${{ runner.os }}-
 
-      - name: Download fonts
-        working-directory: app
-        run: |
-          mkdir -p assets/fonts
-          pip install --quiet fonttools
-          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf" -o /tmp/bricolage-var.ttf
-          # Bitta o'zgaruvchan shriftdan haqiqiy 400/600/700 vaznlar yasaladi.
-          for pair in Regular:400 SemiBold:600 Bold:700; do
-            name="${pair%%:*}"; w="${pair##*:}"
-            fonttools varLib.instancer /tmp/bricolage-var.ttf wght=$w wdth=100 opsz=14 -o "assets/fonts/BricolageGrotesque-$name.ttf"
-          done
-          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/amiriquran/AmiriQuran-Regular.ttf" -o assets/fonts/AmiriQuran-Regular.ttf
-          ls -lh assets/fonts/
-
-      - name: Gradle wrapper
-        working-directory: app
-        run: |
-          rm -rf /tmp/orig && mkdir /tmp/orig && cp -a . /tmp/orig/
-          flutter create --platforms=android --org uz.sanalar .
-          # flutter create standart demo fayllarni yozib yuboradi - asl kodni qaytaramiz
-          rm -rf lib && cp -a /tmp/orig/lib lib
-          cp /tmp/orig/pubspec.yaml pubspec.yaml
-          cp -a /tmp/orig/android/. android/
-          [ -d /tmp/orig/test ] && cp -a /tmp/orig/test/. test/ || true
-          rm -f android/build.gradle android/settings.gradle android/app/build.gradle
-          rm -rf android/app/src/main/kotlin/uz/sanalar/madeena_app
-          echo "--- lib/main.dart ---" && head -12 lib/main.dart
-          sed -i 's#gradle-[0-9.]*-\(all\|bin\)\.zip#gradle-8.13-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
-          cat android/gradle/wrapper/gradle-wrapper.properties
-          ls android android/app
-
-      - name: Remove auto-generated default test
-        working-directory: app
-        run: rm -f test/widget_test.dart
-
       - name: Pub get
         working-directory: app
-        run: flutter pub get
+        run: |
+          if [ -f pubspec.lock ]; then
+            flutter pub get --enforce-lockfile
+          else
+            echo "::warning::pubspec.lock yo'q. Actions'da 'Lock dependencies' ni bir marta ishga tushiring."
+            flutter pub get
+          fi
 
       - name: Upload pubspec.lock
         uses: actions/upload-artifact@v4
@@ -99,6 +70,12 @@ jobs:
         with:
           name: coverage-lcov
           path: app/coverage/lcov.info
+
+      - name: App version
+        working-directory: app
+        run: |
+          name=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          echo "APP_VERSION=$name+${{ github.run_number }}" >> "$GITHUB_ENV"
 
       # Ixtiyoriy: secrets berilsa, release APK o'z kalitingiz bilan imzolanadi.
       # Berilmasa, avvalgidek debug.keystore ishlatiladi.
@@ -121,7 +98,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
+        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
       - name: Verify APK signature
         working-directory: app
@@ -137,7 +114,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+        run: flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
       - uses: actions/upload-artifact@v4
         if: env.RELEASE_KEYSTORE_PATH != ''

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/storage/prefs_store.dart';
+import '../profile/xp_engine.dart';
 import 'focus_data.dart';
 
 enum FocusEvent { done, breakDone, swDone, swShort }
@@ -412,7 +413,38 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     _changed();
   }
 
+  /// Bekor qilingan (o'rtada to'xtatilgan) taymer seanslari — Profil ballaridagi jarima uchun.
+  List<Map<String, dynamic>> get cancels =>
+      ((d['can'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+
+  /// Kunlik maqsad (daqiqa): shu kuni kamida shuncha fokus qilinsa seriya (streak) davom etadi.
+  int get dailyGoal => _int(d['dg'], kDefaultDailyGoal).clamp(5, 600).toInt();
+
+  void setDailyGoal(int minutes) {
+    d['dg'] = minutes.clamp(5, 600).toInt();
+    _changed();
+  }
+
+  /// Hozir to'xtatilsa necha ball jarima bo'ladi (0 — jarimasiz: tanaffus, sekundomer yoki 1 daqiqadan kam).
+  int get cancelPenaltyNow {
+    final r = run;
+    if (r == null || isBreak || isStopwatch) return 0;
+    final doneSec = max(0, _int(r['tot']) - left);
+    return doneSec >= kCancelGraceSeconds ? cancelPenalty({'m': _int(r['m'])}) : 0;
+  }
+
   void stop() {
+    final r = run;
+    if (r != null && !isBreak && !isStopwatch) {
+      final doneSec = max(0, _int(r['tot']) - left);
+      if (doneSec >= kCancelGraceSeconds) {
+        final old = cancels;
+        d['can'] = [
+          ...old.skip(max(0, old.length - 199)),
+          {'t': DateTime.now().millisecondsSinceEpoch, 'm': _int(r['m']), 'e': doneSec ~/ 60},
+        ];
+      }
+    }
     d['run'] = null;
     _timer?.cancel();
     _changed();

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum MainTab { home, tasks, focus, stats, apps, settings }
+enum MainTab { home, tasks, focus, stats, profile, apps, settings }
 
 enum MiniApp {
   none,

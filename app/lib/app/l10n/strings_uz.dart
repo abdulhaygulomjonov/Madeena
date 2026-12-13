@@ -10,6 +10,7 @@ class StringsUz {
   static const String tabTasks = 'Vazifalar';
   static const String tabFocus = 'Fokus';
   static const String tabStats = 'Statistika';
+  static const String tabProfile = 'Profil';
 
   // Section titles (TTL / ATL)
   static const String titleApps = 'Ilovalar';

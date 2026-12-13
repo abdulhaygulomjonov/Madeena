@@ -97,12 +97,12 @@ class PromoService {
       'projects/${FirebasePromoConfig.projectId}/databases/(default)/documents';
   String get _base => 'https://firestore.googleapis.com/v1/$_root';
 
-  Future<void> _ensureAuth() async {
+  Future<void> _ensureAuth({bool interactive = true}) async {
     if (_idToken.isNotEmpty &&
         DateTime.now().isBefore(_idExp.subtract(const Duration(seconds: 60)))) {
       return;
     }
-    final googleToken = await _drive.obtainToken(interactive: true);
+    final googleToken = await _drive.obtainToken(interactive: interactive);
     final res = await _net(http.post(
       Uri.parse(
         'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
@@ -139,7 +139,20 @@ class PromoService {
     return m.isEmpty ? 'Xato $status' : m;
   }
 
+  /// Boshqa xizmatlar (reyting) uchun: Firebase'ga kirgan holatni ta'minlaydi.
+  /// `interactive: false` — Google oynasini ochmaydi (fon sinxroni uchun).
+  Future<void> ensureAuth({bool interactive = true}) => _ensureAuth(interactive: interactive);
+
+  /// Firebase foydalanuvchi identifikatori (kirgandan keyin).
+  String get uid => _uid;
+
   Future<Map<String, dynamic>> _api(String method, String path, [Object? body]) async {
+    final j = await apiRaw(method, path, body);
+    return j is Map<String, dynamic> ? j : <String, dynamic>{};
+  }
+
+  /// Firestore REST so'rovi; javob Map yoki List (`:runQuery`, `:batchGet`) bo'lishi mumkin.
+  Future<dynamic> apiRaw(String method, String path, [Object? body]) async {
     await _ensureAuth();
     final url = path.startsWith('http') ? path : '$_base$path';
     final headers = {
@@ -163,9 +176,17 @@ class PromoService {
       default:
         throw UnsupportedError(method);
     }
-    final j = res.body.isEmpty ? <String, dynamic>{} : _jsonMap(res.body);
+    dynamic j = <String, dynamic>{};
+    if (res.body.isNotEmpty) {
+      try {
+        j = jsonDecode(res.body);
+      } catch (err, stack) {
+        AppLog.error(err, stack);
+      }
+    }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw _ApiException(_errMsg(j, res.statusCode), res.statusCode);
+      final errMap = j is Map<String, dynamic> ? j : <String, dynamic>{};
+      throw FirestoreApiException(_errMsg(errMap, res.statusCode), res.statusCode);
     }
     return j;
   }
@@ -234,7 +255,7 @@ class PromoService {
     final Map<String, dynamic> doc;
     try {
       doc = await _api('GET', '/promos/${Uri.encodeComponent(code)}');
-    } on _ApiException catch (e) {
+    } on FirestoreApiException catch (e) {
       if (e.status == 404 || e.status == 403) {
         throw Exception('Bunday kod topilmadi');
       }
@@ -285,7 +306,7 @@ class PromoService {
 
     try {
       await _api('POST', ':commit', body);
-    } on _ApiException catch (e) {
+    } on FirestoreApiException catch (e) {
       if (e.status == 409 || e.status == 403) {
         throw Exception('Siz bu kodni allaqachon ishlatgansiz yoki limit tugagan');
       }
@@ -321,6 +342,12 @@ class PromoService {
   /// Promo akkauntini o'chiradi: avval yozuvlardagi email tozalanadi, keyin Firebase akkaunti.
   Future<void> deleteAccount() async {
     await _ensureAuth();
+    // Reytingdagi ochiq yozuv (laqab va ballar) ham o'chiriladi.
+    try {
+      await _api('DELETE', '/leaderboard/${Uri.encodeComponent(_uid)}');
+    } catch (err, stack) {
+      AppLog.error(err, stack, 'promo_service');
+    }
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
       headers: {'Authorization': 'Bearer $_idToken', 'Content-Type': 'application/json'},
@@ -472,10 +499,10 @@ class PromoService {
   }
 }
 
-class _ApiException implements Exception {
+class FirestoreApiException implements Exception {
   final String message;
   final int status;
-  const _ApiException(this.message, this.status);
+  const FirestoreApiException(this.message, this.status);
   @override
   String toString() => message;
 }

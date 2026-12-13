@@ -21,6 +21,7 @@ class AppBottomNav extends ConsumerWidget {
       (MainTab.tasks, NavGlyph.tasks, null, StringsUz.tabTasks),
       (MainTab.focus, NavGlyph.garden, null, StringsUz.tabFocus),
       (MainTab.stats, NavGlyph.stats, null, StringsUz.tabStats),
+      (MainTab.profile, NavGlyph.profile, null, StringsUz.tabProfile),
     ];
 
     return Padding(

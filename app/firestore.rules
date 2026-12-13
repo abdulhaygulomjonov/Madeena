@@ -79,6 +79,27 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Profil reytingi: har kim faqat o'z hujjatini yozadi/o'chiradi; kirgan foydalanuvchilar o'qiy oladi.
+    // Hujjatda email yo'q — faqat laqab, do'st kodi va ballar.
+    function validLb(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nick', 'code', 'xp', 'lvl', 'streak', 'per', 'upd'])
+        && d.nick is string && d.nick.size() >= 2 && d.nick.size() <= 24
+        && d.code is string && d.code.size() == 10
+        && d.xp is int && d.xp >= 0 && d.xp <= 5000000
+        && d.lvl is int && d.lvl >= 0 && d.lvl <= 3
+        && d.streak is int && d.streak >= 0 && d.streak <= 5000
+        && d.per is map && d.per.size() <= 3
+        && d.upd is timestamp;
+    }
+
+    match /leaderboard/{uid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 50;
+      allow create, update: if signedIn() && request.auth.uid == uid && validLb(uid);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     match /crash_reports/{id} {
       allow create: if request.resource.data.keys().hasOnly(['appVersion', 'platform', 'where', 'message', 'at'])
         && request.resource.data.appVersion is string

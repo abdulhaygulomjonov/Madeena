@@ -24,6 +24,8 @@ import '../features/onboarding/onboarding_overlay.dart';
 import '../features/onboarding/permission_gate.dart';
 import '../features/onboarding/pin_lock_screen.dart';
 import '../features/onboarding/splash_gate.dart';
+import '../features/profile/profile_state.dart';
+import '../features/profile/profile_tab.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../core/storage/unified_store.dart';
@@ -70,6 +72,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     });
     Future.microtask(() async {
       ref.read(homeTimelineProvider.notifier); // timeline + vidjet sinxroni
+      ref.read(leaderboardProvider); // reyting: seans tugasa ballar avtomatik yuboriladi
       ref.read(driveSyncProvider); // Drive avto-sinxron boshidanoq ishlashi uchun (avval faqat Sozlamalar ochilganda yaratilardi)
       final notifSvc = ref.read(notifServiceProvider);
       // PIN qulfi darhol qo'yiladi (kalit sozlamalardan o'qiladi, yuklashni kutish shart emas).
@@ -217,6 +220,7 @@ class _MadeenaShell extends ConsumerWidget {
       MainTab.tasks => const TasksScreen(),
       MainTab.focus => const FocusScreen(),
       MainTab.stats => const StatsScreen(),
+      MainTab.profile => const ProfileTab(),
       MainTab.apps => const AppsScreen(),
       MainTab.settings => const SettingsScreen(),
     };

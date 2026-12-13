@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum NavGlyph { home, tasks, garden, stats }
+enum NavGlyph { home, tasks, garden, stats, profile }
 
 /// Pastki menu uchun maxsus chizilgan ikonkalar: yupqa chiziq + tanlanganda yumshoq "duotone" to'ldirish.
 class NavIcon extends StatelessWidget {
@@ -113,6 +113,28 @@ class _NavPainter extends CustomPainter {
           canvas.drawRRect(rr, soft);
           canvas.drawRRect(rr, line);
         }
+      case NavGlyph.profile:
+        // Profil: boshi va ko'tarilgan qo'li bor odam siluet (yumshoq to'ldirilgan tana).
+        final torso = Path()
+          ..moveTo(8.4, 20.3)
+          ..lineTo(8.4, 16.2)
+          ..quadraticBezierTo(8.4, 13.5, 11.1, 13.5)
+          ..lineTo(15.7, 13.5)
+          ..quadraticBezierTo(18.4, 13.5, 18.4, 16.2)
+          ..lineTo(18.4, 20.3)
+          ..close();
+        canvas.drawPath(torso, soft..style = PaintingStyle.fill);
+        canvas.drawPath(torso, line);
+        canvas.drawCircle(const Offset(14.2, 7.6), 3.1, soft);
+        canvas.drawCircle(const Offset(14.2, 7.6), 3.1, line);
+        // Ko'tarilgan qo'l
+        canvas.drawPath(
+          Path()
+            ..moveTo(9.1, 15.0)
+            ..lineTo(5.6, 11.4)
+            ..lineTo(5.2, 6.4),
+          line,
+        );
     }
   }
 

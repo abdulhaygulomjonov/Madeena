@@ -653,6 +653,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         Image.asset(poseAsset(f.character, 3), width: 150),
         dialogTitle('Seansni to’xtatasizmi?'),
         const Text(UiStr.sVazifaYakunlanmasaDaraxtingizO),
+        if (f.cancelPenaltyNow > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Reyting jarimasi: −${f.cancelPenaltyNow} ball',
+              style: const TextStyle(color: Color(0xFFD9534F), fontWeight: FontWeight.w700),
+            ),
+          ),
         FocusButton('Davom etish', onTap: () => Navigator.pop(ctx)),
         FocusButton('Ha, to’xtatish', kind: BtnKind.outline, onTap: () {
           f.stop();

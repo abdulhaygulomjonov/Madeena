@@ -47,6 +47,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
       MainTab.tasks => StringsUz.tabTasks,
       MainTab.focus => StringsUz.tabFocus,
       MainTab.stats => StringsUz.tabStats,
+      MainTab.profile => StringsUz.tabProfile,
       MainTab.apps => StringsUz.titleApps,
       MainTab.settings => StringsUz.titleSettings,
     };

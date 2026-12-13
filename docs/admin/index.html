@@ -53,6 +53,7 @@
       <button class="btn2 tab" data-tab="promos">Promo kodlar</button>
       <button class="btn2 tab" data-tab="leaderboard">Reyting</button>
       <button class="btn2 tab" data-tab="crash_reports">Xatolar</button>
+      <button class="btn2 tab" data-tab="push">Push xabar</button>
     </div>
 
     <div id="editorCard" class="card">
@@ -108,6 +109,25 @@
       </div>
     </div>
 
+    <div id="pushCard" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:16px">Push xabar</h2>
+      <label for="nTitle">Sarlavha (65 belgigacha)</label>
+      <input id="nTitle" type="text" maxlength="65">
+      <label for="nBody">Matn (500 belgigacha)</label>
+      <textarea id="nBody" maxlength="500"></textarea>
+      <label style="display:flex;gap:8px;align-items:center"><input id="nAll" type="checkbox" style="width:auto"> Barcha obunachilar</label>
+      <div id="nPick">
+        <input id="nSearch" type="search" placeholder="Qidirish">
+        <div id="nList" style="max-height:240px;overflow:auto;margin-top:8px"></div>
+      </div>
+      <div id="nCount" style="font-size:13px;color:var(--mu);margin-top:8px"></div>
+      <div class="card" style="margin-top:10px"><strong id="nPvTitle"></strong><div id="nPvBody" style="white-space:pre-wrap"></div></div>
+      <div class="row">
+        <button id="nSend" class="btn" type="button">Yuborish</button>
+        <button id="nReload" class="btn2" type="button">Ro‘yxatni yangilash</button>
+      </div>
+    </div>
+
     <div id="listBox"></div>
   </div>
 </div>
@@ -125,6 +145,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script>
 // === BU YERNI FIREBASE CONSOLE WEB APP SOZLAMALARI BILAN TO'LDIRING ===
 const FIREBASE_WEB_CONFIG = {
@@ -175,6 +196,8 @@ function switchTab(tab) {
   el("titleWrap").classList.toggle("hidden", tab !== "daloil");
   el("sourceWrap").classList.toggle("hidden", tab !== "hadiths");
   resetForm();
+  el("pushCard").classList.toggle("hidden", tab !== "push");
+  if (tab === "push") { el("listBox").textContent = ""; loadRecipients(); return; }
   loadList();
 }
 
@@ -426,6 +449,94 @@ function leaderItem(doc, place) {
     ["O‘chirish", "btn-del", () => removeItem("leaderboard", doc.id, "Bu yozuv reytingdan o‘chirilsinmi?")]
   ]);
 }
+
+// --- Push xabar: yuborish faqat Cloud Functions orqali (bu yerda hech qanday maxfiy kalit yo'q) ---
+const FUNCTIONS_REGION = "us-central1";
+const fns = firebase.app().functions(FUNCTIONS_REGION);
+let recipients = [];
+const picked = new Set();
+let pendingSend = null; // bir xil xabarni qayta urinish bir xil requestId bilan ketadi
+
+async function loadRecipients() {
+  el("nList").textContent = "Yuklanmoqda…";
+  try {
+    recipients = (await fns.httpsCallable("listPushRecipients")()).data.items;
+    const ids = new Set(recipients.map((r) => r.id));
+    picked.forEach((id) => { if (!ids.has(id)) picked.delete(id); });
+    renderRecipients();
+  } catch (e) {
+    recipients = [];
+    picked.clear();
+    el("nList").textContent = "";
+    showMsg("Obunachilar ro‘yxatida xato: " + (e.message || e), true);
+  }
+}
+
+function renderRecipients() {
+  const q = el("nSearch").value.trim().toLowerCase();
+  const list = el("nList");
+  list.textContent = "";
+  recipients.filter((r) => r.name.toLowerCase().includes(q)).forEach((r) => {
+    const row = document.createElement("label");
+    row.style.cssText = "display:flex;gap:8px;align-items:center;min-height:36px";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.style.width = "auto";
+    box.checked = picked.has(r.id);
+    box.addEventListener("change", () => {
+      box.checked ? picked.add(r.id) : picked.delete(r.id);
+      updatePush();
+    });
+    row.append(box, document.createTextNode(r.name));
+    list.appendChild(row);
+  });
+  updatePush();
+}
+
+function updatePush() {
+  const all = el("nAll").checked;
+  el("nPick").classList.toggle("hidden", all);
+  el("nCount").textContent = all
+    ? "Barcha obunachilar: " + recipients.length
+    : "Tanlangan: " + picked.size + " / " + recipients.length;
+  el("nPvTitle").textContent = el("nTitle").value;
+  el("nPvBody").textContent = el("nBody").value;
+}
+
+["nTitle", "nBody"].forEach((id) => el(id).addEventListener("input", updatePush));
+el("nAll").addEventListener("change", updatePush);
+el("nSearch").addEventListener("input", renderRecipients);
+el("nReload").addEventListener("click", loadRecipients);
+el("nSend").addEventListener("click", async () => {
+  const payload = {
+    title: el("nTitle").value.trim(),
+    body: el("nBody").value.trim(),
+    all: el("nAll").checked,
+    recipients: el("nAll").checked ? [] : [...picked].sort()
+  };
+  if (!payload.title || !payload.body) return showMsg("Sarlavha va matnni yozing.", true);
+  if (!payload.all && !payload.recipients.length) return showMsg("Kamida bitta odam tanlang.", true);
+  const who = payload.all ? "BARCHA obunachilarga" : payload.recipients.length + " kishiga";
+  if (!confirm(who + " yuborilsinmi?\n\n" + payload.title + "\n" + payload.body)) return;
+  const key = JSON.stringify(payload);
+  if (!pendingSend || pendingSend.key !== key) pendingSend = { key, id: crypto.randomUUID() };
+  el("nSend").disabled = true;
+  hideMsg();
+  try {
+    const r = (await fns.httpsCallable("sendPush", { timeout: 300000 })({ ...payload, requestId: pendingSend.id })).data;
+    if (r.status !== "done") {
+      showMsg("Bu xabar oldin boshlangan, natijasi yozilmagan. Takror yuborilmadi.", true);
+    } else {
+      showMsg((r.duplicate ? "Oldin yuborilgan. " : "Yuborildi. ") + "Muvaffaqiyatli: " + r.success +
+        ", xato: " + r.failure + " (qurilmalar), o‘tkazib yuborilgan: " + r.skipped, r.failure > 0);
+      pendingSend = null;
+    }
+  } catch (e) {
+    showMsg("Yuborishda xato: " + (e.message || e) + ". Matnni o‘zgartirmay qayta bossangiz, dublikat ketmaydi.", true);
+  } finally {
+    el("nSend").disabled = false;
+  }
+});
 
 async function loadList() {
   const box = el("listBox");

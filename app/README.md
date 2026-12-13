@@ -21,3 +21,6 @@ Google Drive (`appDataFolder`) orqali: Sozlamalar → Google bilan kirish → ti
 Tekshiruv ro'yxati: `VERIFICATION.md`. Play Store asoslari: `PLAY_STORE.md`.
 
 Hujjatlar: `ARCHITECTURE.md`, `PRIVACY_POLICY.md`, `CHANGELOG.md`.
+
+## Push xabarlar
+Admin panelidan FCM xabarlari: sozlash, testlar, billing va deploy — [PUSH.md](PUSH.md).

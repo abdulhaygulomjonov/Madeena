@@ -62,6 +62,13 @@ class NativeChannel {
   /// Kalit mavjudmi? `null` = noma'lum (xato): bunda PIN hech qachon o'chirilmaydi.
   Future<bool?> ksHas() => _invoke<bool>('ksHas');
 
+  // --- Push ---
+  Future<Map<Object?, Object?>> pushState() async =>
+      (await _invoke<Map<Object?, Object?>>('pushState')) ?? {};
+  Future<void> pushSave(bool on, String uid) => _invoke('pushSave', {'on': on, 'uid': uid});
+  Future<String?> pushToken() => _invoke<String>('pushToken');
+  Future<void> pushDelete() => _invoke('pushDelete');
+
   // --- Notifications ---
   Future<void> notifSync(String json) => _invoke('notifSync', {'json': json});
   Future<bool> notifTest() async => (await _invoke<bool>('notifTest')) ?? false;

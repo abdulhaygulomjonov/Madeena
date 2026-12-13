@@ -52,7 +52,7 @@ jobs:
           fi
 
       - name: Upload pubspec.lock
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pubspec-lock
           path: app/pubspec.lock
@@ -66,7 +66,7 @@ jobs:
         working-directory: app
         run: flutter test --coverage
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage-lcov
           path: app/coverage/lcov.info
@@ -116,13 +116,13 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: flutter build appbundle --release --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: env.RELEASE_KEYSTORE_PATH != ''
         with:
           name: madeena-release-aab
           path: app/build/app/outputs/bundle/release/app-release.aab
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: madeena-release-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk

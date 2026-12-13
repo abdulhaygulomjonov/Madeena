@@ -37,6 +37,9 @@ android {
     // Berilmasa release build to'xtaydi. Faqat sinov uchun ALLOW_DEBUG_SIGNING=true.
     signingConfigs {
         create("release") {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
             if (hasReleaseKey) {
                 storeFile = file(relStore!!)
                 storePassword = relStorePass

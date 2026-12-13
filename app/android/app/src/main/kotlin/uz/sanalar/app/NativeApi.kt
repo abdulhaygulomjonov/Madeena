@@ -59,6 +59,8 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "permState" -> result.success(permState())
             "perm" -> { perm(call.argument<String>("which")); result.success(null) }
             "liveSync" -> result.success(liveSync(call.argument<String>("json")))
+            "focusSync" -> { FocusLive.sync(a, call.argument<String>("json")); result.success(null) }
+            "focusTake" -> result.success(FocusLive.take(a))
             "setKeep" -> { setKeep(call.argument<Boolean>("on") ?: false); result.success(null) }
             "getKeep" -> result.success(getKeep())
             "setLockScr" -> { setLockScr(call.argument<Boolean>("on") ?: false); result.success(null) }

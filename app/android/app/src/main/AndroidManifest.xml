@@ -118,6 +118,10 @@
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <receiver
+            android:name=".FocusReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".NotifReceiver"
             android:exported="false"
             android:directBootAware="true" />

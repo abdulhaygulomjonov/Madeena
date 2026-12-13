@@ -68,6 +68,10 @@ class NativeChannel {
   Future<void> notifSettings() => _invoke('notifSettings');
   Future<String?> liveSync(String json) => _invoke<String>('liveSync', {'json': json});
 
+  Future<void> focusSync(String json) => _invoke('focusSync', {'json': json});
+
+  Future<String> focusTake() async => (await _invoke<String>('focusTake')) ?? '[]';
+
   // --- Timeline, Widgets & Lock Screen ---
   Future<void> tlSync(String json) => _invoke('tlSync', {'json': json});
   Future<String> tlQueue() async => (await _invoke<String>('tlQueue')) ?? '[]';

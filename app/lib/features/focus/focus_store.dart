@@ -1,6 +1,7 @@
 // Fokus holati va taymer. Saqlash kalitlari veb ilova bilan bir xil:
 // nd-v1, nd-shop, nd-char, nd-theme.
 import '../../core/app_log.dart';
+import '../../core/native_bridge/native_channel.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -44,15 +45,72 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   /// shuning uchun butun ekran har soniyada qayta qurilmaydi.
   final ValueNotifier<int> ticks = ValueNotifier<int>(0);
 
-  FocusStore(this._sp) {
+  /// Fokus taymeri holatini Android jonli bildirishnomasiga uzatadi.
+  final void Function(String json)? _onLive;
+  String? _liveSent;
+
+  final Future<String> Function()? _takeLive;
+  StreamSubscription<dynamic>? _liveSub;
+
+  FocusStore(this._sp, {void Function(String json)? onLive, Future<String> Function()? takeLive, Stream<dynamic>? events})
+      : _onLive = onLive,
+        _takeLive = takeLive {
+    _liveSub = events?.listen((e) {
+      if (e is Map && e['type'] == 'focusAct') _pull();
+    });
     d = _read('nd-v1');
     _migrateOldKeys();
     _own(['c:h1', 'i:0', 'c:$character', 'i:$island']);
     WidgetsBinding.instance.addObserver(this);
     if (run != null) {
       _loop();
-      Future.microtask(_tick);
     }
+    Future.microtask(_pull);
+  }
+
+  /// Bildirishnoma tugmalaridan kelgan amallarni bosilgan vaqti bilan qo'llaydi.
+  Future<void> _pull() async {
+    try {
+      final take = _takeLive;
+      if (take != null) {
+        for (final e in jsonDecode(await take()) as List) {
+          final at = _int((e as Map)['t']);
+          final r = run;
+          if (r == null) break;
+          // Vaqt tugaganidan keyin bosilgan tugma hisobga olinmaydi.
+          if (!isStopwatch && !paused && at >= _int(r['end'])) break;
+          if (e['a'] == 'toggle') {
+            togglePause(at: at);
+          } else if (isStopwatch) {
+            finishStopwatch(at: at);
+          } else {
+            stop(at: at);
+          }
+        }
+      }
+    } catch (err, stack) {
+      AppLog.error(err, stack);
+    }
+    _syncLive();
+    if (run != null) _tick();
+  }
+
+  void _syncLive() {
+    final r = run;
+    final json = jsonEncode(r == null
+        ? {'on': false}
+        : {
+            'on': true,
+            'sw': isStopwatch,
+            'brk': isBreak,
+            'snd': _sp.loadPrefs().sound,
+            'paused': paused,
+            'at': _int(isStopwatch ? r['st'] : r['end']),
+            'secs': paused ? _int(r['p']) : 0,
+          });
+    if (json == _liveSent) return;
+    _liveSent = json;
+    _onLive?.call(json);
   }
 
   // ---- ichki sahifalar ----
@@ -109,6 +167,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   void _save() => _sp.setString('nd-v1', jsonEncode(d));
   void _changed() {
     _save();
+    _syncLive();
     notifyListeners();
   }
 
@@ -375,14 +434,15 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     _changed();
   }
 
-  void togglePause() {
+  void togglePause({int? at}) {
+    final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
     if (r == null) return;
     if (_int(r['sw']) == 1) {
       if (r['p'] == null) {
-        r['p'] = elapsed;
+        r['p'] = max(0, (now - _int(r['st'])) ~/ 1000);
       } else {
-        r['st'] = DateTime.now().millisecondsSinceEpoch - _int(r['p']) * 1000;
+        r['st'] = now - _int(r['p']) * 1000;
         r['p'] = null;
       }
       d['run'] = r;
@@ -390,9 +450,9 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     if (r['p'] == null) {
-      r['p'] = left;
+      r['p'] = max(0, ((_int(r['end']) - now) / 1000).round());
     } else {
-      r['end'] = DateTime.now().millisecondsSinceEpoch + _int(r['p']) * 1000;
+      r['end'] = now + _int(r['p']) * 1000;
       r['p'] = null;
     }
     d['run'] = r;
@@ -433,15 +493,17 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return doneSec >= kCancelGraceSeconds ? cancelPenalty({'m': _int(r['m'])}) : 0;
   }
 
-  void stop() {
+  void stop({int? at}) {
+    final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
     if (r != null && !isBreak && !isStopwatch) {
-      final doneSec = max(0, _int(r['tot']) - left);
+      final remain = paused ? left : max(0, ((_int(r['end']) - now) / 1000).round());
+      final doneSec = max(0, _int(r['tot']) - remain);
       if (doneSec >= kCancelGraceSeconds) {
         final old = cancels;
         d['can'] = [
           ...old.skip(max(0, old.length - 199)),
-          {'t': DateTime.now().millisecondsSinceEpoch, 'm': _int(r['m']), 'e': doneSec ~/ 60},
+          {'t': now, 'm': _int(r['m']), 'e': doneSec ~/ 60},
         ];
       }
     }
@@ -453,17 +515,18 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   /// Sekundomerni to'xtatadi: kamida 1 daqiqa bo'lsa seans "bajarildi" hisoblanadi
   /// va daraxt bog'ga o'tgan daqiqalar bilan qo'shiladi. Aks holda hech narsa saqlanmaydi.
   /// Daraxt qo'shilgan bo'lsa true.
-  bool finishStopwatch() {
+  bool finishStopwatch({int? at}) {
+    final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
     if (r == null || !isStopwatch) return false;
-    final secs = elapsed;
+    final secs = paused ? elapsed : max(0, (now - _int(r['st'])) ~/ 1000);
     d['run'] = null;
     _timer?.cancel();
     final ok = secs >= kStopwatchMinSeconds;
     if (ok) {
       d['ses'] = [
         ...sessions,
-        {'t': DateTime.now().millisecondsSinceEpoch, 'm': secs ~/ 60, 'k': r['k'], 's': _int(r['sp']), 'sw': 1, if (r['nt'] != null) 'nt': r['nt']},
+        {'t': now, 'm': secs ~/ 60, 'k': r['k'], 's': _int(r['sp']), 'sw': 1, if (r['nt'] != null) 'nt': r['nt']},
       ];
     }
     event = ok ? FocusEvent.swDone : FocusEvent.swShort;
@@ -543,7 +606,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (run != null && state == AppLifecycleState.resumed) _tick();
+    if (state == AppLifecycleState.resumed) _pull();
   }
 
   // ---- do'kon (1 daqiqa fokus = 1 yulduz) ----
@@ -610,9 +673,13 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _timer?.cancel();
+    _liveSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 }
 
-final focusProvider = ChangeNotifierProvider<FocusStore>((ref) => FocusStore(ref.watch(prefsStoreProvider)));
+final focusProvider = ChangeNotifierProvider<FocusStore>((ref) {
+  final native = ref.read(nativeChannelProvider);
+  return FocusStore(ref.watch(prefsStoreProvider), onLive: (json) => native.focusSync(json), takeLive: native.focusTake, events: nativeEvents);
+});

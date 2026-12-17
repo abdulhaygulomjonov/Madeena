@@ -1,0 +1,38 @@
+# Google Play: ruxsatlar deklaratsiyasi uchun tayyor matnlar
+
+Play Console → "Ilova mazmuni" bo'limidagi formalarga ko'chirish uchun. Matnlar `AndroidManifest.xml` va
+`PRIVACY_POLICY.md` ga mos. Manifest o'zgarsa, shu fayl ham yangilanadi.
+
+## 1. AccessibilityService (`BIND_ACCESSIBILITY_SERVICE`)
+**Maqsad (qisqa):** boshqa ilovalar ustida suzuvchi "yordamchi tugma"ni ko'rsatish va uning tez amallarini bajarish.
+**To'liq tavsif:** Foydalanuvchi yordamchi tugmani o'zi yoqadi. Xizmat faqat oyna almashganini sezadi, tugmani
+yashirish/ko'rsatish uchun. Ekrandagi matn o'qilmaydi, parollar va kiritilgan ma'lumotlar yig'ilmaydi, hech qayerga
+yuborilmaydi. Xizmat o'chirilsa, ilova to'liq ishlaydi (faqat yordamchi tugma yo'q bo'ladi).
+**Foydalanuvchiga ko'rsatiladigan rozilik:** Sozlamalar → "Yordamchi tugma" yoqilganda dialog chiqadi (`settings_screen.dart`, `_toggleAssist`).
+**Demo video (talab qilinadi):** 30–60 soniya: sozlamalarda yoqish → rozilik dialogi → tizim sozlamalarida xizmatni yoqish →
+tugma boshqa ilova ustida chiqishi → amal → o'chirish.
+
+## 2. SYSTEM_ALERT_WINDOW (boshqa ilovalar ustida ko'rsatish)
+Faqat yordamchi tugma va fokus taymeri uchun. Foydalanuvchi tizim sozlamasida o'zi beradi. Rad etilsa, ilova ichidagi funksiyalar ishlayveradi.
+
+## 3. SCHEDULE_EXACT_ALARM
+Namoz vaqti va foydalanuvchi belgilagan vazifa/sana eslatmalari belgilangan daqiqada chiqishi uchun. Asosiy funksiya: eslatma (alarm/taqvim toifasi).
+
+## 4. FOREGROUND_SERVICE_SPECIAL_USE
+Doimiy namoz vaqti bildirishnomasi va fokus taymeri. `specialUse` izohi (Play Console'da): "Foydalanuvchi yoqqan jonli
+namoz vaqti bildirishnomasi va fokus sessiyasi taymeri; sessiya yoki funksiya o'chirilganda xizmat to'xtaydi."
+
+## 5. POST_PROMOTED_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, WAKE_LOCK
+Jonli bildirishnoma va eslatmalarni telefon qayta yoqilgandan keyin tiklash. Boshqa maqsadda ishlatilmaydi.
+
+## 6. Ma'lumotlar xavfsizligi formasi (Data safety)
+- Yig'iladi: Google akkaunt emaili va ismi (faqat foydalanuvchi kirsa), foydalanuvchi yaratgan kontent (vazifalar, jadvallar).
+- Qayerga: foydalanuvchining o'z Google Drive `appDataFolder` bo'limiga (3-shaxslarga emas). Reklama yoki tahlil SDK yo'q.
+- Shifrlash: uzatishda HTTPS. O'chirish: Sozlamalar → "Akkauntni o'chirish".
+- PIN hech qachon yuborilmaydi (`DriveSyncService.gSkip`).
+
+## 7. allowBackup
+Manifestda `android:allowBackup="true"`. Qaror: Drive sinxroni asosiy zaxira bo'lgani uchun Android avto-zaxirasi
+ikki marta nusxa va PIN xeshi boshqa qurilmaga o'tishiga olib kelishi mumkin. PIN Keystore'ga bog'langan (yangi
+qurilmada qayta o'rnatiladi), shuning uchun xavf past, lekin `data_extraction_rules.xml` orqali `tracker-auth`
+ni zaxiradan chiqarib tashlash tavsiya etiladi. Tekshirilmagan: qurilmada sinab ko'rish kerak.

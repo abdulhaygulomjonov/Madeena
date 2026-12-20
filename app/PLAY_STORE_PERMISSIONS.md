@@ -6,9 +6,9 @@ Play Console → "Ilova mazmuni" bo'limidagi formalarga ko'chirish uchun. Matnla
 ## 1. AccessibilityService (`BIND_ACCESSIBILITY_SERVICE`)
 **Maqsad (qisqa):** boshqa ilovalar ustida suzuvchi "yordamchi tugma"ni ko'rsatish va uning tez amallarini bajarish.
 **To'liq tavsif:** Foydalanuvchi yordamchi tugmani o'zi yoqadi. Xizmat faqat oyna almashganini sezadi, tugmani
-yashirish/ko'rsatish uchun. Ekrandagi matn o'qilmaydi, parollar va kiritilgan ma'lumotlar yig'ilmaydi, hech qayerga
+yashirish/ko'rsatish uchun. Foydalanuvchi sozlamalarda "Zikr rejimi"ni yoqsa, xizmat faqat "Ovozni oshirish" tugmasi (`flagRequestFilterKeyEvents`) 3 marta tez bosilganini sanaydi va zikr sanash oynasini ochadi; boshqa tugmalar o'qilmaydi. Ekrandagi matn o'qilmaydi, parollar va kiritilgan ma'lumotlar yig'ilmaydi, hech qayerga
 yuborilmaydi. Xizmat o'chirilsa, ilova to'liq ishlaydi (faqat yordamchi tugma yo'q bo'ladi).
-**Foydalanuvchiga ko'rsatiladigan rozilik:** Sozlamalar → "Yordamchi tugma" yoqilganda dialog chiqadi (`settings_screen.dart`, `_toggleAssist`).
+**Foydalanuvchiga ko'rsatiladigan rozilik:** Sozlamalar → "Yordamchi tugma" yoqilganda dialog chiqadi (`settings_screen.dart`, `_toggleAssist`, `_toggleZikrVol`).
 **Demo video (talab qilinadi):** 30–60 soniya: sozlamalarda yoqish → rozilik dialogi → tizim sozlamalarida xizmatni yoqish →
 tugma boshqa ilova ustida chiqishi → amal → o'chirish.
 

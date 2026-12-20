@@ -108,6 +108,9 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "astNative" -> result.success(astNative())
             "astVis" -> { astVis(call.argument<Boolean>("v") ?: false); result.success(null) }
             "astTake" -> result.success(astTake())
+            "zkGet" -> result.success(ZikrVol.enabled(a))
+            "zkSet" -> { ZikrVol.setEnabled(a, call.argument<Boolean>("on") ?: false); result.success(null) }
+            "zkTake" -> result.success(ZikrVol.take(a))
             "gAuth" -> { gAuth(call.argument<Boolean>("interactive") ?: false); result.success(null) }
             "gPick" -> { gPick(); result.success(null) }
             "gForget" -> { GAuth.forget(a); result.success(null) }

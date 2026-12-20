@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../app/l10n/strings_ui.dart';
 
@@ -13,7 +15,8 @@ class ZikrScreen extends ConsumerStatefulWidget {
   ConsumerState<ZikrScreen> createState() => _ZikrScreenState();
 }
 
-class _ZikrScreenState extends ConsumerState<ZikrScreen> {
+class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObserver {
+  StreamSubscription<dynamic>? _evSub;
   int _count = 0;
   int _total = 0;
   int _target = 33;
@@ -35,6 +38,35 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> {
     _count = int.tryParse(sp.getString('zk-count') ?? '0') ?? 0;
     _target = int.tryParse(sp.getString('zk-target') ?? '33') ?? 33;
     _selected = sp.getString('zk-sel') ?? _selected;
+    WidgetsBinding.instance.addObserver(this);
+    _evSub = nativeEvents.listen((raw) {
+      if (raw is Map && raw['type']?.toString() == 'zkPoll') _absorbNative();
+    });
+    _absorbNative();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _evSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _absorbNative();
+  }
+
+  /// Qora oynada (ovoz tugmasi x3) sanalgan zikrlarni shu yerga qo'shadi.
+  Future<void> _absorbNative() async {
+    final n = await ref.read(nativeChannelProvider).zkTake();
+    if (n <= 0 || !mounted) return;
+    setState(() {
+      _count = (_count + n) % (_target + 1);
+      _total += n;
+    });
+    ref.read(prefsStoreProvider).setString('zk-total', '$_total');
+    _remember();
   }
 
   void _remember() {

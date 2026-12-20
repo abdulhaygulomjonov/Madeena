@@ -91,6 +91,13 @@ class NativeChannel {
   Future<bool> a11yOn() async => (await _invoke<bool>('a11yOn')) ?? false;
   Future<void> openA11y() => _invoke('openA11y');
 
+  // --- Zikr rejimi (ovoz tugmasi x3) ---
+  Future<bool> zkGet() async => (await _invoke<bool>('zkGet')) ?? false;
+  Future<void> zkSet(bool on) => _invoke('zkSet', {'on': on});
+
+  /// Qora oynada sanalgan zikr soni (olingach nolga tushadi).
+  Future<int> zkTake() async => (await _invoke<int>('zkTake')) ?? 0;
+
   // --- Installed apps ---
   Future<List<AssistApp>> appList() async {
     final raw = await _invoke<String>('appList');

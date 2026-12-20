@@ -15,6 +15,7 @@ import '../../core/utils/prayer_times.dart';
 import '../notifications/notif_service.dart';
 import '../../core/widgets/modal_sheet.dart';
 import '../assistive/assist_store.dart';
+import '../mini_apps/zikr_volume.dart';
 import '../notifications/notif_settings_screen.dart';
 import '../onboarding/pin_lock_screen.dart';
 import 'profile_screen.dart';
@@ -50,6 +51,30 @@ class SettingsScreen extends ConsumerWidget {
           'Xizmat ochiq oyna almashganini sezadi. Ekrandagi matnlar o’qilmaydi, ma’lumot '
           'yig’ilmaydi va hech qayerga yuborilmaydi.\n\n'
           'Rozi bo’lsangiz, sozlamalarda "Madeena yordamchi tugma" xizmatini yoqing.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UiStr.sKeyinroq)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text(UiStr.sSozlamalarniOchish)),
+        ],
+      ),
+    );
+    if (open == true) await native.openA11y();
+  }
+
+  Future<void> _toggleZikrVol(BuildContext context, WidgetRef ref, bool on) async {
+    final native = ref.read(nativeChannelProvider);
+    await ref.read(zikrVolProvider.notifier).setOn(on);
+    if (!on || await native.a11yOn() || !context.mounted) return;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Zikr rejimi'),
+        content: const Text(
+          'Ovozni oshirish tugmasi 3 marta tez bosilsa ekran qorayib, zikr sanash rejimi ochiladi. '
+          'Yana 3 marta bosilsa yopiladi. Bu har qanday holatda ishlashi uchun Maxsus imkoniyatlar '
+          '(AccessibilityService) xizmatini yoqish kerak. Xizmat faqat \"Ovozni oshirish\" tugmasi '
+          'bosilganini sanaydi. Ekrandagi matnlar o’qilmaydi, ma’lumot yig’ilmaydi va hech qayerga '
+          'yuborilmaydi.\n\nSozlamalarda \"Madeena yordamchi tugma\" xizmatini yoqing.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UiStr.sKeyinroq)),
@@ -295,6 +320,7 @@ class SettingsScreen extends ConsumerWidget {
     final prefsStore = ref.watch(prefsStoreProvider);
     final drive = ref.watch(driveSyncProvider);
     final assistOn = ref.watch(assistProvider.select((s) => s.on));
+    final zikrVolOn = ref.watch(zikrVolProvider);
     final hasPin = (prefsStore.getString('tracker-auth') ?? '').isNotEmpty;
 
     final cityName = PrayerLocation.byId(ref.watch(prayerCityProvider)).name;
@@ -395,6 +421,12 @@ class SettingsScreen extends ConsumerWidget {
                   value: 'Sozlash',
                   onTap: () => _toggleAssist(context, ref, true),
                 ),
+              _PrefRow(
+                icon: Icons.volume_up_rounded,
+                title: 'Zikr rejimi (ovoz tugmasi x3)',
+                value: zikrVolOn ? 'Yoqilgan' : 'O’chiq',
+                onTap: () => _toggleZikrVol(context, ref, !zikrVolOn),
+              ),
               _PrefRow(
                 icon: Icons.location_city_rounded,
                 title: UiStr.sShaharNamozVaqtlari,

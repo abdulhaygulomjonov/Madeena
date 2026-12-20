@@ -9,12 +9,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
 /**
  * Faqat yordamchi tugma (FloatBtn) uchun: boshqa ilovalar ustida tugmani ko'rsatadi,
  * "Bosh ekran", "Oxirgilar" va "Ekranni qulflash" amallarini bajaradi.
- * Ekran matnini o'qimaydi, bosish/surish qilmaydi, hech narsani bloklamaydi.
+ * Ekran matnini o'qimaydi, bosish/surish qilmaydi.
+ * Zikr rejimi yoqilgan bo'lsa, faqat "Ovozni oshirish" tugmasi bosilishini sanaydi (ZikrVol).
  */
 class AssistService : AccessibilityService() {
     companion object {
@@ -90,6 +92,16 @@ class AssistService : AccessibilityService() {
         } catch (_e: Throwable) { Store.log(_e) }
     }
 
+    /** Zikr rejimi: faqat "Ovozni oshirish" tugmasini ko'radi (sozlamalarda yoqilgan bo'lsa). */
+    override fun onKeyEvent(e: KeyEvent): Boolean {
+        return try {
+            ZikrVol.onKey(this, e)
+        } catch (_e: Throwable) {
+            Store.log(_e)
+            false
+        }
+    }
+
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
         try { fb?.reclamp() } catch (_e: Throwable) { Store.log(_e) }
@@ -97,6 +109,7 @@ class AssistService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         if (INST === this) INST = null
+        try { ZikrVol.hide(this, false) } catch (_e: Throwable) { Store.log(_e) }
         try { fb?.stop() } catch (_e: Throwable) { Store.log(_e) }
         fb = null
         return super.onUnbind(intent)
@@ -104,6 +117,7 @@ class AssistService : AccessibilityService() {
 
     override fun onDestroy() {
         if (INST === this) INST = null
+        try { ZikrVol.hide(this, false) } catch (_e: Throwable) { Store.log(_e) }
         try { fb?.stop() } catch (_e: Throwable) { Store.log(_e) }
         fb = null
         super.onDestroy()

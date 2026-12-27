@@ -15,13 +15,13 @@ class AppBottomNav extends ConsumerWidget {
     final notifier = ref.read(navProvider.notifier);
 
     // (tab, ikonka, ko'rinadigan yozuv, ekran o'qigichlar uchun nom)
-    // Hamma tugmada faqat ikonka. Bog' tugmasi — to'liq yumaloq rasm, tanlanganda fon "tabletka"siz kattalashadi.
+    // Ikonka va yozuv. Bog' tugmasi — yumaloq rasm, tanlanganda fon "tabletka"siz kattalashadi.
     const items = <(MainTab, NavGlyph, String?, String)>[
-      (MainTab.home, NavGlyph.home, null, StringsUz.tabHome),
-      (MainTab.tasks, NavGlyph.tasks, null, StringsUz.tabTasks),
-      (MainTab.focus, NavGlyph.garden, null, StringsUz.tabFocus),
-      (MainTab.stats, NavGlyph.stats, null, StringsUz.tabStats),
-      (MainTab.profile, NavGlyph.profile, null, StringsUz.tabProfile),
+      (MainTab.home, NavGlyph.home, StringsUz.tabHome, StringsUz.tabHome),
+      (MainTab.tasks, NavGlyph.tasks, StringsUz.tabTasks, StringsUz.tabTasks),
+      (MainTab.focus, NavGlyph.garden, StringsUz.tabFocus, StringsUz.tabFocus),
+      (MainTab.stats, NavGlyph.stats, StringsUz.tabStats, StringsUz.tabStats),
+      (MainTab.profile, NavGlyph.profile, StringsUz.tabProfile, StringsUz.tabProfile),
     ];
 
     return Padding(
@@ -58,7 +58,7 @@ class AppBottomNav extends ConsumerWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
-                    height: 54,
+                    height: 56,
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -74,15 +74,17 @@ class AppBottomNav extends ConsumerWidget {
                             ]
                           : null,
                     ),
-                    child: Column(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (item.$1 == MainTab.focus)
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
-                            width: selected ? 46 : 34,
-                            height: selected ? 46 : 34,
+                            width: selected ? 36 : 30,
+                            height: selected ? 36 : 30,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               boxShadow: [
@@ -102,7 +104,7 @@ class AppBottomNav extends ConsumerWidget {
                             ),
                           )
                         else
-                          NavIcon(item.$2, selected: selected, color: fg, size: 38),
+                          NavIcon(item.$2, selected: selected, color: fg, size: 30),
                         if (label != null) ...[
                           const SizedBox(height: 2),
                           FittedBox(
@@ -122,7 +124,7 @@ class AppBottomNav extends ConsumerWidget {
                           ),
                         ],
                       ],
-                    ),
+                    )),
                   ),
                 ),
               ),

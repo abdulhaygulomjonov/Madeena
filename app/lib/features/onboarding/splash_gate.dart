@@ -14,8 +14,8 @@ class _SplashGateState extends State<SplashGate>
     with SingleTickerProviderStateMixin {
   static const _lightAsset = 'assets/img/splash_light.png';
   static const _darkAsset = 'assets/img/splash_dark.png';
-  static const _lightBg = Color(0xFFF6EADC);
-  static const _darkBg = Color(0xFF0C121E);
+  static const _lightBg = Color(0xFFFAF5EA);
+  static const _darkBg = Color(0xFF171509);
 
   late final AnimationController _c;
   late final Animation<double> _opacity;

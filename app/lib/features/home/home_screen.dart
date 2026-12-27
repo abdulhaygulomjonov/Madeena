@@ -574,10 +574,17 @@ class _HadithCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: t.card,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF2B2410), Color(0xFF1E1A0B)]
+              : const [Color(0xFFF6EEDB), Color(0xFFE8D8B2)],
+        ),
         borderRadius: BorderRadius.circular(t.radius),
         border: Border.all(color: t.ac.withValues(alpha: 0.45)),
         boxShadow: t.cardShadow,
@@ -588,7 +595,9 @@ class _HadithCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(t.radius - 5),
           border: Border.all(color: t.ac.withValues(alpha: 0.35)),
         ),
-        child: Stack(
+        child: CustomPaint(
+          painter: _GirihPainter(t.ac.withValues(alpha: 0.08)),
+          child: Stack(
           children: [
             Positioned(top: 0, left: 0, child: _CornerMark(color: t.ac)),
             Positioned(top: 0, right: 0, child: Transform.flip(flipX: true, child: _CornerMark(color: t.ac))),
@@ -655,9 +664,41 @@ class _HadithCard extends StatelessWidget {
             ),
           ],
         ),
+        ),
       ),
     );
   }
+}
+
+/// Nozik sakkiz qirrali girih naqshi.
+class _GirihPainter extends CustomPainter {
+  final Color color;
+  const _GirihPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = color;
+    const step = 44.0, r = 15.0;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (var y = step / 2; y < size.height + r; y += step) {
+      for (var x = step / 2; x < size.width + r; x += step) {
+        final square = Rect.fromCircle(center: Offset.zero, radius: r);
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.drawRect(square, p);
+        canvas.rotate(0.785398);
+        canvas.drawRect(square, p);
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_GirihPainter old) => old.color != color;
 }
 
 class _CornerMark extends StatelessWidget {

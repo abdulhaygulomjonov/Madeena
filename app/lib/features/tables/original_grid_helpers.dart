@@ -14,14 +14,16 @@ Future<String?> _pickImage() async {
 }
 
 final _images = <String, Uint8List?>{};
+Uint8List? _imageBytes(String url) => _images.putIfAbsent(url, () {
+      try {
+        return base64Decode(url.substring(url.indexOf(',') + 1));
+      } on FormatException {
+        return null;
+      }
+    });
+
 Widget _image(String url) {
-  final bytes = _images.putIfAbsent(url, () {
-    try {
-      return base64Decode(url.substring(url.indexOf(',') + 1));
-    } on FormatException {
-      return null;
-    }
-  });
+  final bytes = _imageBytes(url);
   return bytes == null ? const Icon(Icons.broken_image_outlined) : Image.memory(bytes, gaplessPlayback: true);
 }
 
@@ -53,16 +55,13 @@ class _Clip {
 _Clip? _clip;
 
 void _setBg(Map row, String col, dynamic hex) {
-  final bg = Map<String, dynamic>.from((row['bg'] as Map?) ?? const {});
+  var bg = row['bg'] as Map?;
   if (hex == null || hex == '') {
-    bg.remove(col);
+    bg?.remove(col);
+    if (bg != null && bg.isEmpty) row.remove('bg');
   } else {
+    if (bg == null) row['bg'] = bg = <String, dynamic>{};
     bg[col] = hex;
-  }
-  if (bg.isEmpty) {
-    row.remove('bg');
-  } else {
-    row['bg'] = bg;
   }
 }
 

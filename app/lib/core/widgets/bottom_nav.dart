@@ -44,7 +44,8 @@ class AppBottomNav extends ConsumerWidget {
         child: Row(
           children: items.map((item) {
             final selected = current == item.$1;
-            final fg = selected ? t.onAc : t.mu;
+            final onGold = Theme.of(context).brightness == Brightness.dark ? t.bg : t.tx;
+            final fg = selected ? onGold : t.ac;
             final label = item.$3;
             return Expanded(
               child: Semantics(
@@ -61,21 +62,12 @@ class AppBottomNav extends ConsumerWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: (selected && item.$1 != MainTab.focus)
-                          ? LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color.lerp(t.ac, Colors.white, 0.10)!,
-                                Color.lerp(t.ac, Colors.black, 0.16)!,
-                              ],
-                            )
-                          : null,
+                      color: (selected && item.$1 != MainTab.focus) ? t.hi : null,
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: (selected && item.$1 != MainTab.focus)
                           ? [
                               BoxShadow(
-                                color: t.ac.withValues(alpha: 0.38),
+                                color: t.hi.withValues(alpha: 0.45),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -95,7 +87,7 @@ class AppBottomNav extends ConsumerWidget {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFFB79CED).withValues(alpha: selected ? 0.60 : 0.30),
+                                  color: t.hi.withValues(alpha: selected ? 0.60 : 0.30),
                                   blurRadius: selected ? 12 : 7,
                                 ),
                               ],

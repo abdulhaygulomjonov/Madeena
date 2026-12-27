@@ -36,6 +36,17 @@ class AppTheme {
       onSurface: tokens.tx,
     );
 
+    final dark = brightness == Brightness.dark;
+    final gold = tokens.hi;
+    final onGold = colorTheme == 'std' ? (dark ? const Color(0xFF171509) : const Color(0xFF3E330A)) : tokens.onAc;
+    final pill = dark ? const Color(0xFF332A12) : const Color(0xFFF3EAD6);
+    final side = BorderSide(color: tokens.bd);
+    RoundedRectangleBorder round(double r) => RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
+    OutlineInputBorder input(Color c, [double w = 1]) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c, width: w));
+    WidgetStateProperty<Color?> on(Color selected, [Color? other]) =>
+        WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? selected : other);
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -67,6 +78,36 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
+      cardTheme: CardThemeData(
+        color: tokens.card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.radius), side: side),
+      ),
+      dialogTheme: DialogThemeData(backgroundColor: tokens.card, surfaceTintColor: Colors.transparent, shape: round(24)),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
+      popupMenuTheme: PopupMenuThemeData(color: tokens.card, surfaceTintColor: Colors.transparent, shape: round(18)),
+      drawerTheme: DrawerThemeData(backgroundColor: tokens.bg),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: tokens.card,
+        border: input(tokens.bd),
+        enabledBorder: input(tokens.bd),
+        focusedBorder: input(gold, 1.6),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: onGold, shape: const StadiumBorder()),
+      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: tokens.ac)),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: gold, foregroundColor: onGold),
+      chipTheme: ChipThemeData(backgroundColor: pill, selectedColor: gold, side: side, shape: const StadiumBorder()),
+      checkboxTheme: CheckboxThemeData(fillColor: on(gold), checkColor: on(onGold), shape: const CircleBorder()),
+      switchTheme: SwitchThemeData(trackColor: on(gold, pill), thumbColor: on(onGold, tokens.mu)),
+      sliderTheme: SliderThemeData(activeTrackColor: gold, thumbColor: gold, inactiveTrackColor: pill),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: gold),
       extensions: [tokens],
     );
   }

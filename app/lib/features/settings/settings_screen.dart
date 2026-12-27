@@ -34,6 +34,7 @@ class SettingsScreen extends ConsumerWidget {
   String _themeLabel(String theme) => switch (theme) {
         'light' => StringsUz.prefThemeLight,
         'dark' => StringsUz.prefThemeDark,
+        'system' => 'Tizim bo‘yicha',
         _ => StringsUz.prefThemeAuto,
       };
 
@@ -378,6 +379,7 @@ class SettingsScreen extends ConsumerWidget {
                         ('light', StringsUz.prefThemeLight),
                         ('dark', StringsUz.prefThemeDark),
                         ('auto', StringsUz.prefThemeAuto),
+                        ('system', 'Tizim bo‘yicha'),
                       ]
                           .map(
                             (opt) => ListTile(

@@ -139,9 +139,14 @@ Map? colByName(Map table, String name) {
   return null;
 }
 
+final _fxNodes = <String, FxNode>{};
+
 double? fxValue(Map table, Map row, Map col, [int depth = 0]) {
   try {
-    final v = fxParse('${col['fx'] ?? ''}')((name) {
+    final src = '${col['fx'] ?? ''}';
+    // Formula matni bir marta o'qiladi (xatolisi keshga tushmaydi).
+    final node = _fxNodes[src] ??= fxParse(src);
+    final v = node((name) {
       final c = colByName(table, name);
       if (c == null) return 0;
       if (c['t'] == 'formula') return depth > 6 ? 0 : fxValue(table, row, c, depth + 1) ?? 0;

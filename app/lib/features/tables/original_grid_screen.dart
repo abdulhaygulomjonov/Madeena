@@ -10,8 +10,8 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 import '../../core/storage/original_import.dart';
+import 'fast_grid.dart';
 import 'original_common.dart';
 import 'original_text.dart';
 import '../../app/l10n/strings_ui.dart';
@@ -28,28 +28,40 @@ class OriginalGridScreen extends StatefulWidget {
   State<OriginalGridScreen> createState() => _GridState();
 }
 
-class _GridState extends State<OriginalGridScreen> {
+class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   Map<String, dynamic> get t => widget.table;
   List get allCols => t['cols'] as List;
   List get rows => t['rows'] as List;
-  List get cols => allCols.where((c) => c['vis'] != false).toList();
+  List get cols => _colsCache ??= allCols.where((c) => c['vis'] != false).toList();
+
+  /// Og'ir hisoblar keshi: faqat ma'lumot yoki qidiruv o'zgarganda tozalanadi.
+  List? _colsCache;
+  List<_ViewRow>? _viewCache;
+  List<String>? _sumCache;
+  final _fxTexts = <(int, int), String>{};
+
+  void _invalidate() {
+    _colsCache = null;
+    _viewCache = null;
+    _sumCache = null;
+    _fxTexts.clear();
+  }
 
   /// Tanlov: ko'rinayotgan qator/ustun indekslari.
   math.Point<int>? _from, _to;
-  bool _dragSelecting = false;
-  final _gridKey = GlobalKey();
-  final _vCtrl = ScrollController();
-  final _hCtrl = ScrollController();
+  final _scroll = FastGridController();
   String _query = '';
   bool _searching = false;
 
-  Timer? _posTimer;
+  Timer? _posTimer, _saveTimer, _queryTimer;
+  ScaffoldMessengerState? _messenger;
   String get _posKey => 'grid-pos-${t['id'] ?? t['n']}';
 
   @override
   void initState() {
     super.initState();
-    _vCtrl.addListener(_posDebounced);
+    WidgetsBinding.instance.addObserver(this);
+    _scroll.addListener(_posDebounced);
     _restorePos();
   }
 
@@ -59,14 +71,12 @@ class _GridState extends State<OriginalGridScreen> {
   }
 
   Future<void> _savePos() async {
-    if (!_vCtrl.hasClients) return;
-    final y = _vCtrl.offset;
-    final x = _hCtrl.hasClients ? _hCtrl.offset : null;
+    final y = _scroll.offset.dy, x = _scroll.offset.dx;
     final key = _posKey;
     try {
       final sp = await SharedPreferences.getInstance();
       await sp.setDouble('$key-y', y);
-      if (x != null) await sp.setDouble('$key-x', x);
+      await sp.setDouble('$key-x', x);
     } catch (err, stack) { AppLog.error(err, stack); }
   }
 
@@ -91,39 +101,62 @@ class _GridState extends State<OriginalGridScreen> {
         y = (last - 3) * rowH;
       }
     }
-    if (y == null) return;
-    final ty = y, tx = x;
-    for (final delay in const [0, 150, 500]) {
-      Future.delayed(Duration(milliseconds: delay), () {
-        if (!mounted || !_vCtrl.hasClients) return;
-        final pos = _vCtrl.position;
-        if (!pos.hasContentDimensions) return;
-        _vCtrl.jumpTo(ty.clamp(pos.minScrollExtent, pos.maxScrollExtent));
-        if (tx != null && _hCtrl.hasClients && _hCtrl.position.hasContentDimensions) {
-          _hCtrl.jumpTo(tx.clamp(_hCtrl.position.minScrollExtent, _hCtrl.position.maxScrollExtent));
-        }
-      });
-    }
+    if (y == null || !mounted) return;
+    _scroll.jumpTo(Offset(x ?? 0, y));
   }
 
   @override
   void dispose() {
     _posTimer?.cancel();
+    _queryTimer?.cancel();
     _savePos();
-    _vCtrl.removeListener(_posDebounced);
-    _vCtrl.dispose();
-    _hCtrl.dispose();
+    _flush();
+    WidgetsBinding.instance.removeObserver(this);
+    _scroll.removeListener(_posDebounced);
+    _scroll.dispose();
     super.dispose();
   }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _flush();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+  }
+
+  /// Kutayotgan o'zgarishlarni diskka yozadi.
+  Future<void> _flush() async {
+    if (_saveTimer == null) return;
+    _saveTimer!.cancel();
+    _saveTimer = null;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    widget.env['u'] = now;
+    final data = widget.env['data'];
+    if (data is Map) data['u'] = now;
+    // Ikkala chaqiruv ketma-ket (await'siz) bo'lgani uchun bitta yozuvga birlashadi.
+    widget.onSaved?.call();
+    try {
+      await saveWork(widget.env);
+    } catch (e) {
+      _messenger?.showSnackBar(SnackBar(content: Text('SAQLANMADI: $e')));
+    }
+  }
+
   /// Har jadvalning o'z masshtabi; tanlanmagan bo'lsa avvalgi umumiy qiymat.
   double get _zoom => ((t['gz'] ?? widget.env['gz']) as num?)?.toDouble() ?? 1;
 
   Future<void> _change(VoidCallback edit) async {
     if (!mounted) return;
-    setState(edit);
+    setState(() {
+      edit();
+      _invalidate();
+    });
     t['m'] = DateTime.now().millisecondsSinceEpoch;
-    await persist(context, widget.env);
-    widget.onSaved?.call();
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 800), _flush);
   }
 
   void _say(String text, {VoidCallback? undo}) {
@@ -145,7 +178,9 @@ class _GridState extends State<OriginalGridScreen> {
   }
 
   /// visRows: filtr, qidiruv, saralash.
-  List<_ViewRow> _view() {
+  List<_ViewRow> _view() => _viewCache ??= _buildView();
+
+  List<_ViewRow> _buildView() {
     var out = [for (var i = 0; i < rows.length; i++) _ViewRow(rows[i] as Map, i)];
     final f = t['f'] as Map?;
     final fc = f == null ? null : _col(f['c']);
@@ -167,12 +202,17 @@ class _GridState extends State<OriginalGridScreen> {
     final sc = s == null ? null : _col(s['c']);
     if (sc != null) {
       final dir = s!['asc'] == true ? 1 : -1;
+      // Saralash kaliti har qator uchun bir marta hisoblanadi.
+      final keys = <int, (String, num?)>{};
+      for (final o in out) {
+        final u = '${sc['t'] == 'formula' ? fxValue(t, o.r, sc) ?? '' : o.r['v']['${sc['id']}'] ?? ''}';
+        keys[o.index] = (u, num.tryParse(u));
+      }
+      final numeric = sc['t'] == 'amount' || sc['t'] == 'check';
       out.sort((a, b) {
-        final u = '${a.r['v']['${sc['id']}'] ?? ''}', w = '${b.r['v']['${sc['id']}'] ?? ''}';
-        final nu = num.tryParse(u), nw = num.tryParse(w);
-        final res = sc['t'] == 'amount' || sc['t'] == 'check'
-            ? (nu ?? 0).compareTo(nw ?? 0)
-            : (nu != null && nw != null ? nu.compareTo(nw) : u.compareTo(w));
+        final (u, nu) = keys[a.index]!;
+        final (w, nw) = keys[b.index]!;
+        final res = numeric ? (nu ?? 0).compareTo(nw ?? 0) : (nu != null && nw != null ? nu.compareTo(nw) : u.compareTo(w));
         return res != 0 ? res * dir : a.index - b.index;
       });
     }
@@ -265,6 +305,7 @@ class _GridState extends State<OriginalGridScreen> {
   }
 
   void _restore(List<_Snap> snaps, List addedRows, List addedCols) => _change(() {
+        final dropRows = Set<dynamic>.identity()..addAll(addedRows);
         for (final o in snaps) {
           final v = o.row['v'] as Map;
           if (o.hadValue) {
@@ -274,7 +315,7 @@ class _GridState extends State<OriginalGridScreen> {
           }
           _setBg(o.row, o.col, o.hadBg ? o.bg : null);
         }
-        rows.removeWhere(addedRows.contains);
+        if (dropRows.isNotEmpty) rows.removeWhere(dropRows.contains);
         allCols.removeWhere(addedCols.contains);
         _from = _to = null;
       });
@@ -663,6 +704,92 @@ class _GridState extends State<OriginalGridScreen> {
     );
   }
 
+  List<String> _sums(List<_ViewRow> view, List shown) => _sumCache ??= [
+        for (final c in shown)
+          if (c['t'] == 'check')
+            '${view.where((o) => jsTruthy(o.r['v']['${c['id']}'])).length}'
+          else if (c['t'] == 'amount')
+            fmtNum(view.fold<num>(0, (a, o) => a + (num.tryParse('${o.r['v']['${c['id']}']}') ?? 0)))
+          else if (c['t'] == 'formula')
+            fmtNum(view.fold<num>(0, (a, o) => a + (fxValue(t, o.r, c as Map) ?? 0)))
+          else
+            '',
+      ];
+
+  GridCell _cellAt(int ri, int ci, List<_ViewRow> view, List shown, List<String> sums) {
+    if (ri < 0) return GridCell(text: ci < 0 ? '' : '${shown[ci]['n']}');
+    if (ri == view.length) return GridCell(text: ci < 0 ? 'Σ' : sums[ci]);
+    final o = view[ri];
+    if (ci < 0) return GridCell(text: '${o.index + 1}');
+
+    final c = shown[ci] as Map, r = o.r;
+    final id = '${c['id']}';
+    final v = r['v'][id];
+    final st = c['st'] as Map?;
+    final cellBg = hexColor(r['bg']?[id]);
+    final bg = cellBg ?? hexColor(st?['bg']);
+    final fg = cellBg != null ? textOn(cellBg) : (hexColor(st?['fg']) ?? (bg != null ? textOn(bg) : null));
+    final align = switch (st?['a']) {
+      'l' => TextAlign.left,
+      'r' => TextAlign.right,
+      'c' => TextAlign.center,
+      _ => c['t'] == 'check' ? TextAlign.center : TextAlign.left,
+    };
+    var text = '';
+    IconData? icon;
+    String? url;
+    if (c['t'] == 'check') {
+      icon = jsTruthy(v) ? Icons.check_box : Icons.check_box_outline_blank;
+    } else if (c['t'] == 'image') {
+      if (v is String && v.isNotEmpty) url = v;
+    } else if (c['t'] == 'formula') {
+      text = _fxTexts[(ri, ci)] ??= fmtNum(fxValue(t, r, c));
+    } else {
+      text = v == null ? '' : (c['t'] == 'date' ? shortDate('$v') : '$v');
+      // Juda uzun matn katakda baribir sig'maydi.
+      if (text.length > 200) text = text.substring(0, 200);
+    }
+    return GridCell(
+      text: text,
+      icon: icon,
+      imageKey: url,
+      image: url == null ? null : _imageBytes(url),
+      bg: bg,
+      fg: fg,
+      bold: jsTruthy(st?['b']),
+      italic: jsTruthy(st?['i']),
+      align: align,
+      selected: _selected(ri, ci),
+    );
+  }
+
+  void _onCellTap(int ri, int ci) {
+    final view = _view(), shown = cols;
+    final selecting = _from != null;
+    if (ri < 0) {
+      if (ci < 0) return;
+      if (selecting) {
+        if (view.isNotEmpty) _select(0, ci, view.length - 1, ci);
+      } else {
+        _colMenu(shown[ci] as Map);
+      }
+      return;
+    }
+    if (ri >= view.length) return;
+    final r = view[ri].r;
+    if (ci < 0) {
+      if (!selecting) {
+        _form(r);
+      } else if (shown.isNotEmpty) {
+        _select(ri, 0, ri, shown.length - 1);
+      }
+    } else if (selecting) {
+      setState(() => _to = math.Point(ci, ri));
+    } else {
+      _tapCell(r, shown[ci] as Map);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final shown = cols;
@@ -672,42 +799,8 @@ class _GridState extends State<OriginalGridScreen> {
     final z = _zoom;
     final rowH = (t['cfg']?['rh'] == 'c' ? 34.0 : 46.0) * z;
     final theme = Theme.of(context);
-    final head = theme.scaffoldBackgroundColor;
-    final sums = [
-      for (final c in shown)
-        if (c['t'] == 'check')
-          '${view.where((o) => jsTruthy(o.r['v']['${c['id']}'])).length}'
-        else if (c['t'] == 'amount')
-          fmtNum(view.fold<num>(0, (a, o) => a + (num.tryParse('${o.r['v']['${c['id']}']}') ?? 0)))
-        else if (c['t'] == 'formula')
-          fmtNum(view.fold<num>(0, (a, o) => a + (fxValue(t, o.r, c as Map) ?? 0)))
-        else
-          '',
-    ];
-
-    TableViewCell box(Widget child,
-            {Color? bg, Alignment align = Alignment.center, VoidCallback? tap, VoidCallback? hold, bool sel = false}) =>
-        TableViewCell(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: tap,
-            onLongPress: hold,
-            child: Container(
-              alignment: align,
-              padding: EdgeInsets.symmetric(horizontal: 4 * z),
-              decoration: BoxDecoration(
-                color: bg,
-                border: Border.all(color: sel ? theme.colorScheme.primary : theme.dividerColor, width: sel ? 2.5 : 0.5),
-              ),
-              child: child,
-            ),
-          ),
-        );
-    Text txt(String s, {TextStyle? style}) => Text(s,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        textScaler: TextScaler.linear(z),
-        style: style);
+    final sums = showSum ? _sums(view, shown) : const <String>[];
+    final textStyle = theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14);
 
     final q = _rect;
     return PopScope(
@@ -733,14 +826,26 @@ class _GridState extends State<OriginalGridScreen> {
                     ? TextField(
                         autofocus: true,
                         decoration: const InputDecoration(hintText: UiStr.sQidirish),
-                        onChanged: (v) => setState(() => _query = v),
+                        onChanged: (v) {
+                          _queryTimer?.cancel();
+                          _queryTimer = Timer(const Duration(milliseconds: 250), () {
+                            if (!mounted) return;
+                            setState(() {
+                              _query = v;
+                              _from = _to = null;
+                              _invalidate();
+                            });
+                          });
+                        },
                       )
                     : Text('${t['n']}'),
                 actions: [
                   IconButton(
                     onPressed: () => setState(() {
+                      _queryTimer?.cancel();
                       _searching = !_searching;
                       _query = '';
+                      _invalidate();
                     }),
                     tooltip: _searching ? UiStr.sYopish : UiStr.sQidirish,
                     icon: Icon(_searching ? Icons.close : Icons.search),
@@ -768,122 +873,29 @@ class _GridState extends State<OriginalGridScreen> {
                   TextButton(onPressed: _copy, child: const Text(UiStr.sNusxa)),
                 ]),
               ),
-        body: Listener(
-          onPointerMove: (ev) {
-            if (!_dragSelecting) return;
-            final box = _gridKey.currentContext?.findRenderObject() as RenderBox?;
-            if (box == null) return;
-            final local = box.globalToLocal(ev.position);
-            final vx = (_hCtrl.hasClients ? _hCtrl.offset : 0.0) + local.dx;
-            final vy = (_vCtrl.hasClients ? _vCtrl.offset : 0.0) + local.dy;
-            final ri = ((vy - rowH) / rowH).floor();
-            if (ri < 0 || ri >= view.length) return;
-            double x = 44.0 * z;
-            int foundCi = -1;
-            for (var i = 0; i < shown.length; i++) {
-              final w = ((shown[i]['w'] as num) * 56).roundToDouble() * z;
-              if (vx >= x && vx < x + w) {
-                foundCi = i;
-                break;
-              }
-              x += w;
-            }
-            if (foundCi >= 0 && (_to?.x != foundCi || _to?.y != ri)) {
-              setState(() => _to = math.Point(foundCi, ri));
-            }
+        body: FastGrid(
+          controller: _scroll,
+          rowCount: view.length + (showSum ? 1 : 0),
+          colWidths: [for (final c in shown) ((c['w'] as num) * 56).roundToDouble() * z],
+          rowHeight: rowH,
+          labelWidth: 44.0 * z,
+          fontSize: (textStyle.fontSize ?? 14) * z,
+          padding: 4 * z,
+          textStyle: textStyle,
+          headColor: theme.scaffoldBackgroundColor,
+          lineColor: theme.dividerColor,
+          selectColor: theme.colorScheme.primary,
+          cell: (r, c) => _cellAt(r, c, view, shown, sums),
+          onTap: _onCellTap,
+          onLongPress: (r, c) {
+            if (r < 0 || r >= view.length || c < 0) return false;
+            _select(r, c, r, c);
+            return true;
           },
-          onPointerUp: (_) {
-            if (_dragSelecting) _dragSelecting = false;
+          onSelectDrag: (r, c) {
+            if (_from == null || r >= view.length || (_to?.x == c && _to?.y == r)) return;
+            setState(() => _to = math.Point(c, r));
           },
-          onPointerCancel: (_) {
-            if (_dragSelecting) _dragSelecting = false;
-          },
-          child: TableView.builder(
-            key: _gridKey,
-            verticalDetails: ScrollableDetails.vertical(controller: _vCtrl),
-            horizontalDetails: ScrollableDetails.horizontal(controller: _hCtrl),
-            diagonalDragBehavior: DiagonalDragBehavior.free,
-          pinnedRowCount: 1,
-          pinnedColumnCount: 1,
-          columnCount: shown.length + 1,
-          rowCount: view.length + 1 + (showSum ? 1 : 0),
-          columnBuilder: (i) => TableSpan(
-            extent: FixedTableSpanExtent(
-                (i == 0 ? 44.0 : ((shown[i - 1]['w'] as num) * 56).roundToDouble()) * z),
-          ),
-          rowBuilder: (i) => TableSpan(extent: FixedTableSpanExtent(rowH)),
-          cellBuilder: (context, at) {
-            final ci = at.column - 1, ri = at.row - 1;
-            if (ri < 0) {
-              if (ci < 0) return box(txt(''), bg: head);
-              return box(txt('${shown[ci]['n']}'), bg: head, tap: () {
-                if (selecting) {
-                  _select(0, ci, view.length - 1, ci);
-                } else {
-                  _colMenu(shown[ci] as Map);
-                }
-              });
-            }
-            if (ri == view.length) return box(txt(ci < 0 ? 'Σ' : sums[ci]));
-            final o = view[ri];
-            if (ci < 0) {
-              return box(txt('${o.index + 1}'), bg: head, tap: () {
-                if (selecting) {
-                  _select(ri, 0, ri, shown.length - 1);
-                } else {
-                  _form(o.r);
-                }
-              });
-            }
-
-            final c = shown[ci] as Map, r = o.r;
-            final id = '${c['id']}';
-            final v = r['v'][id];
-            final st = (c['st'] as Map?) ?? const {};
-            final cellBg = hexColor(r['bg']?[id]);
-            final bg = cellBg ?? hexColor(st['bg']);
-            final fg = cellBg != null ? textOn(cellBg) : (hexColor(st['fg']) ?? (bg != null ? textOn(bg) : null));
-            final align = switch (st['a']) {
-              'l' => Alignment.centerLeft,
-              'r' => Alignment.centerRight,
-              'c' => Alignment.center,
-              _ => c['t'] == 'check' ? Alignment.center : Alignment.centerLeft,
-            };
-            final style = TextStyle(
-              color: fg,
-              fontWeight: jsTruthy(st['b']) ? FontWeight.w700 : null,
-              fontStyle: jsTruthy(st['i']) ? FontStyle.italic : null,
-            );
-            final Widget child;
-            if (c['t'] == 'check') {
-              child = Icon(jsTruthy(v) ? Icons.check_box : Icons.check_box_outline_blank, size: 20 * z, color: fg);
-            } else if (c['t'] == 'image') {
-              child = v is String && v.isNotEmpty ? _image(v) : const SizedBox();
-            } else if (c['t'] == 'formula') {
-              child = txt(fmtNum(fxValue(t, r, c)), style: style);
-            } else {
-              child = txt(v == null ? '' : (c['t'] == 'date' ? shortDate('$v') : '$v'), style: style);
-            }
-            return box(
-              child,
-              bg: bg,
-              align: align,
-              sel: _selected(ri, ci),
-              tap: () {
-                if (selecting) {
-                  setState(() => _to = math.Point(ci, ri));
-                } else {
-                  _tapCell(r, c);
-                }
-              },
-              hold: () {
-                HapticFeedback.mediumImpact();
-                _dragSelecting = true;
-                _select(ri, ci, ri, ci);
-              },
-            );
-          },
-        ),
         ),
       ),
     );

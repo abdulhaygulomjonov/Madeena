@@ -146,12 +146,19 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     super.dispose();
   }
 
+  @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
   Brightness _resolveBrightness(UserPrefs prefs) {
     switch (prefs.theme) {
       case 'dark':
         return Brightness.dark;
       case 'light':
         return Brightness.light;
+      case 'system':
+        return WidgetsBinding.instance.platformDispatcher.platformBrightness;
       case 'auto':
       default:
         return AppTheme.isAutoDark(prefs.dk, prefs.lt, _now)
@@ -165,8 +172,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     _lastSyncedBrightness = brightness;
     final native = ref.read(nativeChannelProvider);
     final isLight = brightness == Brightness.light;
-    final hex = isLight ? '#F5EADB' : '#0C121E';
-    final rgb = isLight ? 'rgb(245, 234, 219)' : 'rgb(12, 18, 30)';
+    final hex = isLight ? '#FAF5EA' : '#171509';
+    final rgb = isLight ? 'rgb(250, 245, 234)' : 'rgb(23, 21, 9)';
     native.winBg(rgb);
     native.bar(top: hex, topLight: isLight, bot: hex, botLight: isLight);
   }

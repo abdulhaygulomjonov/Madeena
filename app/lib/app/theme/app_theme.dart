@@ -29,7 +29,7 @@ class AppTheme {
       primary: tokens.ac,
       onPrimary: tokens.onAc,
       secondary: tokens.gold,
-      onSecondary: tokens.onAc,
+      onSecondary: brightness == Brightness.dark ? const Color(0xFF081412) : const Color(0xFF182822),
       error: tokens.rd,
       onError: Colors.white,
       surface: tokens.card,
@@ -37,9 +37,10 @@ class AppTheme {
     );
 
     final dark = brightness == Brightness.dark;
+    final primary = tokens.ac;
     final gold = tokens.hi;
-    final onGold = colorTheme == 'std' ? (dark ? const Color(0xFF171509) : const Color(0xFF3E330A)) : tokens.onAc;
-    final pill = dark ? const Color(0xFF332A12) : const Color(0xFFF3EAD6);
+    final onPrimary = tokens.onAc;
+    final pill = dark ? const Color(0xFF173129) : const Color(0xFFE7F1EC);
     final side = BorderSide(color: tokens.bd);
     RoundedRectangleBorder round(double r) => RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
     OutlineInputBorder input(Color c, [double w = 1]) =>
@@ -96,18 +97,18 @@ class AppTheme {
         fillColor: tokens.card,
         border: input(tokens.bd),
         enabledBorder: input(tokens.bd),
-        focusedBorder: input(gold, 1.6),
+        focusedBorder: input(primary, 1.6),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: onGold, shape: const StadiumBorder()),
+        style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: onPrimary, shape: const StadiumBorder()),
       ),
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: tokens.ac)),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: gold, foregroundColor: onGold),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primary, foregroundColor: onPrimary),
       chipTheme: ChipThemeData(backgroundColor: pill, selectedColor: gold, side: side, shape: const StadiumBorder()),
-      checkboxTheme: CheckboxThemeData(fillColor: on(gold), checkColor: on(onGold), shape: const CircleBorder()),
-      switchTheme: SwitchThemeData(trackColor: on(gold, pill), thumbColor: on(onGold, tokens.mu)),
-      sliderTheme: SliderThemeData(activeTrackColor: gold, thumbColor: gold, inactiveTrackColor: pill),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: gold),
+      checkboxTheme: CheckboxThemeData(fillColor: on(primary), checkColor: on(onPrimary), shape: const CircleBorder()),
+      switchTheme: SwitchThemeData(trackColor: on(primary, pill), thumbColor: on(onPrimary, tokens.mu)),
+      sliderTheme: SliderThemeData(activeTrackColor: primary, thumbColor: gold, inactiveTrackColor: pill),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
       extensions: [tokens],
     );
   }
@@ -124,8 +125,8 @@ class AppTheme {
       ac: ac,
       hi: hi,
       gold: hi,
-      onAc: dark ? const Color(0xFF0C121E) : const Color(0xFFFFF8EE),
-      wsel: (dark ? c : ac).withValues(alpha: 0.12),
+      onAc: dark ? const Color(0xFF081412) : const Color(0xFFFFFFFF),
+      wsel: (dark ? c : ac).withValues(alpha: 0.14),
     );
   }
 

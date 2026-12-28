@@ -13,6 +13,8 @@ import '../../core/storage/prefs_store.dart';
 import '../library/content_service.dart';
 import '../notifications/notif_service.dart';
 import '../../app/l10n/strings_ui.dart';
+import '../../app/router.dart';
+import '../../core/widgets/madeena_icons.dart';
 
 class TimelineItem {
   final String id;
@@ -509,12 +511,23 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<HadithItem> _hadiths = const [];
+  Timer? _clockTimer;
+  DateTime _now = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _hadiths = ref.read(contentServiceProvider).getCachedHadiths();
     unawaited(_syncHadiths());
+    _clockTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _syncHadiths() async {
@@ -538,29 +551,110 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         published: true,
       );
     }
-    final now = DateTime.now();
-    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    final dayOfYear = _now.difference(DateTime(_now.year, 1, 1)).inDays;
     return _hadiths[dayOfYear % _hadiths.length];
+  }
+
+  static const _uzMonths = [
+    'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+    'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr',
+  ];
+
+  String _gregorianShort(DateTime d) => '${d.day}-${_uzMonths[d.month - 1]}';
+
+  (String name, String time, String left) _nextPrayer(DateTime now) {
+    final list = PrayerTimesCalculator.calculate(now).toLiveList();
+    final curMin = now.hour * 60 + now.minute;
+    int parseMin(String hhmm) {
+      final parts = hhmm.split(':');
+      if (parts.length != 2) return 0;
+      return (int.tryParse(parts[0]) ?? 0) * 60 + (int.tryParse(parts[1]) ?? 0);
+    }
+
+    for (final item in list) {
+      final tStr = item['t'] ?? '00:00';
+      final pMin = parseMin(tStr);
+      if (pMin > curMin) {
+        final diff = pMin - curMin;
+        final h = (diff ~/ 60).toString().padLeft(2, '0');
+        final m = (diff % 60).toString().padLeft(2, '0');
+        return (item['n'] ?? '', tStr, '$h:$m qoldi');
+      }
+    }
+    // Ertangi Bomdod
+    final first = list.first;
+    final tStr = first['t'] ?? '05:00';
+    final diff = (24 * 60 - curMin) + parseMin(tStr);
+    final h = (diff ~/ 60).toString().padLeft(2, '0');
+    final m = (diff % 60).toString().padLeft(2, '0');
+    return (first['n'] ?? 'Bomdod', tStr, '$h:$m qoldi');
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final hadith = _todayHadith();
+    final dateText = '${HijriDate.fromGregorian(_now).formatUz()}  •  ${_gregorianShort(_now)}';
+    final next = _nextPrayer(_now);
+    final notifier = ref.read(navProvider.notifier);
 
-    // Bosh sahifada faqat sana va hadis: timeline vazifalari bu yerda ko'rsatilmaydi
-    // (ular vidjet va qulflash ekranida chiqadi).
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+    return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 4),
-          child: Text(
-            HijriDate.fromGregorian(DateTime.now()).formatUz(),
-            style: TextStyle(color: t.mu, fontSize: 13, fontWeight: FontWeight.w700),
+        // Nozik Madina arkasi silueti
+        Positioned(
+          top: -8,
+          left: 0,
+          right: 0,
+          height: 180,
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _MadinahArchPainter(
+                (dark ? t.gold : t.ac).withValues(alpha: dark ? 0.08 : 0.06),
+              ),
+            ),
           ),
         ),
-        _HadithCard(tokens: t, hadith: hadith),
+        ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
+          children: [
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: t.card.withValues(alpha: dark ? 0.85 : 0.94),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: t.bd),
+                ),
+                child: Text(
+                  dateText,
+                  style: TextStyle(
+                    color: dark ? t.mu : t.tx,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _HadithCard(tokens: t, hadith: hadith),
+            const SizedBox(height: 12),
+            _NextPrayerCard(
+              name: next.$1,
+              time: next.$2,
+              countdown: next.$3,
+              onTap: () => notifier.openApp(MiniApp.acts),
+            ),
+            const SizedBox(height: 14),
+            _QuickActionsRow(
+              onDaloil: () => notifier.openApp(MiniApp.mut),
+              onZikr: () => notifier.openApp(MiniApp.zikr),
+              onDates: () => notifier.openApp(MiniApp.dates),
+              onTables: () => notifier.openApp(MiniApp.tables),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -575,6 +669,9 @@ class _HadithCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = tokens;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final arabicColor = dark ? const Color(0xFFF4E8C1) : t.ac;
+    final goldBorder = t.gold.withValues(alpha: dark ? 0.45 : 0.48);
+
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
@@ -582,92 +679,340 @@ class _HadithCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0xFF2B2410), Color(0xFF1E1A0B)]
-              : const [Color(0xFFF6EEDB), Color(0xFFE8D8B2)],
+              ? const [Color(0xFF123429), Color(0xFF091E18)]
+              : const [Color(0xFFFFFFFF), Color(0xFFECF4EF)],
         ),
         borderRadius: BorderRadius.circular(t.radius),
-        border: Border.all(color: t.ac.withValues(alpha: 0.45)),
+        border: Border.all(color: t.ac.withValues(alpha: dark ? 0.55 : 0.35)),
         boxShadow: t.cardShadow,
       ),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 18, 14, 16),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(t.radius - 5),
-          border: Border.all(color: t.ac.withValues(alpha: 0.35)),
+          border: Border.all(color: goldBorder, width: 1.1),
         ),
         child: CustomPaint(
-          painter: _GirihPainter(t.ac.withValues(alpha: 0.08)),
+          painter: _GirihPainter(
+            (dark ? t.gold : t.ac).withValues(alpha: dark ? 0.06 : 0.06),
+          ),
           child: Stack(
-          children: [
-            Positioned(top: 0, left: 0, child: _CornerMark(color: t.ac)),
-            Positioned(top: 0, right: 0, child: Transform.flip(flipX: true, child: _CornerMark(color: t.ac))),
-            Positioned(bottom: 0, left: 0, child: Transform.flip(flipY: true, child: _CornerMark(color: t.ac))),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Transform.flip(flipX: true, flipY: true, child: _CornerMark(color: t.ac)),
-            ),
-            Column(
-              children: [
-                const SizedBox(height: 6),
-                Text(
-                  hadith.arabic,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    fontFamily: 'AmiriQuran',
-                    color: t.ac,
-                    fontSize: 20,
-                    height: 1.75,
+            children: [
+              Positioned(top: 0, left: 0, child: _CornerMark(color: t.gold)),
+              Positioned(top: 0, right: 0, child: Transform.flip(flipX: true, child: _CornerMark(color: t.gold))),
+              Positioned(bottom: 0, left: 0, child: Transform.flip(flipY: true, child: _CornerMark(color: t.gold))),
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Transform.flip(flipX: true, flipY: true, child: _CornerMark(color: t.gold)),
+              ),
+              Column(
+                children: [
+                  _GreenDomeMark(domeColor: t.ac, goldColor: t.gold),
+                  const SizedBox(height: 8),
+                  Text(
+                    hadith.arabic,
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'AmiriQuran',
+                      color: arabicColor,
+                      fontSize: 19.5,
+                      height: 1.75,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: t.bd, thickness: 1)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Transform.rotate(
-                        angle: 0.785398,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          color: t.gold,
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: goldBorder, thickness: 1)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Transform.rotate(
+                          angle: 0.785398,
+                          child: Container(
+                            width: 6.5,
+                            height: 6.5,
+                            color: t.gold,
+                          ),
                         ),
                       ),
+                      Expanded(child: Divider(color: goldBorder, thickness: 1)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    hadith.translation,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: t.tx,
+                      fontSize: 13.2,
+                      height: 1.48,
+                      fontWeight: FontWeight.w500,
                     ),
-                    Expanded(child: Divider(color: t.bd, thickness: 1)),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: t.wsel,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: t.ac.withValues(alpha: 0.22)),
+                    ),
+                    child: Text(
+                      hadith.source,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: dark ? t.gold : t.ac,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NextPrayerCard extends StatelessWidget {
+  final String name;
+  final String time;
+  final String countdown;
+  final VoidCallback onTap;
+
+  const _NextPrayerCard({
+    required this.name,
+    required this.time,
+    required this.countdown,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: dark
+                  ? const [Color(0xFF123B2D), Color(0xFF0B251C)]
+                  : const [Color(0xFF0E6245), Color(0xFF094732)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: t.gold.withValues(alpha: dark ? 0.32 : 0.18)),
+            boxShadow: t.cardShadow,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Keyingi namoz: $name',
+                      style: const TextStyle(
+                        color: Color(0xFFD5EBE1),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      time,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  hadith.translation,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: t.tx,
-                    fontSize: 13.5,
-                    height: 1.5,
-                    fontWeight: FontWeight.w500,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: t.gold,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  countdown,
+                  style: const TextStyle(
+                    color: Color(0xFF182822),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionsRow extends StatelessWidget {
+  final VoidCallback onDaloil;
+  final VoidCallback onZikr;
+  final VoidCallback onDates;
+  final VoidCallback onTables;
+
+  const _QuickActionsRow({
+    required this.onDaloil,
+    required this.onZikr,
+    required this.onDates,
+    required this.onTables,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget item(MadeenaGlyph glyph, String label, VoidCallback onTap) {
+      return Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: t.wsel,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: t.ac.withValues(alpha: 0.16)),
+                  ),
+                  alignment: Alignment.center,
+                  child: MadeenaIcon(glyph, size: 24),
+                ),
+                const SizedBox(height: 6),
                 Text(
-                  hadith.source,
-                  textAlign: TextAlign.center,
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: t.ac,
-                    fontSize: 12.5,
+                    color: t.tx,
+                    fontSize: 11.8,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
-        ),
+      );
+    }
+
+    return Row(
+      children: [
+        item(MadeenaGlyph.daloil, 'Daloil', onDaloil),
+        item(MadeenaGlyph.zikr, 'Zikr', onZikr),
+        item(MadeenaGlyph.dates, 'Sanalar', onDates),
+        item(MadeenaGlyph.tables, 'Jadvallar', onTables),
+      ],
+    );
+  }
+}
+
+/// Yashil Gumbaz kichik ramzi (Hadis kartasi tepasida).
+class _GreenDomeMark extends StatelessWidget {
+  final Color domeColor;
+  final Color goldColor;
+  const _GreenDomeMark({required this.domeColor, required this.goldColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 24,
+      child: CustomPaint(
+        painter: _GreenDomePainter(domeColor: domeColor, goldColor: goldColor),
       ),
     );
   }
+}
+
+class _GreenDomePainter extends CustomPainter {
+  final Color domeColor;
+  final Color goldColor;
+  const _GreenDomePainter({required this.domeColor, required this.goldColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final base = Path()
+      ..moveTo(cx - 9, 21)
+      ..lineTo(cx - 9, 17)
+      ..lineTo(cx + 9, 17)
+      ..lineTo(cx + 9, 21)
+      ..close();
+    final dome = Path()
+      ..moveTo(cx - 8, 17)
+      ..quadraticBezierTo(cx - 8, 9.5, cx, 6)
+      ..quadraticBezierTo(cx + 8, 9.5, cx + 8, 17)
+      ..close();
+    canvas.drawPath(base, Paint()..color = domeColor.withValues(alpha: 0.72));
+    canvas.drawPath(dome, Paint()..color = domeColor);
+    canvas.drawLine(
+      Offset(cx - 9, 17),
+      Offset(cx + 9, 17),
+      Paint()
+        ..color = goldColor
+        ..strokeWidth = 1.2,
+    );
+    canvas.drawCircle(Offset(cx, 4.2), 1.5, Paint()..color = goldColor);
+  }
+
+  @override
+  bool shouldRepaint(_GreenDomePainter old) => old.domeColor != domeColor || old.goldColor != goldColor;
+}
+
+/// Sarlavha ortidagi nozik Madina arkasi silueti.
+class _MadinahArchPainter extends CustomPainter {
+  final Color color;
+  const _MadinahArchPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    final cx = size.width / 2;
+    final path = Path()
+      ..moveTo(cx - 120, size.height)
+      ..lineTo(cx - 120, 72)
+      ..quadraticBezierTo(cx - 116, 18, cx, 8)
+      ..quadraticBezierTo(cx + 116, 18, cx + 120, 72)
+      ..lineTo(cx + 120, size.height);
+    canvas.drawPath(path, p);
+    final inner = Path()
+      ..moveTo(cx - 102, size.height)
+      ..lineTo(cx - 102, 76)
+      ..quadraticBezierTo(cx - 98, 30, cx, 22)
+      ..quadraticBezierTo(cx + 98, 30, cx + 102, 76)
+      ..lineTo(cx + 102, size.height);
+    canvas.drawPath(inner, p..strokeWidth = 1.1);
+  }
+
+  @override
+  bool shouldRepaint(_MadinahArchPainter old) => old.color != color;
 }
 
 /// Nozik sakkiz qirrali girih naqshi.
@@ -712,8 +1057,8 @@ class _CornerMark extends StatelessWidget {
       height: 11,
       decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: color, width: 1.6),
-          left: BorderSide(color: color, width: 1.6),
+          top: BorderSide(color: color, width: 1.5),
+          left: BorderSide(color: color, width: 1.5),
         ),
       ),
     );

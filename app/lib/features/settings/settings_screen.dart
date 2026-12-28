@@ -24,6 +24,7 @@ import '../home/home_screen.dart';
 import '../promo/promo_service.dart';
 import '../../core/security/pin_hash.dart';
 import '../../app/l10n/strings_ui.dart';
+import '../../core/widgets/madeena_icons.dart';
 
 /// Tanlangan shahar identifikatori: qator qiymati shundan yangilanadi.
 final prayerCityProvider = StateProvider<String>((ref) => PrayerLocation.current.id);
@@ -173,7 +174,7 @@ class SettingsScreen extends ConsumerWidget {
           width: double.infinity,
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFC5824E),
+              backgroundColor: t.ac,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -366,7 +367,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               _PrefRow(
-                icon: Icons.nightlight_round_outlined,
+                glyph: MadeenaGlyph.theme,
                 title: StringsUz.prefTheme,
                 value: _themeLabel(prefs.theme),
                 onTap: () {
@@ -397,13 +398,13 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
               _PrefRow(
-                icon: Icons.lock_outline_rounded,
+                glyph: MadeenaGlyph.pinLock,
                 title: UiStr.sPinQulf,
                 value: hasPin ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _managePin(context, ref, hasPin),
               ),
               _PrefRow(
-                icon: Icons.notifications_outlined,
+                glyph: MadeenaGlyph.notifications,
                 title: UiStr.sBildirishnomalar,
                 value: 'Sozlash',
                 onTap: () => Navigator.of(context).push(
@@ -411,38 +412,38 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               _PrefRow(
-                icon: Icons.radio_button_checked_rounded,
+                glyph: MadeenaGlyph.assistButton,
                 title: UiStr.sYordamchiTugma,
                 value: assistOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleAssist(context, ref, !assistOn),
               ),
               if (assistOn)
                 _PrefRow(
-                  icon: Icons.accessibility_new_rounded,
+                  glyph: MadeenaGlyph.assistService,
                   title: 'Tugma xizmati (ilovadan tashqarida)',
                   value: 'Sozlash',
                   onTap: () => _toggleAssist(context, ref, true),
                 ),
               _PrefRow(
-                icon: Icons.volume_up_rounded,
+                glyph: MadeenaGlyph.zikrMode,
                 title: 'Zikr rejimi (ovoz tugmasi x3)',
                 value: zikrVolOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleZikrVol(context, ref, !zikrVolOn),
               ),
               _PrefRow(
-                icon: Icons.location_city_rounded,
+                glyph: MadeenaGlyph.city,
                 title: UiStr.sShaharNamozVaqtlari,
                 value: cityName,
                 onTap: () => _pickCity(context, ref),
               ),
               _PrefRow(
-                icon: Icons.upload_file_rounded,
+                glyph: MadeenaGlyph.backup,
                 title: UiStr.sZaxiraNusxaOlish,
                 value: 'Faylga',
                 onTap: () => _exportBackup(context, ref),
               ),
               _PrefRow(
-                icon: Icons.download_rounded,
+                glyph: MadeenaGlyph.restore,
                 title: UiStr.sZaxiradanTiklash,
                 value: 'Fayldan',
                 onTap: () => _importBackup(context, ref),
@@ -456,13 +457,13 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _PrefRow extends StatelessWidget {
-  final IconData icon;
+  final MadeenaGlyph glyph;
   final String title;
   final String value;
   final VoidCallback onTap;
 
   const _PrefRow({
-    required this.icon,
+    required this.glyph,
     required this.title,
     required this.value,
     required this.onTap,
@@ -473,7 +474,16 @@ class _PrefRow extends StatelessWidget {
     final t = context.tokens;
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: t.ac),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: t.wsel,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: MadeenaIcon(glyph, size: 20),
+      ),
       title: Text(title, style: TextStyle(color: t.tx, fontSize: 15.5, fontWeight: FontWeight.w700)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

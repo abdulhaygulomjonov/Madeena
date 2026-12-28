@@ -5,6 +5,7 @@ import '../../app/l10n/strings_uz.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../app/l10n/strings_ui.dart';
+import '../../core/widgets/madeena_icons.dart';
 
 /// Side navigation drawer matching `06_drawer.png` (`dw`).
 class AppDrawer extends ConsumerWidget {
@@ -62,54 +63,54 @@ class AppDrawer extends ConsumerWidget {
                       children: [
                         _SectionLabel(text: 'BO’LIMLAR', color: t.mu),
                         _DrawerTile(
-                          icon: Icons.menu_book_outlined,
+                          glyph: MadeenaGlyph.daloil,
                           label: StringsUz.titleDaloil,
                           onTap: () => notifier.openApp(MiniApp.mut),
                         ),
                         _DrawerTile(
-                          icon: Icons.table_chart_outlined,
+                          glyph: MadeenaGlyph.tables,
                           label: StringsUz.titleTables,
                           onTap: () => notifier.openApp(MiniApp.tables),
                         ),
                         _DrawerTile(
-                          icon: Icons.calendar_today_outlined,
+                          glyph: MadeenaGlyph.today,
                           label: StringsUz.titleActs,
                           onTap: () => notifier.openApp(MiniApp.acts),
                         ),
                         _DrawerTile(
-                          icon: Icons.apps_rounded,
+                          glyph: MadeenaGlyph.apps,
                           label: StringsUz.titleApps,
                           onTap: () => notifier.showTab(MainTab.apps),
                         ),
                         const SizedBox(height: 12),
                         _SectionLabel(text: 'VOSITALAR', color: t.mu),
                         _DrawerTile(
-                          icon: Icons.notifications_outlined,
+                          glyph: MadeenaGlyph.notifications,
                           label: UiStr.sBildirishnomalar,
                           onTap: () => notifier.showTab(MainTab.settings),
                         ),
                         _DrawerTile(
-                          icon: Icons.auto_awesome_outlined,
+                          glyph: MadeenaGlyph.zikr,
                           label: UiStr.sZikrHisoblagich,
                           onTap: () => notifier.openApp(MiniApp.zikr),
                         ),
                         _DrawerTile(
-                          icon: Icons.event_note_outlined,
+                          glyph: MadeenaGlyph.dates,
                           label: StringsUz.titleDates,
                           onTap: () => notifier.openApp(MiniApp.dates),
                         ),
                         _DrawerTile(
-                          icon: Icons.calculate_outlined,
+                          glyph: MadeenaGlyph.calculator,
                           label: UiStr.sKalkulyator,
                           onTap: () => notifier.openApp(MiniApp.calculator),
                         ),
                         _DrawerTile(
-                          icon: Icons.note_alt_outlined,
+                          glyph: MadeenaGlyph.notes,
                           label: StringsUz.titleNotes,
                           onTap: () => notifier.openApp(MiniApp.notes),
                         ),
                         _DrawerTile(
-                          icon: Icons.settings_outlined,
+                          glyph: MadeenaGlyph.settings,
                           label: StringsUz.titleSettings,
                           onTap: () => notifier.showTab(MainTab.settings),
                         ),
@@ -178,12 +179,12 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _DrawerTile extends StatelessWidget {
-  final IconData icon;
+  final MadeenaGlyph glyph;
   final String label;
   final VoidCallback onTap;
 
   const _DrawerTile({
-    required this.icon,
+    required this.glyph,
     required this.label,
     required this.onTap,
   });
@@ -205,7 +206,8 @@ class _DrawerTile extends StatelessWidget {
                 color: t.wsel,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: t.ac, size: 19),
+              alignment: Alignment.center,
+              child: MadeenaIcon(glyph, size: 21),
             ),
             const SizedBox(width: 12),
             Expanded(

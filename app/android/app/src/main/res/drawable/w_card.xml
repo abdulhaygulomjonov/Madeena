@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/tl_card_cur" />
+    <!-- asosiy vazifa ramkasi: karta ichida 7dp ichkarida -->
+    <item android:left="7dp" android:top="7dp" android:right="7dp" android:bottom="7dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="2dp" android:color="@color/tl_ac" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</layer-list>

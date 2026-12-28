@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Timeline chizig'i: faqat kartalar orasida ko'rinadi, karta (to'liq bo'yalgan) uning ustini yopadi -->
+    <FrameLayout
+        android:layout_width="3dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:background="@color/tl_line" />
+
+    <LinearLayout
+        android:id="@+id/tl_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="7dp"
+        android:background="@drawable/tl_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="14dp"
+        android:paddingTop="6dp"
+        android:paddingRight="2dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/tl_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/tl_tx"
+            android:textSize="15sp" />
+
+        <ImageView
+            android:id="@+id/tl_ck"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Bajarildi"
+            android:padding="11dp" />
+    </LinearLayout>
+</FrameLayout>

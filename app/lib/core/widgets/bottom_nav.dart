@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_tokens.dart';
-import 'nav_icons.dart';
 
 class AppBottomNav extends ConsumerWidget {
   const AppBottomNav({super.key});
@@ -11,17 +10,18 @@ class AppBottomNav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final mode = dark ? 'dark' : 'light';
     final current = ref.watch(navProvider.select((s) => s.tab));
     final notifier = ref.read(navProvider.notifier);
 
-    // (tab, ikonka, ko'rinadigan yozuv, ekran o'qigichlar uchun nom)
-    // Ikonka va yozuv. Bog' tugmasi — yumaloq rasm, tanlanganda fon "tabletka"siz kattalashadi.
-    const items = <(MainTab, NavGlyph, String?, String)>[
-      (MainTab.home, NavGlyph.home, StringsUz.tabHome, StringsUz.tabHome),
-      (MainTab.tasks, NavGlyph.tasks, StringsUz.tabTasks, StringsUz.tabTasks),
-      (MainTab.focus, NavGlyph.garden, StringsUz.tabFocus, StringsUz.tabFocus),
-      (MainTab.stats, NavGlyph.stats, StringsUz.tabStats, StringsUz.tabStats),
-      (MainTab.profile, NavGlyph.profile, StringsUz.tabProfile, StringsUz.tabProfile),
+    // (tab, ikonka fayl nomi, ko'rinadigan yozuv, ekran o'qigichlar uchun nom)
+    const items = <(MainTab, String, String, String)>[
+      (MainTab.home, 'home', StringsUz.tabHome, StringsUz.tabHome),
+      (MainTab.tasks, 'tasks', StringsUz.tabTasks, StringsUz.tabTasks),
+      (MainTab.focus, 'focus', StringsUz.tabFocus, StringsUz.tabFocus),
+      (MainTab.stats, 'stats', StringsUz.tabStats, StringsUz.tabStats),
+      (MainTab.profile, 'profile', StringsUz.tabProfile, StringsUz.tabProfile),
     ];
 
     return Padding(
@@ -44,9 +44,9 @@ class AppBottomNav extends ConsumerWidget {
         child: Row(
           children: items.map((item) {
             final selected = current == item.$1;
-            final onGold = Theme.of(context).brightness == Brightness.dark ? t.bg : t.tx;
-            final fg = selected ? onGold : t.ac;
+            final fg = selected ? (dark ? t.hi : t.tx) : t.ac;
             final label = item.$3;
+            final iconPath = 'assets/img/nav_${item.$2}_$mode.png';
             return Expanded(
               child: Semantics(
                 button: true,
@@ -62,14 +62,17 @@ class AppBottomNav extends ConsumerWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: (selected && item.$1 != MainTab.focus) ? t.hi : null,
+                      color: selected ? t.hi.withValues(alpha: dark ? 0.20 : 0.22) : null,
                       borderRadius: BorderRadius.circular(28),
-                      boxShadow: (selected && item.$1 != MainTab.focus)
+                      border: selected
+                          ? Border.all(color: t.hi.withValues(alpha: 0.58), width: 1.0)
+                          : null,
+                      boxShadow: selected
                           ? [
                               BoxShadow(
-                                color: t.hi.withValues(alpha: 0.45),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
+                                color: t.hi.withValues(alpha: dark ? 0.22 : 0.26),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
                               ),
                             ]
                           : null,
@@ -77,35 +80,25 @@ class AppBottomNav extends ConsumerWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.$1 == MainTab.focus)
-                          AnimatedContainer(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedScale(
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
-                            width: selected ? 36 : 30,
-                            height: selected ? 36 : 30,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: t.hi.withValues(alpha: selected ? 0.60 : 0.30),
-                                  blurRadius: selected ? 12 : 7,
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
+                            scale: selected ? 1.08 : 0.96,
+                            child: Opacity(
+                              opacity: selected ? 1.0 : 0.84,
                               child: Image.asset(
-                                'assets/img/nav_bog.webp',
+                                iconPath,
+                                width: 30,
+                                height: 30,
                                 cacheWidth: 160,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.contain,
                                 filterQuality: FilterQuality.medium,
+                                gaplessPlayback: true,
                               ),
                             ),
-                          )
-                        else
-                          NavIcon(item.$2, selected: selected, color: fg, size: 30),
-                        if (label != null) ...[
+                          ),
                           const SizedBox(height: 2),
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -123,8 +116,8 @@ class AppBottomNav extends ConsumerWidget {
                             ),
                           ),
                         ],
-                      ],
-                    )),
+                      ),
+                    ),
                   ),
                 ),
               ),

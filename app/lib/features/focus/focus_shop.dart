@@ -1,4 +1,5 @@
 // Do'kon, Nishonlar (+ rang temalari) va Personaj tanlash sahifalari.
+import '../../core/widgets/tappable.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,7 +172,7 @@ class _FocusPageViewState extends ConsumerState<FocusPageView> {
 
   Widget _box({required List<Widget> children, required VoidCallback onTap, bool on = false, bool locked = false}) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(8),
@@ -263,7 +264,8 @@ class _FocusPageViewState extends ConsumerState<FocusPageView> {
               child: Row(children: [
                 for (var i = 0; i < _tabs.length; i++)
                   Expanded(
-                    child: GestureDetector(
+                    child: Tappable(minTap: true, 
+                      selected: _tab == i,
                       onTap: () => setState(() => _tab = i),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -342,7 +344,7 @@ class _FocusPageViewState extends ConsumerState<FocusPageView> {
           children: [
             Expanded(child: art(i, ok)),
             _name(b.name),
-            Text(ok ? 'Olingan' : progress(b), style: TextStyle(color: ok ? t.ac : t.mu, fontSize: 11)),
+            Text(ok ? 'Olingan' : progress(b), style: TextStyle(color: ok ? t.ac : t.mu, fontSize: 12)),
           ],
         );
       }),

@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -339,8 +340,9 @@ class _MonthGrid extends StatelessWidget {
     final isSel = _same(d, sel);
     final isToday = _same(d, today);
     final dot = marked(d);
-    return GestureDetector(
+    return Tappable(
       behavior: HitTestBehavior.opaque,
+      selected: isSel,
       onTap: () => onTap(d),
       child: Container(
         margin: const EdgeInsets.all(2),

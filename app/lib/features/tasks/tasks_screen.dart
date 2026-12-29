@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
@@ -332,7 +333,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         Positioned(
           right: 16,
           bottom: 92,
-          child: GestureDetector(
+          child: Tappable(
             onTap: () => _openSheet(),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -374,7 +375,8 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(minTap: true, 
+      selected: selected,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -406,7 +408,8 @@ class _SectionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(minTap: true, 
+      selected: selected,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

@@ -265,7 +265,7 @@ Future<void> showTaskSheet(
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(UiStr.sBuOy29Kun,
-                            style: TextStyle(color: t.mu, fontSize: 11.5)),
+                            style: TextStyle(color: t.mu, fontSize: 12)),
                       ),
                   ],
 

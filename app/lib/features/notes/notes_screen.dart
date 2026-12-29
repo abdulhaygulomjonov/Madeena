@@ -264,6 +264,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
           right: 16,
           bottom: 20,
           child: FloatingActionButton(
+        tooltip: UiStr.a11yYangiEslatma,
             backgroundColor: t.ac,
             foregroundColor: t.onAc,
             onPressed: () => _openEditor(

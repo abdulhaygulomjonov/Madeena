@@ -1,3 +1,4 @@
+import '../../core/user_error.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
@@ -93,7 +94,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                         if (!ctx.mounted) return;
                         setS(() {
                           busy = false;
-                          statusMsg = e.toString().replaceFirst('Exception: ', '');
+                          statusMsg = userError(e);
                           statusOk = false;
                         });
                       }

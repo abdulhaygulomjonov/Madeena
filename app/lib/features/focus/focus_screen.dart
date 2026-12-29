@@ -1,4 +1,6 @@
 // Fokus: bosh qism, Daraxtlar / Orollar / Bog', taymer ko'rinishi.
+import '../../app/theme/app_colors.dart';
+import '../../core/widgets/tappable.dart';
 import '../../app/l10n/strings_uz.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -68,7 +70,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             ),
             const SizedBox(height: 26),
             Center(
-              child: GestureDetector(
+              child: Tappable(
                 onTap: () {
                   if (f.run != null) {
                     f.openRun();
@@ -83,7 +85,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [isl.c1, isl.c2]),
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 4))],
+                    boxShadow: const [BoxShadow(color: AppColors.c59000000, blurRadius: 14, offset: Offset(0, 4))],
                   ),
                   child: Text(
                     f.run != null ? 'Davom etish' : 'Boshlash',
@@ -140,7 +142,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                     fit: BoxFit.scaleDown,
                     child: Text(short(weekMin[i]),
                         style: TextStyle(
-                            color: i == 6 ? t.ac : t.mu, fontSize: 11, fontWeight: FontWeight.w700)),
+                            color: i == 6 ? t.ac : t.mu, fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -165,14 +167,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return Expanded(
       child: AspectRatio(
         aspectRatio: 1,
-        child: GestureDetector(
+        child: Tappable(
           onTap: () => f.openSection(key),
           child: Container(
             clipBehavior: Clip.antiAlias,
             foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: t.bd)),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(colors: [Color(0xFF1D2B44), Color(0xFF0F1726)]),
+              gradient: const LinearGradient(colors: [AppColors.cFF1D2B44, AppColors.cFF0F1726]),
             ),
             child: Stack(fit: StackFit.expand, children: [
               Image.asset('assets/img/trailer/$image.webp', fit: BoxFit.cover),
@@ -185,12 +187,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Color(0xE0080C14)],
+                      colors: [Colors.transparent, AppColors.cE0080C14],
                     ),
                   ),
                   child: Text(label,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFFF1DFCB), fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: AppColors.cFFF1DFCB, fontSize: 13.5, fontWeight: FontWeight.w800)),
                 ),
               ),
             ]),
@@ -202,7 +204,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
   Widget _liveCard(FocusStore f) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(
       onTap: () => f.openRun(),
       child: _card(
         Row(children: [
@@ -304,7 +306,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   Widget _treeCell(FocusStore f, int i, int count, {bool selected = false, VoidCallback? onTap}) {
     final t = context.tokens;
     return Expanded(
-      child: GestureDetector(
+      child: Tappable(
         onTap: onTap,
         child: Container(
           margin: const EdgeInsets.all(4),
@@ -317,7 +319,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           child: Column(children: [
             Image.asset(treeAsset(i, 10), width: 44, height: 44, cacheWidth: 132),
             Text('$count', style: TextStyle(color: t.ac, fontSize: 16, fontWeight: FontWeight.w800)),
-            Text(kTreeNames[i], textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: t.mu, fontSize: 11)),
+            Text(kTreeNames[i], textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: t.mu, fontSize: 12)),
           ]),
         ),
       ),
@@ -653,14 +655,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         Image.asset(poseAsset(f.character, 3), width: 150),
         dialogTitle('Seansni to’xtatasizmi?'),
         const Text(UiStr.sVazifaYakunlanmasaDaraxtingizO),
-        if (f.cancelPenaltyNow > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Reyting jarimasi: −${f.cancelPenaltyNow} ball',
-              style: const TextStyle(color: Color(0xFFD9534F), fontWeight: FontWeight.w700),
-            ),
-          ),
         FocusButton('Davom etish', onTap: () => Navigator.pop(ctx)),
         FocusButton('Ha, to’xtatish', kind: BtnKind.outline, onTap: () {
           f.stop();

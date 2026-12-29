@@ -9,7 +9,7 @@ class _HadithCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = tokens;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final arabicColor = dark ? const Color(0xFFF4E8C1) : t.ac;
+    final arabicColor = dark ? AppColors.cFFF4E8C1 : t.ac;
     final goldBorder = t.gold.withValues(alpha: dark ? 0.45 : 0.48);
 
     return Container(
@@ -19,8 +19,8 @@ class _HadithCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: dark
-              ? const [Color(0xFF123429), Color(0xFF091E18)]
-              : const [Color(0xFFFFFFFF), Color(0xFFECF4EF)],
+              ? const [AppColors.cFF123429, AppColors.cFF091E18]
+              : const [AppColors.cFFFFFFFF, AppColors.cFFECF4EF],
         ),
         borderRadius: BorderRadius.circular(t.radius),
         border: Border.all(color: t.ac.withValues(alpha: dark ? 0.55 : 0.35)),
@@ -147,8 +147,8 @@ class _NextPrayerCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: dark
-                  ? const [Color(0xFF123B2D), Color(0xFF0B251C)]
-                  : const [Color(0xFF0E6245), Color(0xFF094732)],
+                  ? const [AppColors.cFF123B2D, AppColors.cFF0B251C]
+                  : const [AppColors.cFF0E6245, AppColors.cFF094732],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: t.gold.withValues(alpha: dark ? 0.32 : 0.18)),
@@ -163,7 +163,7 @@ class _NextPrayerCard extends StatelessWidget {
                     Text(
                       'Keyingi namoz: $name',
                       style: const TextStyle(
-                        color: Color(0xFFD5EBE1),
+                        color: AppColors.cFFD5EBE1,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -190,7 +190,7 @@ class _NextPrayerCard extends StatelessWidget {
                 child: Text(
                   countdown,
                   style: const TextStyle(
-                    color: Color(0xFF182822),
+                    color: AppColors.cFF182822,
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
@@ -248,7 +248,7 @@ class _QuickActionsRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: t.tx,
-                    fontSize: 11.8,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

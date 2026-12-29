@@ -33,7 +33,7 @@ class _IslandPickerState extends ConsumerState<_IslandPicker> {
         itemBuilder: (_, i) {
           final isl = kFocusIslands[i];
           final owned = f.owns('i:$i');
-          return GestureDetector(
+          return Tappable(
             onTap: () async {
               if (!owned) await showShopItem(context, shopIsland(i));
               f.setIsland(i);
@@ -53,7 +53,7 @@ class _IslandPickerState extends ConsumerState<_IslandPicker> {
                     child: Text(isl.name,
                         maxLines: 2,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: t.tx, fontSize: 11, height: 1.15, fontWeight: FontWeight.w600)),
+                        style: TextStyle(color: t.tx, fontSize: 12, height: 1.15, fontWeight: FontWeight.w600)),
                   ),
                 ]),
                 if (!owned) Positioned(top: 0, right: 0, child: FocusIcon(FocusGlyph.lock, size: 13, color: t.tx)),

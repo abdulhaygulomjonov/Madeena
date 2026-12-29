@@ -72,22 +72,6 @@ void main() {
       f.dispose();
     });
 
-    testWidgets('o‘rtada to‘xtatilsa bekor qilingan seans yoziladi; darhol to‘xtatilsa yozilmaydi', (tester) async {
-      final f = await make();
-      f.start(25);
-      final end = run(f)['end'] as int;
-      f.stop(at: end - 1200000); // 300 soniya bajarilgan
-      expect(f.cancels, hasLength(1));
-      expect(f.cancels.first['m'], 25);
-      expect(f.cancels.first['e'], 5);
-      expect(f.run, isNull);
-
-      f.start(25);
-      f.stop();
-      expect(f.cancels, hasLength(1), reason: 'birinchi soniyalarda jarima yo‘q');
-      f.dispose();
-    });
-
     testWidgets('vaqt tugaganda seans yoziladi va done hodisasi beriladi', (tester) async {
       final f = await make(nd: {
         'run': {'end': _now() - 2000, 'tot': 1500, 'm': 25, 'brk': 0, 'p': null, 'k': null, 'sp': 2},

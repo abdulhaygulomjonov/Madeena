@@ -89,10 +89,11 @@ class _SetupViewState extends ConsumerState<_SetupView> {
   /// Tahrirlash rejimidagi vazifa nomi: nomini o'zgartirish va ro'yxatdan o'chirish.
   Widget _editChip(AppTokens t, FocusStore f, Map<String, dynamic> task) {
     final id = '${task['id']}', name = '${task['n']}';
-    Widget btn(IconData icon, VoidCallback onTap) => GestureDetector(
+    Widget btn(IconData icon, String label, VoidCallback onTap) => Tappable(
+          label: label,
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(8), child: Icon(icon, size: 20, color: t.mu)),
+          child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 20, color: t.mu)),
         );
     return Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 32),
@@ -104,8 +105,8 @@ class _SetupViewState extends ConsumerState<_SetupView> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Text(name, style: TextStyle(color: t.tx, fontSize: 15, fontWeight: FontWeight.w600)),
         )),
-        btn(Icons.edit_outlined, () => _rename(f, id, name)),
-        btn(Icons.close_rounded, () => _delete(f, id, name)),
+        btn(Icons.edit_outlined, UiStr.a11yTahrirlash, () => _rename(f, id, name)),
+        btn(Icons.close_rounded, UiStr.a11yOchirish, () => _delete(f, id, name)),
       ]),
     );
   }
@@ -196,10 +197,10 @@ class _SetupViewState extends ConsumerState<_SetupView> {
         Row(children: [
           Expanded(child: _label(t, 'Nom')),
           if (f.tasks.isNotEmpty)
-            GestureDetector(
+            Tappable(
               onTap: () => setState(() => _edit = !_edit),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 4, 8),
+                padding: const EdgeInsets.fromLTRB(12, 16, 4, 16),
                 child: Text(_edit ? 'Tayyor' : '✎ Tahrirlash',
                     style: TextStyle(color: t.ac, fontSize: 14, fontWeight: FontWeight.w800)),
               ),
@@ -295,7 +296,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
 
         // ---- Boshlash (Bismillahir Rohmanir Rohiym) ----
         Center(
-          child: GestureDetector(
+          child: Tappable(
             onTap: () => _start(f),
             child: Container(
               width: min(340.0, width - 40),

@@ -51,7 +51,6 @@
       <button class="btn2 tab active" data-tab="daloil">Daloil</button>
       <button class="btn2 tab" data-tab="hadiths">Hadislar</button>
       <button class="btn2 tab" data-tab="promos">Promo kodlar</button>
-      <button class="btn2 tab" data-tab="leaderboard">Reyting</button>
       <button class="btn2 tab" data-tab="crash_reports">Xatolar</button>
     </div>
 
@@ -301,7 +300,7 @@ async function deleteDoc(id) {
   }
 }
 
-// --- Promo kodlar va reyting ---
+// --- Promo kodlar ---
 let editPromo = null; // tahrirlanayotgan hujjat
 
 function resetPromo() {
@@ -417,16 +416,6 @@ function promoItem(doc) {
   ]);
 }
 
-function leaderItem(doc, place) {
-  const d = doc.data();
-  const per = Object.entries(d.per || {}).map(([k, v]) => k + ": " + v).join(", ");
-  return listCard(place + ". " + (d.nick || doc.id), [
-    "Jami ball: " + (d.xp || 0) + " · seriya: " + (d.streak || 0) + (per ? " · " + per : "")
-  ], [
-    ["O‘chirish", "btn-del", () => removeItem("leaderboard", doc.id, "Bu yozuv reytingdan o‘chirilsinmi?")]
-  ]);
-}
-
 async function loadList() {
   const box = el("listBox");
   box.textContent = "Yuklanmoqda…";
@@ -435,8 +424,6 @@ async function loadList() {
       ? await db.collection("crash_reports").orderBy("at", "desc").limit(50).get()
       : curTab === "promos"
       ? await db.collection("promos").limit(300).get()
-      : curTab === "leaderboard"
-      ? await db.collection("leaderboard").orderBy("xp", "desc").limit(50).get()
       : await db.collection(curTab).orderBy("order", "asc").get();
     box.textContent = "";
     if (snap.empty) {
@@ -446,10 +433,8 @@ async function loadList() {
       box.appendChild(empty);
       return;
     }
-    let place = 0;
     snap.forEach((doc) => {
       if (curTab === "promos") return void box.appendChild(promoItem(doc));
-      if (curTab === "leaderboard") return void box.appendChild(leaderItem(doc, ++place));
       const d = doc.data();
       const card = document.createElement("div");
       card.className = "card";

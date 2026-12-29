@@ -82,7 +82,10 @@ gradle.taskGraph.whenReady {
         it.project == project && it.name.contains("Release") &&
             (it.name.startsWith("package") || it.name.startsWith("sign"))
     }
-    if (isRelease && !hasReleaseKey && System.getenv("ALLOW_DEBUG_SIGNING") != "true") {
+    // CI'da push (avtomatik reliz) debug kalit bilan hech qachon chiqmaydi.
+    val debugAllowed = System.getenv("ALLOW_DEBUG_SIGNING") == "true" &&
+        System.getenv("GITHUB_EVENT_NAME") != "push"
+    if (isRelease && !hasReleaseKey && !debugAllowed) {
         throw GradleException("Release kaliti berilmagan. SECURITY.md ga qarang.")
     }
 }

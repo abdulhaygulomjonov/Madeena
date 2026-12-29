@@ -109,7 +109,7 @@ class AppBottomNav extends ConsumerWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: fg,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                                 letterSpacing: 0.1,
                               ),

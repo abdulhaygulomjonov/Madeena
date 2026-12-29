@@ -1,3 +1,4 @@
+import '../../core/user_error.dart';
 import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -140,8 +141,17 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     widget.onSaved?.call();
     try {
       await saveWork(widget.env);
-    } catch (e) {
-      _messenger?.showSnackBar(SnackBar(content: Text('SAQLANMADI: $e')));
+    } catch (e, st) {
+      AppLog.error(e, st, 'grid_save');
+      _messenger?.showSnackBar(SnackBar(
+        content: Text('${UiStr.errSave}. ${userError(e)}'),
+        action: SnackBarAction(
+          label: UiStr.qaytaUrinish,
+          onPressed: () => saveWork(widget.env).catchError((Object e, StackTrace st) {
+            AppLog.error(e, st, 'grid_save');
+          }),
+        ),
+      ));
     }
   }
 

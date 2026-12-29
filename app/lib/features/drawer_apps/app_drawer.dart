@@ -145,9 +145,13 @@ class AppDrawer extends ConsumerWidget {
             ),
           ),
           Expanded(
-            child: GestureDetector(
-              onTap: () => notifier.setDrawer(false),
-              child: Container(color: Colors.black38),
+            child: Semantics(
+              button: true,
+              label: UiStr.sYopish,
+              child: GestureDetector(
+                onTap: () => notifier.setDrawer(false),
+                child: Container(color: Colors.black38),
+              ),
             ),
           ),
         ],
@@ -169,7 +173,7 @@ class _SectionLabel extends StatelessWidget {
         text,
         style: TextStyle(
           color: color,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.0,
         ),

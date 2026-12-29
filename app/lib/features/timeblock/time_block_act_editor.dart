@@ -50,11 +50,13 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
             runSpacing: 10,
             children: [
               for (final c in kTbPalette)
-                GestureDetector(
+                Tappable(
+                  label: '${UiStr.sRang} ${kTbPalette.indexOf(c) + 1}',
+                  selected: c.toLowerCase() == _color.toLowerCase(),
                   onTap: () => Navigator.of(ctx).pop(c),
                   child: Container(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: hexColor(c),
                       shape: BoxShape.circle,
@@ -81,11 +83,13 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
       flexChild: true,
       child: Builder(
         builder: (ctx) {
-          Widget cell(String key) => GestureDetector(
+          Widget cell(String key) => Tappable(
+                label: '${UiStr.sStiker} $key',
+                selected: key == _icon,
                 onTap: () => Navigator.of(ctx).pop(key),
                 child: Container(
-                  width: 46,
-                  height: 46,
+                  width: 48,
+                  height: 48,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: key == _icon ? t.wsel : Colors.transparent,

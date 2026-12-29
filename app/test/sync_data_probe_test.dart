@@ -5,7 +5,7 @@ import 'package:madeena_app/core/cloud/drive_sync.dart';
 import 'package:madeena_app/core/cloud/sync_data_probe.dart';
 import 'package:madeena_app/core/cloud/sync_merge.dart';
 
-Map<String, dynamic> _emptyPack({Map<String, dynamic>? prefs, Map<String, dynamic>? zk}) => {
+Map<String, dynamic> _emptyPack({Map<String, dynamic>? prefs}) => {
       'data': {
         'tb': {'tables': []},
         'tasks': [],
@@ -17,7 +17,7 @@ Map<String, dynamic> _emptyPack({Map<String, dynamic>? prefs, Map<String, dynami
         'log': {},
         'bdone': {},
         'sn': {'i': [], 'd': {}, 'fz': 0},
-        'zk': zk ??
+        'zk':
             {
               'sel': 1,
               'items': [

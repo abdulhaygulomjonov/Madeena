@@ -100,6 +100,24 @@ service cloud.firestore {
       }
     }
 
+    // Reyting: kirgan foydalanuvchi o'qiydi, har kim faqat o'z yozuvini yozadi va o'chiradi.
+    match /leaderboard/{uid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 50;
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'code', 'xp', 'lvl', 'streak', 'per', 'upd'])
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() <= 60
+        && request.resource.data.code is string
+        && request.resource.data.code.size() == 10
+        && request.resource.data.xp is int
+        && request.resource.data.lvl is int
+        && request.resource.data.streak is int
+        && request.resource.data.per is map
+        && request.resource.data.per.size() <= 3;
+      allow delete: if isOwner(uid);
+    }
+
     match /promos/{code} {
       allow get: if signedIn();
       allow list: if isAdmin();

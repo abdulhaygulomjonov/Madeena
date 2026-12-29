@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/storage/prefs_store.dart';
+import '../profile/xp_engine.dart';
 import 'focus_data.dart';
 
 enum FocusEvent { done, breakDone, swDone, swShort }
@@ -83,7 +84,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
           } else if (isStopwatch) {
             finishStopwatch(at: at);
           } else {
-            stop();
+            stop(at: at);
           }
         }
       }
@@ -335,7 +336,19 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return FocusStats(sessions.length, totalMinutes, best, str);
   }
 
+  /// Bekor qilingan seanslar (ball jarimasi uchun).
+  List<Map<String, dynamic>> get cancels =>
+      ((d['cancels'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+
+  int get dailyGoal => _int(d['goal'], kDefaultDailyGoal);
+
   // ---- amallar ----
+  void setDailyGoal(int minutes) {
+    if (minutes <= 0) return;
+    d['goal'] = minutes;
+    _changed();
+  }
+
   void setTree(int? i) {
     if (run != null) return;
     d['ts'] = i;
@@ -472,7 +485,17 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     _changed();
   }
 
-  void stop() {
+  void stop({int? at}) {
+    final r = run;
+    // Tanaffus va sekundomer jarimasiz; dastlabki soniyalarda to'xtatish ham.
+    if (r != null && !isBreak && !isStopwatch) {
+      final now = at ?? DateTime.now().millisecondsSinceEpoch;
+      final remaining = paused ? _int(r['p']) : max(0, ((_int(r['end']) - now) / 1000).round());
+      final spent = _int(r['tot']) - remaining;
+      if (spent > kCancelGraceSeconds) {
+        d['cancels'] = [...cancels, {'t': now, 'm': _int(r['m']), 'e': spent ~/ 60}];
+      }
+    }
     d['run'] = null;
     _timer?.cancel();
     _changed();

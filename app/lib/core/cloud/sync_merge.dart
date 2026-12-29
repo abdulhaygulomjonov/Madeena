@@ -357,6 +357,14 @@ class SyncMerge {
       out['ses'] = ses.values.toList()
         ..sort((a, b) => _asInt(a is Map ? a['t'] : 0).compareTo(_asInt(b is Map ? b['t'] : 0)));
     }
+    final cancels = <String, dynamic>{};
+    for (final list in [r['cancels'], l['cancels']]) {
+      if (list is! List) continue;
+      for (final e in list) {
+        cancels[e is Map && e['t'] != null ? 't:${e['t']}' : jsonEncode(e)] = e;
+      }
+    }
+    if (cancels.isNotEmpty) out['cancels'] = cancels.values.toList();
     if (l['tasks'] is List || r['tasks'] is List) {
       out['tasks'] = _mergeListById(l['tasks'], r['tasks']);
     }

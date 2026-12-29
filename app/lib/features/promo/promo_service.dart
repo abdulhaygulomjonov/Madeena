@@ -73,6 +73,10 @@ class PromoService {
     return (uid: _uid, idToken: _idToken, email: _email);
   }
 
+  /// Reyting (LeaderboardService) uchun: shu Firebase sessiyasi.
+  Future<void> ensureAuth({bool interactive = true}) => _ensureAuth(interactive: interactive);
+  String get uid => _uid;
+
   static const _netTimeout = Duration(seconds: 15);
   static const _slowMsg = 'Internet sekin yoki ulanish yo’q. Qayta urinib ko’ring.';
 
@@ -137,6 +141,12 @@ class PromoService {
   }
 
   Future<Map<String, dynamic>> _api(String method, String path, [Object? body]) async {
+    final j = await apiRaw(method, path, body);
+    return j is Map<String, dynamic> ? j : <String, dynamic>{};
+  }
+
+  /// Javobni o'zgartirmay qaytaradi (`:runQuery` va `:batchGet` ro'yxat qaytaradi).
+  Future<dynamic> apiRaw(String method, String path, [Object? body]) async {
     await _ensureAuth();
     final url = path.startsWith('http') ? path : '$_base$path';
     final headers = {
@@ -172,7 +182,7 @@ class PromoService {
       final errMap = j is Map<String, dynamic> ? j : <String, dynamic>{};
       throw FirestoreApiException(_errMsg(errMap, res.statusCode), res.statusCode);
     }
-    return j is Map<String, dynamic> ? j : <String, dynamic>{};
+    return j;
   }
 
   static dynamic _dec(dynamic v) {

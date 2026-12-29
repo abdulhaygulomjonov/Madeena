@@ -116,17 +116,20 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(UiStr.sBugun, style: TextStyle(color: t.mu, fontSize: 13, fontWeight: FontWeight.w700)),
       const SizedBox(height: 2),
-      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+      // Tor ekran yoki katta shriftda ikkinchi yozuv pastki qatorga o'tadi.
+      Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.end, children: [
         Text(today == 0 ? '0 daq' : fmtMinutes(today),
             style: TextStyle(color: t.ac, fontSize: 30, fontWeight: FontWeight.w800)),
-        const SizedBox(width: 10),
         Text('$today daqiqa · ${(today / 6).round() / 10} soat fokus', style: TextStyle(color: t.mu, fontSize: 13)),
       ]),
       const SizedBox(height: 14),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(UiStr.sHaftalikFokus, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
-        Text('Jami: ${fmtMinutes(weekTotal)}', style: TextStyle(color: t.ac, fontWeight: FontWeight.w800, fontSize: 14)),
-      ]),
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, children: [
+          Text(UiStr.sHaftalikFokus, style: TextStyle(color: t.tx, fontWeight: FontWeight.w800)),
+          Text('Jami: ${fmtMinutes(weekTotal)}', style: TextStyle(color: t.ac, fontWeight: FontWeight.w800, fontSize: 14)),
+        ]),
+      ),
       const SizedBox(height: 2),
       Text('Oxirgi 7 kun · $weekTotal daqiqa', style: TextStyle(color: t.mu, fontSize: 12)),
       const SizedBox(height: 8),

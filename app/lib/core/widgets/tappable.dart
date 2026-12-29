@@ -54,7 +54,7 @@ class _TappableState extends State<Tappable> {
       selected: widget.selected,
       label: widget.label,
       child: GestureDetector(
-        behavior: widget.minTap ? HitTestBehavior.opaque : widget.behavior,
+        behavior: widget.minTap ? HitTestBehavior.opaque : widget.behavior ?? HitTestBehavior.opaque,
         onTap: tap,
         onLongPress: widget.onLongPress,
         onTapDown: tap == null ? null : (_) => _press(true),

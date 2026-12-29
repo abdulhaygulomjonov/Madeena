@@ -130,28 +130,33 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                           style: TextStyle(color: t.mu, fontSize: 13),
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '$doneCount',
-                              style: TextStyle(
-                                color: t.ac,
-                                fontSize: 38,
-                                fontWeight: FontWeight.w800,
+                        // Tor ekran va katta shriftda sig'ishi uchun kichrayadi.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '$doneCount',
+                                style: TextStyle(
+                                  color: t.ac,
+                                  fontSize: 38,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '/ ${tasks.length} bajarildi',
-                              style: TextStyle(
-                                color: t.tx,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                              const SizedBox(width: 6),
+                              Text(
+                                '/ ${tasks.length} bajarildi',
+                                style: TextStyle(
+                                  color: t.tx,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 8),
                         ClipRRect(
@@ -169,12 +174,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             Icon(Icons.local_fire_department_rounded,
                                 color: t.gold, size: 17),
                             const SizedBox(width: 6),
-                            Text(
-                              UiStr.sSeriyaniBoshlang,
-                              style: TextStyle(
-                                color: t.tx,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                            Flexible(
+                              child: Text(
+                                UiStr.sSeriyaniBoshlang,
+                                style: TextStyle(
+                                  color: t.tx,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],

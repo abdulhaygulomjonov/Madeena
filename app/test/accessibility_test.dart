@@ -101,11 +101,15 @@ void main() {
         expect(tester.takeException(), isNull);
 
         final nav = ProviderScope.containerOf(tester.element(find.byType(AppBottomNav))).read(navProvider.notifier);
+        // Hamma bo'lim tekshiriladi: yiqilganlari bitta ro'yxatda ko'rinadi.
+        final bad = <String>[];
         for (final tab in MainTab.values) {
           nav.showTab(tab);
           await tester.pump(const Duration(seconds: 1));
-          expect(tester.takeException(), isNull, reason: '$tab');
+          final error = tester.takeException();
+          if (error != null) bad.add('$tab: $error');
         }
+        expect(bad, isEmpty);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 5));

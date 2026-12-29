@@ -26,10 +26,15 @@ namoz vaqti bildirishnomasi va fokus sessiyasi taymeri; sessiya yoki funksiya o'
 Jonli bildirishnoma va eslatmalarni telefon qayta yoqilgandan keyin tiklash. Boshqa maqsadda ishlatilmaydi.
 
 ## 6. Ma'lumotlar xavfsizligi formasi (Data safety)
-- Yig'iladi: Google akkaunt emaili va ismi (faqat foydalanuvchi kirsa), foydalanuvchi yaratgan kontent (vazifalar, jadvallar).
-- Qayerga: foydalanuvchining o'z Google Drive `appDataFolder` bo'limiga (3-shaxslarga emas). Reklama yoki tahlil SDK yo'q.
-- Shifrlash: uzatishda HTTPS. O'chirish: Sozlamalar → "Akkauntni o'chirish".
-- PIN hech qachon yuborilmaydi (`DriveSyncService.gSkip`).
+- Mehmon rejimi: akkauntsiz to'liq ishlaydi, ma'lumotlar faqat telefonda qoladi.
+- Yig'iladi (ixtiyoriy, Google bilan kirganda): Google akkaunt emaili, foydalanuvchi ID (`uid`) va ismi, foydalanuvchi yaratgan kontent (vazifalar, jadvallar, kun jadvali, eslatmalar, fokus/zikr sanagichlari).
+- Qayerga:
+  - Cloud Firestore (`users/{uid}/...`): faqat egasi o'qiy oladigan va yoza oladigan himoyalangan hujjatlar (sinxron va boshqa qurilmada tiklash uchun).
+  - Google Drive `appDataFolder`: qo'shimcha zaxira nusxa va siqilgan profil rasmi.
+- Firebase'ga yoziladi: promo kod ishlatilganda email va foydalanuvchi ID; xatolik hisobotlari (ilova versiyasi, platforma, xato matni). Formada "Personal info (Email)", "User IDs", "App activity" va "Crash logs" bandlarini belgilang.
+- Reklama yoki tahlil SDK yo'q.
+- Shifrlash: uzatishda HTTPS (TLS). O'chirish: Sozlamalar → "Akkauntni o'chirish" bulutdagi barcha `users/{uid}/...` ma'lumotlarni, promo emailni va Firebase akkauntini o'chiradi.
+- PIN (`tracker-auth`) hech qachon yuborilmaydi (`DriveSyncService.gSkip` va `firestore.rules` taqiqlaydi).
 
 ## 7. allowBackup
 Manifestda `android:allowBackup="true"`. Qaror: Drive sinxroni asosiy zaxira bo'lgani uchun Android avto-zaxirasi

@@ -66,6 +66,13 @@ class PromoService {
 
   PromoService(this._drive, this._prefs, this._store);
 
+  /// CloudSyncService uchun mavjud Firebase Auth REST sessiyasini ulashish.
+  Future<({String uid, String idToken, String email})?> ensureSession({bool interactive = false}) async {
+    await _ensureAuth(interactive: interactive);
+    if (_idToken.isEmpty || _uid.isEmpty) return null;
+    return (uid: _uid, idToken: _idToken, email: _email);
+  }
+
   static const _netTimeout = Duration(seconds: 15);
   static const _slowMsg = 'Internet sekin yoki ulanish yo’q. Qayta urinib ko’ring.';
 
@@ -86,7 +93,9 @@ class PromoService {
   String get _base => 'https://firestore.googleapis.com/v1/$_root';
 
   Future<void> _ensureAuth({bool interactive = true}) async {
+    // Akkaunt almashgan bo'lsa eski Firebase tokeni ishlatilmaydi.
     if (_idToken.isNotEmpty &&
+        _email == (_prefs.getString(PrefsKeys.gEmail) ?? '').toLowerCase() &&
         DateTime.now().isBefore(_idExp.subtract(const Duration(seconds: 60)))) {
       return;
     }
@@ -127,20 +136,7 @@ class PromoService {
     return m.isEmpty ? 'Xato $status' : m;
   }
 
-  /// Boshqa xizmatlar (reyting) uchun: Firebase'ga kirgan holatni ta'minlaydi.
-  /// `interactive: false` — Google oynasini ochmaydi (fon sinxroni uchun).
-  Future<void> ensureAuth({bool interactive = true}) => _ensureAuth(interactive: interactive);
-
-  /// Firebase foydalanuvchi identifikatori (kirgandan keyin).
-  String get uid => _uid;
-
   Future<Map<String, dynamic>> _api(String method, String path, [Object? body]) async {
-    final j = await apiRaw(method, path, body);
-    return j is Map<String, dynamic> ? j : <String, dynamic>{};
-  }
-
-  /// Firestore REST so'rovi; javob Map yoki List (`:runQuery`, `:batchGet`) bo'lishi mumkin.
-  Future<dynamic> apiRaw(String method, String path, [Object? body]) async {
     await _ensureAuth();
     final url = path.startsWith('http') ? path : '$_base$path';
     final headers = {
@@ -176,7 +172,7 @@ class PromoService {
       final errMap = j is Map<String, dynamic> ? j : <String, dynamic>{};
       throw FirestoreApiException(_errMsg(errMap, res.statusCode), res.statusCode);
     }
-    return j;
+    return j is Map<String, dynamic> ? j : <String, dynamic>{};
   }
 
   static dynamic _dec(dynamic v) {
@@ -330,12 +326,6 @@ class PromoService {
   /// Promo akkauntini o'chiradi: avval yozuvlardagi email tozalanadi, keyin Firebase akkaunti.
   Future<void> deleteAccount() async {
     await _ensureAuth();
-    // Reytingdagi ochiq yozuv (laqab va ballar) ham o'chiriladi.
-    try {
-      await _api('DELETE', '/leaderboard/${Uri.encodeComponent(_uid)}');
-    } catch (err, stack) {
-      AppLog.error(err, stack, 'promo_service');
-    }
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
       headers: {'Authorization': 'Bearer $_idToken', 'Content-Type': 'application/json'},

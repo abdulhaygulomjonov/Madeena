@@ -1,0 +1,233 @@
+import 'dart:convert';
+
+import 'record_codec.dart';
+import 'record_merge.dart';
+import 'sync_models.dart';
+import 'sync_outbox.dart';
+
+typedef PackReader = Future<Map<String, dynamic>> Function();
+typedef PackWriter = Future<bool> Function(
+  Map<String, dynamic> pack,
+  Set<String> prefKeys,
+  Map<String, String> base,
+);
+typedef CollectionFetcher = Future<List<SyncRecord>> Function(String collection, String? sinceIso);
+
+/// Bir sinxron sikli: navbat -> bulutdan olish -> qo'llash -> o'zgarishni yuborish.
+///
+/// `shadow` — server bilan oxirgi kelishilgan holat. U bilan farq = lokal o'zgarish.
+class RecordSync {
+  RecordSync({required this.outbox, required this.storage});
+
+  final SyncOutbox outbox;
+  final OutboxStorage storage;
+
+  static const collections = ['tasks', 'tables', 'dates', 'timeline', 'blocks', 'memos', 'prefs', 'meta'];
+  static const _maxBytes = 900000;
+
+  /// Bulutga sig'magan (juda katta) yozuvlar soni — oxirgi siklda.
+  int skipped = 0;
+
+  /// Oxirgi siklda holat diskka yozildimi (shundan keyin bir martalik tanlov o'chiriladi).
+  bool saved = false;
+
+  Future<void> reset() => storage.write('{}');
+
+  Future<Map<String, dynamic>> _load(String uid) async {
+    final raw = await storage.read();
+    if (raw != null && raw.isNotEmpty) {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      if (m['uid'] == uid) return m;
+    }
+    return <String, dynamic>{'uid': uid};
+  }
+
+  /// [flush] navbatni yuboradi; navbat bo'shamasa sikl to'xtaydi.
+  Future<bool> run({
+    required String uid,
+    required CollectionFetcher fetch,
+    required Future<void> Function() flush,
+    required PackReader read,
+    required PackWriter write,
+    bool preferLocal = false,
+  }) async {
+    saved = false;
+    skipped = 0;
+    await outbox.ensureLoaded();
+    // Qolgan navbat eskirgan bo'lishi mumkin. Yuborilmagan o'zgarish `shadow`da
+    // belgilanmagan, shuning uchun quyida bulut bilan birlashtirilib qayta yaratiladi.
+    await outbox.clearAll();
+    final state = await _load(uid);
+    final shadow = Map<String, String>.from((state['rec'] as Map?) ?? const {});
+    final cursors = Map<String, int>.from((state['cur'] as Map?) ?? const {});
+    final remote = <String, String?>{};
+    for (final col in collections) {
+      var since = cursors[col] ?? 0;
+      while (true) {
+        final page = await fetch(
+          col,
+          since == 0 ? null : DateTime.fromMillisecondsSinceEpoch(since, isUtc: true).toIso8601String(),
+        );
+        for (final r in page) {
+          remote[r.id] = r.isDeleted ? null : r.payload['j'] as String?;
+        }
+        if (page.isEmpty || page.last.serverUpdatedAtMs <= since) break;
+        since = page.last.serverUpdatedAtMs;
+        if (page.length < 500) break;
+      }
+      cursors[col] = since;
+    }
+    final counters = await fetch('counters', null);
+
+    // "Telefondagi" tanlovi faqat bulutda haqiqiy ma'lumot bo'lsa ma'noga ega.
+    final replaceCloud = preferLocal && remote.values.any((v) => v != null);
+
+    final pack = await read();
+    final local = RecordCodec.project(pack);
+    final base = Map<String, String>.from(local);
+    final changes = <String, String?>{};
+    remote.forEach((key, r) {
+      final l = local[key];
+      final s = shadow[key];
+      if (replaceCloud) {
+        // Telefon asos: bulutdagi farq quyida ustidan yoziladi yoki o'chiriladi.
+        if (r != null) shadow[key] = r;
+      } else if (r == null) {
+        // O'chirish ustun: eski nusxa yozuvni qaytarmaydi.
+        if (l != null) changes[key] = null;
+        shadow.remove(key);
+      } else if (r != s) {
+        if (s == null && l != null) {
+          // Birinchi solishtirish: ikkala tomon qo'shiladi, ziddiyatda bulut ustun.
+          if (l != r) changes[key] = RecordCodec.canonical(_fill(jsonDecode(r), jsonDecode(l)));
+        } else if (l == s) {
+          changes[key] = r;
+        } else if (l != null && l != r) {
+          changes[key] = RecordMerge.merge(s, l, r);
+        }
+        shadow[key] = r;
+      }
+    });
+    final prefKeys = RecordCodec.apply(pack, changes);
+
+    // Zikr: har qurilma faqat o'z hissasini yozadi, jami = hissalar yig'indisi.
+    final own = 'zk_${outbox.deviceId}';
+    var others = 0;
+    for (final r in counters) {
+      if (r.id != own) others += _value(r);
+    }
+    final prefs = (pack['x'] as Map)['prefs'] as Map;
+    final total = int.tryParse('${prefs['zk-total'] ?? 0}') ?? 0;
+    final lastTotal = state['total'] as int?;
+    var mine = (state['own'] as int?) ?? 0;
+    mine += lastTotal == null
+        ? (total > others ? total - others : 0)
+        : total - lastTotal; // manfiy: foydalanuvchi hisobni nolga tushirgan
+    final newTotal = others + mine;
+    if (newTotal != total) {
+      prefs['zk-total'] = '$newTotal';
+      final ls = pack['ls'] as Map;
+      if (ls.containsKey('zk-total')) ls['zk-total'] = '$newTotal';
+      prefKeys.add('zk-total');
+    }
+
+    if ((changes.isNotEmpty || prefKeys.isNotEmpty) && !await write(pack, prefKeys, base)) {
+      return false;
+    }
+
+    final after = RecordCodec.project(pack);
+    final gone = shadow.keys.where((k) => !after.containsKey(k) && RecordCodec.deletable(k)).toList();
+    // Buzilgan yoki bo'sh lokal baza bulutni tozalab yubormasin.
+    if (!replaceCloud && gone.length > 20 && gone.length > shadow.length / 2) {
+      throw StateError('Juda ko’p yozuv yo’qolgan (${gone.length}). Sinxron to’xtatildi.');
+    }
+    // Bulutda hozir turgan holat: yuborish o'xshamasa shunga qaytamiz.
+    final server = Map<String, String>.from(shadow);
+    for (final e in after.entries) {
+      if (shadow[e.key] == e.value) continue;
+      // JSON ichida JSON: qochirish belgilari hajmni oshiradi.
+      if (utf8.encode(jsonEncode(e.value)).length > _maxBytes) {
+        skipped++;
+        continue;
+      }
+      await outbox.enqueue(
+        collection: RecordCodec.collectionOf(e.key),
+        docId: e.key,
+        type: OutboxOpType.upsert,
+        payload: {'j': e.value},
+      );
+      shadow[e.key] = e.value;
+    }
+    for (final k in gone) {
+      await outbox.enqueue(
+        collection: RecordCodec.collectionOf(k),
+        docId: k,
+        type: OutboxOpType.delete,
+        payload: const {},
+      );
+      shadow.remove(k);
+    }
+    var sent = (state['sent'] as int?) ?? (state['own'] as int?) ?? 0;
+    if (mine != sent) {
+      await outbox.enqueue(
+        collection: 'counters',
+        docId: own,
+        type: OutboxOpType.upsert,
+        payload: {'j': '$mine'},
+      );
+    }
+    await flush();
+    var counterPending = false;
+    for (final op in outbox.ops) {
+      if (op.collection == 'counters') {
+        counterPending = true;
+        continue;
+      }
+      final old = server[op.docId];
+      if (old == null) {
+        shadow.remove(op.docId);
+      } else {
+        shadow[op.docId] = old;
+      }
+    }
+    if (!counterPending) sent = mine;
+    await storage.write(jsonEncode({
+      'uid': uid,
+      'rec': shadow,
+      'cur': cursors,
+      'own': mine,
+      'sent': sent,
+      'total': newTotal,
+    }));
+    saved = true;
+    return outbox.isEmpty;
+  }
+
+  /// [base] (bulut) ustiga [extra] (telefon)dagi yetishmayotgan narsalarni qo'shadi.
+  static Object? _fill(Object? base, Object? extra) {
+    if (base is Map && extra is Map) {
+      final out = Map<String, dynamic>.from(base);
+      for (final e in extra.entries) {
+        final k = '${e.key}';
+        out[k] = out.containsKey(k) ? _fill(out[k], e.value) : e.value;
+      }
+      return out;
+    }
+    if (base is List && extra is List) {
+      String id(Object? v) => v is Map && v['id'] != null ? 'id:${v['id']}' : RecordCodec.canonical(v);
+      final seen = base.map(id).toSet();
+      return [...base, ...extra.where((e) => !seen.contains(id(e)))];
+    }
+    if (base is num && extra is num) return base > extra ? base : extra;
+    if (base is String && extra is String && base.startsWith('{') && extra.startsWith('{')) {
+      try {
+        return RecordCodec.canonical(_fill(jsonDecode(base), jsonDecode(extra)));
+      } on FormatException {
+        return base;
+      }
+    }
+    return base;
+  }
+
+  static int _value(SyncRecord r) => int.tryParse('${r.payload['j'] ?? 0}') ?? 0;
+}

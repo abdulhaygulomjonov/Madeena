@@ -4,10 +4,55 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     function isAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'abdulkhay.gulomjonov@gmail.com';
+    }
+
+    function isAllowedUserCollection(col) {
+      return col in [
+        'tasks',
+        'tables',
+        'dates',
+        'timeline',
+        'blocks',
+        'memos',
+        'counters',
+        'prefs',
+        'meta'
+      ];
+    }
+
+    function validUserSyncDoc(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id', 'updatedAt', 'deletedAt', 'deviceId',
+          'schemaVersion', 'lastOpId', 'payload', 'value', 'ops'
+        ])
+        && d.id is string
+        && d.id == docId
+        && d.id.size() > 0 && d.id.size() <= 96
+        && d.updatedAt == request.time
+        && (d.get('deletedAt', null) == null || d.deletedAt == request.time)
+        && d.deviceId is string
+        && d.deviceId.size() > 0 && d.deviceId.size() <= 64
+        && d.schemaVersion is int
+        && d.schemaVersion >= 1 && d.schemaVersion <= 10
+        && d.get('lastOpId', '') is string
+        && d.get('lastOpId', '').size() <= 96
+        && (!('payload' in d) || d.payload is map)
+        && (!('value' in d) || d.value is int || d.value is float)
+        && (!('ops' in d) || d.ops is map)
+        && (!('payload' in d) || d.payload.size() <= 500)
+        && (!('payload' in d) || !('j' in d.payload)
+            || (d.payload.j is string && d.payload.j.size() <= 900000))
+        // PIN kaliti hech qachon bulutga yozilmasligi uchun qo'shimcha himoya.
+        && !(docId == 'tracker-auth' || docId == 'tracker_auth');
     }
 
     // Oddiy foydalanuvchi promo hujjatiga faqat "uses" maydonini +1 qila oladi
@@ -37,6 +82,22 @@ service cloud.firestore {
         && (p.get('onlyEmail', null) == null || p.onlyEmail == ''
             || p.onlyEmail.lower() == request.auth.token.email.lower())
         && getAfter(pref).data.uses == p.uses + 1;
+    }
+
+    // Har bir foydalanuvchi faqat o'z users/{uid} bo'limini o'qiydi, yozadi va o'chiradi.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['updatedAt', 'schemaVersion', 'deviceId'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.schemaVersion is int;
+
+      match /{collection}/{docId} {
+        allow read, delete: if isOwner(uid) && isAllowedUserCollection(collection);
+        allow create, update: if isOwner(uid)
+          && isAllowedUserCollection(collection)
+          && validUserSyncDoc(docId);
+      }
     }
 
     match /promos/{code} {
@@ -77,62 +138,6 @@ service cloud.firestore {
     match /content_meta/{id} {
       allow read: if true;
       allow write: if isAdmin();
-    }
-
-    // Profil reytingi: har kim faqat o'z hujjatini yozadi/o'chiradi; kirgan foydalanuvchilar o'qiy oladi.
-    // Hujjatda email yo'q — faqat laqab, do'st kodi va ballar.
-    // "per" kalitlari faqat JORIY kun/hafta/oy bo'lishi mumkin. Telefon mahalliy vaqtni
-    // ishlatadi, shuning uchun UTC-12 va UTC+14 sanalari ikkalasi ham qabul qilinadi.
-    function two(n) { return (n < 10 ? '0' : '') + string(n); }
-    function ymd(t) { return string(t.year()) + two(t.month()) + two(t.day()); }
-    function dayId(t) { return 'd' + ymd(t); }
-    function weekId(t) { return 'w' + ymd(t - duration.value(t.dayOfWeek() - 1, 'd')); }
-    function monthId(t) { return 'm' + string(t.year()) + two(t.month()); }
-    function early() { return request.time - duration.value(12, 'h'); }
-    function late() { return request.time + duration.value(14, 'h'); }
-
-    // Kalit yo'q bo'lsa 0 deb olinadi. 1 daqiqa fokus = 1.1 ball, sutkada ko'pi bilan 1584.
-    function okScore(per, key, max) {
-      let v = per.get(key, 0);
-      return v is int && v >= 0 && v <= max;
-    }
-
-    function validPer(per) {
-      let a = early();
-      let b = late();
-      let d1 = dayId(a);
-      let d2 = dayId(b);
-      let w1 = weekId(a);
-      let w2 = weekId(b);
-      let m1 = monthId(a);
-      let m2 = monthId(b);
-      return per is map
-        && per.keys().hasOnly([d1, d2, w1, w2, m1, m2])
-        && okScore(per, d1, 1600) && okScore(per, d2, 1600)
-        && okScore(per, w1, 11200) && okScore(per, w2, 11200)
-        && okScore(per, m1, 49600) && okScore(per, m2, 49600);
-    }
-
-    // Daraja ballga mos bo'lishi shart (xp_engine.dart dagi kXpLevels).
-    function levelFor(xp) { return xp >= 6000 ? 3 : (xp >= 1500 ? 2 : (xp >= 300 ? 1 : 0)); }
-
-    function validLb(uid) {
-      let d = request.resource.data;
-      return d.keys().hasOnly(['nick', 'code', 'xp', 'lvl', 'streak', 'per', 'upd'])
-        && d.nick is string && d.nick.size() >= 2 && d.nick.size() <= 24
-        && d.code is string && d.code.size() == 10
-        && d.xp is int && d.xp >= 0 && d.xp <= 5000000
-        && d.lvl is int && d.lvl == levelFor(d.xp)
-        && d.streak is int && d.streak >= 0 && d.streak <= 5000
-        && validPer(d.per)
-        && d.upd is timestamp;
-    }
-
-    match /leaderboard/{uid} {
-      allow get: if signedIn();
-      allow list: if signedIn() && request.query.limit <= 50;
-      allow create, update: if signedIn() && request.auth.uid == uid && validLb(uid);
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
 
     // Kirmagan foydalanuvchi ham xato yubora oladi, lekin kuniga jami 200 tadan oshmaydi:

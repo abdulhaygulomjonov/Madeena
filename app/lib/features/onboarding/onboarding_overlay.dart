@@ -2,6 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../app/l10n/strings_ui.dart';
+import '../../core/app_log.dart';
+import '../../core/cloud/drive_sync.dart';
+import '../../core/cloud/sync_data_probe.dart';
+import '../settings/switch_account_dialog.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/storage/unified_store.dart';
 
@@ -56,11 +61,14 @@ class _OnboardingOverlayState extends ConsumerState<OnboardingOverlay> {
     final store = ref.read(unifiedStoreProvider);
     await store.ensureLoaded();
     if (!mounted) return;
-    final d = store.data;
-    final hasData = ((d['tb']?['tables'] as List?) ?? const []).isNotEmpty ||
-        ((d['tasks'] as List?) ?? const []).isNotEmpty ||
-        ((d['dates'] as List?) ?? const []).isNotEmpty ||
-        (prefs.getString('tracker-auth') ?? '').isNotEmpty;
+    final localPack = <String, dynamic>{
+      'data': store.data,
+      'ls': prefs.exportAllRaw(),
+      'x': {'prefs': prefs.exportAllRaw()},
+    };
+    final hasData = SyncDataProbe.hasUserData(localPack) ||
+        (prefs.getString('tracker-auth') ?? '').isNotEmpty ||
+        (prefs.getString(PrefsKeys.gEmail) ?? '').isNotEmpty;
     if (hasData) {
       unawaited(prefs.setString(_doneKey, '1'));
       return;
@@ -152,28 +160,65 @@ class _OnboardingOverlayState extends ConsumerState<OnboardingOverlay> {
                   }),
                 ),
                 const SizedBox(height: 18),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: t.ac,
-                      foregroundColor: t.onAc,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    ),
-                    onPressed: () {
-                      if (isLast) {
-                        _finish();
-                      } else {
-                        setState(() => _idx++);
-                      }
-                    },
-                    child: Text(
-                      isLast ? 'Boshlash' : 'Keyingi',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                if (isLast) ...[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: t.ac,
+                        foregroundColor: t.onAc,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      ),
+                      onPressed: () async {
+                        try {
+                          await ref.read(driveSyncProvider.notifier).signIn(
+                                confirmSwitch: (a, b) => confirmAccountSwitch(context, a, b),
+                              );
+                        } catch (err, stack) {
+                          AppLog.error(err, stack, 'onboarding_sign_in');
+                        }
+                        await _finish();
+                      },
+                      icon: const Icon(Icons.login_rounded, size: 19),
+                      label: const Text(
+                        UiStr.sGoogleBilanKirish,
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      ),
+                      onPressed: _finish,
+                      child: const Text(
+                        UiStr.sMehmonDavom,
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                      ),
+                    ),
+                  ),
+                ] else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: t.ac,
+                        foregroundColor: t.onAc,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      ),
+                      onPressed: () => setState(() => _idx++),
+                      child: const Text(
+                        'Keyingi',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

@@ -1,3 +1,7 @@
+import 'dart:async';
+import '../../core/widgets/tappable.dart';
+import '../../core/app_log.dart';
+import '../../core/user_error.dart';
 import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show compute;
@@ -21,6 +25,7 @@ class OriginalTablesScreen extends ConsumerStatefulWidget {
 
 class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   Map<String, dynamic>? _env;
+  StreamSubscription<void>? _sub;
   String? _error;
   String _query = '';
   dynamic _tag;
@@ -35,6 +40,19 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   void initState() {
     super.initState();
     _load();
+    // Sinxron snapshotni almashtirsa, eski nusxa ustidan yozib yubormaymiz.
+    final store = ref.read(unifiedStoreProvider);
+    _sub = store.changes.listen((_) {
+      if (mounted && _env != null && !identical(_env, store.env)) {
+        setState(() => _env = store.env);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -51,8 +69,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
           _error = null;
         });
       }
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+    } catch (e, st) {
+      AppLog.error(e, st, 'tables_load');
+      if (mounted) setState(() => _error = userError(e));
     }
   }
 
@@ -78,8 +97,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
       await ref.read(unifiedStoreProvider).reloadFromDisk();
       await _load();
       if (mounted) await _info('Import bajarildi', stats.text());
-    } catch (e) {
-      if (mounted) await _info('Import bo\'lmadi', '$e');
+    } catch (e, st) {
+      AppLog.error(e, st, 'tables_import');
+      if (mounted) await _info('Import bo\'lmadi', userError(e));
     }
   }
 
@@ -94,21 +114,28 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
         [if (_tag != null) _tag],
       );
       _change(() => _tables.add(table));
-    } catch (e) {
-      if (mounted) await _info('CSV o\'qilmadi', '$e');
+    } catch (e, st) {
+      AppLog.error(e, st, 'tables_csv');
+      if (mounted) await _info('CSV o\'qilmadi', userError(e));
     }
   }
 
   Future<void> _open(Map table) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => OriginalGridScreen(
-          _env!,
-          table as Map<String, dynamic>,
-          onSaved: () => ref.read(unifiedStoreProvider).saveEdited(_env!),
+    final store = ref.read(unifiedStoreProvider);
+    store.editing++;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => OriginalGridScreen(
+            _env!,
+            table as Map<String, dynamic>,
+            onSaved: () => ref.read(unifiedStoreProvider).saveEdited(_env!),
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      store.editing--;
+    }
     if (mounted) setState(() {});
   }
 
@@ -403,7 +430,16 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
             )
           : null,
       body: _error != null
-          ? Center(child: SelectableText(_error!))
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_error!, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: _load, child: const Text(UiStr.qaytaUrinish)),
+                ]),
+              ),
+            )
           : !ready
               ? Center(child: FilledButton(onPressed: _pickBackup, child: const Text(UiStr.sZaxiraFayliniTanlash)))
               : ListView(
@@ -457,7 +493,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                     Row(
                       children: [
                         Flexible(
-                          child: GestureDetector(
+                          child: Tappable(minTap: true, 
                           onTap: _manageTags,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -539,7 +575,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                                                         '${g['n']}',
                                                         style: TextStyle(
                                                           color: textOn(hexColor(g['c']) ?? tk.ac),
-                                                          fontSize: 11.5,
+                                                          fontSize: 12,
                                                           fontWeight: FontWeight.w700,
                                                         ),
                                                       ),

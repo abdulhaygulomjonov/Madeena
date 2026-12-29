@@ -40,7 +40,7 @@ void main() {
     expect(find.text(_skip), findsOneWidget);
   });
 
-  testWidgets('"Keyingi" sahifalarni ketma-ket almashtiradi, oxirida "Boshlash"', (tester) async {
+  testWidgets('"Keyingi" sahifalarni ketma-ket almashtiradi, oxirida ikki tanlov', (tester) async {
     await pumpOverlay(tester);
     await tester.tap(find.text('Keyingi'));
     await tester.pumpAndSettle();
@@ -50,17 +50,18 @@ void main() {
     await tester.tap(find.text('Keyingi'));
     await tester.pumpAndSettle();
     expect(find.text(_p3), findsOneWidget);
-    expect(find.text('Boshlash'), findsOneWidget);
+    expect(find.text('Google bilan kirish'), findsOneWidget);
+    expect(find.text('Mehmon sifatida davom etish'), findsOneWidget);
     expect(find.text('Keyingi'), findsNothing);
   });
 
-  testWidgets('"Boshlash" tanishtiruvni yopadi va tugaganini eslab qoladi', (tester) async {
+  testWidgets('"Mehmon sifatida davom etish" tanishtiruvni yopadi va tugaganini eslab qoladi', (tester) async {
     final (_, prefs) = await pumpOverlay(tester);
     await tester.tap(find.text('Keyingi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keyingi'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Boshlash'));
+    await tester.tap(find.text('Mehmon sifatida davom etish'));
     await tester.pumpAndSettle();
 
     expect(find.text(_p3), findsNothing);

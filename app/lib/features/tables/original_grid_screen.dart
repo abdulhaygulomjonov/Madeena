@@ -492,7 +492,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     final a = await pickMenu(context, '${c['n']}', {
       'name': 'Nomini o\'zgartirish',
       'type': 'Turi: ${colTypes[c['t']] ?? c['t']}',
-      'width': 'Kengligi: ${c['w']}',
+      'width': 'Kengligi: ${c['w'] ?? 1.6}',
       if (c['t'] == 'select') 'opts': 'Variantlar',
       if (c['t'] == 'formula') 'fx': 'Formula: ${c['fx'] ?? ''}',
       'b': 'Qalin',
@@ -528,7 +528,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
       case 'fx':
         await _editFormula(c);
       case 'width':
-        final s = await askText(context, 'Kengligi (0.3 - 4)', '${c['w']}',
+        final s = await askText(context, 'Kengligi (0.3 - 4)', '${c['w'] ?? 1.6}',
             keyboard: const TextInputType.numberWithOptions(decimal: true));
         final w = double.tryParse((s ?? '').replaceAll(',', '.'));
         if (w != null) await _change(() => c['w'] = w.clamp(0.3, 4.0));
@@ -886,7 +886,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
         body: FastGrid(
           controller: _scroll,
           rowCount: view.length + (showSum ? 1 : 0),
-          colWidths: [for (final c in shown) ((c['w'] as num) * 56).roundToDouble() * z],
+          colWidths: [for (final c in shown) (((c['w'] as num?) ?? 1.6) * 56).roundToDouble() * z],
           rowHeight: rowH,
           labelWidth: 44.0 * z,
           fontSize: (textStyle.fontSize ?? 14) * z,

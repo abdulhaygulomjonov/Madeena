@@ -18,13 +18,6 @@ enum SyncPhase {
   error,
 }
 
-/// Birinchi bog'lashda yoki ziddiyatda foydalanuvchi tanlovi.
-enum SyncConflictChoice {
-  merge,
-  keepLocal,
-  keepRemote,
-}
-
 /// Yuqori panel va sozlamalar ekrani uchun sinxron holat modeli.
 class SyncStatusState {
   final SyncPhase phase;

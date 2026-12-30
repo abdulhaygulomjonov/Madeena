@@ -455,7 +455,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     final t = context.tokens;
     final run = f.run;
     final running = run != null;
-    final taskId = run != null ? run['k'] as String? : f.currentTask;
+    final taskId = run?['k'] as String?;
     final task = f.task(taskId);
     final name = '${task?['n'] ?? (running ? 'Fokus seansi' : 'Vazifa')}';
     final seconds = running ? f.shown : (f.stopwatchMode ? 0 : f.len * 60);
@@ -540,7 +540,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           ])
         else
           FocusButton('▶ Vazifani boshlash',
-              onTap: () => f.stopwatchMode ? f.startStopwatch(taskId: f.currentTask) : f.start(f.len, taskId: f.currentTask)),
+              onTap: () => f.stopwatchMode ? f.startStopwatch() : f.start(f.len)),
       ],
     );
   }

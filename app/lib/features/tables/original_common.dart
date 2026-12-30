@@ -1,7 +1,4 @@
-import '../../core/app_log.dart';
-import '../../core/user_error.dart';
 import 'package:flutter/material.dart';
-import '../../core/storage/original_import.dart';
 import '../../app/l10n/strings_ui.dart';
 
 /// Asl ilova (block-01/04.js) bilan bir xil yordamchilar.
@@ -74,29 +71,6 @@ String tbGroupKey(String n) {
 
 /// Yangi bo'sh qator: hech bir katak (sana, belgi va h.k.) o'zidan to'ldirilmaydi.
 Map<String, dynamic> blankRow(Map table) => {'id': newId(), 'v': <String, dynamic>{}};
-
-/// Saqlash; xato bo'lsa ekranda aytiladi.
-Future<void> persist(BuildContext context, Map<String, dynamic> env) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final now = DateTime.now().millisecondsSinceEpoch;
-  env['u'] = now;
-  if (env['data'] is Map) {
-    (env['data'] as Map)['u'] = now;
-  }
-  Future<void> save() async {
-    try {
-      await saveWork(env);
-    } catch (e, st) {
-      AppLog.error(e, st, 'tables_save');
-      messenger.showSnackBar(SnackBar(
-        content: Text('${UiStr.errSave}. ${userError(e)}'),
-        action: SnackBarAction(label: UiStr.qaytaUrinish, onPressed: save),
-      ));
-    }
-  }
-
-  await save();
-}
 
 /// null = bekor qilindi.
 Future<String?> askText(BuildContext context, String title, String initial, {TextInputType? keyboard}) {

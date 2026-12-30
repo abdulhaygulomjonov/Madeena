@@ -200,10 +200,6 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     return true;
   }
 
-  void clearAccountMismatch() {
-    state = state.copyWith(clearMismatch: true);
-  }
-
   /// Yangi o'zgarishni avval lokal bazaga yozilgandan keyin navbatga qo'shadi.
   Future<void> enqueueMutation({
     required String collection,

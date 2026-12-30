@@ -230,7 +230,6 @@ class _MadeenaShell extends ConsumerWidget {
       MainTab.tasks => const TasksScreen(),
       MainTab.focus => const FocusScreen(),
       MainTab.stats => const StatsScreen(),
-      MainTab.profile => const SizedBox.expand(),
       MainTab.apps => const AppsScreen(),
       MainTab.settings => const SettingsScreen(),
     };

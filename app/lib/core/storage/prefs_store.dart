@@ -66,7 +66,6 @@ class PrefsKeys {
   static const String navTab = 'tracker-nav';
   static const String navApp = 'tracker-app';
   static const String navTr = 'tracker-tr';
-  static const String noAuth = 'tracker-noauth';
   static const String gridZoom = 'sanalar-gz';
   static const String ndChar = 'nd-char';
   static const String ndV1 = 'nd-v1';
@@ -165,11 +164,6 @@ class PrefsNotifier extends StateNotifier<UserPrefs> {
   }
 
   Future<void> setTheme(String theme) => update(state.copyWith(theme: theme));
-  Future<void> setSound(bool sound) => update(state.copyWith(sound: sound));
-  Future<void> setVibe(bool vibe) => update(state.copyWith(vibe: vibe));
-  Future<void> setGsync(bool gsync) => update(state.copyWith(gsync: gsync));
-  Future<void> setAutoTimes(String dk, String lt) =>
-      update(state.copyWith(dk: dk, lt: lt));
 }
 
 final prefsProvider = StateNotifierProvider<PrefsNotifier, UserPrefs>((ref) {

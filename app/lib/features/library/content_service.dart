@@ -275,25 +275,6 @@ class ContentService {
     return items;
   }
 
-  /// Sahifalanuvchi `GET` so'rovlari uchun `pageToken` yordamchisi.
-  Future<List<Map<String, dynamic>>> fetchPagedCollection(String path) async {
-    final out = <Map<String, dynamic>>[];
-    String? token;
-    do {
-      final q = token == null ? 'pageSize=100&$_keyParam' : 'pageSize=100&pageToken=${Uri.encodeComponent(token)}&$_keyParam';
-      final res = await http.get(Uri.parse('$_base/$path?$q')).timeout(_timeout);
-      if (res.statusCode < 200 || res.statusCode >= 300) {
-        throw Exception('Sahifalash xatosi (${res.statusCode})');
-      }
-      final j = jsonDecode(res.body) as Map<String, dynamic>;
-      final docs = (j['documents'] as List?) ?? const [];
-      for (final d in docs) {
-        if (d is Map) out.add(Map<String, dynamic>.from(d));
-      }
-      token = j['nextPageToken']?.toString();
-    } while (token != null && token.isNotEmpty);
-    return out;
-  }
 }
 
 final contentServiceProvider = Provider<ContentService>((ref) {

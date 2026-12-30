@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/storage/prefs_store.dart';
-import '../profile/xp_engine.dart';
 import 'focus_data.dart';
 
 enum FocusEvent { done, breakDone, swDone, swShort }
@@ -84,7 +83,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
           } else if (isStopwatch) {
             finishStopwatch(at: at);
           } else {
-            stop(at: at);
+            stop();
           }
         }
       }
@@ -115,20 +114,12 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
 
   // ---- ichki sahifalar ----
   String? section; // 't' | 'i' | 'g'
-  String? _openTaskId;
   bool _minimized = false;
 
-  String? get currentTask => task(_openTaskId) == null ? null : _openTaskId;
-  bool get timerOpen => run != null ? !_minimized : currentTask != null;
+  bool get timerOpen => run != null && !_minimized;
 
   void openSection(String key) {
     section = key;
-    notifyListeners();
-  }
-
-  void openTask(String id) {
-    _openTaskId = id;
-    section = null;
     notifyListeners();
   }
 
@@ -145,7 +136,6 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
         _minimized = true;
         section = null;
       } else {
-        _openTaskId = null;
       }
     } else if (section != null) {
       section = null;
@@ -336,19 +326,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return FocusStats(sessions.length, totalMinutes, best, str);
   }
 
-  /// Bekor qilingan seanslar (ball jarimasi uchun).
-  List<Map<String, dynamic>> get cancels =>
-      ((d['cancels'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-
-  int get dailyGoal => _int(d['goal'], kDefaultDailyGoal);
-
   // ---- amallar ----
-  void setDailyGoal(int minutes) {
-    if (minutes <= 0) return;
-    d['goal'] = minutes;
-    _changed();
-  }
-
   void setTree(int? i) {
     if (run != null) return;
     d['ts'] = i;
@@ -485,17 +463,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     _changed();
   }
 
-  void stop({int? at}) {
-    final r = run;
-    // Tanaffus va sekundomer jarimasiz; dastlabki soniyalarda to'xtatish ham.
-    if (r != null && !isBreak && !isStopwatch) {
-      final now = at ?? DateTime.now().millisecondsSinceEpoch;
-      final remaining = paused ? _int(r['p']) : max(0, ((_int(r['end']) - now) / 1000).round());
-      final spent = _int(r['tot']) - remaining;
-      if (spent > kCancelGraceSeconds) {
-        d['cancels'] = [...cancels, {'t': now, 'm': _int(r['m']), 'e': spent ~/ 60}];
-      }
-    }
+  void stop() {
     d['run'] = null;
     _timer?.cancel();
     _changed();

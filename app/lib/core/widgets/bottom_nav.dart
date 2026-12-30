@@ -21,16 +21,15 @@ class AppBottomNav extends ConsumerWidget {
       (MainTab.tasks, 'tasks', StringsUz.tabTasks, StringsUz.tabTasks),
       (MainTab.focus, 'focus', StringsUz.tabFocus, StringsUz.tabFocus),
       (MainTab.stats, 'stats', StringsUz.tabStats, StringsUz.tabStats),
-      (MainTab.profile, 'profile', StringsUz.tabProfile, StringsUz.tabProfile),
     ];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         decoration: BoxDecoration(
           color: t.card.withValues(alpha: 0.97),
-          borderRadius: BorderRadius.circular(34),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: t.ac.withValues(alpha: 0.22)),
           boxShadow: [
             ...t.cardShadow,
@@ -58,14 +57,15 @@ class AppBottomNav extends ConsumerWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
-                    height: 56,
+                    height: 62,
                     margin: const EdgeInsets.symmetric(horizontal: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected ? t.hi.withValues(alpha: dark ? 0.20 : 0.22) : null,
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(16),
                       border: selected
-                          ? Border.all(color: t.hi.withValues(alpha: 0.58), width: 1.0)
+                          ? Border.all(color: t.hi.withValues(alpha: 0.58), width: 1.5)
                           : null,
                       boxShadow: selected
                           ? [

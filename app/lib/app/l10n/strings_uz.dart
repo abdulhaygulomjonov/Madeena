@@ -3,14 +3,12 @@ class StringsUz {
   StringsUz._();
 
   static const String appName = 'Madeena';
-  static const String madeenaName = 'Madeena';
 
   // Bottom tabs
   static const String tabHome = 'Bosh sahifa';
   static const String tabTasks = 'Vazifalar';
   static const String tabFocus = 'Fokus';
   static const String tabStats = 'Statistika';
-  static const String tabProfile = 'Profil';
 
   // Section titles (TTL / ATL)
   static const String titleApps = 'Ilovalar';
@@ -43,7 +41,6 @@ class StringsUz {
 
   // Tasks (v4)
   static const String tasksAll = 'Hammasi';
-  static const String tasksPending = 'Bajarilmagan';
   static const String tasksDone = 'Bajarilgan';
   static const String tasksNew = 'Yangi vazifa';
 
@@ -54,11 +51,6 @@ class StringsUz {
   static const String pinUnlockTitle = 'PIN kiriting';
   static const String pinUnlockPrompt = 'Davom etish uchun 4 xonali PIN kiriting.';
 
-  // Settings & Auth
-  static const String signInTitle = 'Tizimga kirish';
-  static const String signInDesc =
-      'Ma’lumotlarni saqlash va tiklash uchun Google akkaunt bilan kiring';
-  static const String signInBtn = 'Google bilan kirish';
   static const String prefsHeader = 'Afzalliklar';
   static const String prefTheme = 'Mavzu';
   static const String prefThemeLight = 'Yorug’';

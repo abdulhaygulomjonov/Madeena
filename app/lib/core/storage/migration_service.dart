@@ -1,8 +1,6 @@
 import '../app_log.dart';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import '../cloud/drive_sync.dart';
 import '../cloud/extras_sync.dart';
 import '../native_bridge/native_channel.dart';
@@ -14,7 +12,6 @@ import 'unified_store.dart';
 /// Handles 1:1 compatible data migration from:
 /// 1. Google Drive `appDataFolder` JSON snapshot (`v:3` format)
 /// 2. User-exported JSON file (`{app, v:3, u, data, ls, x}` and legacy `{v:2, ts, ls}`)
-/// 3. Legacy Capacitor WebView LocalStorage LevelDB/SQLite (same UID/package)
 class MigrationService {
   final AppDb _db;
   final PrefsStore _prefs;
@@ -195,25 +192,6 @@ class MigrationService {
     });
   }
 
-  /// Attempts one-time read of old Capacitor WebView LocalStorage directory
-  /// when upgrading in-place on Android (`uz.madeena.app`).
-  Future<bool> tryImportLegacyWebViewStorage() async {
-    if (_prefs.getBool(PrefsKeys.legacyMigrated)) return false;
-    try {
-      final appDocDir = await getApplicationDocumentsDirectory();
-      final dataRoot = appDocDir.parent;
-      final webViewLs = Directory('${dataRoot.path}/app_webview/Default/Local Storage/leveldb');
-      if (!await webViewLs.exists()) {
-        await _prefs.setBool(PrefsKeys.legacyMigrated, true);
-        return false;
-      }
-      await _prefs.setBool(PrefsKeys.legacyMigrated, true);
-      return true;
-    } catch (caughtError, caughtStack) {
-      AppLog.error(caughtError, caughtStack, 'migration_service');
-      return false;
-    }
-  }
 }
 
 final migrationServiceProvider = Provider<MigrationService>((ref) {

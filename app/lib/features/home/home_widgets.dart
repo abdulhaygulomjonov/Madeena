@@ -1,18 +1,28 @@
 part of 'home_screen.dart';
 
-class _HadithCard extends StatelessWidget {
+class _HadithCard extends StatefulWidget {
   final AppTokens tokens;
   final HadithItem hadith;
   const _HadithCard({required this.tokens, required this.hadith});
 
   @override
+  State<_HadithCard> createState() => _HadithCardState();
+}
+
+class _HadithCardState extends State<_HadithCard> {
+  bool _open = false; // tarjima to'liq ochilganmi
+
+  @override
   Widget build(BuildContext context) {
-    final t = tokens;
+    final t = widget.tokens;
+    final hadith = widget.hadith;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final arabicColor = dark ? AppColors.cFFF4E8C1 : t.ac;
     final goldBorder = t.gold.withValues(alpha: dark ? 0.45 : 0.48);
 
-    return Container(
+    return GestureDetector(
+      onTap: () => setState(() => _open = !_open),
+      child: Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -27,7 +37,7 @@ class _HadithCard extends StatelessWidget {
         boxShadow: t.cardShadow,
       ),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(t.radius - 5),
           border: Border.all(color: goldBorder, width: 1.1),
@@ -57,8 +67,8 @@ class _HadithCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'AmiriQuran',
                       color: arabicColor,
-                      fontSize: 19.5,
-                      height: 1.75,
+                      fontSize: 18,
+                      height: 1.65,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -83,6 +93,8 @@ class _HadithCard extends StatelessWidget {
                   Text(
                     hadith.translation,
                     textAlign: TextAlign.center,
+                    maxLines: _open ? null : 3,
+                    overflow: _open ? null : TextOverflow.ellipsis,
                     style: TextStyle(
                       color: t.tx,
                       fontSize: 13.2,
@@ -113,6 +125,7 @@ class _HadithCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

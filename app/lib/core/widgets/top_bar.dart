@@ -47,7 +47,6 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
       MainTab.tasks => StringsUz.tabTasks,
       MainTab.focus => StringsUz.tabFocus,
       MainTab.stats => StringsUz.tabStats,
-      MainTab.profile => StringsUz.tabProfile,
       MainTab.apps => StringsUz.titleApps,
       MainTab.settings => StringsUz.titleSettings,
     };
@@ -145,19 +144,52 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
             ),
           ] else ...[
             // Kun jadvali (Timeline) tahrirlash.
-            IconButton(
+            _LabeledAction(
               tooltip: StringsUz.titleTimeline,
-              onPressed: () => notifier.openApp(MiniApp.acts),
-              icon: TimelineGlyph(color: t.tx, size: 26),
+              label: 'Jadval',
+              onTap: () => notifier.openApp(MiniApp.acts),
+              icon: TimelineGlyph(color: t.tx, size: 24),
             ),
             // Oylik kalendar (milodiy + hijriy, kunlik vazifalar).
-            IconButton(
+            _LabeledAction(
               tooltip: StringsUz.titleCalendar,
-              onPressed: () => notifier.openApp(MiniApp.calendar),
+              label: 'Kalendar',
+              onTap: () => notifier.openApp(MiniApp.calendar),
               icon: Icon(Icons.calendar_today_outlined, color: t.tx, size: 22),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Ostida qisqa yozuvi bor yuqori panel tugmasi.
+class _LabeledAction extends StatelessWidget {
+  final String tooltip, label;
+  final Widget icon;
+  final VoidCallback onTap;
+  const _LabeledAction({required this.tooltip, required this.label, required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: SizedBox(
+          width: 56,
+          height: 48,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            SizedBox(height: 28, child: Center(child: icon)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  style: TextStyle(color: context.tokens.tx, fontSize: 11, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
       ),
     );
   }

@@ -130,7 +130,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
           email: _prefs.getString(PrefsKeys.gEmail) ?? '',
           displayName: _resolveName(_prefs),
           // Maksimal himoya: Drive'ga yozish sukut bo'yicha YOQILGAN (xavfsizlik tekshiruvlari qoladi)
-          writeEnabled: true, // har doim yoniq (sozlamadagi tugma olib tashlandi)
+          writeEnabled: true, // har doim yoniq
           pending: _prefs.getString(PrefsKeys.gDriveMeta) == '1' &&
               (_prefs.getString(PrefsKeys.gEmail) ?? '').isNotEmpty,
         )) {
@@ -297,11 +297,6 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     }
     if (k == _writeFlagKey || k == PrefsKeys.legacyMigrated) return true;
     return false;
-  }
-
-  Future<void> setWriteEnabled(bool enabled) async {
-    await _prefs.setBool(_writeFlagKey, enabled);
-    state = state.copyWith(writeEnabled: enabled);
   }
 
   static String _errStatus(Object e) => userError(e);

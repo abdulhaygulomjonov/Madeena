@@ -30,14 +30,14 @@ Jonli bildirishnoma va eslatmalarni telefon qayta yoqilgandan keyin tiklash. Bos
 - Yig'iladi (ixtiyoriy, Google bilan kirganda): Google akkaunt emaili, foydalanuvchi ID (`uid`) va ismi, foydalanuvchi yaratgan kontent (vazifalar, jadvallar, kun jadvali, eslatmalar, fokus/zikr sanagichlari).
 - Qayerga:
   - Cloud Firestore (`users/{uid}/...`): faqat egasi o'qiy oladigan va yoza oladigan himoyalangan hujjatlar (sinxron va boshqa qurilmada tiklash uchun).
-  - Google Drive `appDataFolder`: qo'shimcha zaxira nusxa va siqilgan profil rasmi.
+  - Profil rasmi va telefon sozlamalari ham shu Firestore bo'limida saqlanadi. Google Drive ishlatilmaydi.
 - Firebase'ga yoziladi: promo kod ishlatilganda email va foydalanuvchi ID; xatolik hisobotlari (ilova versiyasi, platforma, xato matni). Formada "Personal info (Email)", "User IDs", "App activity" va "Crash logs" bandlarini belgilang.
 - Reklama yoki tahlil SDK yo'q.
 - Shifrlash: uzatishda HTTPS (TLS). O'chirish: Sozlamalar → "Akkauntni o'chirish" bulutdagi barcha `users/{uid}/...` ma'lumotlarni, promo emailni va Firebase akkauntini o'chiradi.
-- PIN (`tracker-auth`) hech qachon yuborilmaydi (`DriveSyncService.gSkip` va `firestore.rules` taqiqlaydi).
+- PIN (`tracker-auth`) hech qachon yuborilmaydi (sinxron kalitlari filtri va `firestore.rules` taqiqlaydi).
 
 ## 7. allowBackup
-Manifestda `android:allowBackup="true"`. Qaror: Drive sinxroni asosiy zaxira bo'lgani uchun Android avto-zaxirasi
+Manifestda `android:allowBackup="true"`. Qaror: Firestore sinxroni asosiy zaxira bo'lgani uchun Android avto-zaxirasi
 ikki marta nusxa va PIN xeshi boshqa qurilmaga o'tishiga olib kelishi mumkin. PIN Keystore'ga bog'langan (yangi
 qurilmada qayta o'rnatiladi), shuning uchun xavf past, lekin `data_extraction_rules.xml` orqali `tracker-auth`
 ni zaxiradan chiqarib tashlash tavsiya etiladi. Tekshirilmagan: qurilmada sinab ko'rish kerak.

@@ -124,8 +124,7 @@ class SyncOutbox {
   }
 
   /// Navbatga yangi operatsiya qo'shadi (takror `opId` bo'lsa e'tiborsiz qoldiradi).
-  /// `upsert` / `delete` bir xil `(collection, docId)` uchun oxirgi holatga siqiladi;
-  /// `counterDelta` esa HECH QACHON siqilmaydi (har delta alohida `opId` bilan saqlanadi).
+  /// Bir xil `(collection, docId)` uchun navbat oxirgi holatga siqiladi.
   Future<SyncOutboxOp> enqueue({
     required String collection,
     required String docId,
@@ -153,14 +152,9 @@ class SyncOutbox {
     }
 
     _seq++;
-    if (type != OutboxOpType.counterDelta) {
-      _ops.removeWhere(
-        (o) =>
-            o.type != OutboxOpType.counterDelta &&
-            o.collection == collection &&
-            o.docId == docId,
-      );
-    }
+    _ops.removeWhere(
+      (o) => o.collection == collection && o.docId == docId,
+    );
 
     final op = SyncOutboxOp(
       opId: id,

@@ -179,7 +179,7 @@ class SyncRecord {
       );
 }
 
-enum OutboxOpType { upsert, delete, counterDelta }
+enum OutboxOpType { upsert, delete }
 
 /// Outbox navbatidagi bitta idempotent operatsiya.
 class SyncOutboxOp {

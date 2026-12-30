@@ -133,7 +133,11 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
             child: Semantics(
               button: true,
               label: UiStr.sYordamchiTugma,
-              child: GestureDetector(
+              child: Semantics(
+                button: true,
+                label: UiStr.sYordamchiTugma,
+                onTap: _open,
+                child: GestureDetector(
                 onTapDown: (_) => _wake(),
                 onTap: _open,
                 onPanStart: (_) {
@@ -186,6 +190,7 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ),

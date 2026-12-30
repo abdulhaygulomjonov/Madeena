@@ -1,3 +1,4 @@
+import '../../core/user_error.dart';
 import '../../core/app_log.dart';
 import 'dart:io';
 import 'package:file_selector/file_selector.dart';
@@ -7,6 +8,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/cloud/cloud_sync_service.dart';
+import 'switch_account_dialog.dart';
+import 'conflict_dialog.dart';
 import '../../core/cloud/drive_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/migration_service.dart';
@@ -87,37 +91,6 @@ class SettingsScreen extends ConsumerWidget {
     if (open == true) await native.openA11y();
   }
 
-  Future<void> _showConflictDialog(BuildContext context, WidgetRef ref, DriveConflictInfo conflict) async {
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text(UiStr.sMalumotlarFarqQiladi),
-        content: Text(
-          conflict.shrinkReason.isEmpty
-              ? 'Telefondagi va Google’dagi nusxa (${conflict.remoteModified}) ikkalasi ham o’zgargan. Qaysi biri saqlansin?'
-              : '${conflict.shrinkReason}\n\nO’zingiz o’chirgan bo’lsangiz, shu qurilmadagi nusxani tanlang. '
-                  'Aks holda Google’dagini oling.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text(UiStr.sKeyinroq)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'local'),
-            child: const Text(UiStr.sShuQurilmadagi),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, 'remote'),
-            child: const Text(UiStr.sGoogledaginiOlish),
-          ),
-        ],
-      ),
-    );
-    if (choice == 'local') {
-      await ref.read(driveSyncProvider.notifier).resolveKeepLocal();
-    } else if (choice == 'remote') {
-      await ref.read(driveSyncProvider.notifier).resolveKeepRemote();
-    }
-  }
-
   Future<void> _managePin(BuildContext context, WidgetRef ref, bool hasPin) async {
     final prefs = ref.read(prefsStoreProvider);
     if (hasPin) {
@@ -175,11 +148,15 @@ class SettingsScreen extends ConsumerWidget {
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: t.ac,
-              foregroundColor: Colors.white,
+              foregroundColor: t.onAc,
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
-            onPressed: drive.busy ? null : () => ref.read(driveSyncProvider.notifier).signIn(),
+            onPressed: drive.busy
+                ? null
+                : () => ref.read(driveSyncProvider.notifier).signIn(
+                      confirmSwitch: (a, b) => confirmAccountSwitch(context, a, b),
+                    ),
             icon: const Icon(Icons.login_rounded, size: 19),
             label: const Text(UiStr.sGoogleBilanKirish, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
           ),
@@ -226,7 +203,7 @@ class SettingsScreen extends ConsumerWidget {
         if (drive.conflict != null) ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () => _showConflictDialog(context, ref, drive.conflict!),
+            onPressed: () => showDriveConflictDialog(context, ref, drive.conflict!),
             icon: Icon(Icons.warning_amber_rounded, color: t.rd),
             label: const Text(UiStr.sZiddiyatniHalQilish),
           ),
@@ -244,7 +221,9 @@ class SettingsScreen extends ConsumerWidget {
                     ? null
                     : () async {
                         try {
-                          await notifier.switchAccount();
+                          await notifier.switchAccount(
+                            confirmSwitch: (a, b) => confirmAccountSwitch(context, a, b),
+                          );
                         } catch (err, stack) { AppLog.error(err, stack); }
                       },
                 icon: const Icon(Icons.swap_horiz_rounded, size: 19),
@@ -289,12 +268,16 @@ class SettingsScreen extends ConsumerWidget {
     if (ok != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(promoServiceProvider).deleteAccount();
-      await ref.read(driveSyncProvider.notifier).signOut();
+      final cloud = ref.read(cloudSyncProvider.notifier);
+      final promo = ref.read(promoServiceProvider);
+      await ref.read(driveSyncProvider.notifier).deleteAccountData(() async {
+        await cloud.deleteAllCloudData();
+        await promo.deleteAccount();
+      });
       messenger.showSnackBar(const SnackBar(content: Text(UiStr.delDone)));
     } catch (err, stack) {
       AppLog.error(err, stack, 'delete_account');
-      messenger.showSnackBar(SnackBar(content: Text('$err')));
+      messenger.showSnackBar(SnackBar(content: Text(userError(err))));
     }
   }
 

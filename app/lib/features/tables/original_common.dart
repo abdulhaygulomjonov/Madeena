@@ -1,3 +1,5 @@
+import '../../core/app_log.dart';
+import '../../core/user_error.dart';
 import 'package:flutter/material.dart';
 import '../../core/storage/original_import.dart';
 import '../../app/l10n/strings_ui.dart';
@@ -81,11 +83,19 @@ Future<void> persist(BuildContext context, Map<String, dynamic> env) async {
   if (env['data'] is Map) {
     (env['data'] as Map)['u'] = now;
   }
-  try {
-    await saveWork(env);
-  } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('SAQLANMADI: $e')));
+  Future<void> save() async {
+    try {
+      await saveWork(env);
+    } catch (e, st) {
+      AppLog.error(e, st, 'tables_save');
+      messenger.showSnackBar(SnackBar(
+        content: Text('${UiStr.errSave}. ${userError(e)}'),
+        action: SnackBarAction(label: UiStr.qaytaUrinish, onPressed: save),
+      ));
+    }
   }
+
+  await save();
 }
 
 /// null = bekor qilindi.

@@ -166,8 +166,60 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             for (i in 0 until t.length()) sum += t.optJSONObject(i)?.optJSONArray("rows")?.length() ?: 0
             return sum
         }
-        fun empty(p: JSONObject) =
-            (tables(p)?.length() ?: 0) == 0 && count(p, "tasks") == 0 && count(p, "dates") == 0
+        fun hasCustomTimeline(raw: String?): Boolean {
+            if (raw.isNullOrBlank()) return false
+            return try {
+                val arr = org.json.JSONArray(raw)
+                val defaults = setOf("p_fajr", "p_dhuhr", "p_asr", "p_maghrib", "p_isha")
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val id = o.optString("id")
+                    val isDefaultPrayer = (o.optBoolean("isPrayer") || id in defaults) &&
+                        id in defaults && !o.optBoolean("done") && !o.optBoolean("skipped") &&
+                        o.optString("note").isBlank()
+                    if (!isDefaultPrayer) return true
+                }
+                false
+            } catch (_: Exception) {
+                false
+            }
+        }
+        fun json(raw: String): JSONObject? = try {
+            JSONObject(raw)
+        } catch (_: org.json.JSONException) {
+            null
+        }
+        fun hasItems(raw: String, key: String) = (json(raw)?.optJSONArray(key)?.length() ?: 0) > 0
+        // "c:h1" va "i:0" har bir o'rnatishda avtomatik beriladi.
+        fun hasBought(raw: String): Boolean {
+            val o = json(raw) ?: return false
+            val own = o.optJSONArray("own")
+            val extra = own != null && (0 until own.length()).any { own.optString(it) !in setOf("c:h1", "i:0") }
+            return extra || o.optInt("bonus") > 0 || (o.optJSONObject("grants")?.length() ?: 0) > 0
+        }
+        fun empty(p: JSONObject): Boolean {
+            val d = p.optJSONObject("data")
+            val hasData = (tables(p)?.length() ?: 0) > 0 ||
+                count(p, "tasks") > 0 || count(p, "dates") > 0 ||
+                count(p, "blocks") > 0 || count(p, "acts") > 0 ||
+                count(p, "daily") > 0 || count(p, "lib") > 0 ||
+                (d?.optJSONObject("log")?.length() ?: 0) > 0 ||
+                (d?.optJSONObject("bdone")?.length() ?: 0) > 0
+            if (hasData) return false
+            val xp = p.optJSONObject("x")?.optJSONObject("prefs")
+            if (xp != null) {
+                if (hasCustomTimeline(xp.optString("home-timeline", ""))) return false
+                if ((xp.optString("zk-total", "0").toIntOrNull() ?: 0) > 0) return false
+                val memos = xp.optString("nd-memos", "")
+                if (memos.isNotBlank() && memos.trim() != "[]") return false
+                val nd = xp.optString("nd-v1", "")
+                if (hasItems(nd, "ses") || hasItems(nd, "tasks")) return false
+                val shop = xp.optString("nd-shop", "")
+                if (hasBought(shop)) return false
+                if (xp.optString("profile-name", "").isNotBlank()) return false
+            }
+            return true
+        }
 
         if (!empty(remote) && empty(local)) return false
         if ((tables(remote)?.length() ?: 0) > 0) {

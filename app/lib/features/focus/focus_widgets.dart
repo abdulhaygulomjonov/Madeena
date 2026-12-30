@@ -1,4 +1,5 @@
 // Orol sahnasi, daraxt, halqa, ikonkalar va oynalar.
+import '../../core/widgets/tappable.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../app/theme/app_tokens.dart';
@@ -392,12 +393,12 @@ class FocusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(
       onTap: onTap,
       child: Opacity(
         opacity: onTap == null ? .5 : 1,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 42),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: on ? t.ac : t.card,

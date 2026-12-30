@@ -115,11 +115,18 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     onPressed: () => shift(1),
                     icon: Icon(Icons.chevron_right_rounded, color: t.mu),
                   ),
-                  TextButton(
-                    onPressed: () => ref.read(tbDayProvider.notifier).state = todayKey(),
-                    child: Text(
-                      StringsUz.today,
-                      style: TextStyle(color: t.mu, fontWeight: FontWeight.w700),
+                  // Katta shriftda tugma qatordan chiqib ketmasligi uchun.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: TextButton(
+                      onPressed: () => ref.read(tbDayProvider.notifier).state = todayKey(),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          StringsUz.today,
+                          style: TextStyle(color: t.mu, fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ),
                   ),
                 ],

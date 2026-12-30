@@ -61,7 +61,7 @@ class _GardenIslandState extends State<_GardenIsland> {
             width: bw,
             child: FractionalTranslation(
               translation: const Offset(0, -1),
-              child: GestureDetector(
+              child: Tappable(
                 onTap: () => setState(() => _sel = null),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -86,7 +86,7 @@ class _GardenIslandState extends State<_GardenIsland> {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: t.tx, fontSize: 13)),
                     ],
-                    GestureDetector(
+                    Tappable(minTap: true, 
                       behavior: HitTestBehavior.opaque,
                       onTap: () => widget.onEditNote(s),
                       child: Padding(
@@ -117,7 +117,7 @@ class _GardenIslandState extends State<_GardenIsland> {
               height: ts,
               child: FractionalTranslation(
                 translation: const Offset(-.5, -.86),
-                child: GestureDetector(
+                child: Tappable(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _sel = sel == tree.$1 ? null : tree.$1),
                   child: AnimatedScale(

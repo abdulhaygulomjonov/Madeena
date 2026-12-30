@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,7 +108,7 @@ class ActPill extends StatelessWidget {
       ),
     );
     if (onTap == null) return pill;
-    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: pill);
+    return Tappable(minTap: true, behavior: HitTestBehavior.opaque, onTap: onTap, child: pill);
   }
 }
 
@@ -121,7 +122,7 @@ class DashedBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Tappable(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: CustomPaint(

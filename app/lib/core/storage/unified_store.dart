@@ -23,6 +23,9 @@ class UnifiedStore {
   }) : _backupLoader = backupLoader ?? loadBackup;
 
   Stream<void> get changes => _changeCtrl.stream;
+
+  /// Ochiq tahrirlash oynalari soni: shu paytda bulut o'zgarishi qo'llanmaydi.
+  int editing = 0;
   bool get isLoaded => _env != null;
 
   static Map<String, dynamic> gNorm(Map<String, dynamic> d) {

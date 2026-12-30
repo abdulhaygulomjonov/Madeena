@@ -16,6 +16,10 @@ void main() {
     expect(gradle, contains('GradleException'));
   });
 
+  test('push relizi debug kalit bilan yig\'ilmaydi', () {
+    expect(gradle, contains('GITHUB_EVENT_NAME'));
+  });
+
   test('keng ilova ko\'rish ruxsati yo\'q', () {
     expect(manifest, isNot(contains('android.permission.QUERY_ALL_PACKAGES')));
     expect(manifest, contains('<queries>'));

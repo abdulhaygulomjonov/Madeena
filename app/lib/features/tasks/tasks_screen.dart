@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
@@ -129,28 +130,33 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                           style: TextStyle(color: t.mu, fontSize: 13),
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '$doneCount',
-                              style: TextStyle(
-                                color: t.ac,
-                                fontSize: 38,
-                                fontWeight: FontWeight.w800,
+                        // Tor ekran va katta shriftda sig'ishi uchun kichrayadi.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '$doneCount',
+                                style: TextStyle(
+                                  color: t.ac,
+                                  fontSize: 38,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '/ ${tasks.length} bajarildi',
-                              style: TextStyle(
-                                color: t.tx,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                              const SizedBox(width: 6),
+                              Text(
+                                '/ ${tasks.length} bajarildi',
+                                style: TextStyle(
+                                  color: t.tx,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 8),
                         ClipRRect(
@@ -168,12 +174,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             Icon(Icons.local_fire_department_rounded,
                                 color: t.gold, size: 17),
                             const SizedBox(width: 6),
-                            Text(
-                              UiStr.sSeriyaniBoshlang,
-                              style: TextStyle(
-                                color: t.tx,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                            Flexible(
+                              child: Text(
+                                UiStr.sSeriyaniBoshlang,
+                                style: TextStyle(
+                                  color: t.tx,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -332,7 +340,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         Positioned(
           right: 16,
           bottom: 92,
-          child: GestureDetector(
+          child: Tappable(
             onTap: () => _openSheet(),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -374,7 +382,8 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(minTap: true, 
+      selected: selected,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -406,7 +415,8 @@ class _SectionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return GestureDetector(
+    return Tappable(minTap: true, 
+      selected: selected,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

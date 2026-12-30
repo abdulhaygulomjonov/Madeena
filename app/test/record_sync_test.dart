@@ -1,0 +1,205 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:madeena_app/core/cloud/record_sync.dart';
+import 'package:madeena_app/core/cloud/sync_models.dart';
+import 'package:madeena_app/core/cloud/sync_outbox.dart';
+
+class _Server {
+  final docs = <String, SyncRecord>{};
+  var clock = 0;
+
+  void put(SyncOutboxOp op) {
+    clock++;
+    docs['${op.collection}/${op.docId}'] = SyncRecord(
+      id: op.docId,
+      collection: op.collection,
+      payload: op.payload,
+      serverUpdatedAtMs: clock,
+      deletedAtMs: op.type == OutboxOpType.delete ? clock : null,
+      deviceId: op.deviceId,
+      lastOpId: op.opId,
+    );
+  }
+
+  List<SyncRecord> list(String col) => docs.values.where((d) => d.collection == col).toList()
+    ..sort((a, b) => a.serverUpdatedAtMs.compareTo(b.serverUpdatedAtMs));
+}
+
+class _Device {
+  _Device(this.server);
+
+  final _Server server;
+  final outbox = SyncOutbox(storage: MemoryOutboxStorage());
+  late final sync = RecordSync(outbox: outbox, storage: MemoryOutboxStorage());
+  Map<String, dynamic> pack = {
+    'data': <String, dynamic>{'tasks': <dynamic>[]},
+    'ls': <String, dynamic>{},
+    'x': <String, dynamic>{'prefs': <String, dynamic>{}},
+  };
+
+  var busy = false;
+  var online = true;
+
+  List<dynamic> get tasks => pack['data']['tasks'] as List;
+  Map get prefs => pack['x']['prefs'] as Map;
+
+  Future<bool> run() => sync.run(
+        uid: 'u1',
+        fetch: (col, since) async => server.list(col),
+        flush: () async {
+          if (!online) return;
+          for (final op in outbox.ops.toList()) {
+            server.put(op);
+            await outbox.markDone(op.opId);
+          }
+        },
+        read: () async => jsonDecode(jsonEncode(pack)) as Map<String, dynamic>,
+        write: (next, _, __) async {
+          if (busy) return false;
+          pack = next;
+          return true;
+        },
+      );
+}
+
+void main() {
+  test('yozuv ikkinchi qurilmaga boradi, o‘chirilgani qaytib kelmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.tasks.add({'id': '1', 't': 'A'});
+    await a.run();
+    await b.run();
+    expect(b.tasks.length, 1);
+
+    a.tasks.clear();
+    await a.run();
+    await b.run();
+    expect(b.tasks, isEmpty);
+    await a.run();
+    expect(a.tasks, isEmpty);
+  });
+
+  test('ikki qurilmadagi zikr qo‘shiladi va takroran qo‘shilmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['zk-total'] = '100';
+    await a.run();
+    await b.run();
+    expect(b.prefs['zk-total'], '100');
+
+    a.prefs['zk-total'] = '110';
+    b.prefs['zk-total'] = '105';
+    await a.run();
+    await b.run();
+    await a.run();
+    await b.run();
+    expect(a.prefs['zk-total'], '115');
+    expect(b.prefs['zk-total'], '115');
+  });
+
+  test('yangi telefonning standart sozlamasi bulutdagini bosib ketmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['nd-shop'] = jsonEncode({'own': ['c:h1', 'c:h5'], 'spent': 40});
+    await a.run();
+    b.prefs['nd-shop'] = jsonEncode({'own': ['c:h1', 'i:0']});
+    await b.run();
+    final shop = jsonDecode(b.prefs['nd-shop'] as String) as Map;
+    expect(shop['spent'], 40);
+    expect(shop['own'], containsAll(['c:h1', 'c:h5', 'i:0']));
+  });
+
+  test('uzilgan navbat o‘chirilgan yozuvni qaytarmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.tasks.add({'id': '1', 't': 'A'});
+    await a.run();
+    await b.run();
+    b.tasks[0] = {'id': '1', 't': 'B'};
+    b.online = false;
+    await b.run(); // tahrir navbatda qoldi
+    a.tasks.clear();
+    await a.run();
+    b.online = true;
+    await b.run();
+    expect(b.tasks, isEmpty);
+    expect(server.docs['tasks/tasks-1']!.isDeleted, isTrue);
+  });
+
+  test('qo‘llab bo‘lmasa keyingi siklda qayta olinadi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.tasks.add({'id': '1', 't': 'A'});
+    await a.run();
+    b.busy = true;
+    expect(await b.run(), isFalse);
+    b.busy = false;
+    await b.run();
+    expect(b.tasks.length, 1);
+  });
+
+  test('ikki qurilma jurnalning turli kunlarini belgilasa ikkalasi ham qoladi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['data']['log'] = <String, dynamic>{'d0': 1};
+    await a.run();
+    await b.run();
+    a.pack['data']['log']['d1'] = 1;
+    b.pack['data']['log']['d2'] = 1;
+    await a.run();
+    await b.run();
+    await a.run();
+    expect((a.pack['data']['log'] as Map).keys, containsAll(['d0', 'd1', 'd2']));
+    expect((b.pack['data']['log'] as Map).keys, containsAll(['d0', 'd1', 'd2']));
+  });
+
+  test('ikki qurilmadagi yulduz sarfi qo‘shiladi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['nd-shop'] = jsonEncode({'own': ['c:h1'], 'spent': 10});
+    await a.run();
+    await b.run();
+    a.prefs['nd-shop'] = jsonEncode({'own': ['c:h1', 'c:h2'], 'spent': 30});
+    b.prefs['nd-shop'] = jsonEncode({'own': ['c:h1', 'c:h3'], 'spent': 40});
+    await a.run();
+    await b.run();
+    final shop = jsonDecode(b.prefs['nd-shop'] as String) as Map;
+    expect(shop['spent'], 60);
+    expect(shop['own'], containsAll(['c:h1', 'c:h2', 'c:h3']));
+  });
+
+  test('jadvalda o‘chirilgan qator ziddiyatda qaytib kelmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['data']['tb'] = <String, dynamic>{
+      'tables': [
+        {
+          'id': 1,
+          'n': 'T',
+          'rows': [
+            {'id': 1},
+            {'id': 2},
+          ],
+        },
+      ],
+    };
+    await a.run();
+    await b.run();
+    (a.pack['data']['tb']['tables'][0]['rows'] as List).removeAt(0);
+    b.pack['data']['tb']['tables'][0]['n'] = 'Yangi';
+    await a.run();
+    await b.run();
+    final table = b.pack['data']['tb']['tables'][0] as Map;
+    expect(table['n'], 'Yangi');
+    expect((table['rows'] as List).map((r) => (r as Map)['id']), [2]);
+  });
+}

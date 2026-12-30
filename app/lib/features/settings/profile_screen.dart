@@ -277,7 +277,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: t.ac,
-              foregroundColor: Colors.white,
+              foregroundColor: t.onAc,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),

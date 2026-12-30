@@ -100,6 +100,13 @@ void main() {
     });
   });
 
+  test('unsafePull: bo‘sh yoki keskin kichraygan Google nusxasi so‘roqsiz olinmaydi', () {
+    expect(DriveSyncService.unsafePull(_pack(tables: _tables(30)), _pack()), isNotNull);
+    expect(DriveSyncService.unsafePull(_pack(tables: _tables(30)), _pack(tables: _tables(5))), isNotNull);
+    expect(DriveSyncService.unsafePull(_pack(tables: _tables(30)), _pack(tables: _tables(28))), isNull);
+    expect(DriveSyncService.unsafePull(_pack(), _pack(tables: _tables(30))), isNull);
+  });
+
   group('DriveSyncState', () {
     test('copyWith conflictni saqlaydi va clearConflict bilan tozalaydi', () {
       const c = DriveConflictInfo(fileId: 'f', remoteEnvelope: {}, remoteModified: 't');

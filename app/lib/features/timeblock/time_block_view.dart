@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -144,8 +145,9 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
     Widget item(String v, String label) {
       final on = _sv == v;
       return Expanded(
-        child: GestureDetector(
+        child: Tappable(minTap: true, 
           behavior: HitTestBehavior.opaque,
+          selected: on,
           onTap: () => setState(() => _sv = v),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 11),
@@ -231,7 +233,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
       final desc = '${b['desc'] ?? ''}';
       rows.add(timeRow(
         hm(g.s),
-        GestureDetector(
+        Tappable(
           behavior: HitTestBehavior.opaque,
           onTap: () => _openBlock(id: b['id']),
           child: Container(
@@ -348,7 +350,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
         for (final a in acts)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: GestureDetector(
+            child: Tappable(
               behavior: HitTestBehavior.opaque,
               onTap: () => _openAct(a['id']),
               child: Row(

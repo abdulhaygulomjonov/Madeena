@@ -9,7 +9,7 @@ Widget _label(AppTokens t, String s) => Padding(
       child: Text(s, style: TextStyle(color: t.mu, fontSize: 12.5, fontWeight: FontWeight.w700)),
     );
 
-Widget _pickBox(AppTokens t, String text, VoidCallback onTap) => GestureDetector(
+Widget _pickBox(AppTokens t, String text, VoidCallback onTap) => Tappable(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(

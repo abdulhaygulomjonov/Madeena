@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../features/calendar/calendar_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/cloud/cloud_sync_service.dart';
 import '../core/cloud/drive_sync.dart';
+import '../core/cloud/sync_status_bar.dart';
 import '../core/native_bridge/native_channel.dart';
 import '../core/storage/prefs_store.dart';
 import '../core/widgets/bottom_nav.dart';
@@ -24,8 +26,7 @@ import '../features/onboarding/onboarding_overlay.dart';
 import '../features/onboarding/permission_gate.dart';
 import '../features/onboarding/pin_lock_screen.dart';
 import '../features/onboarding/splash_gate.dart';
-import '../features/profile/profile_state.dart';
-import '../features/profile/profile_tab.dart';
+import '../features/settings/conflict_dialog.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../core/storage/unified_store.dart';
@@ -72,8 +73,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     });
     Future.microtask(() async {
       ref.read(homeTimelineProvider.notifier); // timeline + vidjet sinxroni
-      ref.read(leaderboardProvider); // reyting: seans tugasa ballar avtomatik yuboriladi
       ref.read(driveSyncProvider); // Drive avto-sinxron boshidanoq ishlashi uchun (avval faqat Sozlamalar ochilganda yaratilardi)
+      ref.read(cloudSyncProvider.notifier).start();
       final notifSvc = ref.read(notifServiceProvider);
       // PIN qulfi darhol qo'yiladi (kalit sozlamalardan o'qiladi, yuklashni kutish shart emas).
       final pin = ref.read(prefsStoreProvider).getString('tracker-auth') ?? '';
@@ -117,8 +118,10 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     if (state == AppLifecycleState.paused && mounted) {
       _pausedAt ??= DateTime.now();
       ref.read(driveSyncProvider.notifier).onAppPaused();
+      unawaited(ref.read(cloudSyncProvider.notifier).syncAll()); // yopilishdan oldin yuborish
     }
     if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(ref.read(cloudSyncProvider.notifier).syncAll());
       // PIN: ilovadan chiqib 10 soniya ichida qaytsa, qulf so'ralmaydi
       final left = _pausedAt;
       _pausedAt = null;
@@ -227,7 +230,7 @@ class _MadeenaShell extends ConsumerWidget {
       MainTab.tasks => const TasksScreen(),
       MainTab.focus => const FocusScreen(),
       MainTab.stats => const StatsScreen(),
-      MainTab.profile => const ProfileTab(),
+      MainTab.profile => const SizedBox.expand(),
       MainTab.apps => const AppsScreen(),
       MainTab.settings => const SettingsScreen(),
     };
@@ -261,6 +264,8 @@ class _MadeenaShell extends ConsumerWidget {
                     onOpenBadges: () => showStoreModal(context, ref, initialTab: 1),
                     onOpenChars: () => showStoreModal(context, ref, initialTab: 2),
                   ),
+                if (!fullFocus && !(nav.tab == MainTab.apps && nav.app == MiniApp.tables && nav.openTableId != null))
+                  const SyncStatusPill(),
                 Expanded(child: _buildBody(nav)),
               ],
             ),
@@ -278,6 +283,7 @@ class _MadeenaShell extends ConsumerWidget {
           if (nav.drawerOpen) const AppDrawer(),
           const PermissionGate(),
           const OnboardingOverlay(),
+          const DriveConflictHost(),
         ],
       ),
       ),

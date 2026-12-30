@@ -336,7 +336,19 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return FocusStats(sessions.length, totalMinutes, best, str);
   }
 
+  /// Bekor qilingan seanslar (ball jarimasi uchun).
+  List<Map<String, dynamic>> get cancels =>
+      ((d['cancels'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+
+  int get dailyGoal => _int(d['goal'], kDefaultDailyGoal);
+
   // ---- amallar ----
+  void setDailyGoal(int minutes) {
+    if (minutes <= 0) return;
+    d['goal'] = minutes;
+    _changed();
+  }
+
   void setTree(int? i) {
     if (run != null) return;
     d['ts'] = i;
@@ -473,38 +485,15 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     _changed();
   }
 
-  /// Bekor qilingan (o'rtada to'xtatilgan) taymer seanslari — Profil ballaridagi jarima uchun.
-  List<Map<String, dynamic>> get cancels =>
-      ((d['can'] as List?) ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-
-  /// Kunlik maqsad (daqiqa): shu kuni kamida shuncha fokus qilinsa seriya (streak) davom etadi.
-  int get dailyGoal => _int(d['dg'], kDefaultDailyGoal).clamp(5, 600).toInt();
-
-  void setDailyGoal(int minutes) {
-    d['dg'] = minutes.clamp(5, 600).toInt();
-    _changed();
-  }
-
-  /// Hozir to'xtatilsa necha ball jarima bo'ladi (0 — jarimasiz: tanaffus, sekundomer yoki 1 daqiqadan kam).
-  int get cancelPenaltyNow {
-    final r = run;
-    if (r == null || isBreak || isStopwatch) return 0;
-    final doneSec = max(0, _int(r['tot']) - left);
-    return doneSec >= kCancelGraceSeconds ? cancelPenalty({'m': _int(r['m'])}) : 0;
-  }
-
   void stop({int? at}) {
-    final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
+    // Tanaffus va sekundomer jarimasiz; dastlabki soniyalarda to'xtatish ham.
     if (r != null && !isBreak && !isStopwatch) {
-      final remain = paused ? left : max(0, ((_int(r['end']) - now) / 1000).round());
-      final doneSec = max(0, _int(r['tot']) - remain);
-      if (doneSec >= kCancelGraceSeconds) {
-        final old = cancels;
-        d['can'] = [
-          ...old.skip(max(0, old.length - 199)),
-          {'t': now, 'm': _int(r['m']), 'e': doneSec ~/ 60},
-        ];
+      final now = at ?? DateTime.now().millisecondsSinceEpoch;
+      final remaining = paused ? _int(r['p']) : max(0, ((_int(r['end']) - now) / 1000).round());
+      final spent = _int(r['tot']) - remaining;
+      if (spent > kCancelGraceSeconds) {
+        d['cancels'] = [...cancels, {'t': now, 'm': _int(r['m']), 'e': spent ~/ 60}];
       }
     }
     d['run'] = null;

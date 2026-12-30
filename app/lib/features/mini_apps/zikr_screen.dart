@@ -1,3 +1,4 @@
+import '../../core/widgets/tappable.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -109,25 +110,28 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
     _add(n);
   }
 
-  void _save() {
+  /// [list] — ro'yxat o'zgarmagan bo'lsa yozilmaydi (sinxron kelgani bosilmasin).
+  void _save({bool list = true}) {
     final sp = ref.read(prefsStoreProvider);
-    sp.setString('zk-total', '$_total');
     sp.setString('zk-today', '$_today');
     sp.setString('zk-day', _day);
     sp.setString('zk-count', '$_count');
     sp.setString('zk-target', '$_target');
     sp.setString('zk-sel', _selected);
-    sp.setString('zk-list', jsonEncode(_list));
+    if (list) sp.setString('zk-list', jsonEncode(_list));
   }
 
   void _add(int n) {
     setState(() {
       _rollDay();
       _count = (_count + n) % (_target + 1);
-      _total += n;
+      // Sinxron jami sonni o'zgartirgan bo'lishi mumkin: diskdagisiga qo'shamiz.
+      final sp = ref.read(prefsStoreProvider);
+      _total = _int(sp.getString('zk-total'), _total) + n;
+      sp.setString('zk-total', '$_total');
       _today += n;
     });
-    _save();
+    _save(list: false);
   }
 
   void _tap() {
@@ -224,6 +228,7 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
       _today = 0;
       _day = _dayKey();
     });
+    ref.read(prefsStoreProvider).setString('zk-total', '0');
     _save();
   }
 
@@ -448,7 +453,7 @@ class _StatPill extends StatelessWidget {
       ),
     );
     if (onTap == null) return pill;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: pill);
+    return Tappable(minTap: true, onTap: onTap, behavior: HitTestBehavior.opaque, child: pill);
   }
 }
 

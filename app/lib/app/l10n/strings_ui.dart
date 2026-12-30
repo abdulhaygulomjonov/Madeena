@@ -188,6 +188,23 @@ class UiStr {
   static const String a11yYuqoriga = 'Yuqoriga ko’chirish';
   static const String a11yPastga = 'Pastga ko’chirish';
   static const String delTitle = 'Akkauntni o’chirish';
-  static const String delBody = 'Promo akkauntingiz va undagi email o’chiriladi. Telefondagi ma’lumotlar qoladi.';
+  static const String delBody = 'Akkauntingiz hamda Google Drive va bulutdagi ilova ma’lumotlari o’chiriladi. Telefondagi ma’lumotlar qoladi.';
   static const String delDone = 'Akkaunt o’chirildi';
+  static const String switchTitle = 'Boshqa akkaunt';
+  static const String switchBody = 'Telefondagi ma’lumotlar avvalgi akkauntga tegishli. Yangi akkauntga ulansangiz, ular unga ham yuborilishi mumkin.';
+  static const String switchGo = 'Baribir ulash';
+  static const String errNet = 'Internetga ulanib bo’lmadi. Ulanishni tekshirib, qayta urinib ko’ring.';
+  static const String errAuth = 'Google hisobingizga qayta kiring.';
+  static const String errDenied = 'Ruxsat berilmadi. Google hisobingiz va ruxsatlarni tekshiring.';
+  static const String errServer = 'Server vaqtincha ishlamayapti. Birozdan keyin urinib ko’ring.';
+  static const String errFile = 'Faylni o’qib yoki saqlab bo’lmadi. Telefonda bo’sh joy borligini tekshiring.';
+  static const String errFormat = 'Fayl buzilgan yoki formati noto’g’ri.';
+  static const String errUnknown = 'Amal bajarilmadi. Qayta urinib ko’ring.';
+  static const String errSave = 'Saqlanmadi';
+  static const String qaytaUrinish = 'Qayta urinish';
+  static const String a11yTahrirlash = 'Nomni o’zgartirish';
+  static const String a11yOchirish = 'Ro’yxatdan olib tashlash';
+  static const String a11yYangiEslatma = 'Yangi eslatma';
+  static const String sBirlashtirish = 'Birlashtirish';
+  static const String sMehmonDavom = 'Mehmon sifatida davom etish';
 }

@@ -1,3 +1,4 @@
+import '../user_error.dart';
 import '../app_log.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -15,6 +16,10 @@ import '../storage/original_import.dart';
 import '../storage/prefs_store.dart';
 import '../storage/unified_store.dart';
 import 'extras_sync.dart';
+import 'legacy_migrator.dart';
+import 'record_codec.dart';
+import 'sync_data_probe.dart';
+import 'sync_merge.dart';
 
 class DriveConflictInfo {
   final String fileId;
@@ -23,8 +28,18 @@ class DriveConflictInfo {
 
   /// Bo'sh bo'lmasa: telefondagi nusxa keskin kichraygan, yuborish uchun tasdiq kerak.
   final String shrinkReason;
+  /// true: xavfli tomon Google nusxasi (uni olish telefondagini kamaytiradi).
+  final bool incoming;
+  /// true: birinchi bog'lashda ikkala tomonda ham ma'lumot bor (3-variantli tanlov).
+  final bool firstLink;
+  final String localSummary;
+  final String remoteSummary;
   const DriveConflictInfo({
     this.shrinkReason = '',
+    this.incoming = false,
+    this.firstLink = false,
+    this.localSummary = '',
+    this.remoteSummary = '',
     required this.fileId,
     required this.remoteEnvelope,
     required this.remoteModified,
@@ -172,7 +187,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     try {
       do {
         _queueAgain = false;
-        if (!mounted || !state.linked || state.conflict != null) break;
+        if (!mounted || _deleting || !state.linked || state.conflict != null) break;
         if (_prefs.getString(PrefsKeys.gDriveMeta) != '1') break;
         final pack = await _gPack();
         final u = (pack['u'] as num).toInt();
@@ -289,8 +304,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     state = state.copyWith(writeEnabled: enabled);
   }
 
-  static String _errStatus(Object e) =>
-      e is _GoogleNoReply ? e.toString() : 'Xato: $e';
+  static String _errStatus(Object e) => userError(e);
 
   Future<String> obtainToken({bool interactive = true, bool pickAccount = false}) async {
     if (!pickAccount && hasValidToken) return _token!;
@@ -379,7 +393,82 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     return j['email']?.toString() ?? '';
   }
 
-  Future<void> signIn({bool allowSwitch = false}) async {
+  static const _ownerKey = 'g-owner'; // `g-` prefiksi: bulutga yuborilmaydi
+
+  /// Telefondagi ma'lumot [previous] akkauntiga tegishli bo'lsa va [next] ulanayotgan bo'lsa so'raladi.
+  static bool needsSwitchConfirm(String previous, String next, Map<String, dynamic> localPack) =>
+      previous.isNotEmpty &&
+      previous.toLowerCase() != next.toLowerCase() &&
+      SyncDataProbe.hasUserData(localPack);
+
+  bool _deleting = false;
+
+  /// Akkauntni o'chirish: avval Drive'dagi barcha ilova fayllari, keyin [deleteRest], keyin uzish.
+  /// Biror qadam xato bersa to'xtaydi va xato chaqiruvchiga qaytadi.
+  Future<void> deleteAccountData(Future<void> Function() deleteRest) async {
+    if (state.busy) throw Exception('Sinxronlash tugashini kutib, qayta urinib ko’ring.');
+    _deleting = true;
+    _autoTimer?.cancel();
+    _retryTimer?.cancel();
+    state = state.copyWith(busy: true, clearConflict: true);
+    try {
+      await _native.bgCancel();
+      await obtainToken(interactive: true);
+      while (true) {
+        final res = await _gf(
+          'GET',
+          'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&pageSize=100',
+        );
+        final files = (jsonDecode(res.body)['files'] as List?) ?? const [];
+        if (files.isEmpty) break;
+        for (final f in files) {
+          await _gf('DELETE', 'https://www.googleapis.com/drive/v3/files/${f['id']}');
+        }
+      }
+      await deleteRest();
+      await signOut();
+    } finally {
+      _deleting = false;
+      if (mounted) state = state.copyWith(busy: false);
+    }
+  }
+
+  /// Yozuvli sinxron uchun joriy snapshot.
+  Future<Map<String, dynamic>> exportPack() async {
+    await _store.ensureLoaded();
+    return jsonDecode(jsonEncode(await _gPack())) as Map<String, dynamic>;
+  }
+
+  /// Firestore'dan kelgan o'zgarishni yozadi. Fokus taymeriga tegmaydi.
+  /// [base] — o'zgarish hisoblangan paytdagi holat. Undan beri foydalanuvchi yozgan yoki
+  /// tahrirlash oynasi ochiq bo'lsa `false`: keyingi siklda qayta hisoblanadi.
+  Future<bool> applySynced(
+    Map<String, dynamic> pack,
+    Set<String> prefKeys,
+    Map<String, String> base,
+  ) async {
+    final backup = await LegacyMigrator.savePreReplaceBackup(await _gPack(), prefix: 'presync');
+    if (backup == null) {
+      throw const FileSystemException('Lokal zaxira yozilmadi');
+    }
+    final now = RecordCodec.project(await exportPack());
+    if (_store.editing > 0 || RecordCodec.canonical(now) != RecordCodec.canonical(base)) {
+      return false;
+    }
+    await _store.replaceEnvelope(Map<String, dynamic>.from(pack)..remove('x'));
+    final prefs = pack['x']['prefs'] as Map;
+    for (final k in prefKeys) {
+      await _prefs.setRaw(k, prefs[k]);
+    }
+    _onRestored();
+    await _store.touch(); // Drive zaxirasi ham yangilansin
+    return true;
+  }
+
+  Future<void> signIn({
+    bool allowSwitch = false,
+    Future<bool> Function(String previous, String next)? confirmSwitch,
+  }) async {
     state = state.copyWith(busy: true, status: 'Google akkaunt tanlanmoqda…');
     try {
       final tok = await obtainToken(interactive: true, pickAccount: true);
@@ -390,6 +479,21 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         _token = null;
         throw Exception('Bu boshqa akkaunt ($em). Avval hozirgisini uzing.');
       }
+      final owner = prev.isNotEmpty ? prev : (_prefs.getString(_ownerKey) ?? '');
+      if (needsSwitchConfirm(owner, em, await _gPack())) {
+        final ok = confirmSwitch != null && await confirmSwitch(owner, em);
+        if (!ok) {
+          _token = null;
+          if (prev.isNotEmpty) {
+            await _native.gSetAcc(prev);
+          } else {
+            await _native.gForget();
+          }
+          state = state.copyWith(busy: false, status: 'Ulanish bekor qilindi');
+          return;
+        }
+      }
+      await _prefs.setString(_ownerKey, em);
       if (prev != em) {
         await _native.bgCancel();
         await _prefs.remove('g-bu');
@@ -406,16 +510,20 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         status: 'Ulandi: $em',
       );
       await syncNow(interactive: false);
-    } catch (e) {
+    } catch (e, st) {
+      AppLog.error(e, st, 'drive_sync');
       state = state.copyWith(busy: false, status: _errStatus(e));
       rethrow;
     }
   }
 
   /// Boshqa Google akkauntga o'tish (akkaunt tanlash oynasi ochiladi).
-  Future<void> switchAccount() => signIn(allowSwitch: true);
+  Future<void> switchAccount({Future<bool> Function(String previous, String next)? confirmSwitch}) =>
+      signIn(allowSwitch: true, confirmSwitch: confirmSwitch);
 
   Future<void> signOut() async {
+    final email = _prefs.getString(PrefsKeys.gEmail) ?? '';
+    if (email.isNotEmpty) await _prefs.setString(_ownerKey, email);
     _autoTimer?.cancel();
     _token = null;
     _tokenExpiry = null;
@@ -489,13 +597,11 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
   }
 
   /// Xavfli kichrayish sababi; xavf bo'lmasa `null`.
+  /// Barcha manbalarni (tables, tasks, dates, timeline, focus, zikr, memos, profil) tekshiradi.
   static String? unsafeShrink(Map<String, dynamic> localPack, Map<String, dynamic>? remoteEnv) {
-    bool empty(Map<String, dynamic>? p) =>
-        p == null ||
-        (((p['data']?['tb']?['tables'] as List?) ?? const []).isEmpty &&
-            ((p['data']?['tasks'] as List?) ?? const []).isEmpty &&
-            ((p['data']?['dates'] as List?) ?? const []).isEmpty);
-    if (remoteEnv != null && !empty(remoteEnv) && empty(localPack)) {
+    final remoteHas = SyncDataProbe.hasUserData(remoteEnv);
+    final localHas = SyncDataProbe.hasUserData(localPack);
+    if (remoteHas && !localHas) {
       return 'Telefondagi nusxa bo’sh, Google’da esa ma’lumot bor.';
     }
     final localTables = (localPack['data']?['tb']?['tables'] as List?) ?? const [];
@@ -509,6 +615,12 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       return 'Jadval qatorlari $remRows tadan $locRows taga kamaygan.';
     }
     return null;
+  }
+
+  /// Google'dan olish telefondagi ko'p ma'lumotni o'chirib yuboradigan bo'lsa sababi.
+  static String? unsafePull(Map<String, dynamic> localPack, Map<String, dynamic> remoteEnv) {
+    if (unsafeShrink(remoteEnv, localPack) == null) return null;
+    return 'Google’dagi nusxada ma’lumot telefondagidan keskin kam.';
   }
 
   /// [confirmed] — foydalanuvchi kichraygan nusxani yuborishni o'zi tasdiqlagan.
@@ -549,7 +661,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
   }
 
   Future<void> syncNow({bool interactive = true}) async {
-    if (state.busy) return;
+    if (state.busy || _deleting) return;
     state = state.copyWith(busy: true, status: 'Sinxronlanmoqda…', clearConflict: true);
     try {
       await obtainToken(interactive: interactive);
@@ -568,14 +680,38 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
           su = ru;
           await _prefs.setString('g-su', '$ru');
         }
-        final localData = _store.data;
-        final localIsEmpty = ((localData['tb']?['tables'] as List?) ?? const []).isEmpty &&
-            ((localData['tasks'] as List?) ?? const []).isEmpty &&
-            ((localData['dates'] as List?) ?? const []).isEmpty;
+        final localPack = await _gPack();
+        final localSummary = SyncDataProbe.summarize(localPack);
+        final remoteSummary = SyncDataProbe.summarize(rem);
+        final localIsEmpty = !localSummary.hasAny;
+        final remoteIsEmpty = !remoteSummary.hasAny;
         final dirty = _prefs.getString(PrefsKeys.gDriveMeta) == '1' || (su == 0 && !localIsEmpty);
         final rch = ru > su;
+        // 1-bosqich tuzatish: birinchi bog'lashda ikkala tomonda ma'lumot bo'lsa HAR DOIM so'ra.
+        // Firestore ishlayotgan bo'lsa Drive faqat zaxira: faqat yuboriladi.
+        if (_prefs.getString('g-fs') == state.email.toLowerCase()) {
+          if (dirty) await _gPut('${f['id']}', localPack, rem, confirmed: true);
+          state = state.copyWith(busy: false, status: 'Zaxira yangilandi');
+          _refreshPending();
+          return;
+        }
+        if (su == 0 && !localIsEmpty && !remoteIsEmpty && ru != lu) {
+          state = state.copyWith(
+            busy: false,
+            status: 'Ziddiyat aniqlandi',
+            conflict: DriveConflictInfo(
+              fileId: '${f['id']}',
+              remoteEnvelope: rem,
+              remoteModified: '${f['modifiedTime'] ?? ''}',
+              firstLink: true,
+              localSummary: localSummary.describe(),
+              remoteSummary: remoteSummary.describe(),
+            ),
+          );
+          return;
+        }
         if (rch && dirty && ru != lu && lu > 0 && (su > 0 || !localIsEmpty)) {
-          final shrink = unsafeShrink(await _gPack(), rem) ?? '';
+          final shrink = unsafeShrink(localPack, rem) ?? '';
           state = state.copyWith(
             busy: false,
             status: 'Ziddiyat aniqlandi',
@@ -584,11 +720,29 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
               remoteEnvelope: rem,
               remoteModified: '${f['modifiedTime'] ?? ''}',
               shrinkReason: shrink,
+              localSummary: localSummary.describe(),
+              remoteSummary: remoteSummary.describe(),
             ),
           );
           return;
         }
         if (rch && ru != lu) {
+          final loss = unsafePull(localPack, rem);
+          if (loss != null) {
+            await _native.bgCancel();
+            state = state.copyWith(
+              busy: false,
+              status: 'Tasdiq kerak: $loss',
+              conflict: DriveConflictInfo(
+                fileId: '${f['id']}',
+                remoteEnvelope: rem,
+                remoteModified: '${f['modifiedTime'] ?? ''}',
+                shrinkReason: loss,
+                incoming: true,
+              ),
+            );
+            return;
+          }
           await _applyRemote(rem);
         } else if (dirty) {
           try {
@@ -617,7 +771,8 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         busy: false,
         status: 'Sinxronlandi',
       );
-    } catch (e) {
+    } catch (e, st) {
+      AppLog.error(e, st, 'drive_sync');
       state = state.copyWith(busy: false, status: _errStatus(e));
       _scheduleRetry();
     }
@@ -628,6 +783,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     if (c == null) return;
     state = state.copyWith(busy: true, clearConflict: true, status: 'Mahalliy nusxa yuklanmoqda…');
     try {
+      if (c.firstLink) await _prefs.setString('g-first', 'local');
       await _gPut(c.fileId, await _gPack(), c.remoteEnvelope, confirmed: true);
       _refreshPending();
       state = state.copyWith(busy: false, status: 'Mahalliy nusxa saqlandi');
@@ -637,20 +793,44 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     }
   }
 
+  Future<void> resolveMerge() async {
+    final c = state.conflict;
+    if (c == null) return;
+    state = state.copyWith(busy: true, clearConflict: true, status: 'Ma’lumotlar birlashtirilmoqda…');
+    try {
+      final localPack = await _gPack();
+      final merged = SyncMerge.mergeEnvelopes(localPack, c.remoteEnvelope);
+      await _applyRemote(merged);
+      await _gPut(c.fileId, merged, c.remoteEnvelope, confirmed: true);
+      _refreshPending();
+      state = state.copyWith(busy: false, status: 'Ma’lumotlar birlashtirildi');
+    } catch (e, st) {
+      AppLog.error(e, st, 'drive_sync');
+      state = state.copyWith(busy: false, status: _errStatus(e), conflict: c);
+    }
+  }
+
   Future<void> resolveKeepRemote() async {
     final c = state.conflict;
     if (c == null) return;
     state = state.copyWith(busy: true, clearConflict: true, status: 'Google nusxasi yuklanmoqda…');
     try {
+      await _prefs.remove('g-first');
       await _applyRemote(c.remoteEnvelope);
       _refreshPending();
       state = state.copyWith(busy: false, status: 'Google nusxasi yuklandi');
-    } catch (e) {
+    } catch (e, st) {
+      AppLog.error(e, st, 'drive_sync');
       state = state.copyWith(busy: false, status: _errStatus(e));
     }
   }
 
   Future<void> _applyRemote(Map<String, dynamic> rem) async {
+    // Zaxira yozilmasa almashtirmaymiz: ma'lumotni qaytarib bo'lmay qoladi.
+    final backup = await LegacyMigrator.savePreReplaceBackup(await _gPack());
+    if (backup == null) {
+      throw const FileSystemException('Lokal zaxira yozilmadi');
+    }
     final x = rem['x'];
     await _store.replaceEnvelope(Map<String, dynamic>.from(rem)..remove('x'));
     if (x is Map<String, dynamic>) {

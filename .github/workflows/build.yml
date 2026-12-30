@@ -69,8 +69,8 @@ jobs:
           name=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
           echo "APP_VERSION=$name+${{ github.run_number }}" >> "$GITHUB_ENV"
 
-      # Ixtiyoriy: secrets berilsa, release APK o'z kalitingiz bilan imzolanadi.
-      # Berilmasa, avvalgidek debug.keystore ishlatiladi.
+      # Secrets berilsa, release APK o'z kalitingiz bilan imzolanadi va Releases'ga chiqadi.
+      # Berilmasa: push'da APK yig'ilmaydi (faqat analyze va test), qo'lda/PR'da sinov APK'si artifact bo'ladi.
       - name: Decode release keystore (optional)
         env:
           KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
@@ -80,11 +80,12 @@ jobs:
             echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
             echo "Release kaliti topildi"
           else
-            echo "::warning::Release kaliti berilmagan: APK debug kalit bilan imzolanadi (Play Store uchun yaroqsiz)"
+            echo "::warning::Release kaliti berilmagan: APK Releases'ga chiqarilmaydi"
             echo "ALLOW_DEBUG_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
       - name: Build release APK
+        if: env.RELEASE_KEYSTORE_PATH != '' || github.event_name != 'push'
         working-directory: app
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -93,10 +94,19 @@ jobs:
         run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
       - name: Verify APK signature
+        if: env.RELEASE_KEYSTORE_PATH != '' || github.event_name != 'push'
         working-directory: app
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload test APK (debug signed)
+        if: env.RELEASE_KEYSTORE_PATH == '' && github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apk-debug-signed
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 3
 
       # Play Market uchun AAB faqat haqiqiy release kaliti bo'lsa yig'iladi.
       - name: Build release AAB
@@ -110,7 +120,7 @@ jobs:
 
       # Artifact kvotasi to'lib qolmasligi uchun APK/AAB "Releases" sahifasiga qo'yiladi.
       - name: Publish to Releases
-        if: github.event_name != 'pull_request'
+        if: env.RELEASE_KEYSTORE_PATH != '' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

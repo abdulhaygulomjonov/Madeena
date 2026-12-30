@@ -64,45 +64,6 @@ class FirestoreSyncClient implements CloudSyncTransport {
         'payload': _enc(<String, dynamic>{}),
       };
       transforms.add({'fieldPath': 'deletedAt', 'setToServerValue': 'REQUEST_TIME'});
-    } else if (op.type == OutboxOpType.counterDelta) {
-      final delta = (op.payload['delta'] as num?)?.toInt() ?? 0;
-      fields = <String, dynamic>{
-        'id': _enc(op.docId),
-        'deviceId': _enc(op.deviceId),
-        'schemaVersion': _enc(op.schemaVersion),
-        'lastOpId': _enc(op.opId),
-      };
-      // Idempotentlik: `ops.<opId> = delta` + server `increment(delta)`.
-      transforms.add({
-        'fieldPath': 'value',
-        'increment': {'integerValue': '$delta'},
-      });
-      final opKey = op.opId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-      final opField = 'ops.`$opKey`';
-      // Maskadagi maydon qiymatsiz qolsa Firestore uni o'chiradi.
-      fields['ops'] = _enc(<String, dynamic>{opKey: delta});
-      fields['payload'] = _enc(<String, dynamic>{
-        'lastDelta': delta,
-        'lastOpId': op.opId,
-      });
-      final writeBody = <String, dynamic>{
-        'writes': [
-          {
-            'update': {'name': docPath, 'fields': fields},
-            'updateMask': {
-              'fieldPaths': ['id', 'deviceId', 'schemaVersion', 'lastOpId', 'payload', opField],
-            },
-            'updateTransforms': transforms,
-          },
-        ],
-      };
-      final encoded = jsonEncode(writeBody);
-      _assertSize(encoded);
-      final res = await _post('$_base:commit', idToken, encoded);
-      if (res.statusCode < 200 || res.statusCode >= 300) {
-        throw Exception('Firestore counter xatosi (${res.statusCode})');
-      }
-      return;
     } else {
       fields = <String, dynamic>{
         'id': _enc(op.docId),

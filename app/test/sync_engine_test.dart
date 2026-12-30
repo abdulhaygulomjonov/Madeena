@@ -247,14 +247,14 @@ void main() {
       await outbox.enqueue(
         collection: 'counters',
         docId: 'zikr_total',
-        type: OutboxOpType.counterDelta,
+        type: OutboxOpType.upsert,
         payload: {'delta': 33},
         opId: 'same-op-1',
       );
       await outbox.enqueue(
         collection: 'counters',
         docId: 'zikr_total',
-        type: OutboxOpType.counterDelta,
+        type: OutboxOpType.upsert,
         payload: {'delta': 33},
         opId: 'same-op-1',
       );
@@ -264,7 +264,7 @@ void main() {
       await outbox.enqueue(
         collection: 'counters',
         docId: 'zikr_total',
-        type: OutboxOpType.counterDelta,
+        type: OutboxOpType.upsert,
         payload: {'delta': 33},
         opId: 'same-op-1',
       );

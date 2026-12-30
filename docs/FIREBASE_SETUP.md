@@ -6,8 +6,8 @@ Hammasi bepul Spark tarifida. Billing yoqilmaydi.
 2. Console → Authentication → Sign-in method → Google: yoqilgan bo'lsin.
 3. Project settings → Your apps → Android `uz.madeena.app`: release kalitining SHA-1 va
    SHA-256 barmoq izlari qo'shilgan bo'lsin.
-4. Google Cloud Console → APIs & Services: "Google Drive API" yoqilgan, OAuth Android
-   mijozida shu paket va SHA-1 bor, consent screen'da `drive.appdata` va `userinfo.email` bor.
+4. Google Cloud Console → APIs & Services: OAuth Android
+   mijozida shu paket va SHA-1 bor, consent screen'da `userinfo.email` bor (Drive scope kerak emas).
 5. Firestore → Rules: `app/firestore.rules` matnini to'liq qo'yib "Publish" bosing.
    **Avval hozirgi qoidalarni nusxalab qo'ying** va main'dagi qoidalarda (masalan push uchun)
    yangi faylda yo'q bo'lim bormi, solishtiring.

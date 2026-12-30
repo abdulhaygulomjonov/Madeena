@@ -392,7 +392,8 @@ final cloudSyncProvider = StateNotifierProvider<CloudSyncService, SyncStatusStat
     ..writePack = ((pack, keys, base) => ref.read(driveSyncProvider.notifier).applySynced(pack, keys, base))
     ..blocked = () {
       final d = ref.read(driveSyncProvider);
-      return d.busy || d.conflict != null;
+      // Drive conflict retired: faqat busy holatida bloklanadi.
+      return d.busy;
     };
   // Kirish/chiqish holat belgisida darhol ko'rinsin.
   ref.listen<String>(driveSyncProvider.select((d) => d.email), (_, email) {

@@ -179,6 +179,8 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
 
   /// Yuborilmagan holatni Android'ga topshiradi: ilova yopilsa ham internet chiqqanda yuboriladi.
   Future<void> _queueBackground() async {
+    // Drive background outbox o'chirilgan.
+    return;
     if (_queuing) {
       _queueAgain = true;
       return;
@@ -234,6 +236,8 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
   /// [throttle] — davriy taymer uchun: to'liq snapshot (sozlamalar + native holat + xesh)
   /// daqiqada bir martadan ko'p olinmaydi. Sozlama o'zgarganda `_checkSoon` baribir darhol tekshiradi.
   Future<void> _kick({bool throttle = false}) async {
+    // Drive fon/tekshiruv o'chirilgan. Firestore CloudSyncService orqali ishlaydi.
+    return;
     if (!mounted) return;
     if (!state.linked) return;
     if (state.busy || state.conflict != null) return;
@@ -541,17 +545,10 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
     state = DriveSyncState(writeEnabled: state.writeEnabled, status: 'Akkaunt uzildi');
   }
 
+  /// Drive avtomatik yozish o'chirilgan (Firestore asosiy sinxron).
+  /// Bu metod endi hech narsa qilmaydi — moslik uchun saqlangan.
   void scheduleAutoSync() {
-    if (!state.linked) return;
-    _autoTimer?.cancel();
-    _autoTimer = Timer(const Duration(seconds: 1), () {
-      if (!mounted || state.conflict != null) return;
-      if (state.busy) {
-        scheduleAutoSync(); // hozirgi yuborish tugagach yana
-      } else {
-        unawaited(syncNow(interactive: false));
-      }
-    });
+    // no-op: Drive write retired. CloudSyncService handles Firestore.
   }
 
   Future<Map<String, dynamic>?> _gFind() async {

@@ -66,7 +66,9 @@ class RecordSync {
     final remote = <String, String?>{
       ...Map<String, String>.from((recovered ? null : state['orph'] as Map?) ?? const {}),
     };
-    for (final col in collections) {
+    // Parallel fetch: birinchi sinxronni sezilarli tezlashtiradi (har kolleksiya alohida so'rov edi).
+    // Firestore free limit: parallel 8 ta so'rov hali xavfsiz (kunlik o'qish limitiga nisbatan).
+    Future<void> fetchCol(String col) async {
       var since = cursors[col] ?? 0;
       while (true) {
         final page = await fetch(
@@ -82,6 +84,7 @@ class RecordSync {
       }
       cursors[col] = since;
     }
+    await Future.wait(collections.map(fetchCol));
     final counters = await fetch('counters', null);
 
     // Eski ko'rinishdagi jadval yozuvlari ajratiladi; `legacy` — qayta yuborilishi shart.
@@ -184,8 +187,17 @@ class RecordSync {
       for (final e in after.entries) {
         if (shadow[e.key] == e.value && !legacy.contains(e.key)) continue;
         // JSON ichida JSON: qochirish belgilari hajmni oshiradi.
-        if (utf8.encode(jsonEncode(e.value)).length > _maxBytes) {
+        final payloadBytes = utf8.encode(jsonEncode(e.value)).length;
+        if (payloadBytes > _maxBytes) {
+          // Jimgina o'tkazib yuborish: foydalanuvchi ma'lumotini yo'qotmaymiz,
+          // lekin Firestore 1 MiB limitcha buzilmasligi uchun yubormaymiz.
           skipped++;
+          // Debug: qaysi yozuv o'tkazib yuborilganini bilish uchun (AppLog ishlatilmaydi — core mustaqil).
+          assert(() {
+            // ignore: avoid_print
+            print('RecordSync: skipped oversized doc ${e.key} ($payloadBytes bytes > $_maxBytes)');
+            return true;
+          }());
           continue;
         }
         await outbox.enqueue(

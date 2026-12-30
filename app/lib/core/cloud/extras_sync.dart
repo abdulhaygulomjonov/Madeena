@@ -1,14 +1,18 @@
-import '../app_log.dart';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
+
+import '../app_log.dart';
 import '../native_bridge/native_channel.dart';
 import '../storage/prefs_store.dart';
 
 /// `data`/`ls` dan tashqarida turadigan hamma narsa: fokus, zikr, profil (rasm bilan),
 /// sozlamalar va Android tomonidagi sozlamalar. Snapshot'da `x` kaliti ostida turadi.
 /// PIN hech qachon yuborilmaydi.
+///
+/// Profil rasmi qat'iy 850 KB limitcha: undan katta rasm yuborilmaydi (yo'qotish himoyasi).
 class ExtrasSync {
   final NativeChannel _native;
   final PrefsStore _prefs;
@@ -17,6 +21,10 @@ class ExtrasSync {
   final bool Function(String key) _skip;
 
   ExtrasSync(this._native, this._prefs, this._skip);
+
+  /// Profil rasmi uchun qat'iy yuqori chegara (bayt).
+  /// Base64 ~33% kattaroq bo'ladi; 850 KB raw → ~1.13 MB string (Firestore hujjat limitcha xavfsiz).
+  static const int maxAvatarBytes = 850 * 1024;
 
   /// Faqat shu telefonga tegishli kalitlar.
   static const _local = {
@@ -81,6 +89,17 @@ class ExtrasSync {
     final f = File(path);
     final st = await f.stat();
     if (st.type == FileSystemEntityType.notFound) return null;
+
+    // Qat'iy himoya: 850 KB dan katta rasm hech qachon bulutga yuborilmaydi.
+    if (st.size > maxAvatarBytes) {
+      AppLog.error(
+        StateError('Profil rasmi ${st.size} bayt (> ${maxAvatarBytes}). Yuborilmadi.'),
+        StackTrace.current,
+        'extras_sync.avatar_skip',
+      );
+      return null;
+    }
+
     final key = '$path|${st.size}|${st.modified.millisecondsSinceEpoch}';
     if (key == _avatarKey && _avatarCache != null) return _avatarCache;
     final dot = path.lastIndexOf('.');
@@ -103,13 +122,25 @@ class ExtrasSync {
       var ext = '${avatar['ext']}';
       if (!RegExp(r'^\.[A-Za-z0-9]{1,4}$').hasMatch(ext)) ext = '.jpg';
       final dest = File('${dir.path}/avatar_${DateTime.now().millisecondsSinceEpoch}$ext');
-      await dest.writeAsBytes(base64Decode('${avatar['b64']}'), flush: true);
+      final bytes = base64Decode('${avatar['b64']}');
+      // Qabul qilishda ham limitcha: juda katta base64 ni diskka yozmaymiz.
+      if (bytes.length > maxAvatarBytes) {
+        AppLog.error(
+          StateError('Kelgan profil rasmi ${bytes.length} bayt (> $maxAvatarBytes). Yozilmadi.'),
+          StackTrace.current,
+          'extras_sync.avatar_reject',
+        );
+        return;
+      }
+      await dest.writeAsBytes(bytes, flush: true);
       await _prefs.setString(PrefsKeys.pAvatar, dest.path);
     }
     if (old.isNotEmpty && old != _prefs.getString(PrefsKeys.pAvatar)) {
       try {
         await File(old).delete();
-      } catch (err, stack) { AppLog.error(err, stack); }
+      } catch (err, stack) {
+        AppLog.error(err, stack);
+      }
     }
   }
 
@@ -123,7 +154,9 @@ class ExtrasSync {
       if (a['init'] == 1) {
         out['ast'] = {'on': a['on'], 'side': a['side'], 'y': a['y'], 'fav': a['fav']};
       }
-    } catch (err, stack) { AppLog.error(err, stack); }
+    } catch (err, stack) {
+      AppLog.error(err, stack);
+    }
     return out;
   }
 

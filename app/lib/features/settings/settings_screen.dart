@@ -10,7 +10,6 @@ import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/cloud/cloud_sync_service.dart';
 import 'switch_account_dialog.dart';
-import 'conflict_dialog.dart';
 import '../../core/cloud/drive_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/migration_service.dart';
@@ -200,14 +199,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
-        if (drive.conflict != null) ...[
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => showDriveConflictDialog(context, ref, drive.conflict!),
-            icon: Icon(Icons.warning_amber_rounded, color: t.rd),
-            label: const Text(UiStr.sZiddiyatniHalQilish),
-          ),
-        ],
+        // Drive ziddiyat oynasi o'chirilgan (Firestore asosiy sinxron).
+        // Eski conflict holati bo'lsa ham ko'rsatilmaydi.
+
         const SizedBox(height: 14),
         Row(
           children: [

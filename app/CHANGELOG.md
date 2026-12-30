@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Sinxron: jadval qatorlari Firestore’da alohida yozuv bo‘ldi (katta jadval ham sig‘adi). Barcha qurilmalar birga yangilanishi shart.
 - Yangi testlar (hali qurilmada ishga tushirilmagan): vazifalar, kun jadvali muharriri, sanalar, eslatmalar, kalendar, statistika, sozlamalar, onboarding, PIN ekrani, Fokus, bildirishnoma servisi, jadval mantig'i va ekrani, Drive holati.
 - `PLAY_STORE_PERMISSIONS.md`: ruxsat deklaratsiyasi matnlari.
 - Rasm/video va xotira ruxsatlari, ishlatilmagan fayl funksiyasi olib tashlandi.

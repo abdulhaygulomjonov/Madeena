@@ -62,7 +62,10 @@ class RecordSync {
     // Lokal baza tiklangan bo'lsa eski kelishuv yaroqsiz: hammasi bulutdan qayta olinadi.
     final shadow = Map<String, String>.from((recovered ? null : state['rec'] as Map?) ?? const {});
     final cursors = Map<String, int>.from((recovered ? null : state['cur'] as Map?) ?? const {});
-    final remote = <String, String?>{};
+    // Jadvali hali kelmagan qatorlar keyingi siklda qayta ko'riladi.
+    final remote = <String, String?>{
+      ...Map<String, String>.from((recovered ? null : state['orph'] as Map?) ?? const {}),
+    };
     for (final col in collections) {
       var since = cursors[col] ?? 0;
       while (true) {
@@ -80,6 +83,21 @@ class RecordSync {
       cursors[col] = since;
     }
     final counters = await fetch('counters', null);
+
+    // Eski ko'rinishdagi jadval yozuvlari ajratiladi; `legacy` — qayta yuborilishi shart.
+    final legacy = <String>{};
+    for (final key in shadow.keys.toList()) {
+      final parts = RecordCodec.split(key, shadow[key]);
+      if (parts == null) continue;
+      shadow.addAll(parts);
+      legacy.addAll(parts.keys);
+    }
+    for (final key in remote.keys.toList()) {
+      final parts = RecordCodec.split(key, remote[key]);
+      if (parts == null) continue;
+      remote.addAll(parts);
+      legacy.addAll(parts.keys);
+    }
 
     // "Telefondagi" tanlovi faqat bulutda haqiqiy ma'lumot bo'lsa ma'noga ega.
     final replaceCloud = preferLocal && !recovered && remote.values.any((v) => v != null);
@@ -138,49 +156,65 @@ class RecordSync {
     }
 
     final after = RecordCodec.project(pack);
+    final orphans = <String, String>{};
+    for (final e in remote.entries) {
+      final v = e.value;
+      if (v != null && e.key.startsWith('row-') && changes.containsKey(e.key) && !after.containsKey(e.key)) {
+        final table = (jsonDecode(v) as Map)['t'];
+        if (!after.containsKey(table)) {
+          orphans[e.key] = v;
+          shadow.remove(e.key); // bulutdan o'chirib yuborilmasin
+        }
+      }
+    }
     final gone = recovered
         ? const <String>[]
         : shadow.keys.where((k) => !after.containsKey(k) && RecordCodec.deletable(k)).toList();
     // Buzilgan yoki bo'sh lokal baza bulutni tozalab yubormasin.
-    if (!replaceCloud && gone.length > 20 && gone.length > shadow.length / 2) {
-      throw StateError('Juda ko’p yozuv yo’qolgan (${gone.length}). Sinxron to’xtatildi.');
+    // Qatorlar hisobga olinmaydi: bitta jadvalni o'chirish yuzlab qatorni o'chiradi.
+    bool notRow(String k) => !k.startsWith('row-');
+    final lost = gone.where(notRow).length;
+    if (!replaceCloud && lost > 20 && lost > shadow.keys.where(notRow).length / 2) {
+      throw StateError('Juda ko’p yozuv yo’qolgan ($lost). Sinxron to’xtatildi.');
     }
     // Bulutda hozir turgan holat: yuborish o'xshamasa shunga qaytamiz.
-    final server = Map<String, String>.from(shadow);
-    for (final e in after.entries) {
-      if (shadow[e.key] == e.value) continue;
-      // JSON ichida JSON: qochirish belgilari hajmni oshiradi.
-      if (utf8.encode(jsonEncode(e.value)).length > _maxBytes) {
-        skipped++;
-        continue;
-      }
-      await outbox.enqueue(
-        collection: RecordCodec.collectionOf(e.key),
-        docId: e.key,
-        type: OutboxOpType.upsert,
-        payload: {'j': e.value},
-      );
-      shadow[e.key] = e.value;
-    }
-    for (final k in gone) {
-      await outbox.enqueue(
-        collection: RecordCodec.collectionOf(k),
-        docId: k,
-        type: OutboxOpType.delete,
-        payload: const {},
-      );
-      shadow.remove(k);
-    }
+    final server = Map<String, String>.from(shadow)..removeWhere((k, _) => legacy.contains(k));
     var sent = (state['sent'] as int?) ?? (state['own'] as int?) ?? 0;
-    if (mine != sent) {
-      await outbox.enqueue(
-        collection: 'counters',
-        docId: own,
-        type: OutboxOpType.upsert,
-        payload: {'j': '$mine'},
-      );
-    }
-    await flush();
+    await outbox.batch(() async {
+      for (final e in after.entries) {
+        if (shadow[e.key] == e.value && !legacy.contains(e.key)) continue;
+        // JSON ichida JSON: qochirish belgilari hajmni oshiradi.
+        if (utf8.encode(jsonEncode(e.value)).length > _maxBytes) {
+          skipped++;
+          continue;
+        }
+        await outbox.enqueue(
+          collection: RecordCodec.collectionOf(e.key),
+          docId: e.key,
+          type: OutboxOpType.upsert,
+          payload: {'j': e.value},
+        );
+        shadow[e.key] = e.value;
+      }
+      for (final k in gone) {
+        await outbox.enqueue(
+          collection: RecordCodec.collectionOf(k),
+          docId: k,
+          type: OutboxOpType.delete,
+          payload: const {},
+        );
+        shadow.remove(k);
+      }
+      if (mine != sent) {
+        await outbox.enqueue(
+          collection: 'counters',
+          docId: own,
+          type: OutboxOpType.upsert,
+          payload: {'j': '$mine'},
+        );
+      }
+      await flush();
+    });
     var counterPending = false;
     for (final op in outbox.ops) {
       if (op.collection == 'counters') {
@@ -198,6 +232,7 @@ class RecordSync {
     await storage.write(jsonEncode({
       'uid': uid,
       'rec': shadow,
+      'orph': orphans,
       'cur': cursors,
       'own': mine,
       'sent': sent,

@@ -33,6 +33,7 @@ class RecordCodec {
       case 'acts':
         return 'blocks';
       case 'tbl':
+      case 'row':
         return 'tables';
       case 'tl':
         return 'timeline';
@@ -55,6 +56,97 @@ class RecordCodec {
       id = sha1.convert(utf8.encode(id.isEmpty ? canonical(item) : id)).toString();
     }
     return '$kind-$id';
+  }
+
+  /// Jadval qatorlari alohida yozuv: `row-<hash>` = `{t: jadval kaliti, r: qator}`.
+  /// Jadval yozuvida qatorlar o'rniga faqat tartib (`ro`) turadi.
+  static Map<String, dynamic> _rowsOf(String tableKey, Object? rows) {
+    final out = <String, dynamic>{};
+    if (rows is! List) return out;
+    final seen = <String, int>{};
+    for (final row in rows) {
+      final id = keyFor('r', row);
+      final n = seen[id] = (seen[id] ?? 0) + 1; // takror id qator yo'qotmasin
+      final hash = sha1.convert(utf8.encode('$tableKey|$id|$n')).toString().substring(0, 16);
+      out['row-$hash'] = row;
+    }
+    return out;
+  }
+
+  static Map<String, String> _tableRecords(String key, Map table) {
+    final rows = _rowsOf(key, table['rows']);
+    return {
+      for (final e in rows.entries) e.key: canonical({'t': key, 'r': e.value}),
+      key: canonical({...table}
+        ..remove('rows')
+        ..['ro'] = [for (final k in rows.keys) k.substring(4)]),
+    };
+  }
+
+  /// Eski ko'rinishdagi (qatorlari ichida) jadval yozuvini yangisiga ajratadi.
+  /// `null` — yozuv eski ko'rinishda emas.
+  static Map<String, String>? split(String key, String? json) {
+    if (!key.startsWith('tbl-') || json == null) return null;
+    final table = jsonDecode(json);
+    if (table is! Map || !table.containsKey('rows')) return null;
+    return _tableRecords(key, table);
+  }
+
+  static void _applyTables(Map<String, dynamic> tb, Map<String, String?> changes) {
+    final list = tb['tables'] is List ? tb['tables'] as List : const [];
+    final tables = <String, dynamic>{for (final t in list) keyFor('tbl', t): t};
+    final rows = <String, Map<String, dynamic>>{
+      for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? e.value['rows'] : null),
+    };
+    final order = <String, List<String>>{};
+    final dirty = <String>{};
+
+    for (final c in changes.entries) {
+      if (!c.key.startsWith('tbl-')) continue;
+      final json = c.value;
+      if (json == null) {
+        tables.remove(c.key);
+        continue;
+      }
+      final header = Map<String, dynamic>.from(jsonDecode(json) as Map);
+      final ro = header.remove('ro');
+      if (ro is List) order[c.key] = [for (final h in ro) 'row-$h'];
+      tables[c.key] = header;
+      rows.putIfAbsent(c.key, () => <String, dynamic>{});
+      dirty.add(c.key);
+    }
+
+    for (final c in changes.entries) {
+      if (!c.key.startsWith('row-')) continue;
+      final json = c.value;
+      if (json == null) {
+        for (final e in rows.entries) {
+          if (e.value.containsKey(c.key)) {
+            e.value.remove(c.key);
+            dirty.add(e.key);
+          }
+        }
+        continue;
+      }
+      final rec = jsonDecode(json) as Map;
+      final t = '${rec['t']}';
+      if (!tables.containsKey(t)) continue; // jadvali hali kelmagan
+      rows[t]![c.key] = rec['r'];
+      dirty.add(t);
+    }
+
+    for (final key in dirty) {
+      final table = tables[key];
+      if (table is! Map) continue;
+      final left = Map<String, dynamic>.from(rows[key]!);
+      final out = <dynamic>[];
+      for (final h in order[key] ?? const <String>[]) {
+        if (left.containsKey(h)) out.add(left.remove(h));
+      }
+      out.addAll(left.values);
+      table['rows'] = out;
+    }
+    tb['tables'] = tables.values.toList();
   }
 
   static String canonical(Object? v) {
@@ -98,7 +190,17 @@ class RecordCodec {
       addAll(l, data[l]);
     }
     final tb = _map(data['tb']);
-    addAll('tbl', tb['tables']);
+    final tables = tb['tables'];
+    if (tables is List) {
+      for (final t in tables) {
+        final key = keyFor('tbl', t);
+        if (t is Map) {
+          out.addAll(_tableRecords(key, t));
+        } else {
+          out[key] = canonical(t);
+        }
+      }
+    }
     addAll('tag', tb['tags']);
     for (final m in _maps) {
       if (data[m] != null) out['data-$m'] = canonical(data[m]);
@@ -160,9 +262,10 @@ class RecordCodec {
       final json = c.value;
       if (_lists.contains(kind)) {
         data[kind] = patch(data[kind], kind, c.key, json);
-      } else if (kind == 'tbl' || kind == 'tag') {
-        final f = kind == 'tbl' ? 'tables' : 'tags';
-        tb[f] = patch(tb[f], kind, c.key, json);
+      } else if (kind == 'tbl' || kind == 'row') {
+        continue; // quyida birga qo'llanadi
+      } else if (kind == 'tag') {
+        tb['tags'] = patch(tb['tags'], kind, c.key, json);
         data['tb'] = tb;
       } else if (kind == 'ext') {
         if (json != null) {
@@ -187,6 +290,10 @@ class RecordCodec {
           setPref(name, jsonDecode(json));
         }
       }
+    }
+    if (changes.keys.any((k) => k.startsWith('tbl-') || k.startsWith('row-'))) {
+      _applyTables(tb, changes);
+      data['tb'] = tb;
     }
     pack['data'] = data;
     pack['ls'] = ls;

@@ -252,4 +252,84 @@ void main() {
     expect(table['n'], 'Yangi');
     expect((table['rows'] as List).map((r) => (r as Map)['id']), [2]);
   });
+
+  Map<String, dynamic> table(int count, {String cell = ''}) => <String, dynamic>{
+        'tables': [
+          {
+            'id': 1,
+            'n': 'T',
+            'rows': [
+              for (var i = 0; i < count; i++)
+                {
+                  'id': i,
+                  'v': {'1': cell},
+                },
+            ],
+          },
+        ],
+      };
+
+  List<dynamic> rowsOf(_Device d) => d.pack['data']['tb']['tables'][0]['rows'] as List;
+
+  test('katta jadval qatorma-qator to‘liq va tartib bilan boradi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['data']['tb'] = table(500, cell: 'x' * 2000); // jami 900 KB dan katta
+    await a.run();
+    expect(a.sync.skipped, 0);
+    await b.run();
+    expect(rowsOf(b).map((r) => (r as Map)['id']), List.generate(500, (i) => i));
+  });
+
+  test('ikki qurilmada turli qatorlar o‘zgarsa ikkalasi ham qoladi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['data']['tb'] = table(2);
+    await a.run();
+    await b.run();
+    rowsOf(a)[0]['v']['1'] = 'A';
+    rowsOf(b)[1]['v']['1'] = 'B';
+    await a.run();
+    await b.run();
+    await a.run();
+    for (final d in [a, b]) {
+      expect(rowsOf(d).map((r) => (r as Map)['v']['1']), ['A', 'B']);
+    }
+  });
+
+  test('eski ko‘rinishdagi bulut jadvali qatorlarga ajratiladi', () async {
+    final server = _Server();
+    final old = table(3)['tables'][0];
+    server.put(SyncOutboxOp(
+      opId: 'o1',
+      collection: 'tables',
+      docId: 'tbl-1',
+      type: OutboxOpType.upsert,
+      payload: {'j': jsonEncode(old)},
+      deviceId: 'eski',
+      createdSeq: 1,
+    ));
+    final a = _Device(server);
+    await a.run();
+    expect(rowsOf(a).length, 3);
+    final b = _Device(server);
+    await b.run();
+    expect(rowsOf(b).length, 3);
+    expect((jsonDecode(server.docs['tables/tbl-1']!.payload['j'] as String) as Map).containsKey('rows'), isFalse);
+  });
+
+  test('qatori ko‘p jadvalni o‘chirish sinxronni to‘xtatmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['data']['tb'] = table(100);
+    await a.run();
+    await b.run();
+    a.pack['data']['tb'] = <String, dynamic>{'tables': <dynamic>[]};
+    await a.run();
+    await b.run();
+    expect(b.pack['data']['tb']['tables'], isEmpty);
+  });
 }

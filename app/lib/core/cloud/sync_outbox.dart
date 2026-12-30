@@ -77,6 +77,21 @@ class SyncOutbox {
   bool get isEmpty => _ops.isEmpty;
   List<SyncOutboxOp> get ops => List.unmodifiable(_ops);
 
+  bool _held = false;
+
+  /// [body] davomida navbat har operatsiyada emas, oxirida bir marta diskka yoziladi
+  /// (minglab qatorda juda sekinlashmasin). Uzilib qolsa `RecordSync` qayta hisoblaydi.
+  Future<void> batch(Future<void> Function() body) async {
+    await ensureLoaded();
+    _held = true;
+    try {
+      await body();
+    } finally {
+      _held = false;
+      await _persist();
+    }
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     _loaded = true;
@@ -232,6 +247,7 @@ class SyncOutbox {
   }
 
   Future<void> _persist() async {
+    if (_held) return;
     final data = <String, dynamic>{
       'deviceId': _deviceId,
       'seq': _seq,

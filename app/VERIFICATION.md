@@ -12,11 +12,13 @@ Har bir release oldidan kamida **2–3 xil qurilmada** (masalan, Samsung One UI,
 - [ ] Yangi versiya eski ilova ustiga o‘rnatiladi (`adb install -r` yoki Play Internal Testing)
 - [ ] Eski ma’lumotlar yo‘qolmagan, `AppDb` migratsiyasi xatosiz o‘tgan, onboarding eski foydalanuvchiga chiqmaydi
 
-## 3. Eksport / Import va Google Drive sinxroni
+## 3. Eksport / Import va Firestore sinxroni
 - [ ] Sozlamalar → Zaxira nusxa olish: `.json` fayl yaratiladi, ichida PIN (`tracker-auth`) va email yo‘q
-- [ ] Toza qurilmada (yoki boshqa PIN o‘rnatilgan telefonda) import: jadval, sana, vazifa va sozlamalar darhol tiklanadi, joriy PIN o‘zgarmaydi
-- [ ] Drive bilan ulangan telefonda import qilinganda Drive eski nusxasi yangisini jimgina bosib ketmaydi — ziddiyat oynasi chiqadi
-- [ ] Google Drive’dan tiklash (`resolveKeepRemote`) va promo kodlarni tiklash (`restoreRedemptions`) ishlaydi
+- [ ] Toza qurilmada import: jadval, sana, vazifa va sozlamalar tiklanadi, joriy PIN o‘zgarmaydi
+- [ ] Toza qurilmada Google bilan kirilganda ma’lumotlar va profil rasmi Firestore’dan tiklanadi
+- [ ] Boshqa Google akkauntga o‘tilganda tasdiq so‘raladi, ma’lumotlar jimgina aralashmaydi
+- [ ] Promo kodlarni tiklash (`restoreRedemptions`) ishlaydi
+- [ ] Akkaunt o‘chirilganda `users/{uid}` bo‘sh qoladi, telefondagi ma’lumot saqlanadi
 
 ## 4. PIN, Qulf ekrani va Vidjetlar
 - [ ] PIN o‘rnatish, 10 soniya grace period, noto‘g‘ri PIN cheklovi va biometrik qulf ishlaydi

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="file" path="." />
+    <include domain="sharedpref" path="." />
+    <include domain="root" path="app_flutter/" />
+    <exclude domain="root" path="app_flutter/orig/sync/" />
+</full-backup-content>

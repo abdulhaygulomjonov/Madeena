@@ -28,7 +28,7 @@
 - Ilova hech qachon tarmoqni kutib qotib qolmaydi.
 - Har o'zgarish avval lokalga yoziladi, keyin `SyncOutbox` ga noyob `opId` bilan qo'shiladi.
 - `upsert` / `delete` operatsiyalari bir xil `(collection, docId)` uchun siqiladi (kamroq yozuv, kvota tejaladi).
-- `counterDelta` (`zikr`, `yulduz`, `fokus`) HECH QACHON siqilmaydi: har oshirish alohida `opId` bilan yuboriladi.
+- Sanagichlar (`zikr`, `yulduz`, `fokus`) yozuv darajasidagi birlashtirish orqali sinxronlanadi; alohida `counterDelta` amali yo‘q.
 - Qayta urinish: eksponensial backoff (`5s → 15s → 30s → 60s → 120s → 300s`). Internet qaytishi bilan backoff tozalanadi.
 
 ---
@@ -110,20 +110,15 @@ Rasmiy Firebase hujjatlariga ko'ra ([firebase.google.com/pricing](https://fireba
 - Spark (bepul) tarifida **Cloud Storage for Firebase mavjud emas** (`Not applicable`).
 
 **Madeena uchun yechim:**
-- **Hozir:** avatar rasmi siqilgan holda (`<=128–256px` JPEG/WebP, odatda 15–40 KiB) **Google Drive `appDataFolder`** zaxirasida (`x.avatar`) saqlanadi — butunlay bepul!
+- **Hozir:** siqilgan avatar rasmi Firestore `meta` kolleksiyasida (`ext-*` yozuvi) saqlanadi.
 - Kelajakda foydalanuvchi rasmlari ko'paysa, Cloudflare R2 (10 GB/oy bepul) yoki Firebase Storage (Blaze, 5 GB bepul quota) ulanadi.
 
 ---
 
-## 6. Drive zaxirasi va Firestore sinxroni bir-biriga xalaqit bermasligi
+## 6. Google Drive
 
-- **Firestore (`users/{uid}/...`)**: asosiy, yozuv-darajasidagi tezkor sinxron va boshqa qurilmada tiklash.
-- **Google Drive (`appDataFolder/tracker-sync.json`)**: qo'shimcha **zaxira (snapshot backup)** va avatar faylini saqlash joyi.
-- **Xalaqit bermaslik qoidalari:**
-  1. Ikkalasi alohida holat kalitlaridan foydalanadi: Drive (`g-su`, `g-xh`, `g-d`), Firestore (`sync-last-at`, `sync-migrated-v1`, `sync_outbox.json`).
-  2. Drive'dan tiklash/birlashtirishda har doim `prelocal_*.json` lokal zaxira olinadi.
-  3. `SyncDataProbe.hasUserData` ikkala qatlam uchun **yagona** "telefon bo'shmi?" tekshiruvidir.
-  4. `tracker-auth` (PIN xeshi) **hech qachon** na Firestore'ga, na Drive'ga yuborilmaydi.
+Drive API ishlatilmaydi. Yagona bulut qatlami — Firestore (`users/{uid}/...`).
+`tracker-auth` (PIN xeshi) bulutga **hech qachon** yuborilmaydi.
 
 ---
 

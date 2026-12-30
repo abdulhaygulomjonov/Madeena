@@ -16,7 +16,8 @@ RELEASE_KEYSTORE_PATH=... RELEASE_KEYSTORE_PASSWORD=... RELEASE_KEY_ALIAS=... RE
 Release kalit berilmasa build to'xtaydi. Faqat sinov uchun: `ALLOW_DEBUG_SIGNING=true`.
 
 ## Ma'lumotlarni tiklash
-Google Drive (`appDataFolder`) orqali: Sozlamalar → Google bilan kirish → tiklash.
+Cloud Firestore sinxroni orqali: Sozlamalar → Google bilan kirish. Akkauntsiz: eksport/import fayli.
+Google Drive ishlatilmaydi.
 
 Tekshiruv ro'yxati: `VERIFICATION.md`. Play Store asoslari: `PLAY_STORE.md`.
 

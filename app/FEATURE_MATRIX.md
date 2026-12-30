@@ -1,3 +1,5 @@
+> **Eslatma:** bu jadval ko‘chirish davridagi tarixiy hujjat. Undagi Google Drive bandlari eskirgan: joriy ilova Drive’dan foydalanmaydi.
+
 # FEATURE_MATRIX.md — Madeena / Madeena (1:1 Flutter + Kotlin Rewrite)
 
 **Source of truth:** `Muslimlifestyle-main.zip` (`index.html`, `assets/js/block-01.js`..`block-07.js`, `promo.js`, `assets/img/*` \[467 files\], `native/*.java` \[27 classes\], `native/res/*` \[39 files\], `native/inject.py`, `FIREBASE-SOZLASH.md`, `firestore.rules`). **Identifiers:** `applicationId`: `uz.madeena.app` | Native Kotlin package: `uz.sanalar.app` | Keystore: `debug.keystore` (`androiddebugkey` / `android`). **Status Legend:** `⬜ Pending` | `🟨 In Progress` | `✅ Done`

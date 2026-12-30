@@ -115,27 +115,9 @@ class NativeApi(private val a: Activity) : MethodChannel.MethodCallHandler {
             "gPick" -> { gPick(); result.success(null) }
             "gForget" -> { GAuth.forget(a); result.success(null) }
             "gSetAcc" -> { GAuth.setAcc(a, call.argument<String>("email")); result.success(null) }
-            "bgSave" -> result.success(
-                try {
-                    SyncWorker.save(
-                        a,
-                        call.argument<String>("pack") ?: "",
-                        call.argument<String>("email") ?: "",
-                        call.argument<Number>("su")?.toLong() ?: 0L,
-                        call.argument<Number>("u")?.toLong() ?: 0L,
-                        call.argument<String>("mine") ?: ""
-                    )
-                    true
-                } catch (_: Exception) {
-                    false
-                }
-            )
-            "bgCancel" -> {
-                try {
-                    SyncWorker.cancel(a)
-                } catch (_e: Exception) { Store.log(_e) }
-                result.success(null)
-            }
+            // Drive fon yuborishi o'chirilgan: sinxron Firestore orqali ilova ichida ishlaydi.
+            "bgSave" -> result.success(false)
+            "bgCancel" -> result.success(null)
             else -> result.notImplemented()
         }
     }

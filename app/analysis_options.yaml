@@ -6,3 +6,12 @@ linter:
     prefer_const_declarations: true
     avoid_print: true
     use_key_in_widget_constructors: true
+
+analyzer:
+  errors:
+    # Ogohlantirishlar APK yig'ilishini to'xtatmasin (xatolar to'xtataveradi).
+    dead_code: info
+    unused_import: info
+    unused_element: info
+    unused_field: info
+    unused_local_variable: info

@@ -26,7 +26,6 @@ import '../features/onboarding/onboarding_overlay.dart';
 import '../features/onboarding/permission_gate.dart';
 import '../features/onboarding/pin_lock_screen.dart';
 import '../features/onboarding/splash_gate.dart';
-import '../features/settings/conflict_dialog.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stats/stats_screen.dart';
 import '../core/storage/unified_store.dart';
@@ -282,7 +281,6 @@ class _MadeenaShell extends ConsumerWidget {
           if (nav.drawerOpen) const AppDrawer(),
           const PermissionGate(),
           const OnboardingOverlay(),
-          const DriveConflictHost(),
         ],
       ),
       ),

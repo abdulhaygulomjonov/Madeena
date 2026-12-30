@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../features/promo/promo_service.dart';
 import '../app_log.dart';
 import '../storage/prefs_store.dart';
+import '../storage/unified_store.dart';
 import '../user_error.dart';
 import 'drive_sync.dart';
 import 'firestore_sync_client.dart';
@@ -140,6 +141,8 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
         _refreshPhase(override: SyncPhase.error, error: 'Google hisobiga qayta kiring.');
         return;
       }
+      await read(); // baza yuklansin: tiklangan bo'lsa belgi shu yerda qo'yiladi
+      final recovered = _prefs.getString(UnifiedStore.recoveredKey) == '1';
       final done = await _records.run(
         uid: auth.uid,
         fetch: (col, since) => _transport.fetchCollection(auth.uid, auth.idToken, col, sinceIso: since),
@@ -147,8 +150,12 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
         read: read,
         write: write,
         preferLocal: _prefs.getString('g-first') == 'local',
+        recovered: recovered,
       );
-      if (_records.saved) await _prefs.remove('g-first');
+      if (_records.saved) {
+        await _prefs.remove('g-first');
+        if (recovered) await _prefs.remove(UnifiedStore.recoveredKey);
+      }
       if (!mounted) return;
       if (_records.skipped > 0) {
         _refreshPhase(

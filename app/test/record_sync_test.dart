@@ -44,7 +44,8 @@ class _Device {
   List<dynamic> get tasks => pack['data']['tasks'] as List;
   Map get prefs => pack['x']['prefs'] as Map;
 
-  Future<bool> run() => sync.run(
+  Future<bool> run({bool recovered = false}) => sync.run(
+        recovered: recovered,
         uid: 'u1',
         fetch: (col, since) async => server.list(col),
         flush: () async {
@@ -64,6 +65,55 @@ class _Device {
 }
 
 void main() {
+  test('profil rasmi Firestore orqali boradi va o‘chirilishi ham yetib boradi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    final photo = {'ext': '.jpg', 'b64': 'AAAA'};
+    a.pack['x']['avatar'] = photo;
+    b.pack['x']['avatar'] = null; // yangi qurilmada rasm yo‘q
+    await a.run();
+    await b.run();
+    expect(b.pack['x']['avatar'], photo);
+
+    a.pack['x']['avatar'] = null;
+    await a.run();
+    await b.run();
+    expect((b.pack['x']['avatar'] as Map?)?['b64'], isNull);
+  });
+
+  test('rasmsiz qurilma bulutda rasm yo‘qligida o‘z rasmini saqlaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.pack['x']['avatar'] = null;
+    b.pack['x']['avatar'] = {'ext': '.jpg', 'b64': 'BBBB'};
+    await a.run();
+    await b.run();
+    await a.run();
+    expect((b.pack['x']['avatar'] as Map)['b64'], 'BBBB');
+    expect((a.pack['x']['avatar'] as Map)['b64'], 'BBBB');
+  });
+
+  for (final kept in [0, 5]) {
+    test('tiklangan baza ($kept ta eski yozuv) bulutni o‘chirmaydi, undan tiklanadi', () async {
+      final server = _Server();
+      final a = _Device(server);
+      for (var i = 0; i < 12; i++) {
+        a.tasks.add({'id': '$i', 't': 'T$i'});
+      }
+      await a.run();
+
+      a.tasks.removeRange(kept, a.tasks.length); // buzilgan yoki eski nusxa
+      await a.run(recovered: true);
+
+      expect(a.tasks.length, 12);
+      final fresh = _Device(server);
+      await fresh.run();
+      expect(fresh.tasks.length, 12);
+    });
+  }
+
   test('yozuv ikkinchi qurilmaga boradi, o‘chirilgani qaytib kelmaydi', () async {
     final server = _Server();
     final a = _Device(server);

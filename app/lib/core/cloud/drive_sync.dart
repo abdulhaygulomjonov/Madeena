@@ -190,6 +190,8 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         if (!mounted || _deleting || !state.linked || state.conflict != null) break;
         if (_prefs.getString(PrefsKeys.gDriveMeta) != '1') break;
         final pack = await _gPack();
+        // Tiklangan (ehtimol eski) nusxa fonda Google'ga yozilmaydi.
+        if (_prefs.getString(UnifiedStore.recoveredKey) == '1') break;
         final u = (pack['u'] as num).toInt();
         // Fonda yuborilgan nusxani keyin "boshqa qurilma yozgan" deb o'ylamaslik uchun.
         final mine = _backgroundStamps()..add(u);
@@ -451,10 +453,17 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       return false;
     }
     await _store.replaceEnvelope(Map<String, dynamic>.from(pack)..remove('x'));
-    final prefs = pack['x']['prefs'] as Map;
+    final x = pack['x'] as Map;
+    final prefs = x['prefs'] as Map;
+    final extras = <String, dynamic>{};
     for (final k in prefKeys) {
-      await _prefs.setRaw(k, prefs[k]);
+      if (k.startsWith('ext-')) {
+        extras[k.substring(4)] = x[k.substring(4)];
+      } else {
+        await _prefs.setRaw(k, prefs[k]);
+      }
     }
+    if (extras.isNotEmpty) await _extras.restore(extras);
     _onRestored();
     await _store.touch(); // Drive zaxirasi ham yangilansin
     return true;
@@ -682,6 +691,28 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
         final remoteIsEmpty = !remoteSummary.hasAny;
         final dirty = _prefs.getString(PrefsKeys.gDriveMeta) == '1' || (su == 0 && !localIsEmpty);
         final rch = ru > su;
+        if (_prefs.getString(UnifiedStore.recoveredKey) == '1') {
+          await _native.bgCancel();
+          // Firestore asosiy bo'lsa avval o'sha tiklaydi; aks holda foydalanuvchi tanlaydi.
+          if (_prefs.getString('g-fs') == state.email.toLowerCase()) {
+            state = state.copyWith(busy: false, status: 'Ma’lumot bulutdan tiklanmoqda');
+            return;
+          }
+          state = state.copyWith(
+            busy: false,
+            status: 'Tasdiq kerak',
+            conflict: DriveConflictInfo(
+              fileId: '${f['id']}',
+              remoteEnvelope: rem,
+              remoteModified: '${f['modifiedTime'] ?? ''}',
+              shrinkReason: 'Telefondagi saqlangan fayl o’qilmadi, eski nusxa ochildi.',
+              incoming: true,
+              localSummary: localSummary.describe(),
+              remoteSummary: remoteSummary.describe(),
+            ),
+          );
+          return;
+        }
         // 1-bosqich tuzatish: birinchi bog'lashda ikkala tomonda ma'lumot bo'lsa HAR DOIM so'ra.
         // Firestore ishlayotgan bo'lsa Drive faqat zaxira: faqat yuboriladi.
         if (_prefs.getString('g-fs') == state.email.toLowerCase()) {
@@ -738,6 +769,12 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
             );
             return;
           }
+          // Tahrirlash oynasi ochiq: almashtirmaymiz, keyinroq qayta urinamiz.
+          if (_store.editing > 0) {
+            state = state.copyWith(busy: false, status: 'Tahrirlash tugagach sinxronlanadi');
+            _scheduleRetry();
+            return;
+          }
           await _applyRemote(rem);
         } else if (dirty) {
           try {
@@ -781,6 +818,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       if (c.firstLink) await _prefs.setString('g-first', 'local');
       await _gPut(c.fileId, await _gPack(), c.remoteEnvelope, confirmed: true);
       _refreshPending();
+      await _prefs.remove(UnifiedStore.recoveredKey);
       state = state.copyWith(busy: false, status: 'Mahalliy nusxa saqlandi');
     } catch (e) {
       // Xato bo'lsa savol saqlanadi: aks holda tasdiq yo'qolib qoladi.
@@ -798,6 +836,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       await _applyRemote(merged);
       await _gPut(c.fileId, merged, c.remoteEnvelope, confirmed: true);
       _refreshPending();
+      await _prefs.remove(UnifiedStore.recoveredKey);
       state = state.copyWith(busy: false, status: 'Ma’lumotlar birlashtirildi');
     } catch (e, st) {
       AppLog.error(e, st, 'drive_sync');
@@ -813,6 +852,7 @@ class DriveSyncService extends StateNotifier<DriveSyncState> {
       await _prefs.remove('g-first');
       await _applyRemote(c.remoteEnvelope);
       _refreshPending();
+      await _prefs.remove(UnifiedStore.recoveredKey);
       state = state.copyWith(busy: false, status: 'Google nusxasi yuklandi');
     } catch (e, st) {
       AppLog.error(e, st, 'drive_sync');

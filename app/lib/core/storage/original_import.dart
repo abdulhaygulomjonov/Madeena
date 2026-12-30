@@ -101,6 +101,9 @@ Future<void> preserveWork() async {
   } catch (err, stack) { AppLog.error(err, stack, 'original_import'); }
 }
 
+/// [loadBackup] zaxira nusxadan tiklaganini bildiruvchi belgi.
+const kRecoveredMark = '_recovered';
+
 /// O'zini tiklaydigan yuklash: current.json → current.json.bak → eng yangi kunlik nusxa →
 /// oxirgi import. Buzilgan fayl topilsa, keyingisiga o'tadi.
 Future<Map<String, dynamic>?> loadBackup() async {
@@ -111,13 +114,18 @@ Future<Map<String, dynamic>?> loadBackup() async {
   // current.json yo'q yoki buzilgan: keyingi saqlashdan oldin nusxa olinadi.
   await preserveCopy(work);
   await preserveCopy(File('${work.path}.bak'));
-  final fromBak = await _tryRead(File('${work.path}.bak'));
-  if (fromBak != null) return fromBak;
+  final bak = File('${work.path}.bak');
   final snaps = (await _snapDir()).listSync().whereType<File>().toList()
     ..sort((a, b) => b.path.compareTo(a.path));
+  // Oldin saqlangan ishchi nusxa bo'lganmi (yangi o'rnatishda bularning hech biri yo'q).
+  final hadWork = await work.exists() || await bak.exists() || snaps.isNotEmpty;
+  // Zaxiradan olingan nusxa eskirgan bo'lishi mumkin: sinxron buni bilishi shart.
+  Map<String, dynamic> mark(Map<String, dynamic> m) => hadWork ? (m..[kRecoveredMark] = true) : m;
+  final fromBak = await _tryRead(bak);
+  if (fromBak != null) return mark(fromBak);
   for (final f in snaps) {
     final m = await _tryRead(f);
-    if (m != null) return m;
+    if (m != null) return mark(m);
   }
   final files = (await _dir())
       .listSync()
@@ -127,8 +135,9 @@ Future<Map<String, dynamic>?> loadBackup() async {
     ..sort((a, b) => b.path.compareTo(a.path));
   for (final f in files) {
     final m = await _tryRead(f);
-    if (m != null) return m;
+    if (m != null) return mark(m);
   }
+  if (hadWork) throw const FormatException('Saqlangan ma’lumot o’qilmadi');
   return null;
 }
 
@@ -210,6 +219,8 @@ Future<BackupStats> importBackup(Uint8List bytes) async {
   await _queue;
   final work = await _work();
   if (await work.exists()) await work.rename('$base.edited-old');
+  // Import ishchi nusxaga aylanadi, aks holda eski `.bak` o'qilib qoladi.
+  await File('$base.json').copy(work.path);
   await _pruneOld();
   return stats;
 }

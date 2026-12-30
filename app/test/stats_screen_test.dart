@@ -1,7 +1,12 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madeena_app/app/l10n/strings_ui.dart';
+import 'package:madeena_app/core/storage/unified_store.dart';
 import 'package:madeena_app/features/stats/stats_screen.dart';
+import 'package:madeena_app/features/tables/original_grid_screen.dart';
 import 'package:madeena_app/features/timeblock/time_block_logic.dart';
 import 'package:madeena_app/features/timeblock/time_block_widgets.dart';
 
@@ -25,7 +30,7 @@ Map<String, dynamic> _table() => {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> pumpStats(WidgetTester tester, {List<Map<String, dynamic>> stw = const []}) async {
+  Future<UnifiedStore> pumpStats(WidgetTester tester, {List<Map<String, dynamic>> stw = const []}) async {
     usePhoneView(tester, height: 2400);
     final (sp, prefs) = await mockPrefs();
     final store = memStore(prefs, data: {
@@ -37,7 +42,45 @@ void main() {
     });
     await tester.pumpWidget(harness(sp: sp, store: store, child: const StatsScreen()));
     await tester.pumpAndSettle();
+    return store;
   }
+
+  Future<void> openFromCard(WidgetTester tester) async {
+    await tester.tap(find.byTooltip(UiStr.a11yQoshimcha));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jadvalni ochish'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('statistikadan ochilgan jadval tahrirlash deb belgilanadi', (tester) async {
+    mockPathProvider();
+    final store = await pumpStats(tester, stw: [
+      {'tid': 1, 'k': 'check'},
+    ]);
+    await openFromCard(tester);
+    expect(store.editing, 1);
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(store.editing, 0);
+  });
+
+  testWidgets('sinxrondan keyin jadval yangi nusxadan ochiladi', (tester) async {
+    mockPathProvider();
+    final store = await pumpStats(tester, stw: [
+      {'tid': 1, 'k': 'check'},
+    ]);
+    final next = jsonDecode(jsonEncode(store.env)) as Map<String, dynamic>;
+    next['data']['tb']['tables'][0]['n'] = 'Yangi nom';
+    // saveWork haqiqiy fayl yozadi, shuning uchun runAsync kerak.
+    await tester.runAsync(() => store.replaceEnvelope(next));
+    await tester.pumpAndSettle();
+
+    await openFromCard(tester);
+    final grid = tester.widget<OriginalGridScreen>(find.byType(OriginalGridScreen));
+    expect(grid.table['n'], 'Yangi nom');
+    expect(identical(grid.env, store.env), isTrue);
+  });
 
   testWidgets('yuqoridagi ikki tab: Sectograph va Time block', (tester) async {
     await pumpStats(tester);

@@ -50,6 +50,7 @@ class RecordSync {
     required PackReader read,
     required PackWriter write,
     bool preferLocal = false,
+    bool recovered = false,
   }) async {
     saved = false;
     skipped = 0;
@@ -58,8 +59,9 @@ class RecordSync {
     // belgilanmagan, shuning uchun quyida bulut bilan birlashtirilib qayta yaratiladi.
     await outbox.clearAll();
     final state = await _load(uid);
-    final shadow = Map<String, String>.from((state['rec'] as Map?) ?? const {});
-    final cursors = Map<String, int>.from((state['cur'] as Map?) ?? const {});
+    // Lokal baza tiklangan bo'lsa eski kelishuv yaroqsiz: hammasi bulutdan qayta olinadi.
+    final shadow = Map<String, String>.from((recovered ? null : state['rec'] as Map?) ?? const {});
+    final cursors = Map<String, int>.from((recovered ? null : state['cur'] as Map?) ?? const {});
     final remote = <String, String?>{};
     for (final col in collections) {
       var since = cursors[col] ?? 0;
@@ -80,7 +82,7 @@ class RecordSync {
     final counters = await fetch('counters', null);
 
     // "Telefondagi" tanlovi faqat bulutda haqiqiy ma'lumot bo'lsa ma'noga ega.
-    final replaceCloud = preferLocal && remote.values.any((v) => v != null);
+    final replaceCloud = preferLocal && !recovered && remote.values.any((v) => v != null);
 
     final pack = await read();
     final local = RecordCodec.project(pack);
@@ -136,7 +138,9 @@ class RecordSync {
     }
 
     final after = RecordCodec.project(pack);
-    final gone = shadow.keys.where((k) => !after.containsKey(k) && RecordCodec.deletable(k)).toList();
+    final gone = recovered
+        ? const <String>[]
+        : shadow.keys.where((k) => !after.containsKey(k) && RecordCodec.deletable(k)).toList();
     // Buzilgan yoki bo'sh lokal baza bulutni tozalab yubormasin.
     if (!replaceCloud && gone.length > 20 && gone.length > shadow.length / 2) {
       throw StateError('Juda ko’p yozuv yo’qolgan (${gone.length}). Sinxron to’xtatildi.');

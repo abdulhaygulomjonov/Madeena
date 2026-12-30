@@ -9,9 +9,9 @@
 2. **Google bilan kirish va bulut sinxroni (ixtiyoriy — C variant):** foydalanuvchi o'z ixtiyori
    bilan Google akkaunt bog'lasa:
    - **Cloud Firestore (`users/{uid}/...`):** vazifalar, jadvallar, muhim sanalar, kun jadvali,
-     eslatmalar, fokus/zikr sanagichlari va sozlamalar boshqa qurilmada tiklash va oflayn/onlayn
+     eslatmalar, fokus/zikr sanagichlari, sozlamalar va siqilgan profil rasmi boshqa qurilmada tiklash va oflayn/onlayn
      sinxronlash uchun faqat shu foydalanuvchiga tegishli himoyalangan bo'limda saqlanadi.
-   - **Google Drive (`appDataFolder`):** qo'shimcha zaxira nusxa va siqilgan profil rasmi
+   - **Google Drive (`appDataFolder`):** qo'shimcha zaxira nusxa (profil rasmi bilan)
      foydalanuvchining o'z Google Drive ilova papkasiga yoziladi (`drive.appdata` va
      `userinfo.email` ruxsatlari).
    - Akkauntdan chiqish telefondagi ma'lumotlarni o'chirmaydi.

@@ -11,6 +11,12 @@ class RecordCodec {
   static const _prefLists = {'tl': 'home-timeline', 'memo': 'nd-memos'};
   static const _ndLists = {'ses': 'ses', 'ftask': 'tasks'};
 
+  /// `x` ichidagi qo'shimcha bo'limlar: profil rasmi va telefon (native) sozlamalari.
+  static const _extras = ['avatar', 'native'];
+
+  /// Bitta hujjat sig'imidan katta rasm yuborilmaydi (bulutdagisi o'zgarmay qoladi).
+  static const _maxExtra = 850000;
+
   /// Alohida hisoblanadigan yoki faqat shu telefonga tegishli sozlamalar.
   static const _skip = {
     'home-timeline', 'nd-memos', 'nd-v1', 'zk-total', 'zk-today', 'zk-count', 'zk-day',
@@ -39,8 +45,8 @@ class RecordCodec {
     }
   }
 
-  /// `pref` va `data` yozuvlari hech qachon o'chirilmaydi.
-  static bool deletable(String key) => !key.startsWith('pref-') && !key.startsWith('data-');
+  /// `pref`, `data` va `ext` yozuvlari hech qachon o'chirilmaydi.
+  static bool deletable(String key) => !key.startsWith('pref-') && !key.startsWith('data-') && !key.startsWith('ext-');
 
   static String keyFor(String kind, Object? item) {
     var id = '';
@@ -79,7 +85,8 @@ class RecordCodec {
   static Map<String, String> project(Map<String, dynamic> pack) {
     final out = <String, String>{};
     final data = _map(pack['data']);
-    final prefs = _map(_map(pack['x'])['prefs']);
+    final x = _map(pack['x']);
+    final prefs = _map(x['prefs']);
     void addAll(String kind, Object? list) {
       if (list is! List) return;
       for (final item in list) {
@@ -107,11 +114,18 @@ class RecordCodec {
       if (!RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(k) || e.value == null) continue;
       out['pref-$k'] = canonical(e.value);
     }
+    for (final name in _extras) {
+      if (!x.containsKey(name)) continue;
+      // Rasm yo'qligi bo'sh obyekt: o'chirish ham boshqa qurilmaga yetib boradi.
+      final json = canonical(x[name] ?? <String, dynamic>{});
+      if (json.length <= _maxExtra) out['ext-$name'] = json;
+    }
     return out;
   }
 
   /// [changes]: kalit -> yangi JSON; `null` = o'chirish. [pack] joyida o'zgaradi;
-  /// qaytgan to'plam — yozilishi kerak bo'lgan SharedPreferences kalitlari.
+  /// qaytgan to'plam — yozilishi kerak bo'lgan SharedPreferences kalitlari
+  /// va `ext-*` (alohida tiklanadigan bo'limlar).
   static Set<String> apply(Map<String, dynamic> pack, Map<String, String?> changes) {
     final data = _map(pack['data']);
     final x = _map(pack['x']);
@@ -150,6 +164,11 @@ class RecordCodec {
         final f = kind == 'tbl' ? 'tables' : 'tags';
         tb[f] = patch(tb[f], kind, c.key, json);
         data['tb'] = tb;
+      } else if (kind == 'ext') {
+        if (json != null) {
+          x[name] = jsonDecode(json);
+          touched.add(c.key);
+        }
       } else if (kind == 'data') {
         if (json != null) data[name] = jsonDecode(json);
       } else if (_prefLists.containsKey(kind)) {

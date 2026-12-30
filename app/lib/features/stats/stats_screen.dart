@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,11 +23,23 @@ class StatsScreen extends ConsumerStatefulWidget {
 class _StatsScreenState extends ConsumerState<StatsScreen> {
   static int _top = 0; // 0: Sectograph, 1: Time block
   Map<String, dynamic>? _env;
+  StreamSubscription<void>? _sub;
 
   @override
   void initState() {
     super.initState();
     _loadEnv();
+    // Sinxron snapshotni almashtirsa, eski nusxa ustidan yozib yubormaymiz.
+    final store = ref.read(unifiedStoreProvider);
+    _sub = store.changes.listen((_) {
+      if (mounted && _env != null) setState(() => _env = store.env);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadEnv() async {
@@ -139,6 +152,40 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         ..._buildStwCards(context),
       ],
     );
+  }
+
+  /// Jadvalni eng yangi nusxadan ochadi. Oyna ochiq turganda bulut o'zgarishi qo'llanmaydi.
+  Future<void> _openTable(dynamic tid) async {
+    final store = ref.read(unifiedStoreProvider);
+    final env = store.env;
+    Map<String, dynamic>? table;
+    for (final x in (env['data']['tb']['tables'] as List)) {
+      if (x is Map<String, dynamic> && x['id'] == tid) table = x;
+    }
+    if (table == null) return; // boshqa qurilmada o'chirilgan
+    final found = table;
+    store.editing++;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => OriginalGridScreen(env, found, onSaved: () => store.saveEdited(env)),
+        ),
+      );
+    } finally {
+      store.editing--;
+    }
+    await _loadEnv();
+  }
+
+  /// Kartani eng yangi nusxadan olib tashlaydi.
+  Future<void> _removeCard(Map card) async {
+    final store = ref.read(unifiedStoreProvider);
+    final env = store.env;
+    (env['data']['stw'] as List).removeWhere(
+      (x) => x is Map && x['tid'] == card['tid'] && x['k'] == card['k'] && x['c'] == card['c'],
+    );
+    await store.saveEdited(env);
+    await _loadEnv();
   }
 
   List<Widget> _buildStwCards(BuildContext context) {
@@ -318,22 +365,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                         'open': 'Jadvalni ochish',
                         'del': 'Statistikadan olib tashlash',
                       });
-                      if (act == 'open' && context.mounted) {
-                        await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => OriginalGridScreen(
-                              env,
-                              t as Map<String, dynamic>,
-                              onSaved: () => ref.read(unifiedStoreProvider).saveEdited(env),
-                            ),
-                          ),
-                        );
-                        _loadEnv();
+                      if (act == 'open' && mounted) {
+                        await _openTable(raw['tid']);
                       } else if (act == 'del' && context.mounted) {
-                        if (await confirmDelete(context, 'Statistikadan olib tashlansinmi?')) {
-                          stw.remove(raw);
-                          await ref.read(unifiedStoreProvider).saveEdited(env);
-                          _loadEnv();
+                        if (await confirmDelete(context, 'Statistikadan olib tashlansinmi?') && mounted) {
+                          await _removeCard(raw);
                         }
                       }
                     },

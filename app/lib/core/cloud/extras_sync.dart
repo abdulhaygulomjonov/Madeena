@@ -7,7 +7,7 @@ import '../native_bridge/native_channel.dart';
 import '../storage/prefs_store.dart';
 
 /// `data`/`ls` dan tashqarida turadigan hamma narsa: fokus, zikr, profil (rasm bilan),
-/// sozlamalar va Android tomonidagi sozlamalar. Drive nusxasida `x` kaliti ostida saqlanadi.
+/// sozlamalar va Android tomonidagi sozlamalar. Snapshot'da `x` kaliti ostida turadi.
 /// PIN hech qachon yuborilmaydi.
 class ExtrasSync {
   final NativeChannel _native;
@@ -95,7 +95,7 @@ class ExtrasSync {
 
   Future<void> _writeAvatar(Object? avatar) async {
     final old = _prefs.getString(PrefsKeys.pAvatar) ?? '';
-    if (avatar is! Map) {
+    if (avatar is! Map || avatar['b64'] == null) {
       await _prefs.remove(PrefsKeys.pAvatar);
     } else {
       final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/profile');

@@ -7,7 +7,6 @@ on:
 permissions:
   contents: write
   actions: write
-  pull-requests: write
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -25,24 +24,15 @@ jobs:
             tr -d '\r' < DELETE.txt | xargs -r git rm -rqf --ignore-unmatch --
             rm DELETE.txt
           fi
-          branch="patch-${{ github.run_number }}-${{ github.run_attempt }}"
-          git switch -c "$branch"
           git add -A
           git config user.name github-actions
           git config user.email github-actions@github.com
           git commit -qm "patch qollandi"
-          git push -u origin "$branch"
-          echo "[Pull request ochish](${{ github.server_url }}/${{ github.repository }}/compare/${{ github.ref_name }}...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
-          # main'ga hech narsa o'zi qo'shilmaydi: odam ko'rib chiqib, PR orqali qo'shadi.
-          GH_TOKEN="${{ github.token }}" gh pr create --base main --head "$branch" \
-            --title "patch ${{ github.run_number }}" --body "patch.zip dan yaratildi. Ko'rib chiqing." \
-            || echo "::warning::PR ochilmadi: yuqoridagi havoladan qo'lda oching"
+          git push origin HEAD:main
+      # Bot push'i build'ni o'zi boshlamaydi, shuning uchun qo'lda chaqiriladi.
       - name: Build va testni ishga tushirish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          branch="patch-${{ github.run_number }}-${{ github.run_attempt }}"
-          if git ls-remote --exit-code origin "refs/heads/$branch"; then
-            gh workflow run build.yml --ref "$branch"
-            gh workflow run firestore-rules.yml --ref "$branch"
-          fi
+          gh workflow run build.yml --ref main
+          gh workflow run firestore-rules.yml --ref main

@@ -163,7 +163,7 @@ class TrackerWidget : AppWidgetProvider() {
             rv.setInt(R.id.wroot, "setBackgroundResource", R.drawable.widget_bg_dark)
 
             val cu = TimelineWidget.current(c, TimelineWidget.snap(c))
-            val txts = arrayOf(cu.sec, cu.text, cu.sub)
+            val txts = arrayOf(TimelineWidget.secLabel(TimelineWidget.snap(c), cu, false), cu.text, cu.sub)
             for (i in LINES.indices) {
                 val txt = if (i < txts.size) txts[i] else ""
                 if (txt.isNotEmpty()) {
@@ -175,7 +175,7 @@ class TrackerWidget : AppWidgetProvider() {
             }
             if (cu.key.isNotEmpty()) {
                 rv.setViewVisibility(R.id.wck, View.VISIBLE)
-                rv.setImageViewResource(R.id.wck, R.drawable.tl_ck_off)
+                rv.setImageViewResource(R.id.wck, R.drawable.w_ck)
                 val tg = Intent(c, TimelineWidget::class.java)
                     .setAction(TimelineWidget.ACT_TOGGLE)
                     .putExtra("k", cu.key)

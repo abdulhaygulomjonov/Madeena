@@ -128,6 +128,19 @@ class TimelineWidget : AppWidgetProvider() {
         }
 
         @JvmStatic
+        // Joriy vazifa bo'limi: "Shom · 17:10".
+        fun secLabel(s: JSONObject?, cu: Cur, time: Boolean): String {
+            val a = s?.optJSONArray("rows") ?: return cu.sec
+            if (cu.key.isEmpty()) return cu.sec
+            for (i in minOf(cu.idx, a.length() - 1) downTo 0) {
+                val o = a.optJSONObject(i) ?: continue
+                if (o.optString("ty") != "s") continue
+                val u = o.optString("u")
+                return o.optString("t") + if (time && u.isNotEmpty()) " · $u" else ""
+            }
+            return cu.sec
+        }
+
         fun current(c: Context, s: JSONObject?): Cur {
             val sk = skipped(c)
             val r = Cur()
@@ -403,6 +416,9 @@ class TimelineWidget : AppWidgetProvider() {
             } catch (_e: Exception) { Store.log(_e) }
             rv.setTextViewText(R.id.tl_title, title)
             rv.setTextViewText(R.id.tl_prog, prog)
+            val p = prog.split("/").mapNotNull { it.trim().toIntOrNull() }
+            rv.setProgressBar(R.id.tl_bar, if (p.size == 2) p[1] else 1, if (p.size == 2) p[0] else 0, false)
+            rv.setViewVisibility(R.id.tl_pbox, if (prog.isNotEmpty()) View.VISIBLE else View.GONE)
             rv.setTextViewText(R.id.tl_sal, "Alloohumma solli 'alaa Muhammadin va a'laa aali Muhammad")
             rv.setViewVisibility(R.id.tl_prog, if (prog.isNotEmpty()) View.VISIBLE else View.GONE)
 
@@ -410,7 +426,7 @@ class TimelineWidget : AppWidgetProvider() {
             val cu = current(c, s)
             rv.setViewVisibility(R.id.tl_one, if (open) View.GONE else View.VISIBLE)
             rv.setViewVisibility(R.id.tl_list, if (open) View.VISIBLE else View.GONE)
-            rv.setImageViewResource(R.id.tl_chev, if (open) R.drawable.tl_chev_up else R.drawable.tl_chev_down)
+            rv.setImageViewResource(R.id.tl_chev, if (open) R.drawable.tl_chev_up else R.drawable.w_next)
             if (open) {
                 if (scroll) {
                     try {
@@ -418,14 +434,14 @@ class TimelineWidget : AppWidgetProvider() {
                     } catch (_e: Exception) { Store.log(_e) }
                 }
             } else {
-                rv.setTextViewText(R.id.tl_sec, cu.sec)
+                rv.setTextViewText(R.id.tl_sec, secLabel(s, cu, true))
                 rv.setViewVisibility(R.id.tl_sec, if (cu.sec.isNotEmpty()) View.VISIBLE else View.GONE)
                 rv.setTextViewText(R.id.tl_cur, cu.text)
                 rv.setTextViewText(R.id.tl_sub, cu.sub)
                 rv.setViewVisibility(R.id.tl_sub, if (cu.sub.isNotEmpty()) View.VISIBLE else View.GONE)
                 if (cu.key.isNotEmpty()) {
                     rv.setViewVisibility(R.id.tl_ck_one, View.VISIBLE)
-                    rv.setImageViewResource(R.id.tl_ck_one, R.drawable.tl_ck_off)
+                    rv.setImageViewResource(R.id.tl_ck_one, R.drawable.w_ck)
                     val tg = Intent(c, TimelineWidget::class.java).setAction(ACT_TOGGLE).putExtra("k", cu.key)
                     rv.setOnClickPendingIntent(R.id.tl_ck_one, PendingIntent.getBroadcast(c, 33, tg, fl))
                 } else if (cu.done) {

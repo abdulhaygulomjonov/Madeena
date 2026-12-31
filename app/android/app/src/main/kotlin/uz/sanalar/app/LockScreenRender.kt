@@ -40,7 +40,7 @@ internal fun LockScreenActivity.renderOne(s: JSONObject?) {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setBackgroundResource(R.drawable.tl_card_cur)
-        setPadding(dp(24), dp(16), dp(10), dp(16))
+        setPadding(dp(18), dp(14), dp(6), dp(14))
         setOnClickListener {
             LockScreenActivity.expanded = true
             render()
@@ -50,9 +50,10 @@ internal fun LockScreenActivity.renderOne(s: JSONObject?) {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_VERTICAL
     }
-    if (cu.sec.isNotEmpty()) {
+    val secText = TimelineWidget.secLabel(s, cu, true)
+    if (secText.isNotEmpty()) {
         colLayout.addView(TextView(this).apply {
-            text = cu.sec
+            text = secText
             setTextColor(col(R.color.tl_ac))
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
@@ -63,7 +64,7 @@ internal fun LockScreenActivity.renderOne(s: JSONObject?) {
         maxLines = 3
         ellipsize = android.text.TextUtils.TruncateAt.END
         setTextColor(col(R.color.tl_tx))
-        textSize = 28f
+        textSize = 21f
         setTypeface(null, Typeface.BOLD)
         setPadding(0, dp(4), 0, 0)
     })
@@ -78,14 +79,10 @@ internal fun LockScreenActivity.renderOne(s: JSONObject?) {
     if (cu.skipKey.isNotEmpty()) {
         val pill = TextView(this).apply {
             text = "O’tkazib yuborish"
-            setTextColor(col(R.color.tl_ac))
+            setTextColor(col(R.color.tl_mu))
             textSize = 15f
-            setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundResource(R.drawable.tl_skip_bg)
-            setCompoundDrawablesWithIntrinsicBounds(R.drawable.tl_skip_ic, 0, 0, 0)
-            compoundDrawablePadding = dp(8)
-            setPadding(dp(16), dp(8), dp(20), dp(8))
+            setPadding(0, dp(8), dp(20), dp(8))
             setOnClickListener { skipCur(cu.skipKey) }
         }
         colLayout.addView(pill, LinearLayout.LayoutParams(
@@ -110,39 +107,16 @@ internal fun LockScreenActivity.renderOne(s: JSONObject?) {
     val lp = FrameLayout.LayoutParams(
         FrameLayout.LayoutParams.MATCH_PARENT,
         FrameLayout.LayoutParams.WRAP_CONTENT,
-        Gravity.CENTER_VERTICAL
-    ).apply {
-        leftMargin = dp(2)
-        rightMargin = dp(2)
-    }
+        Gravity.TOP
+    )
     content.addView(card, lp)
 }
 
 internal fun LockScreenActivity.renderList(s: JSONObject?) {
-    fold?.let { tickH.removeCallbacks(it) }
-    dotRows.clear()
-    allRows.clear()
-    val sv = object : ScrollView(this) {
-        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    fold?.let { tickH.removeCallbacks(it) }
-                    if (!peek) showAll(this, true, rowAt(e.y + scrollY))
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> foldLater(this)
-            }
-            return super.dispatchTouchEvent(e)
-        }
-    }.apply { isVerticalScrollBarEnabled = false }
-
-    val list = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(110), 0, dp(160))
-    }
-    sv.addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
-    content.addView(sv, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-
-    val inf = layoutInflater
+    val sv = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    sv.addView(list)
+    content.addView(sv, FrameLayout.LayoutParams(-1, -1))
     if (s == null || !TimelineWidget.fresh(s)) {
         addInfo(
             list,
@@ -153,103 +127,62 @@ internal fun LockScreenActivity.renderList(s: JSONObject?) {
     }
     val a = s.optJSONArray("rows") ?: return
     val pick = TimelineWidget.current(this, s).key
-    val n = Calendar.getInstance()
-    val nm = n.get(Calendar.HOUR_OF_DAY) * 60 + n.get(Calendar.MINUTE)
-    var curSec = -1
-    var anyM = false
+    var focus: View? = null
     try {
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
-            if ("s" == o.optString("ty") && o.optInt("m", -1) >= 0) {
-                anyM = true
-                if (o.optInt("m") <= nm) curSec = i
-            }
-        }
-        var focus: View? = null
-        for (i in 0 until a.length()) {
-            val o = a.getJSONObject(i)
             val sec = "s" == o.optString("ty")
-            val text = o.optString("t")
-            val sub = o.optString("u")
             val key = o.optString("k")
-            val st = o.optString("s")
             val done = o.optInt("x", 0) == 1
-            var cur = o.optInt("c", 0) == 1
-            if (sec && anyM) cur = (i == curSec)
-            if (pick.isNotEmpty()) cur = (key == pick)
-
-            val v = inf.inflate(if (sec) R.layout.tl_item_sec else R.layout.tl_item_task, list, false)
-            val name = v.findViewById<TextView>(R.id.tl_name)
-            val sb = SpannableStringBuilder(if (sec) text else TimelineService.short(text))
-            if (sec) {
-                if (sub.isNotEmpty()) {
-                    val a2 = sb.length + 1
-                    sb.append("\n").append(sub)
-                    sb.setSpan(RelativeSizeSpan(0.7f), a2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    sb.setSpan(StyleSpan(Typeface.NORMAL), a2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val cur = key.isNotEmpty() && key == pick
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            // Chap tomondagi vertikal chiziq va nuqta.
+            val rail = FrameLayout(this)
+            rail.addView(View(this).apply { setBackgroundColor(col(R.color.tl_line)) },
+                FrameLayout.LayoutParams(dp(2), -1, Gravity.CENTER_HORIZONTAL))
+            val size = dp(if (sec) 14 else 9)
+            rail.addView(View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(col(if (cur || done) R.color.tl_ac else if (sec) R.color.tl_gold else R.color.tl_stroke))
                 }
-            } else {
-                TimelineService.applyStyle(sb, st, done)
-                if (sub.isNotEmpty()) {
-                    val a2 = sb.length + 1
-                    sb.append("\n").append(sub)
-                    sb.setSpan(RelativeSizeSpan(0.8f), a2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
+            }, FrameLayout.LayoutParams(size, size, Gravity.CENTER))
+            row.addView(rail, LinearLayout.LayoutParams(dp(20), -1))
+            val body = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(48)
+                setPadding(dp(14), dp(4), 0, dp(4))
+                if (cur && !done) setBackgroundResource(R.drawable.tl_card)
             }
-            name.text = sb
-            name.setTextColor(col(if (done) R.color.tl_mu else R.color.tl_tx))
-            val hot = cur && !done
-            v.findViewById<View>(R.id.tl_card).setBackgroundResource(
-                if (sec) (if (hot) R.drawable.tl_sec_cur else R.drawable.tl_sec)
-                else (if (hot) R.drawable.tl_card_cur else R.drawable.tl_card)
-            )
-            val ck = v.findViewById<ImageView>(R.id.tl_ck)
-            if (key.isEmpty()) {
-                ck.visibility = View.GONE
-            } else {
-                ck.setImageResource(if (done) R.drawable.tl_ck_on else R.drawable.tl_ck_off)
-                ck.setOnClickListener { tick(key) }
+            val sub = o.optString("u")
+            val sb = SpannableStringBuilder(if (sec) o.optString("t") else TimelineService.short(o.optString("t")))
+            if (!sec) TimelineService.applyStyle(sb, o.optString("s"), done)
+            if (sub.isNotEmpty()) sb.append(" · ").append(sub)
+            body.addView(TextView(this).apply {
+                text = sb
+                textSize = if (sec) 17f else 16f
+                if (sec) setTypeface(null, Typeface.BOLD)
+                setTextColor(col(if (cur && sec) R.color.tl_ac else if (sec) R.color.tl_gold else if (done) R.color.tl_mu else R.color.tl_tx))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            if (key.isNotEmpty()) {
+                body.addView(ImageView(this).apply {
+                    setImageResource(if (done) R.drawable.tl_ck_on else R.drawable.tl_ck_off)
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    setOnClickListener { tick(key) }
+                }, LinearLayout.LayoutParams(dp(46), dp(46)))
             }
-            if (cur && focus == null) focus = v
-            try {
-                (v as FrameLayout).getChildAt(0).setBackgroundColor(0xFFC9804F.toInt())
-            } catch (_e: Throwable) { Store.log(_e) }
-            allRows.add(v)
-            if (!sec && !hot) {
-                val dot = View(this).apply {
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(if (done) col(R.color.tl_mu) else 0xFFC9804F.toInt())
-                    }
-                }
-                val dlp = FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER).apply {
-                    topMargin = dp(12)
-                    bottomMargin = dp(12)
-                }
-                val holder = FrameLayout(this).apply {
-                    addView(dot, dlp)
-                    tag = "dot"
-                }
-                (v as FrameLayout).addView(
-                    holder,
-                    FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT)
-                )
-                dotRows.add(v)
-                LockScreenActivity.setRow(v, peek)
-            }
-            list.addView(v)
+            row.addView(body, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(8) })
+            if (cur) focus = row
+            list.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
         lastSv = sv
-        if (peek) foldLater(sv)
-        // Aylantirish joyi birinchi kadr chizilishidan OLDIN tiklanadi. sv.post bilan qilinsa,
-        // ro'yxat bir lahza tepasidan ko'rinib, ekran "miltillab" ketardi.
         val y = keepY
         val f = focus
         sv.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 sv.viewTreeObserver.removeOnPreDrawListener(this)
                 if (y >= 0) sv.scrollTo(0, y)
-                else if (f != null) sv.scrollTo(0, maxOf(0, f.top + f.height / 2 - sv.height / 2))
+                else if (f != null) sv.scrollTo(0, maxOf(0, f.top - sv.height / 3))
                 return true
             }
         })

@@ -23,6 +23,8 @@
 
             <TextView
                 android:id="@+id/tl_title"
+                android:drawableLeft="@drawable/w_cal"
+                android:drawablePadding="8dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -31,18 +33,14 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tl_prog"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/tl_pill"
-                android:paddingLeft="10dp"
-                android:paddingTop="3dp"
-                android:paddingRight="10dp"
-                android:paddingBottom="3dp"
-                android:textColor="@color/tl_ac"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <LinearLayout android:id="@+id/tl_pbox" android:layout_width="64dp" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/tl_pill" android:padding="5dp">
+                <TextView android:id="@+id/tl_prog" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:textColor="@color/tl_tx" android:textSize="12sp" />
+                <ProgressBar android:id="@+id/tl_bar" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="3dp"
+                    android:progressDrawable="@drawable/w_bar" />
+            </LinearLayout>
 
             <ImageView
                 android:id="@+id/tl_chev"
@@ -63,13 +61,14 @@
                 android:src="@drawable/tl_open_app" />
         </LinearLayout>
 
+        <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/tl_line" />
+
         <!-- Yig'ilgan holat: faqat hozirgi vaqtdagi vazifa -->
         <LinearLayout
             android:id="@+id/tl_one"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@drawable/tl_card_cur"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="18dp"
@@ -85,27 +84,33 @@
 
                 <TextView
                     android:id="@+id/tl_sec"
+                    android:drawableLeft="@drawable/w_dot"
+                    android:drawablePadding="8dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:maxLines="1"
-                    android:textColor="@color/tl_ac"
+                    android:textColor="@color/tl_gold"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="17dp">
                 <TextView
                     android:id="@+id/tl_cur"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
+                    android:maxWidth="160dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:maxLines="4"
+                    android:maxLines="2"
                     android:textColor="@color/tl_tx"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tl_sub"
-                    android:layout_width="match_parent"
+                    android:layout_marginLeft="10dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:maxLines="1"
@@ -114,10 +119,10 @@
 
                 <TextView
                     android:id="@+id/tl_skip"
+                    android:layout_marginLeft="10dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/tl_skip_bg"
                     android:drawableLeft="@drawable/tl_skip_ic"
                     android:drawablePadding="6dp"
                     android:gravity="center_vertical"
@@ -127,10 +132,10 @@
                     android:paddingRight="12dp"
                     android:paddingBottom="4dp"
                     android:text="O’tkazib yuborish"
-                    android:textColor="@color/tl_ac"
+                    android:textColor="@color/tl_mu"
                     android:textSize="12sp"
-                    android:textStyle="bold"
                     android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
             <ImageView
@@ -153,6 +158,8 @@
             android:scrollbars="none"
             android:visibility="gone" />
 
+        <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/tl_line" />
+
         <TextView
             android:id="@+id/tl_sal"
             android:layout_width="match_parent"
@@ -162,8 +169,9 @@
             android:ellipsize="end"
             android:paddingTop="4dp"
             android:paddingBottom="2dp"
-            android:textColor="@color/tl_ac"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:textColor="@color/tl_gold"
+            android:textSize="11sp"
+            android:fontFamily="serif"
+            android:textStyle="italic" />
     </LinearLayout>
 </FrameLayout>

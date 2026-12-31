@@ -48,28 +48,24 @@ class LockScreenActivity : Activity() {
         @JvmField
         var expanded = false
 
-        // lk_bg.jpg geometry (px): mosque artwork + its glow ends at ~y=1040 of 2576.
-        private const val BG_W = 1449f
-        private const val BG_H = 2576f
-        private const val BG_MOSQUE_BOTTOM = 1040f
+    }
 
-        internal fun setRow(row: View, open: Boolean) {
-            row.findViewById<View>(R.id.tl_card).visibility = if (open) View.VISIBLE else View.GONE
-            val dot = row.findViewWithTag<View>("dot")
-            if (dot != null) dot.visibility = if (open) View.GONE else View.VISIBLE
-        }
+    // Qulf ekrani dizayni har doim tungi ranglarda.
+    override fun attachBaseContext(c: Context) {
+        val cfg = android.content.res.Configuration(c.resources.configuration)
+        cfg.uiMode = (cfg.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        super.attachBaseContext(c.createConfigurationContext(cfg))
     }
 
     private lateinit var root: LinearLayout
     private lateinit var tvTitle: TextView
     private lateinit var tvProg: TextView
+    private lateinit var prayers: LinearLayout
+    private lateinit var barBox: LinearLayout
     private lateinit var tvDate: TextView
     internal var lastSv: ScrollView? = null
     internal var keepY = -1
-    internal var peek = false
-    internal val dotRows = ArrayList<View>()
-    internal val allRows = ArrayList<View>()
-    internal var fold: Runnable? = null
     private lateinit var chev: ImageView
     internal lateinit var content: FrameLayout
     private var rcv: BroadcastReceiver? = null
@@ -137,193 +133,130 @@ class LockScreenActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun build() {
         val outer = FrameLayout(this).apply { setBackgroundColor(0xFF0A1224.toInt()) }
-        // Wallpaper: centerCrop keeps the mosque undistorted on any aspect ratio.
-        val bg = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            setImageResource(R.drawable.lk_bg)
-        }
-        outer.addView(bg, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-        }
-        outer.addView(root, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        outer.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF1B292E.toInt(), 0xFF0F181A.toInt(), 0xFF0E1618.toInt()))
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        outer.addView(root, FrameLayout.LayoutParams(-1, -1))
         outer.setOnApplyWindowInsetsListener { _, ins ->
-            root.setPadding(
-                dp(14) + ins.systemWindowInsetLeft,
-                dp(8) + ins.systemWindowInsetTop,
-                dp(14) + ins.systemWindowInsetRight,
-                dp(8) + ins.systemWindowInsetBottom
-            )
+            root.setPadding(ins.systemWindowInsetLeft, ins.systemWindowInsetTop,
+                ins.systemWindowInsetRight, ins.systemWindowInsetBottom)
             ins
         }
-
-        // Clock + date: top-left, above the mosque (never overlapping it).
-        val clk = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.START
-            setPadding(dp(10), dp(2), 0, 0)
+        fun label(size: Float, color: Int) = TextView(this).apply {
+            textSize = size
+            setTextColor(color)
+            gravity = Gravity.CENTER
+        }
+        fun lp(top: Int, side: Int = 24, h: Int = -2) = LinearLayout.LayoutParams(-1, h).apply {
+            setMargins(dp(side), dp(top), dp(side), 0)
         }
         val tc = TextClock(this).apply {
             format12Hour = "HH:mm"
             format24Hour = "HH:mm"
-            setTextColor(0xFFF6E7C6.toInt())
-            textSize = 64f
-            includeFontPadding = false
-            letterSpacing = 0.04f
-            setShadowLayer(dp(16).toFloat(), 0f, dp(2).toFloat(), 0xCC05080F.toInt())
-            typeface = try {
-                ResourcesCompat.getFont(this@LockScreenActivity, R.font.tl_clock)
-            } catch (_: Throwable) {
-                null
-            } ?: Typeface.create("sans-serif-light", Typeface.NORMAL)
-        }
-        val accent = View(this).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(0xFFE3B866.toInt(), 0x00E3B866)
-            ).apply { cornerRadius = dp(2).toFloat() }
-        }
-        tvDate = TextView(this).apply {
-            setTextColor(0xFFE6CD9E.toInt())
-            textSize = 23f
-            letterSpacing = 0.03f
-            typeface = try {
-                ResourcesCompat.getFont(this@LockScreenActivity, R.font.tl_date)
-            } catch (_: Throwable) {
-                null
-            } ?: Typeface.create("serif", Typeface.ITALIC)
-            setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), 0xCC05080F.toInt())
-            gravity = Gravity.START
-        }
-        clk.addView(tc, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        clk.addView(accent, LinearLayout.LayoutParams(dp(96), dp(3)).apply {
-            topMargin = dp(3)
-            bottomMargin = dp(2)
-            leftMargin = dp(4)
-        })
-        clk.addView(tvDate, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = dp(4)
-        })
-        root.addView(clk, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.START
-        })
-
-        // Spacer pushes everything else below the mosque artwork.
-        val gap = Space(this)
-        root.addView(gap, LinearLayout.LayoutParams(1, dp(8)))
-        outer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val w = outer.width
-            val h = outer.height
-            if (w > 0 && h > 0 && clk.bottom > 0) {
-                val scale = maxOf(w / BG_W, h / BG_H)
-                val offY = (h - BG_H * scale) / 2f
-                val mosqueBottom = offY + BG_MOSQUE_BOTTOM * scale
-                val want = (mosqueBottom - clk.bottom).toInt().coerceIn(dp(8), h / 2)
-                if (gap.layoutParams.height != want) {
-                    gap.post {
-                        gap.layoutParams = LinearLayout.LayoutParams(1, want)
-                    }
-                }
-            }
-        }
-
-        val sal = TextView(this).apply {
-            text = "Alloohumma solli 'alaa Muhammadin va a'laa aali Muhammad"
-            setTextColor(0xFFFFF0DC.toInt())
-            textSize = 18f
+            textSize = 68f
+            setTextColor(col(R.color.tl_tx))
             setTypeface(null, Typeface.BOLD)
             gravity = Gravity.CENTER
-            setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), 0xE63A1E0C.toInt())
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable().apply {
-                setColor(0x33222A37)
-                setStroke(dp(2), 0xFFE8A064.toInt())
-                cornerRadius = dp(24).toFloat()
-            }
+            includeFontPadding = false
         }
-        root.addView(sal, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(tc, lp(40))
+        tvDate = label(18f, col(R.color.tl_mu))
+        root.addView(tvDate, lp(6))
+        root.addView(label(14f, col(R.color.tl_mu)).apply {
+            text = "Alloohumma solli 'alaa Muhammadin\nva a'laa aali Muhammad"
+        }, lp(16))
+        prayers = LinearLayout(this)
+        root.addView(prayers, lp(18, 16))
 
         val head = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(6), dp(6), dp(6))
-            background = GradientDrawable().apply {
-                setColor(0xF2F7E6D3.toInt())
-                cornerRadius = dp(24).toFloat()
-            }
-        }
-        tvTitle = TextView(this).apply {
-            setTextColor(col(R.color.tl_tx))
-            textSize = 17f
-            setTypeface(null, Typeface.BOLD)
-            maxLines = 2
-            gravity = Gravity.CENTER
-        }
-        head.addView(tvTitle, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-
-        tvProg = TextView(this).apply {
-            setTextColor(col(R.color.tl_ac))
-            textSize = 13f
-            setTypeface(null, Typeface.BOLD)
-            setPadding(dp(12), dp(4), dp(12), dp(4))
-        }
-        chev = ImageView(this).apply {
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setPadding(dp(16), 0, dp(10), 0)
+            setBackgroundResource(R.drawable.tl_card)
             setOnClickListener {
                 expanded = !expanded
                 render()
             }
         }
-        head.addView(chev, LinearLayout.LayoutParams(dp(44), dp(36)))
-        val hp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(8)
-            bottomMargin = dp(8)
-        }
-        root.addView(head, hp)
+        tvTitle = label(15f, col(R.color.tl_tx)).apply { gravity = Gravity.START }
+        head.addView(tvTitle, LinearLayout.LayoutParams(0, -2, 1f))
+        chev = ImageView(this).apply { setPadding(dp(6), dp(6), dp(6), dp(6)) }
+        head.addView(chev, LinearLayout.LayoutParams(dp(36), dp(36)))
+        root.addView(head, lp(20, 24, dp(46)))
 
         content = FrameLayout(this)
-        root.addView(content, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            setMargins(dp(24), dp(14), dp(24), dp(8))
+        })
 
-        val pp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.RIGHT
-            rightMargin = dp(6)
-            bottomMargin = dp(6)
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(col(R.color.tl_bg))
+            setPadding(dp(24), dp(12), dp(24), dp(14))
         }
-        tvProg.background = GradientDrawable().apply {
-            setColor(0xF2F7E6D3.toInt())
-            cornerRadius = dp(16).toFloat()
-        }
-        root.addView(tvProg, pp)
-
-        val btn = TextView(this).apply {
+        val pr = LinearLayout(this)
+        pr.addView(label(14f, col(R.color.tl_mu)).apply {
+            text = "Vazifalar"
+            gravity = Gravity.START
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        tvProg = label(14f, col(R.color.tl_ac))
+        pr.addView(tvProg)
+        bottom.addView(pr)
+        barBox = LinearLayout(this).apply { setBackgroundColor(col(R.color.tl_line)) }
+        bottom.addView(barBox, LinearLayout.LayoutParams(-1, dp(5)).apply { topMargin = dp(8) })
+        bottom.addView(label(16f, col(R.color.tl_gold)).apply {
             text = "Qulfdan ochish"
-            gravity = Gravity.CENTER
-            textSize = 17f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(col(R.color.tl_on_ac))
             background = GradientDrawable().apply {
-                setColor(col(R.color.tl_ac))
-                cornerRadius = dp(30).toFloat()
+                setColor(0x2EC7A06A)
+                setStroke(dp(1), 0x66C7A06A)
+                cornerRadius = dp(28).toFloat()
             }
             setOnClickListener { unlock(false) }
-        }
-        val bp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(58)).apply {
-            topMargin = dp(12)
-            bottomMargin = dp(6)
-        }
-        root.addView(btn, bp)
+        }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(16) })
+        root.addView(bottom, LinearLayout.LayoutParams(-1, -2))
 
         setContentView(outer)
         outer.requestApplyInsets()
+    }
+
+    // Namoz bo'limlari nuqtali chiziqda; hozirgisi yashil.
+    private fun renderPrayers(s: JSONObject?) {
+        prayers.removeAllViews()
+        val a = s?.optJSONArray("rows") ?: return
+        val secs = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("ty") == "s" }
+        val now = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+        val names = listOf("Bomdod", "Quyosh", "Peshin", "Asr", "Shom", "Xufton")
+        // Vaqt bo'lim tagidagi "HH:mm" matnidan olinadi.
+        val times = names.map { n ->
+            val u = secs.firstOrNull { it.optString("t").startsWith(n) }?.optString("u") ?: ""
+            Regex("(\\d{1,2}):(\\d{2})").find(u)?.destructured?.let { (h, m) -> h.toInt() * 60 + m.toInt() } ?: -1
+        }
+        val cur = times.indexOfLast { it in 0..now }
+        names.forEachIndexed { i, name ->
+            val c = col(if (i == cur) R.color.tl_ac else R.color.tl_gold)
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            item.addView(View(this).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c) }
+            }, LinearLayout.LayoutParams(dp(10), dp(10)))
+            item.addView(TextView(this).apply {
+                text = name
+                textSize = 11f
+                maxLines = 1
+                gravity = Gravity.CENTER
+                setTextColor(if (i == cur) c else col(R.color.tl_mu))
+                setPadding(0, dp(8), 0, 0)
+            })
+            prayers.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
+        }
     }
 
     override fun onResume() {
         super.onResume()
         resumed = true
         lastSv = null
-        peek = false
         render()
         tickH.removeCallbacks(tickR)
         tickH.postDelayed(tickR, 30000)
@@ -427,50 +360,19 @@ class LockScreenActivity : Activity() {
         )
         tvDate.text = "${wd[d.get(Calendar.DAY_OF_WEEK) - 1].replaceFirstChar { it.uppercase() }}, ${d.get(Calendar.DAY_OF_MONTH)}-${mn[d.get(Calendar.MONTH)]}"
         tvTitle.text = "Bismillahir Rohmanir Rohiym"
-        tvProg.text = "Vazifalar $prog"
-        tvProg.visibility = if (prog.isNotEmpty()) View.VISIBLE else View.GONE
+        tvProg.text = prog.replace("/", " / ")
+        val n = prog.split("/").mapNotNull { it.trim().toFloatOrNull() }
+        val f = if (n.size == 2) n[0] / n[1] else 0f
+        barBox.removeAllViews()
+        for ((color, w) in listOf(R.color.tl_gold to f / 2, R.color.tl_ac to f / 2, R.color.tl_line to 1f - f)) {
+            barBox.addView(View(this).apply { setBackgroundColor(col(color)) }, LinearLayout.LayoutParams(0, -1, w))
+        }
+        renderPrayers(if (TimelineWidget.fresh(s)) s else null)
         chev.setImageResource(if (expanded) R.drawable.tl_chev_up else R.drawable.tl_chev_down)
         keepY = if (expanded && lastSv != null) lastSv!!.scrollY else -1
         lastSv = null
         content.removeAllViews()
         if (expanded) renderList(s) else renderOne(s)
-    }
-
-    internal fun rowAt(y: Float): View? {
-        var best: View? = null
-        var bd = Float.MAX_VALUE
-        for (v in allRows) {
-            val d = abs((v.top + v.bottom) / 2f - y)
-            if (d < bd) {
-                bd = d
-                best = v
-            }
-        }
-        return best
-    }
-
-    internal fun showAll(sv: ScrollView, open: Boolean, anchor: View?) {
-        peek = open
-        val old = if (anchor == null) 0 else (anchor.top + anchor.bottom) / 2 - sv.scrollY
-        for (v in dotRows) setRow(v, open)
-        if (anchor == null) return
-        sv.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                sv.viewTreeObserver.removeOnPreDrawListener(this)
-                val now = (anchor.top + anchor.bottom) / 2 - sv.scrollY
-                sv.scrollBy(0, now - old)
-                return true
-            }
-        })
-    }
-
-    internal fun foldLater(sv: ScrollView) {
-        fold?.let { tickH.removeCallbacks(it) }
-        val r = Runnable {
-            if (peek) showAll(sv, false, rowAt(sv.scrollY + sv.height / 2f))
-        }
-        fold = r
-        tickH.postDelayed(r, 10000)
     }
 
     internal fun addInfo(list: LinearLayout, msg: String) {

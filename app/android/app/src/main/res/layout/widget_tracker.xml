@@ -28,44 +28,46 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <TextClock
-            android:id="@+id/wclock"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:fontFamily="sans-serif-condensed"
-            android:textColor="#FFFDE3C5"
-            android:textSize="44sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/wpill"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/w_frame"
-            android:gravity="center"
-            android:maxLines="3"
-            android:paddingLeft="8dp"
-            android:paddingTop="6dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="6dp"
-            android:letterSpacing="0.02"
-            android:text="Alloohumma solli \'alaa Muhammadin va a\'laa aali Muhammad"
-            android:textColor="#FFE8A064"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            <TextClock
+                android:id="@+id/wclock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:includeFontPadding="false"
+                android:textColor="@color/tl_tx"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/wpill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:maxLines="3"
+                android:paddingLeft="10dp"
+                android:fontFamily="serif"
+                android:text="Alloohumma solli \'alaa Muhammadin va a\'laa aali Muhammad"
+                android:textColor="@color/tl_tx"
+                android:textSize="12sp"
+                android:textStyle="italic" />
+        </LinearLayout>
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="6dp" android:background="@color/tl_line" />
 
         <LinearLayout
             android:id="@+id/wcard"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@drawable/w_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="14dp"
@@ -88,61 +90,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/l1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/tl_ac"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/l2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textColor="@color/tl_tx"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/l3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/tl_mu"
-                    android:textSize="12sp" />
-                <TextView
-                    android:id="@+id/l4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/tl_mu"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
-                <TextView
-                    android:id="@+id/l5"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/tl_mu"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
-                <TextView
-                    android:id="@+id/l6"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/tl_mu"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
+<TextView android:id="@+id/l1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="70dp" android:maxLines="1" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_gold" android:textSize="12sp" />
+<TextView android:id="@+id/l2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="150dp" android:maxLines="2" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_tx" android:textSize="17sp" android:textStyle="bold" />
+<TextView android:id="@+id/l3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="60dp" android:maxLines="1" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_mu" android:textSize="12sp" />
+<TextView android:id="@+id/l4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="0dp" android:maxLines="1" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_mu" android:textSize="12sp" android:visibility="gone" />
+<TextView android:id="@+id/l5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="0dp" android:maxLines="1" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_mu" android:textSize="12sp" android:visibility="gone" />
+<TextView android:id="@+id/l6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="0dp" android:maxLines="1" android:ellipsize="end" android:layout_marginRight="10dp" android:textColor="@color/tl_mu" android:textSize="12sp" android:visibility="gone" />
             </LinearLayout>
 
             <ImageView

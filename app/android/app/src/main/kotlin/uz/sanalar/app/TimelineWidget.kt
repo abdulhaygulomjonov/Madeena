@@ -157,17 +157,13 @@ class TimelineWidget : AppWidgetProvider() {
                 )
                 val curSec = section.index
                 val anyM = section.timed
-                val from = if (curSec >= 0) curSec else 0
-                var to = a.length()
-                if (curSec >= 0 || anyM) {
-                    for (j in from + 1 until a.length()) {
-                        if ("s" == a.getJSONObject(j).optString("ty")) {
-                            to = j
-                            break
-                        }
-                    }
-                    if (curSec < 0) to = firstSec(a)
-                }
+                val range = Rules.sectionRange(
+                    List(a.length()) { "s" == a.getJSONObject(it).optString("ty") },
+                    curSec,
+                    anyM
+                )
+                val from = range.first
+                val to = range.last + 1
                 val secName = if (curSec >= 0) a.getJSONObject(curSec).optString("t") else (if (anyM) "Bomdoddan avval" else "")
                 for (i in from until to) {
                     val o = a.getJSONObject(i)
@@ -210,15 +206,6 @@ class TimelineWidget : AppWidgetProvider() {
                 r.text = "Timeline"
             }
             return r
-        }
-
-        @JvmStatic
-        fun firstSec(a: JSONArray): Int {
-            for (j in 0 until a.length()) {
-                val obj = a.optJSONObject(j)
-                if ("s" == (obj?.optString("ty") ?: "")) return j
-            }
-            return a.length()
         }
 
         @Synchronized

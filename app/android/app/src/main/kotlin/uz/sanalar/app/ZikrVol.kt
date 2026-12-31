@@ -32,8 +32,7 @@ object ZikrVol {
 
     private val hd = Handler(Looper.getMainLooper())
 
-    private var presses = 0
-    private var lastAt = 0L
+    private val counter = Rules.PressCounter(NEED, WINDOW_MS)
     private var eatUp = false
     private var vMusic = -1
     private var vRing = -1
@@ -95,15 +94,9 @@ object ZikrVol {
         if (e.repeatCount > 0) return showing || eatUp
 
         val now = SystemClock.uptimeMillis()
-        if (now - lastAt > WINDOW_MS) {
-            presses = 0
-            snapVolume(s)
-        }
-        lastAt = now
-        presses++
+        if (counter.startsSeries(now)) snapVolume(s)
 
-        if (presses >= NEED) {
-            presses = 0
+        if (counter.press(now)) {
             eatUp = true
             val wasShowing = showing
             hd.post {

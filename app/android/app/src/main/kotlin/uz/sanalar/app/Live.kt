@@ -48,10 +48,7 @@ object Live {
         if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(id, true)
     }
 
-    private fun shortErr(e: Throwable): String {
-        val s = e.javaClass.simpleName + if (e.message == null) "" else ": ${e.message}"
-        return if (s.length > 90) s.substring(0, 90) else s
-    }
+    private fun shortErr(e: Throwable): String = Rules.shortErr(e.javaClass.simpleName, e.message)
 
     @Synchronized
     @JvmStatic

@@ -16,6 +16,11 @@
 - PIN qulfi `LockGate` orqali butun `Navigator` ustida chiziladi: ochiq sahifa va dialoglar ham yopiladi.
 - PINni o‘chirish yoki almashtirish uchun joriy PIN talab qilinadi.
 
+## patch.zip oqimi
+- `patch.zip` alohida branch va Pull Request ochadi; `main`ga hech narsa avtomatik qo‘shilmaydi.
+- Release kaliti va Releases’ga chiqarish faqat `main` branch’ida.
+- **GitHub’da qo‘lda yoqish shart:** Settings → Branches → `main`: PR va tasdiq majburiy, `apk` hamda `rules` tekshiruvlari majburiy. Settings → Actions → General: “Allow GitHub Actions to create pull requests”.
+
 ## Ma’lum cheklovlar
 - `FLAG_SECURE` yo‘q: skrinshot olish mumkin va oxirgi ilovalar ro‘yxatida ekran ko‘rinishi mumkin.
 - App Check yo‘q; `crash_reports` kunlik limitini tashqaridan to‘ldirish mumkin.

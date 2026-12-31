@@ -48,11 +48,9 @@ object FocusLive {
             if (act == "stop") {
                 o.put("on", false)
             } else if (o.optBoolean("paused")) {
-                val ms = o.optLong("secs") * 1000
-                o.put("at", if (sw) now - ms else now + ms).put("paused", false)
+                o.put("at", Logic.resumeAt(sw, o.optLong("secs"), now)).put("paused", false)
             } else {
-                val ms = if (sw) now - o.optLong("at") else o.optLong("at") - now
-                o.put("secs", (ms + 500) / 1000).put("paused", true)
+                o.put("secs", Logic.pausedSecs(sw, o.optLong("at"), now)).put("paused", true)
             }
             sync(c, o.toString())
             MainActivity.emitGlobalEvent("focusAct")
@@ -128,7 +126,7 @@ object FocusLive {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
             if (paused) {
                 val s = o.optLong("secs")
-                val time = String.format("%02d:%02d", s / 60, s % 60)
+                val time = Logic.mmss(s)
                 b.setContentText("Pauza · $time").setShowWhen(false)
                 if (Build.VERSION.SDK_INT >= 36) b.setShortCriticalText(time)
             } else {
@@ -153,7 +151,7 @@ object FocusLive {
                     val s = o.optLong("secs")
                     v.setViewVisibility(R.id.fl_chr, View.GONE)
                     v.setViewVisibility(R.id.fl_time, View.VISIBLE)
-                    v.setTextViewText(R.id.fl_time, String.format("%02d:%02d", s / 60, s % 60))
+                    v.setTextViewText(R.id.fl_time, Logic.mmss(s))
                 } else {
                     v.setChronometer(R.id.fl_chr, SystemClock.elapsedRealtime() + (at - now), null, true)
                     v.setChronometerCountDown(R.id.fl_chr, !sw)

@@ -1,4 +1,4 @@
-name: Build APK from app.zip
+name: Build APK
 
 on:
   workflow_dispatch:
@@ -18,11 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unzip app.zip
-        run: |
-          if [ -f app.zip ]; then rm -rf app; mkdir app; unzip -q app.zip -d app; fi
-          ls -a app
 
       - uses: actions/setup-java@v4
         with:
@@ -62,6 +57,13 @@ jobs:
       - name: Test
         working-directory: app
         run: flutter test --coverage
+
+      # Kotlin unit testlari. Debug build Gradle wrapper va local.properties'ni yaratadi.
+      - name: Kotlin unit tests
+        working-directory: app
+        run: |
+          flutter build apk --debug --target-platform android-arm64
+          cd android && ./gradlew :app:testDebugUnitTest
 
       - name: App version
         working-directory: app

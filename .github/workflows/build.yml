@@ -58,6 +58,11 @@ jobs:
         working-directory: app
         run: flutter test --coverage
 
+      - name: Coverage summary
+        working-directory: app
+        run: |
+          awk -F: '/^LF:/{f+=$2} /^LH:/{h+=$2} END{if(f) printf "Qamrov %.1f%% (%d/%d)\n",100*h/f,h,f}' coverage/lcov.info | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Kotlin unit testlari. Debug build Gradle wrapper va local.properties'ni yaratadi.
       - name: Kotlin unit tests
         working-directory: app
@@ -122,7 +127,7 @@ jobs:
 
       # Artifact kvotasi to'lib qolmasligi uchun APK/AAB "Releases" sahifasiga qo'yiladi.
       - name: Publish to Releases
-        if: env.RELEASE_KEYSTORE_PATH != '' && github.event_name != 'pull_request'
+        if: env.RELEASE_KEYSTORE_PATH != '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

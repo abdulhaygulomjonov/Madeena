@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
 import 'package:http/http.dart' as http;
 import '../../features/promo/promo_service.dart';
 import '../app_log.dart';
@@ -26,8 +26,7 @@ class CrashReporter {
 
   static void report(Object error, StackTrace? stack, [String where = 'app']) {
     if (!kReleaseMode) return;
-    final raw = '$error${stack != null ? '\n$stack' : ''}';
-    final clean = _sanitize(raw);
+    final clean = describe(error, stack);
     if (clean == _lastMsg && DateTime.now().difference(_lastSent) < const Duration(minutes: 5)) {
       return;
     }
@@ -39,8 +38,18 @@ class CrashReporter {
     unawaited(_send(clean, where));
   }
 
-  static String _sanitize(String s) {
-    var out = s.replaceAll(RegExp(r'/[A-Za-z0-9_.\-/]+/'), '/.../');
+  /// Hisobotga ketadigan matn: foydalanuvchi ma'lumoti bo'lishi mumkin bo'lgan qismlarsiz.
+  @visibleForTesting
+  static String describe(Object error, StackTrace? stack) {
+    // FormatException matnida o'qilayotgan ma'lumotning o'zi (`source`) bo'ladi.
+    var head = error is FormatException ? 'FormatException: ${error.message}' : '$error';
+    if (error is! FormatException && head.contains('FormatException')) {
+      head = head.split('\n').first; // boshqa xato ichiga o'ralgan holat
+    }
+    var out = '$head${stack != null ? '\n$stack' : ''}'
+        .replaceAll(RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '<email>')
+        .replaceAll(RegExp(r'\?(?=[\w-]+=)[^\s,)]+'), '?...')
+        .replaceAll(RegExp(r'/[A-Za-z0-9_.\-/]+/'), '/.../');
     if (out.length > 1400) out = out.substring(0, 1400);
     return out;
   }

@@ -7,7 +7,9 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  doc, getDoc, setDoc, deleteDoc, serverTimestamp, writeBatch, increment,
+} from 'firebase/firestore';
 
 const rulesPath = path.resolve(process.cwd(), '../../firestore.rules');
 const rules = fs.readFileSync(rulesPath, 'utf8');
@@ -147,4 +149,25 @@ test('xato hisoboti: noto‘g‘ri ID rad etiladi, o‘qish yopiq', async () => 
   await assertSucceeds(setDoc(doc(db, `crash_reports/${day}_1`), report));
   await assertFails(setDoc(doc(db, `crash_reports/${day}_200`), report));
   await assertFails(getDoc(doc(db, `crash_reports/${day}_1`)));
+});
+
+test('promo kodni faqat emaili tasdiqlangan foydalanuvchi ishlata oladi', async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'promos/SOVGA'), {
+      active: true, uses: 0, reward: { stars: 5 }, onlyEmail: 'a@b.uz',
+    });
+  });
+  const redeem = (verified) => {
+    const db = testEnv
+      .authenticatedContext('userA', { email: 'a@b.uz', email_verified: verified })
+      .firestore();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'redemptions/SOVGA_userA'), {
+      uid: 'userA', code: 'SOVGA', email: 'a@b.uz', reward: { stars: 5 }, at: serverTimestamp(),
+    });
+    batch.update(doc(db, 'promos/SOVGA'), { uses: increment(1) });
+    return batch.commit();
+  };
+  await assertFails(redeem(false));
+  await assertSucceeds(redeem(true));
 });

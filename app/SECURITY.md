@@ -7,6 +7,8 @@
 - Google tokeni faqat xotirada turadi, diskka yozilmaydi.
 - `BootReceiver` `exported=false`, `usesCleartextTraffic=false`.
 - Release build’da (`ApplicationInfo.FLAG_DEBUGGABLE == 0`) `MainActivity`, `CrashActivity` va `GAuth` foydalanuvchiga stack trace va APK SHA-1 barmoq izini ko‘rsatmaydi (faqat `Log.e` orqali logcat’ga yoziladi).
+- Promo kodni faqat emaili tasdiqlangan (`email_verified`) akkaunt ishlata oladi.
+- `CrashReporter` hisobotdan email, URL parametrlari va `FormatException` manbasini olib tashlaydi.
 - `CrashReporter` faqat `kReleaseMode`da fayl yo‘llarisiz va spam cheklovi bilan `crash_reports` kolleksiyasiga yozadi; o‘qish/o‘chirish faqat `isAdmin()`.
 - `firestore.rules`: `daloil` va `hadiths` faqat `published == true` bo‘lganda hamma uchun o‘qiladi; yozish va qoralamalarni ko‘rish faqat `isAdmin()`.
 - `docs/admin/index.html`: barcha foydalanuvchi matnlari `textContent` bilan chiqariladi (`innerHTML` ishlatilmaydi), 1 MiB hujjat chegarasi tekshiriladi.

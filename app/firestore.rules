@@ -74,6 +74,7 @@ service cloud.firestore {
         && rid == d.code + '_' + request.auth.uid
         && d.uid == request.auth.uid
         && d.email == request.auth.token.email
+        && request.auth.token.email_verified == true
         && d.at == request.time
         && d.reward == p.reward
         && p.active == true

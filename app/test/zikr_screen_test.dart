@@ -53,6 +53,8 @@ void main() {
 
   testWidgets('yangi zikr qo‘shiladi va tanlanadi', (tester) async {
     final sp = await pump(tester);
+    await tester.ensureVisible(find.text('Qo’shish'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Qo’shish'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Salovat');

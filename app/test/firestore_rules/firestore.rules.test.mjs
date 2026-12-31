@@ -121,3 +121,30 @@ test('juda katta payload rad etiladi', async () => {
   await assertSucceeds(setDoc(doc(db, 'users/userA/meta/meta1'), record('x'.repeat(1000))));
   await assertFails(setDoc(doc(db, 'users/userA/meta/meta1'), record('x'.repeat(900001))));
 });
+
+test('hadis qoralamasi yashirin, e‘lon qilingani ochiq, oddiy foydalanuvchi yoza olmaydi', async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'hadiths/draft'), { published: false });
+    await setDoc(doc(ctx.firestore(), 'hadiths/pub'), { published: true });
+  });
+  const db = testEnv.authenticatedContext('userA').firestore();
+  await assertFails(getDoc(doc(db, 'hadiths/draft')));
+  await assertSucceeds(getDoc(doc(db, 'hadiths/pub')));
+  await assertFails(setDoc(doc(db, 'hadiths/pub'), { published: false }));
+});
+
+test('oddiy foydalanuvchi promo kod yarata olmaydi', async () => {
+  const db = testEnv.authenticatedContext('userA').firestore();
+  await assertFails(setDoc(doc(db, 'promos/BEPUL'), { uses: 0, active: true }));
+});
+
+test('xato hisoboti: noto‘g‘ri ID rad etiladi, o‘qish yopiq', async () => {
+  const db = testEnv.unauthenticatedContext().firestore();
+  const report = {
+    appVersion: '1.0.0', platform: 'android', where: 'test', message: 'x', at: serverTimestamp(),
+  };
+  const day = Math.floor(Date.now() / 86400000);
+  await assertSucceeds(setDoc(doc(db, `crash_reports/${day}_1`), report));
+  await assertFails(setDoc(doc(db, `crash_reports/${day}_200`), report));
+  await assertFails(getDoc(doc(db, `crash_reports/${day}_1`)));
+});

@@ -13,11 +13,15 @@ class PinLockScreen extends ConsumerStatefulWidget {
   final String? expectedPin;
   final ValueChanged<String>? onPinSet;
 
+  /// Berilsa, ekran faqat joriy PINni tasdiqlash uchun ishlaydi (biometriyasiz).
+  final VoidCallback? onVerified;
+
   const PinLockScreen({
     super.key,
     this.setupMode = false,
     this.expectedPin,
     this.onPinSet,
+    this.onVerified,
   });
 
   @override
@@ -44,6 +48,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   void initState() {
     super.initState();
     _loadLockState();
+    // Tasdiqlash rejimida tiklash (yangi PIN o'rnatish) va biometriya yo'q:
+    // ikkalasi ham joriy PINni bilmasdan o'tishga yo'l ochardi.
+    if (widget.onVerified != null) return;
     _checkKeystoreLoss();
     _checkBio();
     _bioSub = nativeEvents.listen((raw) {
@@ -172,7 +179,12 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     if (!mounted) return;
     if (ok) {
       _clearLockState();
-      ref.read(navProvider.notifier).setUnlocked(true);
+      final verified = widget.onVerified;
+      if (verified != null) {
+        verified();
+      } else {
+        ref.read(navProvider.notifier).setUnlocked(true);
+      }
     } else {
       _fails++;
       prefs.setString(_kFails, '$_fails');

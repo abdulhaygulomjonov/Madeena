@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Xavfsizlik: PIN qulfi ochiq sahifa va dialoglar ustini ham yopadi; qulf paytida "orqaga" tugmasi hech narsani yopmaydi.
+- Xavfsizlik: PINni o‘chirish/almashtirish joriy PINni so‘raydi.
+- Sinxron: timeout yoki aloqa uzilsa, navbat darhol to‘xtaydi.
+- Ishlatilmagan `sync_merge.dart` va faqat uni tekshirgan testlar olib tashlandi.
+- Firestore qoidalari testi CI’ga ulandi.
 - Sinxron: jadval qatorlari Firestore’da alohida yozuv bo‘ldi (katta jadval ham sig‘adi). Barcha qurilmalar birga yangilanishi shart.
 - Yangi testlar (hali qurilmada ishga tushirilmagan): vazifalar, kun jadvali muharriri, sanalar, eslatmalar, kalendar, statistika, sozlamalar, onboarding, PIN ekrani, Fokus, bildirishnoma servisi, jadval mantig'i va ekrani, Drive holati.
 - `PLAY_STORE_PERMISSIONS.md`: ruxsat deklaratsiyasi matnlari.

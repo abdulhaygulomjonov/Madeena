@@ -104,11 +104,18 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
       );
+      if (act == null || !context.mounted) return;
+      // O'chirish ham, almashtirish ham joriy PINni talab qiladi.
+      final verified = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (ctx) => PinLockScreen(onVerified: () => Navigator.of(ctx).pop(true)),
+        ),
+      );
+      if (verified != true || !context.mounted) return;
       if (act == 'off') {
         await prefs.remove('tracker-auth');
         return;
       }
-      if (act != 'change' || !context.mounted) return;
     }
 
     await Navigator.of(context).push(

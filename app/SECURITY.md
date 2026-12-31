@@ -11,6 +11,15 @@
 - `firestore.rules`: `daloil` va `hadiths` faqat `published == true` bo‘lganda hamma uchun o‘qiladi; yozish va qoralamalarni ko‘rish faqat `isAdmin()`.
 - `docs/admin/index.html`: barcha foydalanuvchi matnlari `textContent` bilan chiqariladi (`innerHTML` ishlatilmaydi), 1 MiB hujjat chegarasi tekshiriladi.
 
+- PIN qulfi `LockGate` orqali butun `Navigator` ustida chiziladi: ochiq sahifa va dialoglar ham yopiladi.
+- PINni o‘chirish yoki almashtirish uchun joriy PIN talab qilinadi.
+
+## Ma’lum cheklovlar
+- `FLAG_SECURE` yo‘q: skrinshot olish mumkin va oxirgi ilovalar ro‘yxatida ekran ko‘rinishi mumkin.
+- App Check yo‘q; `crash_reports` kunlik limitini tashqaridan to‘ldirish mumkin.
+- Akkaunt o‘chirilib qayta ochilsa, promo kodni yana ishlatish mumkin.
+- Yulduz balansi qurilmada hisoblanadi, serverda tekshirilmaydi.
+
 ## Release kalitini sozlash (bir marta)
 ```bash
 keytool -genkeypair -v -keystore release.jks -alias madeena -keyalg RSA -keysize 2048 -validity 10000

@@ -21,4 +21,13 @@ Google Drive ishlatilmaydi.
 
 Tekshiruv ro'yxati: `VERIFICATION.md`. Play Store asoslari: `PLAY_STORE.md`.
 
-Hujjatlar: `ARCHITECTURE.md`, `PRIVACY_POLICY.md`, `CHANGELOG.md`.
+Hujjatlar: `ARCHITECTURE.md`, `SECURITY.md`, `PRIVACY_POLICY.md`, `CHANGELOG.md`.
+
+## Testlar
+- `flutter test --coverage`: unit va widget testlar (`test/`). Native kanal, saqlash va tarmoq soxtalashtiriladi (`test/helpers/test_env.dart`).
+- Firestore qoidalari (Node 22, Java 21):
+  ```bash
+  cd test/firestore_rules && npm install && cd ../..
+  npx firebase-tools@14 emulators:exec --only firestore --project madeena-rules-test "cd test/firestore_rules && npm test"
+  ```
+- Native Kotlin kod uchun avtomatik test yo‘q: `VERIFICATION.md` bo‘yicha qurilmada tekshiriladi.

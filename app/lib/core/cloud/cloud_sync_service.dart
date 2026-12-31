@@ -177,7 +177,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
       _refreshPhase(override: SyncPhase.synced);
     } catch (err, st) {
       AppLog.error(err, st, 'cloud_sync');
-      final offline = err is SocketException || err is TimeoutException || err is http.ClientException;
+      final offline = _isOffline(err);
       if (mounted) {
         if (offline) state = state.copyWith(online: false);
         _refreshPhase(override: offline ? SyncPhase.offline : SyncPhase.error, error: userError(err));
@@ -186,6 +186,9 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
       _syncing = false;
     }
   }
+
+  static bool _isOffline(Object err) =>
+      err is SocketException || err is TimeoutException || err is http.ClientException;
 
   /// Akkaunt o'zgarganini tekshiradi: boshqa email bo'lsa `accountMismatch` qo'yadi.
   Future<bool> checkAccountSwitch(String nextEmail, Map<String, dynamic> localPack) async {
@@ -279,16 +282,16 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
           await _transport.applyOp(auth.uid, auth.idToken, op);
           await _outbox.markDone(op.opId);
           _refreshPhase(override: _outbox.isEmpty ? SyncPhase.synced : SyncPhase.syncing);
-        } on SocketException catch (err, st) {
-          AppLog.error(err, st, 'cloud_sync');
-          await _outbox.markFailed(op.opId, nowMs: nowMs);
-          state = state.copyWith(online: false);
-          _refreshPhase(override: SyncPhase.offline, error: userError(err));
-          _scheduleRetryTimer();
-          return;
         } catch (err, st) {
           AppLog.error(err, st, 'cloud_sync');
           await _outbox.markFailed(op.opId, nowMs: nowMs);
+          if (_isOffline(err)) {
+            // Aloqa yo'q: qolgan har bir yozuvni alohida kutib o'tirmaymiz.
+            state = state.copyWith(online: false);
+            _refreshPhase(override: SyncPhase.offline, error: userError(err));
+            _scheduleRetryTimer();
+            return;
+          }
           failed = userError(err); // qolganlari yuborilaveradi
         }
       }

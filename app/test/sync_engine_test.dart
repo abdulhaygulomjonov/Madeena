@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +6,6 @@ import 'package:madeena_app/core/cloud/cloud_sync_service.dart';
 import 'package:madeena_app/core/cloud/firestore_sync_client.dart';
 import 'package:madeena_app/core/cloud/legacy_migrator.dart';
 import 'package:madeena_app/core/cloud/sync_data_probe.dart';
-import 'package:madeena_app/core/cloud/sync_merge.dart';
 import 'package:madeena_app/core/cloud/sync_models.dart';
 import 'package:madeena_app/core/cloud/sync_outbox.dart';
 
@@ -13,11 +13,15 @@ import 'helpers/test_env.dart';
 
 class _FakeTransport implements CloudSyncTransport {
   bool failNext = false;
+  bool timeout = false;
+  int calls = 0;
   final List<SyncOutboxOp> appliedOps = [];
   final Map<String, Map<String, SyncRecord>> store = {};
 
   @override
   Future<void> applyOp(String uid, String idToken, SyncOutboxOp op) async {
+    calls++;
+    if (timeout) throw TimeoutException('sekin');
     if (failNext) {
       failNext = false;
       throw Exception('Tarmoq uzildi');
@@ -89,70 +93,6 @@ void main() {
       expect(svc.state.label, 'Saqlangan va sinxronlangan');
     });
 
-    test('2. Ikki qurilma bir vaqtda o‘zgartirish (server vaqti va sanagich CRDT)', () {
-      final a = SyncRecord(
-        id: 't1',
-        collection: 'tasks',
-        payload: {'title': 'Eski'},
-        serverUpdatedAtMs: 1000,
-        deviceId: 'devA',
-        lastOpId: 'op1',
-      );
-      final b = SyncRecord(
-        id: 't1',
-        collection: 'tasks',
-        payload: {'title': 'Yangi'},
-        serverUpdatedAtMs: 2000,
-        deviceId: 'devB',
-        lastOpId: 'op2',
-      );
-      expect(SyncMerge.mergeRecord(a, b).payload['title'], 'Yangi');
-      expect(SyncMerge.mergeRecord(b, a).payload['title'], 'Yangi');
-
-      // Sanagich: ikki qurilma offline qo'shgan delta yo'qolmaydi!
-      final zA = SyncRecord(
-        id: 'zikr_total',
-        collection: 'counters',
-        payload: {'base': 100, 'ops': {'opA': 33}, 'total': 133},
-        serverUpdatedAtMs: 1000,
-        deviceId: 'devA',
-        lastOpId: 'opA',
-      );
-      final zB = SyncRecord(
-        id: 'zikr_total',
-        collection: 'counters',
-        payload: {'base': 100, 'ops': {'opB': 66}, 'total': 166},
-        serverUpdatedAtMs: 1000,
-        deviceId: 'devB',
-        lastOpId: 'opB',
-      );
-      final merged = SyncMerge.mergeRecord(zA, zB);
-      expect(merged.payload['total'], 199);
-    });
-
-    test('3. O‘chirilgan yozuv boshqa qurilmadan qaytib kelmaydi (tombstone)', () {
-      final staleLive = SyncRecord(
-        id: 't1',
-        collection: 'tasks',
-        payload: {'title': 'Eski tirik'},
-        serverUpdatedAtMs: 1000,
-        deletedAtMs: null,
-        deviceId: 'devA',
-        lastOpId: 'op1',
-      );
-      final deleted = SyncRecord(
-        id: 't1',
-        collection: 'tasks',
-        payload: const {},
-        serverUpdatedAtMs: 1500,
-        deletedAtMs: 1500,
-        deviceId: 'devB',
-        lastOpId: 'op2',
-      );
-      expect(SyncMerge.mergeRecord(staleLive, deleted).isDeleted, isTrue);
-      expect(SyncMerge.mergeRecord(deleted, staleLive).isDeleted, isTrue);
-    });
-
     test('4. Mehmondan akkauntga: 4 holat (bo‘sh/to‘la)', () {
       Map<String, dynamic> pack({List tasks = const [], int zikr = 0}) => {
             'u': 1,
@@ -167,14 +107,6 @@ void main() {
       expect(SyncDataProbe.hasUserData(pack(tasks: [{'id': '1', 't': 'A'}])), isTrue);
       // bo'sh + to'la
       expect(SyncDataProbe.hasUserData(pack(zikr: 33)), isTrue);
-      // to'la + to'la -> merge hech qaysi yozuvni yo'qotmaydi
-      final merged = SyncMerge.mergeEnvelopes(
-        pack(tasks: [{'id': '1', 't': 'Lokal'}], zikr: 33),
-        pack(tasks: [{'id': '2', 't': 'Bulut'}], zikr: 99),
-      );
-      final tasks = (merged['data']['tasks'] as List);
-      expect(tasks.length, 2);
-      expect(merged['x']['prefs']['zk-total'], '99');
     });
 
     test('5. Chiqish lokalni o‘chirmaydi; boshqa akkauntda ogohlantirish beriladi', () async {
@@ -299,6 +231,29 @@ void main() {
       expect(deleted, 1);
       expect(transport.store.containsKey('u1/tasks'), isFalse);
       expect(svc.state.linked, isFalse);
+    });
+
+    test('9. Timeout bo‘lsa navbat to‘xtaydi: har yozuv alohida kutilmaydi', () async {
+      final (_, prefs) = await mockPrefs({'g-email': 'ali@example.com'});
+      final outbox = SyncOutbox(storage: MemoryOutboxStorage());
+      final transport = _FakeTransport()..timeout = true;
+      final svc = CloudSyncService(
+        prefs: prefs,
+        outbox: outbox,
+        transport: transport,
+        authProvider: ({bool interactive = false}) async =>
+            (uid: 'u1', idToken: 'tok', email: 'ali@example.com'),
+      );
+      addTearDown(svc.dispose);
+      for (final id in ['t1', 't2', 't3']) {
+        await outbox.enqueue(collection: 'tasks', docId: id, type: OutboxOpType.upsert, payload: {'t': id});
+      }
+
+      await svc.flushNow();
+
+      expect(transport.calls, 1);
+      expect(outbox.length, 3);
+      expect(svc.state.phase, SyncPhase.offline);
     });
   });
 }

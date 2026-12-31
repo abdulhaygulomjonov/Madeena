@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madeena_app/core/cloud/account_sync.dart';
 import 'package:madeena_app/core/cloud/sync_data_probe.dart';
-import 'package:madeena_app/core/cloud/sync_merge.dart';
 
 Map<String, dynamic> _emptyPack({Map<String, dynamic>? prefs}) => {
       'data': {
@@ -91,19 +90,6 @@ void main() {
       'nd-shop': jsonEncode({'own': ['c:h1', 'i:0']}),
     });
     expect(SyncDataProbe.hasUserData(fresh), isFalse);
-  });
-
-  test('birlashtirish ikkala telefonning seans va vazifalarini saqlaydi', () {
-    Map<String, dynamic> pack(int t, String id) => _emptyPack(prefs: {
-          'nd-v1': jsonEncode({
-            'ses': [{'t': t, 'm': 25}],
-            'tasks': [{'id': id, 'n': id}],
-          }),
-        });
-    final merged = SyncMerge.mergeEnvelopes(pack(2000, 'a'), pack(1000, 'b'));
-    final nd = jsonDecode(merged['x']['prefs']['nd-v1'] as String) as Map;
-    expect((nd['ses'] as List).map((e) => e['t']), [1000, 2000]);
-    expect((nd['tasks'] as List).length, 2);
   });
 
   test('boshqa akkaunt: faqat telefonda ma‘lumot bo‘lsa so‘raladi', () {

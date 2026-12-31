@@ -4,7 +4,7 @@ Har bir release oldidan kamida **2–3 xil qurilmada** (masalan, Samsung One UI,
 
 ## 1. Avtomatik tekshiruv (CI / lokal SDK)
 - [ ] `flutter analyze --no-fatal-infos` xatosiz
-- [ ] `flutter test --coverage` barcha testlar o‘tdi (`export_import_test.dart`, `release_config_test.dart`, `assets_test.dart`, `golden_reference_test.dart`)
+- [ ] `flutter test --coverage` barcha testlar o‘tdi (`export_import_test.dart`, `release_config_test.dart`, `assets_test.dart`, `app_smoke_test.dart`)
 - [ ] Release AAB / APK haqiqiy release kalit bilan imzolandi (`apksigner verify --print-certs`)
 
 ## 2. O‘rnatish ustidan yangilash (Upgrade in-place)
@@ -21,6 +21,8 @@ Har bir release oldidan kamida **2–3 xil qurilmada** (masalan, Samsung One UI,
 - [ ] Akkaunt o‘chirilganda `users/{uid}` bo‘sh qoladi, telefondagi ma’lumot saqlanadi
 
 ## 4. PIN, Qulf ekrani va Vidjetlar
+- [ ] Jadval, qator formasi yoki dialog ochiq paytda ilovadan 10+ soniyaga chiqib qaytilganda faqat qulf ekrani ko‘rinadi; "orqaga" ostidagi sahifani yopmaydi
+- [ ] PINni o‘chirish va almashtirish joriy PINni so‘raydi
 - [ ] PIN o‘rnatish, 10 soniya grace period, noto‘g‘ri PIN cheklovi va biometrik qulf ishlaydi
 - [ ] 3x2 Timeline vidjeti va Tracker vidjeti bosh ekranda to‘g‘ri ko‘rinadi, belgilash ilovaga o‘tadi
 - [ ] Qulflash ekrani vidjeti (`LockScreenActivity`) qulf ustida ochiladi va vazifani belgilash ishlaydi

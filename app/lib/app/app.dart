@@ -24,7 +24,6 @@ import '../features/notes/notes_screen.dart';
 import '../features/notifications/notif_service.dart';
 import '../features/onboarding/onboarding_overlay.dart';
 import '../features/onboarding/permission_gate.dart';
-import '../features/onboarding/pin_lock_screen.dart';
 import '../features/onboarding/splash_gate.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stats/stats_screen.dart';
@@ -32,6 +31,7 @@ import '../core/storage/unified_store.dart';
 import '../features/tables/original_tables_screen.dart';
 import '../features/tasks/tasks_screen.dart';
 import '../features/timeline_editor/timeline_editor_screen.dart';
+import '../features/onboarding/lock_gate.dart';
 import 'back_handler.dart';
 import 'l10n/strings_uz.dart';
 import 'router.dart';
@@ -112,6 +112,12 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     if (k == 'tl') ref.read(navProvider.notifier).openApp(MiniApp.acts);
   }
 
+  /// Qulf paytida "orqaga" ostidagi ko'rinmas sahifalarni yopib yubormasin.
+  /// Bu kuzatuvchi `MaterialApp`nikidan oldin ro'yxatga olingan, shuning uchun
+  /// birinchi bo'lib so'raladi.
+  @override
+  Future<bool> didPopRoute() async => !ref.read(navProvider).unlocked;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused && mounted) {
@@ -191,9 +197,11 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       debugShowCheckedModeBanner: false,
       theme: theme,
       navigatorKey: _navigatorKey,
-      builder: (context, child) => AssistHost(
-        navigatorKey: _navigatorKey,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => LockGate(
+        child: AssistHost(
+          navigatorKey: _navigatorKey,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const SplashGate(
         child: AppBackHandler(
@@ -242,7 +250,7 @@ class _MadeenaShell extends ConsumerWidget {
         nav.tab == MainTab.focus;
 
     if (!nav.unlocked) {
-      return const PinLockScreen();
+      return const SizedBox.shrink(); // qulf ekranini LockGate chizadi
     }
 
     return FocusEventHost(

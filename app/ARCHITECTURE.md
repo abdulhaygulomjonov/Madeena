@@ -15,7 +15,9 @@ docs/
   privacy.html, delete-account.html, admin/index.html
 ```
 
-- **Holat:** Riverpod (global), `setState` (faqat mahalliy UI).
+- **Holat:** asosan Riverpod; ekranga xos holat `setState` bilan. Jadval ekranlari konvertni (`env`) to‘g‘ridan-to‘g‘ri tahrirlaydi.
+- **Qulf:** `LockGate` (`MaterialApp.builder`) `navProvider.unlocked == false` bo‘lsa butun `Navigator`ni yashiradi.
+- **Sinxron:** `../docs/SYNC_ARCHITECTURE.md`.
 - **Saqlash va Eksport/Import:** `UnifiedStore` bitta JSON "envelope" (`{app, v:3, u, data, ls}`) + `PrefsStore`. `MigrationService` sinxron paketi bilan bir xil `{app, v:3, u, data, ls, x}` formatida eksport/import qiladi (PIN, email va `g-*` kalitlarsiz), eski `{v:2, ts, ls}` formatini ham qo‘llab-quvvatlaydi. `AppDb` eski `kv_blobs` migratsiyasi uchun saqlanadi.
 - **Kontent va Monitoring:** `ContentService` Firestore REST orqali `daloil`, `hadiths` va `content_meta/version` ni `g-*` kesh kalitlari bilan yuklaydi. `CrashReporter` release xatolarini `crash_reports` ga yuboradi.
 - **Katta ekranlar `part` fayllarga bo‘lingan** (`focus_*`, `time_block_*`, `original_grid_*`). `part of` fayllar import e'lon qilmaydi.

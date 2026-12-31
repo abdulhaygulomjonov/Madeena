@@ -30,4 +30,4 @@ Hujjatlar: `ARCHITECTURE.md`, `SECURITY.md`, `PRIVACY_POLICY.md`, `CHANGELOG.md`
   cd test/firestore_rules && npm install && cd ../..
   npx firebase-tools@14 emulators:exec --only firestore --project madeena-rules-test "cd test/firestore_rules && npm test"
   ```
-- Native Kotlin kod uchun avtomatik test yo‘q: `VERIFICATION.md` bo‘yicha qurilmada tekshiriladi.
+- Kotlin unit testlari (`android/app/src/test`): `flutter build apk --debug`, keyin `cd android && ./gradlew :app:testDebugUnitTest`. UI qismi `VERIFICATION.md` bo‘yicha qurilmada tekshiriladi.

@@ -71,33 +71,13 @@ object Live {
             val base = cfg.optJSONArray("times") ?: return "off"
             val days = cfg.optJSONObject("days")
             val cur = System.currentTimeMillis()
-            var nxt = -1
-            var best = Long.MAX_VALUE
-            var t: org.json.JSONArray = base
-            // Bugundan 7 kun oldinga: har kunning o'z namoz vaqtlari (Dart hisobi) bo'yicha eng yaqin namoz tanlanadi.
-            for (off in 0..7) {
-                val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, off) }
-                val key = String.format(
-                    "%04d-%02d-%02d",
-                    day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH)
-                )
+            val next = Logic.nextTime(cur, Calendar.getInstance()) { key ->
                 val list = days?.optJSONArray(key) ?: base
-                for (i in 0 until list.length()) {
-                    val a = list.getJSONObject(i).optString("t").split(":")
-                    val x = (day.clone() as Calendar).apply {
-                        set(Calendar.HOUR_OF_DAY, a[0].trim().toInt())
-                        set(Calendar.MINUTE, a[1].trim().toInt())
-                        set(Calendar.SECOND, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }
-                    if (x.timeInMillis > cur && x.timeInMillis < best) {
-                        best = x.timeInMillis
-                        nxt = i
-                        t = list
-                    }
-                }
-                if (nxt >= 0) break
+                List(list.length()) { list.getJSONObject(it).optString("t") }
             }
+            val nxt = next?.index ?: -1
+            val best = next?.at ?: Long.MAX_VALUE
+            val t: org.json.JSONArray = next?.let { days?.optJSONArray(it.day) } ?: base
             val n = t.length()
             if (nxt < 0) return "off"
             Store.setAt(am, best + 1000, pi)

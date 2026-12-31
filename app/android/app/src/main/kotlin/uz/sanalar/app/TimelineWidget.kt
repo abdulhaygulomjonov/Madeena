@@ -147,36 +147,16 @@ class TimelineWidget : AppWidgetProvider() {
             try {
                 val n = Calendar.getInstance()
                 val nm = n.get(Calendar.HOUR_OF_DAY) * 60 + n.get(Calendar.MINUTE)
-                var curSec = -1
-                var anyM = false
-                for (i in 0 until a.length()) {
-                    val o = a.getJSONObject(i)
-                    if ("s" == o.optString("ty") && o.optInt("m", -1) >= 0) {
-                        anyM = true
-                        if (o.optInt("m") <= nm) curSec = i
-                    }
-                }
-                if (!anyM) {
-                    for (i in 0 until a.length()) {
-                        val o = a.getJSONObject(i)
-                        if ("s" == o.optString("ty") && o.optInt("c", 0) == 1) {
-                            curSec = i
-                            break
-                        }
-                    }
-                }
-                // O'tkazib yuborilgan namoz bo'limlaridan keyingisiga o'tamiz.
-                while (curSec >= 0 && sk.contains("s:" + a.getJSONObject(curSec).optString("t"))) {
-                    var nx = -1
-                    for (j in curSec + 1 until a.length()) {
-                        if ("s" == a.getJSONObject(j).optString("ty")) {
-                            nx = j
-                            break
-                        }
-                    }
-                    if (nx < 0) break
-                    curSec = nx
-                }
+                val section = Logic.currentSection(
+                    List(a.length()) {
+                        val o = a.getJSONObject(it)
+                        Logic.Row("s" == o.optString("ty"), o.optInt("m", -1), o.optInt("c", 0) == 1, o.optString("t"))
+                    },
+                    nm,
+                    sk
+                )
+                val curSec = section.index
+                val anyM = section.timed
                 val from = if (curSec >= 0) curSec else 0
                 var to = a.length()
                 if (curSec >= 0 || anyM) {
@@ -294,8 +274,7 @@ class TimelineWidget : AppWidgetProvider() {
 
         @JvmStatic
         fun todayKey(): String {
-            val n = Calendar.getInstance()
-            return String.format("%04d-%02d-%02d", n.get(Calendar.YEAR), n.get(Calendar.MONTH) + 1, n.get(Calendar.DAY_OF_MONTH))
+            return Logic.dayKey(Calendar.getInstance())
         }
 
         @JvmStatic

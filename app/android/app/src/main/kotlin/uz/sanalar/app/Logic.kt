@@ -1,5 +1,9 @@
 package uz.sanalar.app
 
+import java.util.Calendar
+import java.util.regex.Pattern
+import kotlin.math.roundToInt
+
 /**
  * Android'ga bog'liq bo'lmagan mantiq: JVM unit testlarida (src/test) tekshiriladi.
  * Bu yerga `android.*` yoki `org.json` import qilinmaydi.
@@ -55,4 +59,89 @@ object Logic {
 
     fun skipsOf(all: List<String>, day: String): Set<String> =
         all.filter { it.startsWith("$day@") }.map { it.substring(day.length + 1) }.toSet()
+
+    /** `yyyy-MM-dd` ko'rinishidagi kun kaliti. */
+    fun dayKey(c: Calendar): String = String.format(
+        "%04d-%02d-%02d",
+        c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH)
+    )
+
+    class Next(val day: String, val index: Int, val at: Long)
+
+    /**
+     * [today]dan boshlab 7 kun oldinga qarab, [now]dan keyingi eng yaqin `HH:mm` vaqtni topadi.
+     * [timesFor] berilgan kunning vaqtlarini qaytaradi.
+     */
+    fun nextTime(now: Long, today: Calendar, timesFor: (String) -> List<String>): Next? {
+        for (off in 0..7) {
+            val day = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, off) }
+            val key = dayKey(day)
+            var found: Next? = null
+            timesFor(key).forEachIndexed { i, time ->
+                val a = time.split(":")
+                val x = (day.clone() as Calendar).apply {
+                    set(Calendar.HOUR_OF_DAY, a[0].trim().toInt())
+                    set(Calendar.MINUTE, a[1].trim().toInt())
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val best = found
+                if (x > now && (best == null || x < best.at)) found = Next(key, i, x)
+            }
+            if (found != null) return found
+        }
+        return null
+    }
+
+    /** Pauzadan davom etganda taymerning yangi tayanch vaqti. */
+    fun resumeAt(stopwatch: Boolean, secs: Long, now: Long): Long =
+        if (stopwatch) now - secs * 1000 else now + secs * 1000
+
+    /** Pauza bosilganda saqlanadigan soniyalar (yaxlitlangan). */
+    fun pausedSecs(stopwatch: Boolean, at: Long, now: Long): Long =
+        ((if (stopwatch) now - at else at - now) + 500) / 1000
+
+    fun mmss(secs: Long): String = String.format("%02d:%02d", secs / 60, secs % 60)
+
+    /** Timeline qatori: [isSection] bo'lsa namoz bo'limi sarlavhasi. */
+    class Row(val isSection: Boolean, val minute: Int, val marked: Boolean, val title: String)
+
+    /** [index] topilmasa -1; [timed] bo'limlarda vaqt borligini bildiradi. */
+    class Section(val index: Int, val timed: Boolean)
+
+    fun currentSection(rows: List<Row>, nowMinute: Int, skipped: Set<String>): Section {
+        var cur = -1
+        var timed = false
+        rows.forEachIndexed { i, r ->
+            if (r.isSection && r.minute >= 0) {
+                timed = true
+                if (r.minute <= nowMinute) cur = i
+            }
+        }
+        if (!timed) cur = rows.indexOfFirst { it.isSection && it.marked }
+        // O'tkazib yuborilgan namoz bo'limlaridan keyingisiga o'tamiz.
+        while (cur >= 0 && "s:${rows[cur].title}" in skipped) {
+            var next = -1
+            for (j in cur + 1 until rows.size) {
+                if (rows[j].isSection) {
+                    next = j
+                    break
+                }
+            }
+            if (next < 0) break
+            cur = next
+        }
+        return Section(cur, timed)
+    }
+
+    /** `rgb()` / `rgba()` matnidan [a, r, g, b]; mos kelmasa `null`. */
+    fun parseRgba(v: String): IntArray? {
+        val m = RGBA.matcher(v)
+        if (!m.find()) return null
+        val a = m.group(4)?.let { (it.toFloat() * 255f).roundToInt() } ?: 255
+        return intArrayOf(a, m.group(1)!!.toInt(), m.group(2)!!.toInt(), m.group(3)!!.toInt())
+    }
+
+    private val RGBA: Pattern =
+        Pattern.compile("rgba?\\(\\s*(\\d+)[ ,]+(\\d+)[ ,]+(\\d+)(?:[ ,/]+([0-9.]+))?\\s*\\)")
 }

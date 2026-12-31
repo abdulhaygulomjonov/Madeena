@@ -61,10 +61,7 @@ object Store {
         if (sp.getBoolean("legacy_clean_1", false)) return
         val e = sp.edit()
         for (k in sp.all.keys) {
-            if (k.startsWith("blk_") || k.startsWith("al_") || k.startsWith("sx_") ||
-                k.startsWith("sb_") || k.startsWith("rel_") || k.startsWith("pg_") ||
-                k.startsWith("nf_") || k == "nf" || k == "nfAllow"
-            ) e.remove(k)
+            if (Rules.isLegacyKey(k)) e.remove(k)
         }
         e.putBoolean("legacy_clean_1", true).apply()
     }

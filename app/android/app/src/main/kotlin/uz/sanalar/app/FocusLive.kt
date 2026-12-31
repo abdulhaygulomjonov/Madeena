@@ -73,7 +73,7 @@ object FocusLive {
         val on = o.optBoolean("on")
         val at = o.optLong("at")
         val now = System.currentTimeMillis()
-        if (on && !o.optBoolean("paused") && !o.optBoolean("sw") && o.optBoolean("snd", true) && at > now) {
+        if (Rules.shouldRing(on, o.optBoolean("paused"), o.optBoolean("sw"), o.optBoolean("snd", true), at, now)) {
             Store.p(c).edit().putLong(END, at).apply()
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
@@ -109,7 +109,7 @@ object FocusLive {
             val sw = o.optBoolean("sw")
             val paused = o.optBoolean("paused")
             val at = o.optLong("at")
-            if (!o.optBoolean("on") || (!sw && !paused && at <= now)) {
+            if (!Rules.focusVisible(o.optBoolean("on"), sw, paused, at, now)) {
                 nm.cancel(ID)
                 return
             }

@@ -188,8 +188,7 @@ object Store {
                     val ts = o.optLong("ts", 0)
                     if (ts <= cur) continue
                     val id = o.optString("id")
-                    var code = ("n$id").hashCode()
-                    while (!used.add(code)) code++
+                    val code = Logic.freeCode(id, used)
                     val `in` = Intent(c, NotifReceiver::class.java).apply {
                         putExtra("id", code)
                         putExtra("sid", id)
@@ -227,34 +226,19 @@ object Store {
             val sp = p(c)
             val arr = JSONArray(sp.getString(NOT, "[]") ?: "[]")
             val cur = System.currentTimeMillis()
-            val fresh = ArrayList<JSONObject>()
-            val stale = ArrayList<JSONObject>()
+            val items = ArrayList<JSONObject>()
             for (i in 0 until arr.length()) {
                 try {
                     val o = arr.getJSONObject(i)
-                    val ts = o.optLong("ts", 0)
-                    if (ts <= 0 || ts > cur || cur - ts > CATCHUP_MS) continue
                     if (o.optString("id").isEmpty()) continue
                     if (!Notif.canShow(c, o.optString("ch", "dates"))) continue
-                    if (cur - ts <= FRESH_MS) fresh.add(o) else stale.add(o)
+                    items.add(o)
                 } catch (_e: Exception) { Store.log(_e) }
             }
-            val byTs = Comparator<JSONObject> { x, y ->
-                x.optLong("ts", 0).compareTo(y.optLong("ts", 0))
-            }
-            stale.sortWith(byTs)
-            fresh.sortWith(byTs)
-            for (i in stale.indices) {
-                val o = stale[i]
-                val showIt = allowStale && i == stale.size - 1
-                if (showIt) showDue(c, o)
-                else claim(c, o.optString("id"), o.optLong("ts"))
-            }
-            val skip = maxOf(0, fresh.size - MAX_FRESH)
-            for (i in fresh.indices) {
-                val o = fresh[i]
-                if (i < skip) claim(c, o.optString("id"), o.optLong("ts"))
-                else showDue(c, o)
+            val plan = Logic.planDue(items, cur, allowStale, CATCHUP_MS, FRESH_MS, MAX_FRESH) { it.optLong("ts", 0) }
+            for (d in plan) {
+                if (d.show) showDue(c, d.item)
+                else claim(c, d.item.optString("id"), d.item.optLong("ts"))
             }
         } catch (_e: Throwable) { Store.log(_e) }
     }
@@ -278,22 +262,10 @@ object Store {
             val sp = p(c)
             val a = JSONArray(sp.getString(SHOWN, "[]") ?: "[]")
             val lim = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
-            val keep = ArrayList<String>()
-            for (i in 0 until a.length()) {
-                val s = a.getString(i)
-                if (s == key) return false
-                val k = s.lastIndexOf('|')
-                val t = try {
-                    if (k >= 0) s.substring(k + 1).toLong() else 0L
-                } catch (_: Exception) {
-                    0L
-                }
-                if (t > 0 && t < lim) continue
-                keep.add(s)
-            }
-            keep.add(key)
+            val shown = List(a.length()) { a.getString(it) }
+            val next = Logic.claim(shown, key, lim, 1500) ?: return false
             val b = JSONArray()
-            for (i in maxOf(0, keep.size - 1500) until keep.size) b.put(keep[i])
+            for (s in next) b.put(s)
             sp.edit().putString(SHOWN, b.toString()).apply()
         } catch (_e: Exception) { Store.log(_e) }
         return true

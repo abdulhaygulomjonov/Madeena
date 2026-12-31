@@ -105,11 +105,7 @@ class TimelineWidget : AppWidgetProvider() {
             val out = HashSet<String>()
             try {
                 val a = JSONArray(Store.p(c).getString(SKIPS, "[]") ?: "[]")
-                val pre = todayKey() + "@"
-                for (i in 0 until a.length()) {
-                    val v = a.optString(i)
-                    if (v.startsWith(pre)) out.add(v.substring(pre.length))
-                }
+                out.addAll(Logic.skipsOf(List(a.length()) { a.optString(it) }, todayKey()))
             } catch (_e: Exception) { Store.log(_e) }
             return out
         }
@@ -120,18 +116,13 @@ class TimelineWidget : AppWidgetProvider() {
         fun skip(c: Context, key: String?) {
             if (key.isNullOrEmpty()) return
             try {
-                val pre = todayKey() + "@"
                 val old = try {
                     JSONArray(Store.p(c).getString(SKIPS, "[]") ?: "[]")
                 } catch (_: Exception) {
                     JSONArray()
                 }
                 val n = JSONArray()
-                for (i in 0 until old.length()) {
-                    val v = old.optString(i)
-                    if (v.startsWith(pre)) n.put(v)
-                }
-                n.put(pre + key)
+                for (v in Logic.addSkip(List(old.length()) { old.optString(it) }, todayKey(), key)) n.put(v)
                 Store.p(c).edit().putString(SKIPS, n.toString()).apply()
             } catch (_e: Exception) { Store.log(_e) }
         }

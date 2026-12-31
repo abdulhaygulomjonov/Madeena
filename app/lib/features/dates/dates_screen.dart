@@ -2,23 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/models/date_item.dart';
 import '../../core/storage/unified_store.dart';
 import '../../app/l10n/strings_ui.dart';
-
-class DateItem {
-  final int id;
-  final String title;
-  final String dateIso;
-  final int? remindDays;
-  final String? remindTime;
-  const DateItem({
-    required this.id,
-    required this.title,
-    required this.dateIso,
-    this.remindDays,
-    this.remindTime,
-  });
-}
 
 class DatesScreen extends ConsumerStatefulWidget {
   const DatesScreen({super.key});
@@ -52,18 +38,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
   Future<void> _load() async {
     final store = ref.read(unifiedStoreProvider);
     await store.ensureLoaded();
-    final raw = (store.getData('dates') as List?) ?? const [];
-    final list = <DateItem>[];
-    for (final r in raw) {
-      if (r is! Map) continue;
-      list.add(DateItem(
-        id: (r['id'] as num?)?.toInt() ?? 0,
-        title: '${r['t'] ?? ''}',
-        dateIso: '${r['d'] ?? ''}',
-        remindDays: (r['rd'] as num?)?.toInt(),
-        remindTime: r['rt']?.toString(),
-      ));
-    }
+    final list = DateItem.listFrom(store.getData('dates'));
     list.sort((a, b) => a.dateIso.compareTo(b.dateIso));
     if (!mounted) return;
     setState(() => _items = list);
@@ -76,13 +51,13 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
         '${_pickedDate.year.toString().padLeft(4, '0')}-${_pickedDate.month.toString().padLeft(2, '0')}-${_pickedDate.day.toString().padLeft(2, '0')}';
     await ref.read(unifiedStoreProvider).mutateData((data) {
       final list = List<dynamic>.from((data['dates'] as List?) ?? const []);
-      list.add({
-        'id': DateTime.now().millisecondsSinceEpoch,
-        't': title,
-        'd': iso,
-        if (_remindDays != null) 'rd': _remindDays,
-        if (_remindDays != null) 'rt': _remindTime,
-      });
+      list.add(DateItem(
+        id: DateTime.now().millisecondsSinceEpoch,
+        title: title,
+        dateIso: iso,
+        remindDays: _remindDays,
+        remindTime: _remindTime,
+      ).toMap());
       data['dates'] = list;
     });
     _titleCtrl.clear();
@@ -180,7 +155,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                 onPressed: () async {
                   await ref.read(unifiedStoreProvider).mutateData((data) {
                     final list = List<dynamic>.from((data['dates'] as List?) ?? const []);
-                    list.removeWhere((x) => x is Map && (x['id'] as num?)?.toInt() == it.id);
+                    list.removeWhere((x) => x is Map && DateItem.idOf(x) == it.id);
                     data['dates'] = list;
                   });
                   await _load();

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/models/legacy_task.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/storage/unified_store.dart';
 import '../focus/focus_data.dart';
@@ -48,17 +49,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final store = ref.read(unifiedStoreProvider);
     await store.ensureLoaded();
     final n = ref.read(homeTimelineProvider.notifier);
-    const secs = {-5: 'before_fajr', 0: 'fajr', 1: 'dhuhr', 2: 'asr', 3: 'maghrib', 4: 'isha', 5: 'after_isha'};
-    for (final r in (store.getData('tasks') as List?) ?? const []) {
-      if (r is! Map || '${r['t'] ?? ''}'.trim().isEmpty) continue;
-      final g = r['g'] is List && (r['g'] as List).isNotEmpty ? ((r['g'] as List).first as num?)?.toInt() : null;
-      final s = '${r['s'] ?? ''}';
+    for (final raw in (store.getData('tasks') as List?) ?? const []) {
+      final task = LegacyTask.fromRaw(raw);
+      if (task == null) continue;
       await n.add(
-        section: secs[g] ?? 'before_fajr',
-        title: '${r['t']}'.trim(),
-        time: RegExp(r'^\d{1,2}:\d{2}$').hasMatch(s) ? s : '',
-        date: '${r['d'] ?? ''}'.length == 10 ? '${r['d']}' : '',
-        done: r['x'] == true,
+        section: task.section,
+        title: task.title,
+        time: task.time,
+        date: task.date,
+        done: task.done,
       );
     }
     await prefs.setString('tasks-to-tl', '1');

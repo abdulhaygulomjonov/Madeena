@@ -1,3 +1,4 @@
+import '../../core/models/date_item.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,29 +47,16 @@ class NotifService {
     await _store.ensureLoaded();
 
     // 1. Sana eslatmalari (asosiy ma'lumotdan: data['dates'])
-    for (final r in (_store.getData('dates') as List?) ?? const []) {
-      if (r is! Map) continue;
-      final remindDays = (r['rd'] as num?)?.toInt();
-      if (remindDays == null) continue;
-      final dt = DateTime.tryParse('${r['d'] ?? ''}');
-      if (dt == null) continue;
-      final parts = ('${r['rt'] ?? '09:00'}').split(':');
-      final fireAt = DateTime(
-        dt.year,
-        dt.month,
-        dt.day,
-        int.tryParse(parts[0]) ?? 9,
-        parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
-      ).subtract(Duration(days: remindDays));
-      if (fireAt.isAfter(now)) {
-        list.add({
-          'id': 'date_${r['id']}',
-          'ts': fireAt.millisecondsSinceEpoch,
-          'ch': 'dates',
-          'title': '${r['t'] ?? ''}',
-          'body': remindDays == 0 ? 'Bugun' : '$remindDays kun qoldi',
-        });
-      }
+    for (final item in DateItem.listFrom(_store.getData('dates'))) {
+      final fireAt = item.reminderAt;
+      if (fireAt == null || !fireAt.isAfter(now)) continue;
+      list.add({
+        'id': 'date_${item.rawId}',
+        'ts': fireAt.millisecondsSinceEpoch,
+        'ch': 'dates',
+        'title': item.title,
+        'body': item.remindDays == 0 ? 'Bugun' : '${item.remindDays} kun qoldi',
+      });
     }
 
     // 2. Vazifa eslatmalari: Vazifalar va Timeline uchun yagona manba (`home-timeline`).

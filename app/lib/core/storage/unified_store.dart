@@ -1,5 +1,6 @@
 import '../app_log.dart';
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'original_import.dart';
@@ -141,7 +142,16 @@ class UnifiedStore {
     } catch (err, stack) { AppLog.error(err, stack); }
   }
 
-  Map<String, dynamic> get env => _env ?? _defaultEnvelope();
+  /// Yuklanmagan holatda faqat o'qiladigan vaqtinchalik konvert qaytadi:
+  /// unga yozish jimgina yo'qolmasdan `UnsupportedError` beradi.
+  Map<String, dynamic> get env => _env ?? _readOnlyPlaceholder();
+
+  Map<String, dynamic> _readOnlyPlaceholder() {
+    final e = _defaultEnvelope();
+    e['data'] = UnmodifiableMapView<String, dynamic>(e['data'] as Map<String, dynamic>);
+    e['ls'] = UnmodifiableMapView<String, dynamic>(e['ls'] as Map<String, dynamic>);
+    return UnmodifiableMapView<String, dynamic>(e);
+  }
   Map<String, dynamic> get data => (env['data'] as Map<String, dynamic>);
   Map<String, dynamic> get ls => (env['ls'] as Map<String, dynamic>);
 

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../features/promo/promo_service.dart';
-import '../app_log.dart';
 import 'sync_models.dart';
 
 /// Bulut transport qatlami uchun interfeys (haqiqiy Firestore REST yoki unit test fake).
@@ -170,16 +169,16 @@ class FirestoreSyncClient implements CloudSyncTransport {
         if (docs.length < 500) break;
       }
     }
-    // Oxirida `users/{uid}` ildiz hujjatini ham o'chiramiz.
-    try {
-      await _http
-          .delete(
-            Uri.parse('$_base/users/$uid'),
-            headers: {'Authorization': 'Bearer $idToken'},
-          )
-          .timeout(_timeout);
-    } catch (err, st) {
-      AppLog.error(err, st, 'firestore_sync');
+    // Oxirida `users/{uid}` ildiz hujjatini ham o'chiramiz. Xato chaqiruvchiga
+    // qaytadi: akkaunt uzilmaydi va o'chirishni qayta urinish mumkin.
+    final root = await _http
+        .delete(
+          Uri.parse('$_base/users/$uid'),
+          headers: {'Authorization': 'Bearer $idToken'},
+        )
+        .timeout(_timeout);
+    if ((root.statusCode < 200 || root.statusCode >= 300) && root.statusCode != 404) {
+      throw Exception('Bulut ma’lumotlari o‘chirilmadi (users: ${root.statusCode})');
     }
     return deleted;
   }

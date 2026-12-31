@@ -1,3 +1,4 @@
+import '../../core/models/date_item.dart';
 import '../../core/widgets/tappable.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -54,17 +55,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Future<void> _loadImportant() async {
     final store = ref.read(unifiedStoreProvider);
     await store.ensureLoaded();
-    final raw = (store.getData('dates') as List?) ?? const [];
-    final set = <String>{};
-    for (final r in raw) {
-      if (r is Map && r['d'] != null) {
-        final p = '${r['d']}'.split('-');
-        if (p.length == 3) {
-          final y = int.tryParse(p[0]), m = int.tryParse(p[1]), d = int.tryParse(p[2]);
-          if (y != null && m != null && d != null) set.add('$y-$m-$d');
-        }
-      }
-    }
+    final set = <String>{
+      for (final item in DateItem.listFrom(store.getData('dates')))
+        if (item.calendarKey != null) item.calendarKey!,
+    };
     if (!mounted) return;
     setState(() => _important = set);
   }

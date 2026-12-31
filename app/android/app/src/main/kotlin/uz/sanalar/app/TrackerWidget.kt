@@ -128,7 +128,7 @@ class TrackerWidget : AppWidgetProvider() {
                 wdp = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wdp)
                 hdp = o.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, hdp)
             } catch (_e: Exception) { Store.log(_e) }
-            val rv = RemoteViews(c.packageName, R.layout.widget_tracker)
+            val rv = RemoteViews(c.packageName, if (wdp < 330) R.layout.widget_tracker_narrow else R.layout.widget_tracker)
             var title = "Madeena"
             var theme = "dark"
             var bgData = ""
@@ -164,6 +164,7 @@ class TrackerWidget : AppWidgetProvider() {
 
             val cu = TimelineWidget.current(c, TimelineWidget.snap(c))
             val txts = arrayOf(TimelineWidget.secLabel(TimelineWidget.snap(c), cu, false), cu.text, cu.sub)
+            if (txts[0] == txts[1]) txts[0] = ""
             for (i in LINES.indices) {
                 val txt = if (i < txts.size) txts[i] else ""
                 if (txt.isNotEmpty()) {
@@ -234,7 +235,7 @@ class TrackerWidget : AppWidgetProvider() {
             rv.setViewVisibility(R.id.wpill, View.VISIBLE)
             rv.setTextViewText(R.id.wpill, SAL_FULL)
             rv.setTextViewTextSize(R.id.wpill, TypedValue.COMPLEX_UNIT_SP, v[1].toFloat())
-            rv.setInt(R.id.wpill, "setMaxLines", minOf(7, palines + 1))
+            rv.setInt(R.id.wpill, "setMaxLines", 7)
             val ph = ((if (pick <= 2) 8 else 6) * d).toInt()
             val pv = ((if (pick <= 2) 6 else 4) * d).toInt()
             rv.setViewPadding(R.id.wpill, ph, pv, ph, pv)

@@ -126,8 +126,11 @@ test('juda katta payload rad etiladi', async () => {
 
 test('hadis qoralamasi yashirin, e‘lon qilingani ochiq, oddiy foydalanuvchi yoza olmaydi', async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'hadiths/draft'), { published: false });
-    await setDoc(doc(ctx.firestore(), 'hadiths/pub'), { published: true });
+    // ctx.firestore() faqat bir marta chaqiriladi: qayta chaqirish sozlamalarni
+    // ishga tushgan Firestore'ga yana qo'llab, failed-precondition beradi.
+    const adminDb = ctx.firestore();
+    await setDoc(doc(adminDb, 'hadiths/draft'), { published: false });
+    await setDoc(doc(adminDb, 'hadiths/pub'), { published: true });
   });
   const db = testEnv.authenticatedContext('userA').firestore();
   await assertFails(getDoc(doc(db, 'hadiths/draft')));

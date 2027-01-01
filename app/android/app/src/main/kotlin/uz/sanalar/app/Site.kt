@@ -20,7 +20,7 @@ object Site {
             val b = Bundle()
             b.putBinder("android.support.customtabs.extra.SESSION", null)
             i.putExtras(b)
-            i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF8F4E26.toInt())
+            i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF1B4D3E.toInt())
             i.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1)
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             c.startActivity(i)

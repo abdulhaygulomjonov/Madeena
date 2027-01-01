@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tl_bg">#FF152022</color>
-    <color name="tl_card">#FF1C292C</color>
-    <color name="tl_stroke">#FF2C3A3D</color>
-    <color name="tl_ac">#FF3E9C80</color>
-    <color name="tl_ac_soft">#333E9C80</color>
-    <color name="tl_tx">#FFF2EBDD</color>
-    <color name="tl_mu">#FF9A9E99</color>
-    <color name="tl_line">#FF2F3D40</color>
-    <color name="tl_on_ac">#FFF2EBDD</color>
-    <color name="tl_cur_bg">#FF1C292C</color>
-    <color name="tl_gold">#FFC7A06A</color>
+    <color name="tl_bg">#FF0C1613</color>
+    <color name="tl_card">#FF14241F</color>
+    <color name="tl_stroke">#FF1D332C</color>
+    <color name="tl_ac">#FF3FA37C</color>
+    <color name="tl_ac_soft">#333FA37C</color>
+    <color name="tl_tx">#FFF2EFE9</color>
+    <color name="tl_mu">#FF9FB0A9</color>
+    <color name="tl_line">#FF1D332C</color>
+    <color name="tl_on_ac">#FFF2EFE9</color>
+    <color name="tl_cur_bg">#FF14241F</color>
+    <color name="tl_gold">#FFD8B467</color>
 </resources>

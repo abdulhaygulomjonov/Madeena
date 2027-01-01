@@ -14,7 +14,7 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 
 object Notif {
-    const val COLOR = 0xFF7B482B.toInt()
+    const val COLOR = 0xFF1B4D3E.toInt()
     const val SNOOZE_MS = 10 * 60 * 1000L
 
     private var iconCache: Bitmap? = null

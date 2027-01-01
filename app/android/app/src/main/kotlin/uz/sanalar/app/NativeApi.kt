@@ -110,9 +110,9 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "winBg" -> { winBg(call.argument<String>("css") ?: ""); result.success(null) }
             "bar" -> {
                 bar(
-                    call.argument<String>("top") ?: "#F5EADB",
+                    call.argument<String>("top") ?: "#FBF9F4",
                     call.argument<Boolean>("topLight") ?: true,
-                    call.argument<String>("bot") ?: "#F5EADB",
+                    call.argument<String>("bot") ?: "#FBF9F4",
                     call.argument<Boolean>("botLight") ?: true
                 )
                 result.success(null)

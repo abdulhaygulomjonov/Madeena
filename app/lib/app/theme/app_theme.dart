@@ -29,7 +29,7 @@ class AppTheme {
       primary: tokens.ac,
       onPrimary: tokens.onAc,
       secondary: tokens.gold,
-      onSecondary: brightness == Brightness.dark ? const Color(0xFF081412) : const Color(0xFF182822),
+      onSecondary: brightness == Brightness.dark ? const Color(0xFF0C1613) : const Color(0xFF16211D),
       error: tokens.rd,
       onError: Colors.white,
       surface: tokens.card,
@@ -40,7 +40,7 @@ class AppTheme {
     final primary = tokens.ac;
     final gold = tokens.hi;
     final onPrimary = tokens.onAc;
-    final pill = dark ? const Color(0xFF173129) : const Color(0xFFE7F1EC);
+    final pill = dark ? const Color(0xFF1D332C) : const Color(0xFFEFECE4);
     final side = BorderSide(color: tokens.bd);
     RoundedRectangleBorder round(double r) => RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
     OutlineInputBorder input(Color c, [double w = 1]) =>
@@ -125,7 +125,7 @@ class AppTheme {
       ac: ac,
       hi: hi,
       gold: hi,
-      onAc: dark ? const Color(0xFF081412) : const Color(0xFFFFFFFF),
+      onAc: dark ? const Color(0xFF0C1613) : const Color(0xFFFFFFFF),
       wsel: (dark ? c : ac).withValues(alpha: 0.14),
     );
   }

@@ -4,8 +4,8 @@
         <item name="android:windowSplashScreenBackground">@color/app_bg</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
         <item name="android:windowBackground">@color/app_bg</item>
-        <item name="android:statusBarColor">#FAF5EA</item>
-        <item name="android:navigationBarColor">#FAF5EA</item>
+        <item name="android:statusBarColor">#FBF9F4</item>
+        <item name="android:navigationBarColor">#FBF9F4</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

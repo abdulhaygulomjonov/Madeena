@@ -47,7 +47,7 @@ class TimelineService : RemoteViewsService() {
             try {
                 if (hl.length == 7) {
                     sb.setSpan(BackgroundColorSpan(Color.parseColor(hl)), 0, n, f)
-                    sb.setSpan(ForegroundColorSpan(Color.parseColor("#14181F")), 0, n, f)
+                    sb.setSpan(ForegroundColorSpan(Color.parseColor("#16211D")), 0, n, f)
                 }
             } catch (_e: Exception) { Store.log(_e) }
             try {

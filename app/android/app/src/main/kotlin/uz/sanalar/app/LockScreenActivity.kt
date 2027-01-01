@@ -105,7 +105,7 @@ class LockScreenActivity : Activity() {
         }
         val w = window
         try {
-            w.setBackgroundDrawable(ColorDrawable(0xFF0A1224.toInt()))
+            w.setBackgroundDrawable(ColorDrawable(0xFF0C1613.toInt()))
         } catch (_e: Throwable) { Store.log(_e) }
         try {
             w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
@@ -132,9 +132,9 @@ class LockScreenActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun build() {
-        val outer = FrameLayout(this).apply { setBackgroundColor(0xFF0A1224.toInt()) }
+        val outer = FrameLayout(this).apply { setBackgroundColor(0xFF0C1613.toInt()) }
         outer.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(0xFF1B292E.toInt(), 0xFF0F181A.toInt(), 0xFF0E1618.toInt()))
+            intArrayOf(0xFF1D332C.toInt(), 0xFF14241F.toInt(), 0xFF0C1613.toInt()))
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         outer.addView(root, FrameLayout.LayoutParams(-1, -1))
         outer.setOnApplyWindowInsetsListener { _, ins ->
@@ -207,8 +207,8 @@ class LockScreenActivity : Activity() {
             text = "Qulfdan ochish"
             setTypeface(null, Typeface.BOLD)
             background = GradientDrawable().apply {
-                setColor(0x2EC7A06A)
-                setStroke(dp(1), 0x66C7A06A)
+                setColor(0x2ED8B467)
+                setStroke(dp(1), 0x66D8B467)
                 cornerRadius = dp(28).toFloat()
             }
             setOnClickListener { unlock(false) }

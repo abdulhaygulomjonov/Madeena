@@ -131,12 +131,12 @@ class FloatBtn(internal val s: AssistService) {
     internal var panel: FrameLayout? = null
     internal var W = 0
     internal var H = 0
-    internal var cAc = 0xFF7B482B.toInt()
-    internal var cCard = 0xFFFFF9F0.toInt()
-    internal var cBd = 0xFFE4CCB4.toInt()
-    internal var cTx = 0xFF14181F.toInt()
-    internal var cBg = 0xFFF5EADB.toInt()
-    internal var cMu = 0xFF6F6150.toInt()
+    internal var cAc = 0xFF1B4D3E.toInt()
+    internal var cCard = 0xFFFFFFFF.toInt()
+    internal var cBd = 0xFFE6E1D6.toInt()
+    internal var cTx = 0xFF16211D.toInt()
+    internal var cBg = 0xFFFBF9F4.toInt()
+    internal var cMu = 0xFF5C6964.toInt()
     private val sysCache = HashMap<String, Intent?>()
     private var openedAt: Long = 0
     @Volatile internal var picking = false
@@ -218,12 +218,12 @@ class FloatBtn(internal val s: AssistService) {
     private fun loadTheme() {
         try {
             val t = JSONObject(Store.p(s).getString(K_TH, "{}") ?: "{}")
-            cAc = parseCol(t.optString("ac", ""), 0xFF7B482B.toInt())
-            cCard = parseCol(t.optString("card", ""), 0xFFFFF9F0.toInt())
-            cBd = parseCol(t.optString("bd", ""), 0xFFE4CCB4.toInt())
-            cTx = parseCol(t.optString("tx", ""), 0xFF14181F.toInt())
-            cBg = parseCol(t.optString("bg", ""), 0xFFF5EADB.toInt())
-            cMu = parseCol(t.optString("mu", ""), 0xFF6F6150.toInt())
+            cAc = parseCol(t.optString("ac", ""), 0xFF1B4D3E.toInt())
+            cCard = parseCol(t.optString("card", ""), 0xFFFFFFFF.toInt())
+            cBd = parseCol(t.optString("bd", ""), 0xFFE6E1D6.toInt())
+            cTx = parseCol(t.optString("tx", ""), 0xFF16211D.toInt())
+            cBg = parseCol(t.optString("bg", ""), 0xFFFBF9F4.toInt())
+            cMu = parseCol(t.optString("mu", ""), 0xFF5C6964.toInt())
         } catch (_e: Throwable) { Store.log(_e) }
     }
 

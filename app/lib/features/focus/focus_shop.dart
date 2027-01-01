@@ -315,7 +315,7 @@ class _FocusPageViewState extends ConsumerState<FocusPageView> {
     }
 
     final got = kFocusBadges.where((b) => stats.value(b.metric) >= b.goal).length;
-    final themes = [('std', 'Standart', const Color(0xFF7B482B)), ...kColorThemes];
+    final themes = [('std', 'Standart', const Color(0xFF1B4D3E)), ...kColorThemes];
     return [
       _hint('Fokus seanslari bilan nishonlar ochiladi.'),
       _group('Qalb nishonlari', '$got / ${kFocusBadges.length}'),

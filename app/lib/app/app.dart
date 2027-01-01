@@ -218,8 +218,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     _lastSyncedBrightness = brightness;
     final native = ref.read(nativeChannelProvider);
     final isLight = brightness == Brightness.light;
-    final hex = isLight ? '#FAF5EA' : '#171509';
-    final rgb = isLight ? 'rgb(250, 245, 234)' : 'rgb(23, 21, 9)';
+    final hex = isLight ? '#FBF9F4' : '#0C1613';
+    final rgb = isLight ? 'rgb(251, 249, 244)' : 'rgb(12, 22, 19)';
     native.winBg(rgb);
     native.bar(top: hex, topLight: isLight, bot: hex, botLight: isLight);
   }
@@ -310,7 +310,7 @@ class _MadeenaShell extends ConsumerWidget {
                   ),
                 if (!fullFocus && !(nav.tab == MainTab.apps && nav.app == MiniApp.tables && nav.openTableId != null))
                   const SyncStatusPill(),
-                Expanded(child: _buildBody(nav)),
+                Expanded(child: _TabCache(nav: nav, other: _buildBody)),
               ],
             ),
           ),
@@ -330,6 +330,42 @@ class _MadeenaShell extends ConsumerWidget {
         ],
       ),
       ),
+    );
+  }
+}
+
+/// Asosiy bo'limlar bir marta quriladi va xotirada qoladi: qayta o'tish bir zumda.
+/// Ko'rinmayotgan bo'limning animatsiyalari to'xtatiladi.
+class _TabCache extends StatefulWidget {
+  final NavState nav;
+  final Widget Function(NavState) other;
+  const _TabCache({required this.nav, required this.other});
+
+  @override
+  State<_TabCache> createState() => _TabCacheState();
+}
+
+class _TabCacheState extends State<_TabCache> {
+  static const _cached = [MainTab.home, MainTab.tasks, MainTab.focus, MainTab.stats];
+  final _visited = <MainTab>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = widget.nav;
+    final current = !nav.inMiniApp && _cached.contains(nav.tab) ? nav.tab : null;
+    if (current != null) _visited.add(current);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final tab in _cached)
+          if (_visited.contains(tab))
+            Offstage(
+              key: ValueKey(tab),
+              offstage: tab != current,
+              child: TickerMode(enabled: tab == current, child: widget.other(NavState(tab: tab))),
+            ),
+        if (current == null) KeyedSubtree(key: const ValueKey('other'), child: widget.other(nav)),
+      ],
     );
   }
 }

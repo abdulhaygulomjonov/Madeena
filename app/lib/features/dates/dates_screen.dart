@@ -113,17 +113,20 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  DropdownButton<int?>(
-                    value: _remindDays,
-                    hint: Text(UiStr.sEslatma, style: TextStyle(color: t.mu)),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text(UiStr.sKerakEmas)),
-                      DropdownMenuItem(value: 0, child: Text(UiStr.sShuKuni)),
-                      DropdownMenuItem(value: 1, child: Text(UiStr.s1KunOldin)),
-                      DropdownMenuItem(value: 3, child: Text(UiStr.s3KunOldin)),
-                      DropdownMenuItem(value: 7, child: Text(UiStr.s1HaftaOldin)),
-                    ],
-                    onChanged: (v) => setState(() => _remindDays = v),
+                  Expanded(
+                    child: DropdownButton<int?>(
+                      isExpanded: true,
+                      value: _remindDays,
+                      hint: Text(UiStr.sEslatma, style: TextStyle(color: t.mu)),
+                      items: const [
+                        DropdownMenuItem(value: null, child: Text(UiStr.sKerakEmas)),
+                        DropdownMenuItem(value: 0, child: Text(UiStr.sShuKuni)),
+                        DropdownMenuItem(value: 1, child: Text(UiStr.s1KunOldin)),
+                        DropdownMenuItem(value: 3, child: Text(UiStr.s3KunOldin)),
+                        DropdownMenuItem(value: 7, child: Text(UiStr.s1HaftaOldin)),
+                      ],
+                      onChanged: (v) => setState(() => _remindDays = v),
+                    ),
                   ),
                 ],
               ),

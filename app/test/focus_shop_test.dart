@@ -31,7 +31,8 @@ void main() {
 
   testWidgets('do\'kon: kiyim sotib olinadi va kiyiladi', (tester) async {
     final f = await open(tester, FocusPage.shop);
-    expect(find.text('★ 300'), findsOneWidget);
+    // Balans AppBar'da tekshiriladi: narxi 300 bo'lgan kiyim ham '★ 300' chiqaradi.
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('★ 300')), findsOneWidget);
     await tester.tap(find.text('Qalb · Bitiruvchi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sotib olish'));

@@ -119,24 +119,31 @@ class _TimelineEditorScreenState extends ConsumerState<TimelineEditorScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              ChoiceChip(
-                label: const Text(UiStr.sKunJadvali),
-                selected: true,
-                showCheckmark: false,
-                selectedColor: t.ac,
-                labelStyle: TextStyle(color: t.onAc, fontWeight: FontWeight.w700),
-                onSelected: (_) {},
-              ),
-              const Spacer(),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: t.ac, foregroundColor: t.onAc),
-                onPressed: () => _itemSheet(),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text(UiStr.sVazifa),
-              ),
-            ],
+          // Katta shriftda tugma pastga tushadi, ekrandan toshmaydi.
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ChoiceChip(
+                  label: const Text(UiStr.sKunJadvali),
+                  selected: true,
+                  showCheckmark: false,
+                  selectedColor: t.ac,
+                  labelStyle: TextStyle(color: t.onAc, fontWeight: FontWeight.w700),
+                  onSelected: (_) {},
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: t.ac, foregroundColor: t.onAc),
+                  onPressed: () => _itemSheet(),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(UiStr.sVazifa),
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(

@@ -302,7 +302,7 @@ class _MonthGrid extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 22,
+            height: MediaQuery.textScalerOf(context).scale(22),
             child: Row(children: [
               for (var i = 0; i < 7; i++)
                 Expanded(
@@ -396,7 +396,7 @@ class _DayBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         onTap: onOpen,
         child: Container(
-          height: 58,
+          height: MediaQuery.textScalerOf(context).scale(58),
           padding: const EdgeInsets.only(left: 16, right: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),

@@ -254,7 +254,17 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
   Widget _round(String label, VoidCallback? onTap, {double size = 42, bool filled = false, FocusGlyph? glyph}) {
     final t = context.tokens;
-    return Opacity(
+    final name = glyph == FocusGlyph.pencil
+        ? UiStr.a11yTahrirlash
+        : glyph == FocusGlyph.trash
+            ? UiStr.a11yOchirish
+            : label == '←'
+                ? UiStr.a11yOrqaga
+                : null;
+    return Semantics(
+      button: true,
+      label: name,
+      child: Opacity(
       opacity: onTap == null ? .4 : 1,
       child: Material(
         color: filled ? t.ac : Colors.transparent,
@@ -264,27 +274,35 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           onTap: onTap,
           child: SizedBox.square(
             dimension: size,
-            child: Center(
+            child: ExcludeSemantics(
+              excluding: name != null,
+              child: Center(
               child: glyph != null
                   ? FocusIcon(glyph, size: 20, color: t.tx)
                   : Text(label,
                       style: TextStyle(color: filled ? t.onAc : t.tx, fontSize: filled ? 24 : 17, fontWeight: FontWeight.w700)),
             ),
+            ),
           ),
         ),
+      ),
       ),
     );
   }
 
-  Widget _ctl(VoidCallback onTap, {required double size, required Widget child, bool filled = false}) {
+  Widget _ctl(VoidCallback onTap, {required String label, required double size, required Widget child, bool filled = false}) {
     final t = context.tokens;
-    return Material(
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
       color: filled ? t.tx : Colors.transparent,
       shape: CircleBorder(side: filled ? BorderSide.none : BorderSide(color: t.bd, width: 2.5)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox.square(dimension: size, child: Center(child: child)),
+      ),
       ),
     );
   }

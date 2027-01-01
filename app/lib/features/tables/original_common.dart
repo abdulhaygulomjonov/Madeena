@@ -122,7 +122,10 @@ Future<String?> pickColor(BuildContext context, [List<String> colors = palette])
           children: [
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final c in colors)
-                InkWell(
+                Semantics(
+                  button: true,
+                  label: '${UiStr.sRang} ${colors.indexOf(c) + 1}',
+                  child: InkWell(
                   onTap: () => Navigator.pop(ctx, c),
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
@@ -134,6 +137,7 @@ Future<String?> pickColor(BuildContext context, [List<String> colors = palette])
                       border: Border.all(color: Colors.black12),
                     ),
                   ),
+                ),
                 ),
             ]),
             const SizedBox(height: 12),

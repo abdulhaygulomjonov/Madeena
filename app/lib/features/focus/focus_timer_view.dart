@@ -77,15 +77,17 @@ extension _FocusTimerViews on _FocusScreenState {
         const SizedBox(height: 26),
         if (running)
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            _ctl(_confirmStop, size: 72, child: _CtlGlyph(_Ctl.stop, color: t.mu, size: 22)),
+            _ctl(_confirmStop, label: 'To’xtatish', size: 72, child: _CtlGlyph(_Ctl.stop, color: t.mu, size: 22)),
             const SizedBox(width: 24),
             _ctl(f.togglePause,
+                label: f.paused ? 'Davom etish' : 'Pauza',
                 size: 96, filled: true, child: _CtlGlyph(f.paused ? _Ctl.play : _Ctl.pause, color: t.bg, size: 38)),
             const SizedBox(width: 24),
             if (f.isStopwatch)
               const SizedBox(width: 72)
             else
               _ctl(f.addFive,
+              label: '5 daqiqa qo’shish',
                   size: 72,
                   child: Text('+5', style: TextStyle(color: t.mu, fontSize: 26, fontWeight: FontWeight.w700))),
           ])
@@ -106,7 +108,7 @@ extension _FocusTimerViews on _FocusScreenState {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Row(children: [
-          _ctl(f.back, size: 52, child: Icon(Icons.keyboard_arrow_down_rounded, color: t.tx, size: 28)),
+          _ctl(f.back, label: 'Kichraytirish', size: 52, child: Icon(Icons.keyboard_arrow_down_rounded, color: t.tx, size: 28)),
           Expanded(
             child: Column(children: [
               Text(f.isBreak ? 'Tanaffus' : (f.isStopwatch ? 'Sekundomer' : 'Fokus'),
@@ -156,15 +158,17 @@ extension _FocusTimerViews on _FocusScreenState {
         ),
       ),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        _ctl(_confirmStop, size: 72, child: _CtlGlyph(_Ctl.stop, color: t.mu, size: 22)),
+        _ctl(_confirmStop, label: 'To’xtatish', size: 72, child: _CtlGlyph(_Ctl.stop, color: t.mu, size: 22)),
         const SizedBox(width: 24),
         _ctl(f.togglePause,
+                label: f.paused ? 'Davom etish' : 'Pauza',
             size: 96, filled: true, child: _CtlGlyph(f.paused ? _Ctl.play : _Ctl.pause, color: t.bg, size: 38)),
         const SizedBox(width: 24),
         if (f.isStopwatch)
           const SizedBox(width: 72)
         else
           _ctl(f.addFive,
+              label: '5 daqiqa qo’shish',
               size: 72, child: Text('+5', style: TextStyle(color: t.mu, fontSize: 26, fontWeight: FontWeight.w700))),
       ]),
       SizedBox(height: 28 + MediaQuery.paddingOf(context).bottom),

@@ -17,12 +17,13 @@
 - PINni o‘chirish yoki almashtirish uchun joriy PIN talab qilinadi.
 
 ## patch.zip oqimi
-- `patch.zip` alohida branch va Pull Request ochadi; `main`ga hech narsa avtomatik qo‘shilmaydi.
-- Release kaliti va Releases’ga chiqarish faqat `main` branch’ida.
-- **GitHub’da qo‘lda yoqish shart:** Settings → Branches → `main`: PR va tasdiq majburiy, `apk` hamda `rules` tekshiruvlari majburiy. Settings → Actions → General: “Allow GitHub Actions to create pull requests”.
+- `patch.zip` `main` branch'iga to'g'ridan-to'g'ri qo'llanadi (Pull Request va tasdiqsiz). Bu ishni tezlashtirish uchun ataylab shunday qilingan.
+- Natijada o'zgarishlar ko'rib chiqilmasdan `main` ga tushadi. Shuning uchun repoga yozish huquqi faqat ishonchli odamlarda bo'lishi va `patch.zip` faqat ishonchli manbadan olinishi kerak.
+- `patch.zip` ichidagi `.github/` va `.git/` fayllari qo'llanmaydi.
+- Release kaliti va Releases'ga chiqarish faqat `main` branch'ida.
 
 ## Ma’lum cheklovlar
-- `FLAG_SECURE` yo‘q: skrinshot olish mumkin va oxirgi ilovalar ro‘yxatida ekran ko‘rinishi mumkin.
+- `FLAG_SECURE` faqat `MainActivity` da yoqilgan (skrinshot va oxirgi ilovalardagi ko‘rinish bloklanadi); qulflash ekrani oynasi (`LockScreenActivity`) bunga kirmaydi.
 - App Check yo‘q; `crash_reports` kunlik limitini tashqaridan to‘ldirish mumkin.
 - Akkaunt o‘chirilib qayta ochilsa, promo kodni yana ishlatish mumkin.
 - Yulduz balansi qurilmada hisoblanadi, serverda tekshirilmaydi.

@@ -115,6 +115,8 @@ class MainActivity : FlutterFragmentActivity() {
             old?.uncaughtException(t, e)
         }
         super.onCreate(savedInstanceState)
+        // Maxfiy ma'lumotlar skrinshotga va oxirgi ilovalar ro'yxatiga tushmasin.
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         HOME = isHomeIntent(intent)
         astIntent(intent)
         try {

@@ -184,7 +184,10 @@ class _SetupViewState extends ConsumerState<_SetupView> {
               onTap: f.back,
               child: SizedBox.square(
                 dimension: 44,
-                child: Center(child: Text('←', style: TextStyle(color: t.tx, fontSize: 17, fontWeight: FontWeight.w700))),
+                child: Center(
+                    child: Text('←',
+                        semanticsLabel: UiStr.a11yOrqaga,
+                        style: TextStyle(color: t.tx, fontSize: 17, fontWeight: FontWeight.w700))),
               ),
             ),
           ),

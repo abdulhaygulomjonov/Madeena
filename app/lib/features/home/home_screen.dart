@@ -16,7 +16,6 @@ import '../notifications/notif_service.dart';
 import '../../app/l10n/strings_ui.dart';
 import '../../app/router.dart';
 import 'timeline_item.dart';
-import '../../core/widgets/madeena_icons.dart';
 
 export 'timeline_item.dart';
 
@@ -166,13 +165,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               time: next.$2,
               countdown: next.$3,
               onTap: () => notifier.openApp(MiniApp.acts),
-            ),
-            const SizedBox(height: 14),
-            _QuickActionsRow(
-              onDaloil: () => notifier.openApp(MiniApp.mut),
-              onZikr: () => notifier.openApp(MiniApp.zikr),
-              onDates: () => notifier.openApp(MiniApp.dates),
-              onTables: () => notifier.openApp(MiniApp.tables),
             ),
           ],
         ),

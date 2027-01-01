@@ -4,7 +4,12 @@ part of 'original_grid_screen.dart';
 Future<String?> _pickImage() async {
   final file = await openFile(acceptedTypeGroups: const [XTypeGroup(label: UiStr.sRasm, mimeTypes: ['image/*'])]);
   if (file == null) return null;
-  var im = img.decodeImage(await file.readAsBytes());
+  // Katta rasmni ochish og'ir: ekran qotmasligi uchun alohida oqimda.
+  return compute(_shrinkImage, await file.readAsBytes());
+}
+
+String? _shrinkImage(Uint8List bytes) {
+  var im = img.decodeImage(bytes);
   if (im == null) return null;
   im = img.bakeOrientation(im);
   final s = math.min(1.0, 240 / math.max(im.width, im.height));

@@ -23,6 +23,8 @@ class Perf {
   static final _recent = <(int, String)>[];
   static final _events = <String>[];
   static final _errors = <String, int>{};
+  static final _notes = <String, String>{};
+  static void note(String key, String value) => _notes[key] = value;
   static String _screen = 'home';
   static int _since = 0, _start = 0, _beat = 0;
   static Timer? _timer;
@@ -59,6 +61,7 @@ class Perf {
     _recent.clear();
     _events.clear();
     _errors.clear();
+    _notes.clear();
     _start = _since = _beat = _clock.elapsedMilliseconds;
     _cur.visits = 1;
   }
@@ -135,6 +138,7 @@ class Perf {
       ..writeln('MADEENA TEZLIK HISOBOTI')
       ..writeln('Rejim: ${kReleaseMode ? 'release' : 'debug/profile'} | davomiyligi: ${(now - _start) ~/ 1000} s')
       ..writeln('Baza sinovi: $extra')
+      ..writeln(_notes.entries.map((e) => '${e.key}: ${e.value}').join('\n'))
       ..writeln('\nEKRANLAR (kirish, vaqt, bosish, kadr, sekin>32ms, eng yomon kadr, ochilish, qotish)');
     for (final e in _screens.entries) {
       final s = e.value;

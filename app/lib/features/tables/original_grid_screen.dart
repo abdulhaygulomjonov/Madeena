@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show compute;
 import '../../core/user_error.dart';
 import '../../core/app_log.dart';
 import 'dart:async';

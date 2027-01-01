@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../../core/utils/perf.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -101,6 +103,20 @@ class _FastGridState extends State<FastGrid> with TickerProviderStateMixin {
   Size _size = Size.zero;
   bool _stoppedFling = false, _selecting = false;
 
+  /// Zich jadval aylantirilayotganda matn o'rniga chiziqcha chiziladi,
+  /// to'xtashi bilan matn qaytadi.
+  bool _moving = false, _dense = false;
+  Timer? _settle;
+
+  void _onScroll() {
+    _moving = true;
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 120), () {
+      _moving = false;
+      _imageTick.value++;
+    });
+  }
+
   /// Skroll tutqichi ushlangan joy (tutqich tepasidan).
   double? _grab;
 
@@ -111,12 +127,15 @@ class _FastGridState extends State<FastGrid> with TickerProviderStateMixin {
     super.initState();
     _fx = AnimationController.unbounded(vsync: this);
     _fy = AnimationController.unbounded(vsync: this);
+    _c.addListener(_onScroll);
     _fx.addListener(() => _c.jumpTo(Offset(_fx.value, _c.offset.dy)));
     _fy.addListener(() => _c.jumpTo(Offset(_c.offset.dx, _fy.value)));
   }
 
   @override
   void dispose() {
+    _c.removeListener(_onScroll);
+    _settle?.cancel();
     _fx.dispose();
     _fy.dispose();
     _clearTexts();
@@ -317,11 +336,30 @@ class _GridPainter extends CustomPainter {
       endCol++;
     }
 
+    final watch = Stopwatch()..start();
+    var drawn = 0, images = 0;
+
+    // Chiziqlar har katakka alohida emas, har hududga bitta amal bilan chiziladi.
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5
+      ..color = w.lineColor;
+    var grid = Path();
+
     void region(Rect clip, void Function() draw) {
       canvas.save();
       canvas.clipRect(clip);
+      grid = Path();
       draw();
+      canvas.drawPath(grid, line);
       canvas.restore();
+    }
+
+    void cellAt(Rect r, GridCell cell, {bool head = false}) {
+      drawn++;
+      if (cell.image != null) images++;
+      _cell(canvas, r, cell, head: head);
+      if (!cell.selected) grid.addRect(r);
     }
 
     Rect rect(int r, int c) => Rect.fromLTWH(
@@ -331,24 +369,27 @@ class _GridPainter extends CustomPainter {
           rh,
         );
 
+    s._dense = (endRow - firstRow) * (endCol - firstCol) > 220;
     region(Rect.fromLTRB(lw, rh, size.width, size.height), () {
       for (var r = firstRow; r < endRow; r++) {
         for (var c = firstCol; c < endCol; c++) {
-          _cell(canvas, rect(r, c), w.cell(r, c));
+          cellAt(rect(r, c), w.cell(r, c));
         }
       }
     });
     region(Rect.fromLTRB(0, rh, lw, size.height), () {
       for (var r = firstRow; r < endRow; r++) {
-        _cell(canvas, rect(r, -1), w.cell(r, -1), head: true);
+        cellAt(rect(r, -1), w.cell(r, -1), head: true);
       }
     });
     region(Rect.fromLTRB(lw, 0, size.width, rh), () {
       for (var c = firstCol; c < endCol; c++) {
-        _cell(canvas, rect(-1, c), w.cell(-1, c), head: true);
+        cellAt(rect(-1, c), w.cell(-1, c), head: true);
       }
     });
-    _cell(canvas, rect(-1, -1), const GridCell(), head: true);
+    region(Rect.fromLTRB(0, 0, lw, rh), () => cellAt(rect(-1, -1), const GridCell(), head: true));
+    Perf.note('jadval',
+        '${w.rowCount} qator, $cols ustun, ekranda $drawn katak ($images rasm), yozish ${watch.elapsedMilliseconds} ms');
 
     if (s._maxY > 0) {
       canvas.drawRRect(
@@ -388,6 +429,12 @@ class _GridPainter extends CustomPainter {
     } else if (bytes != null && key != null) {
       final image = s._image(key, bytes);
       if (image != null) paintImage(canvas: canvas, rect: r.deflate(1), image: image, fit: BoxFit.contain);
+    } else if (cell.text.isNotEmpty && inner > 1 && s._moving && s._dense && !head) {
+      final len = math.min(inner, cell.text.length * w.fontSize * 0.5);
+      canvas.drawRect(
+        Rect.fromLTWH(r.left + w.padding, r.center.dy - w.fontSize * 0.2, len, w.fontSize * 0.4),
+        Paint()..color = (cell.fg ?? w.textStyle.color ?? w.lineColor).withValues(alpha: 0.3),
+      );
     } else if (cell.text.isNotEmpty && inner > 1) {
       final style = w.textStyle.copyWith(
         fontSize: w.fontSize,
@@ -398,13 +445,15 @@ class _GridPainter extends CustomPainter {
       draw(s._text(cell.text, inner, style, cell.align, dir));
     }
 
-    canvas.drawRect(
-      cell.selected ? r.deflate(1.25) : r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cell.selected ? 2.5 : 0.5
-        ..color = cell.selected ? w.selectColor : w.lineColor,
-    );
+    if (cell.selected) {
+      canvas.drawRect(
+        r.deflate(1.25),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = w.selectColor,
+      );
+    }
   }
 
   /// Ma'lumot yoki tanlov o'zgarganda ota widget qayta quriladi.

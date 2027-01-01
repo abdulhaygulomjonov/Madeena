@@ -70,7 +70,6 @@ jobs:
 
       # Kotlin unit testlari. Debug build Gradle wrapper va local.properties'ni yaratadi.
       - name: Kotlin unit tests
-        if: github.event_name != 'workflow_dispatch'
         working-directory: app
         run: |
           flutter build apk --debug --target-platform android-arm64

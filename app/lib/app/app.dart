@@ -7,6 +7,8 @@ import '../core/cloud/account_sync.dart';
 import '../core/cloud/sync_status_bar.dart';
 import '../core/native_bridge/native_channel.dart';
 import '../core/storage/prefs_store.dart';
+import '../core/utils/prayer_times.dart';
+import '../core/storage/record_db.dart';
 import '../core/widgets/bottom_nav.dart';
 import '../core/widgets/top_bar.dart';
 import '../features/assistive/assist_host.dart';
@@ -53,6 +55,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
   StreamSubscription? _eventSub;
   StreamSubscription? _storeSub;
   Timer? _notifDebounce;
+  Timer? _dbTestTimer;
   DateTime? _pausedAt;
   static const _lockGrace = Duration(seconds: 10);
 
@@ -84,12 +87,19 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return;
       await ref.read(unifiedStoreProvider).ensureLoaded();
+      if (!mounted) return;
+      _dbTestTimer = Timer(const Duration(seconds: 15), _testDb);
       await notifSvc.syncLivePrayerNotification();
       await notifSvc.syncAllNotifications();
       _storeSub = ref.read(unifiedStoreProvider).changes.listen((_) {
         _notifDebounce?.cancel();
         _notifDebounce = Timer(const Duration(seconds: 5), () {
-          if (mounted) ref.read(notifServiceProvider).syncAllNotifications();
+          if (!mounted) return;
+          // Jadval/qayd tahriri eslatmalarga ta'sir qilmaydi: qayta hisoblanmaydi.
+          final key = _notifKey();
+          if (key == _lastNotifKey) return;
+          _lastNotifKey = key;
+          ref.read(notifServiceProvider).syncAllNotifications();
         });
       });
       await _handlePendingAst(); // ilova yopiq paytda menyudan tanlangan amal
@@ -101,6 +111,35 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
         _handlePendingAst();
       }
     });
+  }
+
+  /// Yangi bazani haqiqiy ma'lumot bilan sinaydi; asl faylga tegmaydi.
+  Future<void> _testDb() async {
+    if (!mounted) return;
+    final prefs = ref.read(prefsStoreProvider);
+    final env = ref.read(unifiedStoreProvider).env;
+    final watch = Stopwatch()..start();
+    String result;
+    RecordDb? db;
+    try {
+      db = await RecordDb.open();
+      final n = await db.migrate(env);
+      result = 'Muvaffaqiyatli: $n yozuv, ${watch.elapsedMilliseconds} ms';
+    } catch (e) {
+      result = 'Xato: $e';
+    } finally {
+      await db?.close();
+    }
+    await prefs.setString('db-test', result.length > 200 ? result.substring(0, 200) : result);
+  }
+
+  String? _lastNotifKey;
+
+  String _notifKey() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}|${PrayerLocation.current.id}|'
+        '${[for (final k in ['dates', 'blocks', 'acts', 'bdone']) ref.read(unifiedStoreProvider).getData(k)]}|'
+        '${ref.read(prefsStoreProvider).getString('home-timeline')}';
   }
 
   Future<void> _handlePendingAst() async {
@@ -144,6 +183,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
 
   @override
   void dispose() {
+    _dbTestTimer?.cancel();
     _autoThemeTimer?.cancel();
     _eventSub?.cancel();
     _storeSub?.cancel();

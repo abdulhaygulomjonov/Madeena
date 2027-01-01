@@ -1,9 +1,16 @@
+import 'package:flutter/foundation.dart' show compute;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'env_records.dart';
 
-/// SQLite qatlami. Hozircha ilovaga ulanmagan (1-bosqich).
+List<Rec> _prepare(Map<String, dynamic> env) {
+  final recs = splitEnv(env);
+  if (!sameJson(env, joinEnv(recs))) throw StateError('Bo‘lish xatosi');
+  return recs;
+}
+
+/// SQLite qatlami. Hozircha faqat sinov nusxasi: asosiy manba JSON fayl.
 class RecordDb {
   final Database _db;
   RecordDb._(this._db);
@@ -28,22 +35,27 @@ class RecordDb {
           Rec(m['kind'] as String, m['parent'] as int, m['pos'] as int, m['json'] as String),
       ];
 
-  /// Ko'chirish: yozadi, qayta o'qib solishtiradi; farq bo'lsa tranzaksiya bekor bo'ladi.
-  Future<void> migrate(Map<String, dynamic> env) => _db.transaction((tx) async {
-        final recs = splitEnv(env);
-        if (recs.any((r) => r.json.length > _maxChars)) {
-          throw StateError('Juda katta yozuv bor: ko‘chirilmadi');
-        }
-        await tx.delete('rec');
-        final batch = tx.batch();
-        for (final r in recs) {
-          batch.insert('rec', _row(r));
-        }
-        await batch.commit(noResult: true);
-        if (!sameJson(env, joinEnv(await _read(tx)))) {
-          throw StateError('Solishtirish mos kelmadi');
-        }
-      });
+  /// Ko'chirish: bo'lish va tekshirish alohida oqimda; yozilgani qayta o'qib
+  /// solishtiriladi, farq bo'lsa tranzaksiya bekor bo'ladi. Yozuvlar sonini qaytaradi.
+  Future<int> migrate(Map<String, dynamic> env) async {
+    final recs = await compute(_prepare, env);
+    if (recs.any((r) => r.json.length > _maxChars)) {
+      throw StateError('Juda katta yozuv bor');
+    }
+    await _db.transaction((tx) async {
+      await tx.delete('rec');
+      final batch = tx.batch();
+      for (final r in recs) {
+        batch.insert('rec', _row(r));
+      }
+      await batch.commit(noResult: true);
+      final saved = {for (final r in await _read(tx)) (r.kind, r.parent, r.pos): r.json};
+      if (saved.length != recs.length || recs.any((r) => saved[(r.kind, r.parent, r.pos)] != r.json)) {
+        throw StateError('Solishtirish mos kelmadi');
+      }
+    });
+    return recs.length;
+  }
 
   Future<Map<String, dynamic>> load() async => joinEnv(await _read(_db));
 

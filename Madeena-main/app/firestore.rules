@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'abdulkhay.gulomjonov@gmail.com';
+    }
+
+    function isAllowedUserCollection(col) {
+      return col in [
+        'tasks',
+        'tables',
+        'dates',
+        'timeline',
+        'blocks',
+        'memos',
+        'counters',
+        'prefs',
+        'meta'
+      ];
+    }
+
+    function validUserSyncDoc(docId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'id', 'updatedAt', 'deletedAt', 'deviceId',
+          'schemaVersion', 'lastOpId', 'payload', 'value', 'ops', 'expireAt'
+        ])
+        && d.id is string
+        && d.id == docId
+        && d.id.size() > 0 && d.id.size() <= 96
+        && d.updatedAt == request.time
+        && (d.get('deletedAt', null) == null || d.deletedAt == request.time)
+        && d.deviceId is string
+        && d.deviceId.size() > 0 && d.deviceId.size() <= 64
+        && d.schemaVersion is int
+        && d.schemaVersion >= 1 && d.schemaVersion <= 10
+        && ((d.get('deletedAt', null) == null && d.get('expireAt', null) == null)
+            || (d.get('deletedAt', null) == request.time && d.get('expireAt', null) is timestamp))
+        && d.get('lastOpId', '') is string
+        && d.get('lastOpId', '').size() <= 96
+        && (!('payload' in d) || d.payload is map)
+        && (!('value' in d) || d.value is int || d.value is float)
+        && (!('ops' in d) || d.ops is map)
+        && (!('payload' in d) || d.payload.size() <= 500)
+        && (!('payload' in d) || !('j' in d.payload)
+            || (d.payload.j is string && d.payload.j.size() <= 900000))
+        // PIN kaliti hech qachon bulutga yozilmasligi uchun qo'shimcha himoya.
+        && !(docId == 'tracker-auth' || docId == 'tracker_auth');
+    }
+
+    // Oddiy foydalanuvchi promo hujjatiga faqat "uses" maydonini +1 qila oladi
+    // va faqat shu so'rovning o'zida o'z "redemptions" hujjatini yaratgan bo'lsa.
+    function isRedeemBump(code) {
+      let rdoc = /databases/$(database)/documents/redemptions/$(code + '_' + request.auth.uid);
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+        && request.resource.data.uses == resource.data.uses + 1
+        && !exists(rdoc)
+        && existsAfter(rdoc);
+    }
+
+    function validRedeem(rid) {
+      let d = request.resource.data;
+      let pref = /databases/$(database)/documents/promos/$(d.code);
+      let p = get(pref).data;
+      return d.keys().hasOnly(['uid', 'code', 'email', 'reward', 'at'])
+        && rid == d.code + '_' + request.auth.uid
+        && d.uid == request.auth.uid
+        && d.email == request.auth.token.email
+        && request.auth.token.email_verified == true
+        && d.at == request.time
+        && d.reward == p.reward
+        && p.active == true
+        && (p.get('expiresAt', null) == null || p.expiresAt > request.time)
+        && (p.get('maxUses', null) == null || p.uses < p.maxUses)
+        && (p.get('onlyEmail', null) == null || p.onlyEmail == ''
+            || p.onlyEmail.lower() == request.auth.token.email.lower())
+        && getAfter(pref).data.uses == p.uses + 1;
+    }
+
+    // Har bir foydalanuvchi faqat o'z users/{uid} bo'limini o'qiydi, yozadi va o'chiradi.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['updatedAt', 'schemaVersion', 'deviceId'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.schemaVersion is int;
+
+      match /{collection}/{docId} {
+        allow read, delete: if isOwner(uid) && isAllowedUserCollection(collection);
+        allow create, update: if isOwner(uid)
+          && isAllowedUserCollection(collection)
+          && validUserSyncDoc(docId);
+      }
+    }
+
+    match /promos/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && code.matches('[A-Z0-9_-]{3,32}')
+        && request.resource.data.uses == 0;
+      allow update: if isAdmin() || isRedeemBump(code);
+      allow delete: if isAdmin();
+    }
+
+    match /redemptions/{rid} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn() && validRedeem(rid);
+      // Akkaunt o'chirilganda egasi faqat emailni bo'shata oladi.
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email'])
+        && request.resource.data.email == '';
+      allow delete: if isAdmin();
+    }
+
+    match /articles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /daloil/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /hadiths/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /content_meta/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Kirmagan foydalanuvchi ham xato yubora oladi, lekin kuniga jami 200 tadan oshmaydi:
+    // hujjat ID si "<UTC kun raqami>_<0..199>" va mavjud hujjatni qayta yozib bo'lmaydi.
+    function validCrashId(id) {
+      return id.matches('[0-9]{5}_(0|[1-9][0-9]?|1[0-9][0-9])')
+        && id.split('_')[0] == string(int(request.time.toMillis() / 86400000));
+    }
+
+    match /crash_reports/{id} {
+      allow create: if validCrashId(id)
+        && request.resource.data.keys().hasOnly(['appVersion', 'platform', 'where', 'message', 'at'])
+        && request.resource.data.at is timestamp
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 32
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 32
+        && request.resource.data.where is string
+        && request.resource.data.where.size() <= 64
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 1500;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

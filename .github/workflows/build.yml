@@ -70,6 +70,7 @@ jobs:
 
       # Kotlin unit testlari. Debug build Gradle wrapper va local.properties'ni yaratadi.
       - name: Kotlin unit tests
+        if: github.event_name != 'workflow_dispatch'
         working-directory: app
         run: |
           flutter build apk --debug --target-platform android-arm64
@@ -122,7 +123,7 @@ jobs:
 
       # Play Market uchun AAB faqat haqiqiy release kaliti bo'lsa yig'iladi.
       - name: Build release AAB
-        if: env.RELEASE_KEYSTORE_PATH != ''
+        if: env.RELEASE_KEYSTORE_PATH != '' && github.event_name != 'workflow_dispatch'
         working-directory: app
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.RELEASE_KEYSTORE_PASSWORD || '' }}

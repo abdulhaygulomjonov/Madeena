@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show compute;
 import 'dart:convert';
 
 import 'record_codec.dart';
@@ -106,7 +107,7 @@ class RecordSync {
     final replaceCloud = preferLocal && !recovered && remote.values.any((v) => v != null);
 
     final pack = await read();
-    final local = RecordCodec.project(pack);
+    final local = await compute(RecordCodec.project, pack);
     final base = Map<String, String>.from(local);
     final changes = <String, String?>{};
     remote.forEach((key, r) {
@@ -158,7 +159,7 @@ class RecordSync {
       return false;
     }
 
-    final after = RecordCodec.project(pack);
+    final after = await compute(RecordCodec.project, pack);
     final orphans = <String, String>{};
     for (final e in remote.entries) {
       final v = e.value;

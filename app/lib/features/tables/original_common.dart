@@ -98,6 +98,7 @@ Future<String?> askText(BuildContext context, String title, String initial, {Tex
 Future<T?> pickMenu<T>(BuildContext context, String title, Map<T, String> items) => showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
           ListTile(title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700))),

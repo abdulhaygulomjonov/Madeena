@@ -53,12 +53,22 @@ import java.util.Locale
 
 class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
     internal val icCache = HashMap<String, String>()
+    private val bgExec = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val notifExec = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "permState" -> result.success(permState())
             "perm" -> { perm(call.argument<String>("which")); result.success(null) }
-            "liveSync" -> result.success(liveSync(call.argument<String>("json")))
+            "liveSync" -> bgExec.execute {
+                try {
+                    val r = liveSync(call.argument<String>("json"))
+                    a.runOnUiThread { result.success(r) }
+                } catch (e: Exception) {
+                    Store.log(e)
+                    a.runOnUiThread { result.error("native", e.message, null) }
+                }
+            }
             "focusSync" -> { FocusLive.sync(a, call.argument<String>("json")); result.success(null) }
             "focusTake" -> result.success(FocusLive.take(a))
             "setKeep" -> { setKeep(call.argument<Boolean>("on") ?: false); result.success(null) }
@@ -67,13 +77,35 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "openSite" -> { openSite(call.argument<String>("url")); result.success(null) }
             "getLockScr" -> result.success(getLockScr())
             "lockScrTest" -> { lockScrTest(); result.success(null) }
-            "notifSync" -> { notifSync(call.argument<String>("json") ?: "[]"); result.success(null) }
+            "notifSync" -> {
+                val json = call.argument<String>("json") ?: "[]"
+                notifExec.execute {
+                    try { notifSync(json) } catch (e: Exception) { Store.log(e) }
+                    a.runOnUiThread { result.success(null) }
+                }
+            }
             "tlSync" -> { tlSync(call.argument<String>("json")); result.success(null) }
             "tlQueue" -> result.success(tlQueue())
             "notifTest" -> result.success(notifTest())
             "notifSettings" -> { notifSettings(); result.success(null) }
-            "appList" -> result.success(appList())
-            "appIcon" -> result.success(appIcon(call.argument<String>("pkg")))
+            "appList" -> bgExec.execute {
+                try {
+                    val r = appList()
+                    a.runOnUiThread { result.success(r) }
+                } catch (e: Exception) {
+                    Store.log(e)
+                    a.runOnUiThread { result.error("native", e.message, null) }
+                }
+            }
+            "appIcon" -> bgExec.execute {
+                try {
+                    val r = appIcon(call.argument<String>("pkg"))
+                    a.runOnUiThread { result.success(r) }
+                } catch (e: Exception) {
+                    Store.log(e)
+                    a.runOnUiThread { result.error("native", e.message, null) }
+                }
+            }
             "openA11y" -> { openA11y(); result.success(null) }
             "winBg" -> { winBg(call.argument<String>("css") ?: ""); result.success(null) }
             "bar" -> {

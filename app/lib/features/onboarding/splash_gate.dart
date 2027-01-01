@@ -27,7 +27,7 @@ class _SplashGateState extends State<SplashGate>
     super.initState();
     _c = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(milliseconds: 800),
     );
     _opacity = Tween<double>(begin: 1, end: 0).animate(CurvedAnimation(
       parent: _c,

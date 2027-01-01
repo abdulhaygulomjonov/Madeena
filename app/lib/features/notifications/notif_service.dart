@@ -40,6 +40,8 @@ class NotifService {
     return (await _native.liveSync(payload)) ?? 'off';
   }
 
+  String? _lastSynced;
+
   Future<void> syncAllNotifications() async {
     final now = DateTime.now();
     final list = <Map<String, dynamic>>[];
@@ -157,7 +159,10 @@ class NotifService {
 
     // Native tomon ro'yxatni tartib bo'yicha rejalaydi: eng yaqinlari birinchi.
     list.sort((a, b) => (a['ts'] as int).compareTo(b['ts'] as int));
-    await _native.notifSync(jsonEncode(list.take(4000).toList()));
+    final json = jsonEncode(list.take(4000).toList());
+    if (json == _lastSynced) return;
+    await _native.notifSync(json);
+    _lastSynced = json;
   }
 
   Future<bool> sendTestNotification() => _native.notifTest();

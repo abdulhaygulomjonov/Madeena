@@ -116,7 +116,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   /// Davriy sinxronni yoqadi (ilova ochiq paytda).
   void start() {
     _cycleTimer?.cancel();
-    _cycleTimer = Timer.periodic(const Duration(minutes: 2), (_) => unawaited(syncAll()));
+    _cycleTimer = Timer.periodic(const Duration(minutes: 5), (_) => unawaited(syncAll()));
     _startTimer = Timer(const Duration(seconds: 8), () => unawaited(syncAll()));
   }
 

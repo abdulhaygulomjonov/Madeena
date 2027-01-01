@@ -88,7 +88,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       await notifSvc.syncAllNotifications();
       _storeSub = ref.read(unifiedStoreProvider).changes.listen((_) {
         _notifDebounce?.cancel();
-        _notifDebounce = Timer(const Duration(seconds: 2), () {
+        _notifDebounce = Timer(const Duration(seconds: 5), () {
           if (mounted) ref.read(notifServiceProvider).syncAllNotifications();
         });
       });

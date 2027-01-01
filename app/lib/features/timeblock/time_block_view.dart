@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/widgets/tappable.dart';
 import '../../core/app_log.dart';
 import 'dart:async';
@@ -77,7 +78,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
 
   Future<void> _toggle(dynamic id, String day) async {
     await ref.read(unifiedStoreProvider).mutateData((d) {
-      final bd = d['bdone'] as Map;
+      final bd = d[K.bdone] as Map;
       final k = '${idStr(id)}|$day';
       if (bd[k] != null) {
         bd.remove(k);
@@ -176,7 +177,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
 
   Widget _dayView(AppTokens t, String day) {
     final data = _data;
-    final bdone = (data['bdone'] as Map? ?? const {});
+    final bdone = (data[K.bdone] as Map? ?? const {});
     final segs = daySegs(data, day);
     var cur = 0, tot = 0, dn = 0;
     final rows = <Widget>[];
@@ -222,20 +223,20 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
 
     for (final g in segs) {
       if (g.s > cur) rows.add(gap(cur, g.s));
-      final b = g.b;
-      final a = actOf(data, b['a']);
-      final done = _isDone(bdone, '${idStr(b['id'])}|$day');
+      final b = g.block;
+      final a = actOf(data, b.activityId);
+      final done = _isDone(bdone, '${idStr(b.rawId)}|$day');
       if (!g.tail) {
         tot++;
         if (done) dn++;
       }
-      final title = '${b['title'] ?? ''}';
-      final desc = '${b['desc'] ?? ''}';
+      final title = b.title;
+      final desc = b.description;
       rows.add(timeRow(
         hm(g.s),
         Tappable(
           behavior: HitTestBehavior.opaque,
-          onTap: () => _openBlock(id: b['id']),
+          onTap: () => _openBlock(id: b.rawId),
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
@@ -251,7 +252,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ActPill(name: '${a['n']}', icon: '${a['i'] ?? 'dot'}', color: hexColor(a['c'])),
+                      ActPill(name: a.name, icon: a.icon, color: hexColor(a.color)),
                       if (title.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -261,7 +262,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           '${durText(g.e - g.s)} · ${hm(g.s)}–${hm(g.e)}'
-                          '${g.tail ? ' · oldingi kundan davom' : repTxt(b)}',
+                          '${g.tail ? ' · oldingi kundan davom' : blockRepeatText(b)}',
                           style: TextStyle(color: t.mu, fontSize: 14),
                         ),
                       ),
@@ -281,7 +282,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
                       value: done,
                       activeColor: t.ac,
                       checkColor: t.onAc,
-                      onChanged: (_) => _toggle(b['id'], day),
+                      onChanged: (_) => _toggle(b.rawId, day),
                     ),
                   ),
               ],
@@ -335,8 +336,8 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
 
   Widget _actView(AppTokens t) {
     final data = _data;
-    final acts = (data['acts'] as List? ?? const []).whereType<Map>().toList();
-    final blocks = (data['blocks'] as List? ?? const []).whereType<Map>().toList();
+    final acts = Activity.listFrom(data[K.acts]);
+    final blocks = TimeBlock.listFrom(data[K.blocks]);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
       children: [
@@ -352,15 +353,15 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
             padding: const EdgeInsets.only(bottom: 10),
             child: Tappable(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openAct(a['id']),
+              onTap: () => _openAct(a.rawId),
               child: Row(
                 children: [
                   Flexible(
-                    child: ActPill(name: '${a['n']}', icon: '${a['i'] ?? 'dot'}', color: hexColor(a['c'])),
+                    child: ActPill(name: a.name, icon: a.icon, color: hexColor(a.color)),
                   ),
                   const SizedBox(width: 10),
                   Builder(builder: (_) {
-                    final n = blocks.where((b) => b['a'] == a['id']).length;
+                    final n = blocks.where((b) => b.activityId == a.rawId).length;
                     return n > 0 ? Text('$n ta blok', style: TextStyle(color: t.mu, fontSize: 13)) : const SizedBox();
                   }),
                 ],

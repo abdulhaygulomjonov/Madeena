@@ -3,41 +3,44 @@ part of 'focus_store.dart';
 extension FocusStoreActions on FocusStore {
   String addTask(String name) {
     final id = 't${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}';
-    d['tasks'] = [...tasks, {'id': id, 'n': name}];
+    d[K.tasks] = [for (final t in tasks) t.raw, {K.id: id, K.n: name}];
     _changed();
     return id;
   }
 
   void renameTask(String id, String name) {
-    d['tasks'] = [for (final t in tasks) t['id'] == id ? {...t, 'n': name} : t];
+    d[K.tasks] = [for (final t in tasks) t.id == id ? {...t.raw, K.n: name} : t.raw];
     _changed();
   }
 
   void deleteTask(String id) {
     // Mavjud daraxtlar (seanslar) va statistika o'zgarmaydi; daraxt ustidagi nom ham saqlanib qoladi.
-    final name = '${task(id)?['n'] ?? ''}';
-    if (name.isNotEmpty && d['ses'] is List) {
-      d['ses'] = [
-        for (final s in sessions) s['k'] == id && s['kn'] == null ? {...s, 'kn': name} : s,
+    final name = '${task(id)?.rawName ?? ''}';
+    if (name.isNotEmpty && d[K.ses] is List) {
+      d[K.ses] = [
+        for (final s in sessions) s.taskKey == id && s.keptName == null ? {...s.raw, K.kn: name} : s.raw,
       ];
     }
-    d['tasks'] = tasks.where((t) => t['id'] != id).toList();
-    if (selected == id) d['sel'] = null;
+    d[K.tasks] = [
+      for (final t in tasks)
+        if (t.id != id) t.raw,
+    ];
+    if (selected == id) d[K.sel] = null;
     _changed();
   }
 
   void start(int minutes, {bool brk = false, String? taskId, String? note}) {
     final sp = brk ? null : nextTree;
-    if (!brk) d['nx'] = null;
-    d['run'] = {
-      'end': DateTime.now().millisecondsSinceEpoch + minutes * 60000,
-      'tot': minutes * 60,
-      'm': minutes,
-      'brk': brk ? 1 : 0,
-      'p': null,
-      'k': taskId,
-      'sp': sp,
-      if (!brk && note != null && note.trim().isNotEmpty) 'nt': note.trim(),
+    if (!brk) d[K.nx] = null;
+    d[K.run] = {
+      K.end: DateTime.now().millisecondsSinceEpoch + minutes * 60000,
+      K.tot: minutes * 60,
+      K.m: minutes,
+      K.brk: brk ? 1 : 0,
+      K.p: null,
+      K.k: taskId,
+      K.sp: sp,
+      if (!brk && note != null && note.trim().isNotEmpty) K.nt: note.trim(),
     };
     _minimized = false;
     section = null;
@@ -48,17 +51,17 @@ extension FocusStoreActions on FocusStore {
   /// Sekundomer seansini boshlaydi (0:00 dan).
   void startStopwatch({String? taskId, String? note}) {
     final sp = nextTree;
-    d['nx'] = null;
-    d['run'] = {
-      'sw': 1,
-      'st': DateTime.now().millisecondsSinceEpoch,
-      'tot': kStopwatchFullMinutes * 60,
-      'm': 0,
-      'brk': 0,
-      'p': null,
-      'k': taskId,
-      'sp': sp,
-      if (note != null && note.trim().isNotEmpty) 'nt': note.trim(),
+    d[K.nx] = null;
+    d[K.run] = {
+      K.sw: 1,
+      K.st: DateTime.now().millisecondsSinceEpoch,
+      K.tot: kStopwatchFullMinutes * 60,
+      K.m: 0,
+      K.brk: 0,
+      K.p: null,
+      K.k: taskId,
+      K.sp: sp,
+      if (note != null && note.trim().isNotEmpty) K.nt: note.trim(),
     };
     _minimized = false;
     section = null;
@@ -70,43 +73,43 @@ extension FocusStoreActions on FocusStore {
     final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
     if (r == null) return;
-    if (_int(r['sw']) == 1) {
-      if (r['p'] == null) {
-        r['p'] = max(0, (now - _int(r['st'])) ~/ 1000);
+    if (r.isStopwatch) {
+      if (!r.isPaused) {
+        r.pausedSeconds = max(0, (now - r.startedAt) ~/ 1000);
       } else {
-        r['st'] = now - _int(r['p']) * 1000;
-        r['p'] = null;
+        r.startedAt = now - r.pausedSeconds * 1000;
+        r.pausedSeconds = null;
       }
-      d['run'] = r;
+      d[K.run] = r.raw;
       _changed();
       return;
     }
-    if (r['p'] == null) {
-      r['p'] = max(0, ((_int(r['end']) - now) / 1000).round());
+    if (!r.isPaused) {
+      r.pausedSeconds = max(0, ((r.endsAt - now) / 1000).round());
     } else {
-      r['end'] = now + _int(r['p']) * 1000;
-      r['p'] = null;
+      r.endsAt = now + r.pausedSeconds * 1000;
+      r.pausedSeconds = null;
     }
-    d['run'] = r;
+    d[K.run] = r.raw;
     _changed();
   }
 
   void addFive() {
     final r = run;
     if (r == null || isStopwatch) return;
-    if (r['p'] != null) {
-      r['p'] = _int(r['p']) + 300;
+    if (r.isPaused) {
+      r.pausedSeconds = r.pausedSeconds + 300;
     } else {
-      r['end'] = _int(r['end']) + 300000;
+      r.endsAt = r.endsAt + 300000;
     }
-    r['tot'] = _int(r['tot']) + 300;
-    if (!isBreak) r['m'] = _int(r['m']) + 5;
-    d['run'] = r;
+    r.totalSeconds = (r.totalSeconds ?? 0) + 300;
+    if (!isBreak) r.minutes = r.minutes + 5;
+    d[K.run] = r.raw;
     _changed();
   }
 
   void stop() {
-    d['run'] = null;
+    d[K.run] = null;
     _timer?.cancel();
     _changed();
   }
@@ -118,14 +121,14 @@ extension FocusStoreActions on FocusStore {
     final now = at ?? DateTime.now().millisecondsSinceEpoch;
     final r = run;
     if (r == null || !isStopwatch) return false;
-    final secs = paused ? elapsed : max(0, (now - _int(r['st'])) ~/ 1000);
-    d['run'] = null;
+    final secs = paused ? elapsed : max(0, (now - r.startedAt) ~/ 1000);
+    d[K.run] = null;
     _timer?.cancel();
     final ok = secs >= kStopwatchMinSeconds;
     if (ok) {
-      d['ses'] = [
-        ...sessions,
-        {'t': now, 'm': secs ~/ 60, 'k': r['k'], 's': _int(r['sp']), 'sw': 1, if (r['nt'] != null) 'nt': r['nt']},
+      d[K.ses] = [
+        for (final s in sessions) s.raw,
+        {K.t: now, K.m: secs ~/ 60, K.k: r.taskKey, K.s: r.tree ?? 0, K.sw: 1, if (r.rawNote != null) K.nt: r.rawNote},
       ];
     }
     event = ok ? FocusEvent.swDone : FocusEvent.swShort;
@@ -136,25 +139,25 @@ extension FocusStoreActions on FocusStore {
 
   /// Bog'dagi daraxt (seans) izohini o'zgartiradi; bo'sh qiymat izohni o'chiradi.
   /// Seans vaqt tamg'asi ('t') bo'yicha topiladi.
-  void setSessionNote(Map<String, dynamic> session, String note) {
-    final t = session['t'];
+  void setSessionNote(FocusSession session, String note) {
+    final t = session.rawTime;
     final n = note.trim();
     var hit = false;
-    d['ses'] = [
+    d[K.ses] = [
       for (final s in sessions)
-        if (!hit && s['t'] == t)
+        if (!hit && s.rawTime == t)
           () {
             hit = true;
-            final m = {...s};
+            final m = {...s.raw};
             if (n.isEmpty) {
               m.remove('nt');
             } else {
-              m['nt'] = n;
+              m[K.nt] = n;
             }
             return m;
           }()
         else
-          s,
+          s.raw,
     ];
     _changed();
   }

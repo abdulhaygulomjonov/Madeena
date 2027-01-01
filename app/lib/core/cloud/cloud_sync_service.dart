@@ -193,6 +193,16 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   static bool _isOffline(Object err) =>
       err is SocketException || err is TimeoutException || err is http.ClientException;
 
+  static bool _isRecordError(Object err) =>
+      err is FormatException || (err is CloudWriteException && err.isRecordError);
+
+  /// Aloqa yo'q: qolgan yozuvlarni kutib o'tirmaymiz.
+  void _stopOffline(Object err) {
+    state = state.copyWith(online: false);
+    _refreshPhase(override: SyncPhase.offline, error: userError(err));
+    _scheduleRetryTimer();
+  }
+
   /// Akkaunt o'zgarganini tekshiradi: boshqa email bo'lsa `accountMismatch` qo'yadi.
   Future<bool> checkAccountSwitch(String nextEmail, Map<String, dynamic> localPack) async {
     final prevEmail = (_prefs.getString(_lastEmailKey) ?? _prefs.getString(PrefsKeys.gEmail) ?? '').trim();
@@ -247,7 +257,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     }
   }
 
-  /// Outbox'dagi tayyor operatsiyalarni Firestore'ga ketma-ket yuboradi.
+  /// Outbox'dagi tayyor operatsiyalarni Firestore'ga paketlab yuboradi.
   Future<void> flushNow({bool interactive = false, int? nowMs}) async {
     if (_flushing || !state.linked) return;
     await _outbox.ensureLoaded();
@@ -280,22 +290,40 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
       state = state.copyWith(uid: auth.uid, email: auth.email, linked: true);
 
       var failed = '';
-      for (final op in ready) {
+      for (final batch in FirestoreSyncClient.batches(ready)) {
         try {
-          await _transport.applyOp(auth.uid, auth.idToken, op);
-          await _outbox.markDone(op.opId);
+          await _transport.applyOps(auth.uid, auth.idToken, batch);
+          await _outbox.markDoneAll([for (final op in batch) op.opId]);
           _refreshPhase(override: _outbox.isEmpty ? SyncPhase.synced : SyncPhase.syncing);
+          continue;
         } catch (err, st) {
           AppLog.error(err, st, 'cloud_sync');
-          await _outbox.markFailed(op.opId, nowMs: nowMs);
-          if (_isOffline(err)) {
-            // Aloqa yo'q: qolgan har bir yozuvni alohida kutib o'tirmaymiz.
-            state = state.copyWith(online: false);
-            _refreshPhase(override: SyncPhase.offline, error: userError(err));
-            _scheduleRetryTimer();
-            return;
+          if (!_isRecordError(err) || batch.length == 1) {
+            await _outbox.markFailedAll([for (final op in batch) op.opId], nowMs: nowMs);
+            if (_isOffline(err)) {
+              _stopOffline(err);
+              return;
+            }
+            failed = userError(err);
+            if (_isRecordError(err)) continue; // qolgan paketlar yuborilaveradi
+            break; // kvota yoki server xatosi: qayta-qayta urinib o'tirmaymiz
           }
-          failed = userError(err); // qolganlari yuborilaveradi
+        }
+        // Paket atomar: bitta yaroqsiz yozuv hammasini to'xtatmasin, alohida yuboramiz.
+        for (final op in batch) {
+          try {
+            await _transport.applyOp(auth.uid, auth.idToken, op);
+            await _outbox.markDone(op.opId);
+            _refreshPhase(override: _outbox.isEmpty ? SyncPhase.synced : SyncPhase.syncing);
+          } catch (err, st) {
+            AppLog.error(err, st, 'cloud_sync');
+            await _outbox.markFailed(op.opId, nowMs: nowMs);
+            if (_isOffline(err)) {
+              _stopOffline(err);
+              return;
+            }
+            failed = userError(err);
+          }
         }
       }
       if (failed.isNotEmpty) {

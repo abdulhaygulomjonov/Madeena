@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import '../app_log.dart';
 import 'dart:async';
 import 'dart:collection';
@@ -34,34 +35,34 @@ class UnifiedStore {
   bool get isLoaded => _env != null;
 
   static Map<String, dynamic> gNorm(Map<String, dynamic> d) {
-    d['dates'] ??= <dynamic>[];
-    d['tasks'] ??= <dynamic>[];
-    d['daily'] ??= <dynamic>[];
-    d['log'] ??= <String, dynamic>{};
-    d['blocks'] ??= <dynamic>[];
-    d['acts'] ??= <dynamic>[];
-    d['bdone'] ??= <String, dynamic>{};
-    d['lib'] ??= <dynamic>[];
-    d['cats'] = (d['cats'] is List && (d['cats'] as List).isNotEmpty)
-        ? d['cats']
+    d[K.dates] ??= <dynamic>[];
+    d[K.tasks] ??= <dynamic>[];
+    d[K.daily] ??= <dynamic>[];
+    d[K.log] ??= <String, dynamic>{};
+    d[K.blocks] ??= <dynamic>[];
+    d[K.acts] ??= <dynamic>[];
+    d[K.bdone] ??= <String, dynamic>{};
+    d[K.lib] ??= <dynamic>[];
+    d[K.cats] = (d[K.cats] is List && (d[K.cats] as List).isNotEmpty)
+        ? d[K.cats]
         : <dynamic>[
-            {'id': 1, 't': 'Zikrlar'}
+            {K.id: 1, K.t: 'Zikrlar'}
           ];
-    d['tb'] ??= <String, dynamic>{'tags': <dynamic>[], 'tables': <dynamic>[], 'open': 0};
-    if (d['tb'] is Map) {
-      d['tb']['tags'] ??= <dynamic>[];
-      d['tb']['tables'] ??= <dynamic>[];
+    d[K.tb] ??= <String, dynamic>{K.tags: <dynamic>[], K.tables: <dynamic>[], K.open: 0};
+    if (d[K.tb] is Map) {
+      d[K.tb][K.tags] ??= <dynamic>[];
+      d[K.tb][K.tables] ??= <dynamic>[];
     }
-    d['ttags'] ??= <dynamic>[];
-    d['stw'] ??= <dynamic>[];
+    d[K.ttags] ??= <dynamic>[];
+    d[K.stw] ??= <dynamic>[];
     d.remove('f40'); // eski "40" bo'limi ma'lumoti butunlay o'chiriladi
-    d['sn'] ??= <String, dynamic>{'i': <dynamic>[], 'd': <String, dynamic>{}, 'fz': 0};
-    d['zk'] ??= <String, dynamic>{
-      'sel': 1,
-      'items': [
-        {'id': 1, 'n': 'Zikr', 't': 33, 'c': 0, 'r': 0, 'tot': 0}
+    d[K.sn] ??= <String, dynamic>{K.i: <dynamic>[], K.d: <String, dynamic>{}, K.fz: 0};
+    d[K.zk] ??= <String, dynamic>{
+      K.sel: 1,
+      K.items: [
+        {K.id: 1, K.n: 'Zikr', K.t: 33, K.c: 0, K.r: 0, K.tot: 0}
       ],
-      'day': <String, dynamic>{},
+      K.day: <String, dynamic>{},
     };
     return d;
   }
@@ -69,11 +70,11 @@ class UnifiedStore {
   Map<String, dynamic> _defaultEnvelope() {
     final now = DateTime.now().millisecondsSinceEpoch;
     return <String, dynamic>{
-      'app': 'sanalar-va-vazifalar',
-      'v': 3,
-      'u': now,
-      'data': gNorm(<String, dynamic>{'u': now}),
-      'ls': Map<String, dynamic>.from(_prefs.exportAllRaw()),
+      K.app: 'sanalar-va-vazifalar',
+      K.v: 3,
+      K.u: now,
+      K.data: gNorm(<String, dynamic>{K.u: now}),
+      K.ls: Map<String, dynamic>.from(_prefs.exportAllRaw()),
     };
   }
 
@@ -104,11 +105,11 @@ class UnifiedStore {
         if (loaded.remove(kRecoveredMark) == true) {
           await _prefs.setString(recoveredKey, '1');
         }
-        loaded['data'] = gNorm(
-          Map<String, dynamic>.from((loaded['data'] as Map?) ?? {}),
+        loaded[K.data] = gNorm(
+          Map<String, dynamic>.from((loaded[K.data] as Map?) ?? {}),
         );
-        loaded['ls'] = Map<String, dynamic>.from((loaded['ls'] as Map?) ?? {});
-        loaded['ls'].remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
+        loaded[K.ls] = Map<String, dynamic>.from((loaded[K.ls] as Map?) ?? {});
+        loaded[K.ls].remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
         _env = loaded;
         // Oddiy ochilishda telefondagi yangiroq qiymat eski `ls` bilan bosilmaydi.
         await _syncLsToPrefs(overwrite: _importing);
@@ -148,12 +149,12 @@ class UnifiedStore {
 
   Map<String, dynamic> _readOnlyPlaceholder() {
     final e = _defaultEnvelope();
-    e['data'] = UnmodifiableMapView<String, dynamic>(e['data'] as Map<String, dynamic>);
-    e['ls'] = UnmodifiableMapView<String, dynamic>(e['ls'] as Map<String, dynamic>);
+    e[K.data] = UnmodifiableMapView<String, dynamic>(e[K.data] as Map<String, dynamic>);
+    e[K.ls] = UnmodifiableMapView<String, dynamic>(e[K.ls] as Map<String, dynamic>);
     return UnmodifiableMapView<String, dynamic>(e);
   }
-  Map<String, dynamic> get data => (env['data'] as Map<String, dynamic>);
-  Map<String, dynamic> get ls => (env['ls'] as Map<String, dynamic>);
+  Map<String, dynamic> get data => (env[K.data] as Map<String, dynamic>);
+  Map<String, dynamic> get ls => (env[K.ls] as Map<String, dynamic>);
 
   dynamic getData(String key) => data[key];
 
@@ -188,8 +189,8 @@ class UnifiedStore {
   }
 
   Future<void> replaceEnvelope(Map<String, dynamic> nextEnv) async {
-    nextEnv['data'] = gNorm(Map<String, dynamic>.from((nextEnv['data'] as Map?) ?? {}));
-    nextEnv['ls'] = Map<String, dynamic>.from((nextEnv['ls'] as Map?) ?? {});
+    nextEnv[K.data] = gNorm(Map<String, dynamic>.from((nextEnv[K.data] as Map?) ?? {}));
+    nextEnv[K.ls] = Map<String, dynamic>.from((nextEnv[K.ls] as Map?) ?? {});
     _env = nextEnv;
     await saveWork(_env!);
     await _syncLsToPrefs();
@@ -220,8 +221,8 @@ class UnifiedStore {
 
   Future<void> _commit() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    env['u'] = now;
-    data['u'] = now;
+    env[K.u] = now;
+    data[K.u] = now;
     await saveWork(env);
     await _prefs.setString('g-d', '1');
     _changeCtrl.add(null);

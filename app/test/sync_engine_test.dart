@@ -41,6 +41,14 @@ class _FakeTransport implements CloudSyncTransport {
   }
 
   @override
+  Future<void> applyOps(String uid, String idToken, List<SyncOutboxOp> ops) async {
+    // Atomar paket: xato bo'lsa birinchi yozuvdayoq tashlanadi.
+    for (final op in ops) {
+      await applyOp(uid, idToken, op);
+    }
+  }
+
+  @override
   Future<List<SyncRecord>> fetchCollection(String uid, String idToken, String collection, {String? sinceIso}) async {
     return store['$uid/$collection']?.values.toList() ?? const [];
   }

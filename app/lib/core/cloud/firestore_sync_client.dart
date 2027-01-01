@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -8,8 +9,23 @@ import 'sync_models.dart';
 /// Bulut transport qatlami uchun interfeys (haqiqiy Firestore REST yoki unit test fake).
 abstract class CloudSyncTransport {
   Future<void> applyOp(String uid, String idToken, SyncOutboxOp op);
+
+  /// Bir nechta operatsiyani bitta atomar `commit` bilan yozadi.
+  Future<void> applyOps(String uid, String idToken, List<SyncOutboxOp> ops);
   Future<List<SyncRecord>> fetchCollection(String uid, String idToken, String collection, {String? sinceIso});
   Future<int> deleteAllUserDocs(String uid, String idToken, List<String> collections);
+}
+
+/// Server yozishni rad etdi; [status] — HTTP kodi.
+class CloudWriteException implements Exception {
+  const CloudWriteException(this.status);
+  final int status;
+
+  /// Xato bitta yozuvga bog'liq bo'lishi mumkin (paketni bo'lib yuborish ma'noli).
+  bool get isRecordError => status == 400 || status == 403;
+
+  @override
+  String toString() => 'Exception: Firestore yozish xatosi ($status)';
 }
 
 /// Firestore REST v1 orqali `users/{uid}/{collection}/{docId}` bilan ishlaydigan mijoz.
@@ -19,6 +35,14 @@ abstract class CloudSyncTransport {
 class FirestoreSyncClient implements CloudSyncTransport {
   /// Firestore hujjatining qat'iy limiti 1 MiB; xavfsiz chegara sifatida 900 KiB olamiz.
   static const int maxDocBytes = 900 * 1024;
+
+  /// Bitta `commit` chegaralari (Firestore: 500 yozuv, 10 MiB) — zaxira bilan.
+  static const int maxBatchOps = 200;
+  static const int maxBatchBytes = 4 * 1024 * 1024;
+
+  /// `runQuery` sahifasi va o'chirish paketi.
+  static const int pageSize = 500;
+  static const int deleteBatchSize = 400;
   static const Duration _timeout = Duration(seconds: 20);
 
   /// Barcha sinxronlanadigan foydalanuvchi subkolleksiyalari.
@@ -46,47 +70,61 @@ class FirestoreSyncClient implements CloudSyncTransport {
   String get _root => 'projects/$projectId/databases/(default)/documents';
   String get _base => 'https://firestore.googleapis.com/v1/$_root';
 
-  @override
-  Future<void> applyOp(String uid, String idToken, SyncOutboxOp op) async {
-    final docPath = '$_root/users/$uid/${op.collection}/${op.docId}';
-    final Map<String, dynamic> fields;
-    final List<Map<String, dynamic>> transforms = [
-      {'fieldPath': 'updatedAt', 'setToServerValue': 'REQUEST_TIME'},
-    ];
-
-    if (op.type == OutboxOpType.delete) {
-      fields = <String, dynamic>{
-        'id': _enc(op.docId),
-        'deviceId': _enc(op.deviceId),
-        'schemaVersion': _enc(op.schemaVersion),
-        'lastOpId': _enc(op.opId),
-        'payload': _enc(<String, dynamic>{}),
-      };
-      transforms.add({'fieldPath': 'deletedAt', 'setToServerValue': 'REQUEST_TIME'});
-    } else {
-      fields = <String, dynamic>{
-        'id': _enc(op.docId),
-        'deviceId': _enc(op.deviceId),
-        'schemaVersion': _enc(op.schemaVersion),
-        'lastOpId': _enc(op.opId),
-        'deletedAt': const {'nullValue': null},
-        'payload': _enc(op.payload),
-      };
+  /// [ops] ni `commit` paketlariga bo'ladi (soni va taxminiy hajmi bo'yicha).
+  static List<List<SyncOutboxOp>> batches(List<SyncOutboxOp> ops) {
+    final out = <List<SyncOutboxOp>>[];
+    var current = <SyncOutboxOp>[];
+    var bytes = 0;
+    for (final op in ops) {
+      // REST formati maydon nomlari va qochirish belgilari bilan kattaroq: 2 baravar + sarlavha.
+      final size = utf8.encode(jsonEncode(op.payload)).length * 2 + 1024;
+      if (current.isNotEmpty && (current.length >= maxBatchOps || bytes + size > maxBatchBytes)) {
+        out.add(current);
+        current = <SyncOutboxOp>[];
+        bytes = 0;
+      }
+      current.add(op);
+      bytes += size;
     }
+    if (current.isNotEmpty) out.add(current);
+    return out;
+  }
 
-    final writeBody = <String, dynamic>{
-      'writes': [
-        {
-          'update': {'name': docPath, 'fields': fields},
-          'updateTransforms': transforms,
+  Map<String, dynamic> _write(String uid, SyncOutboxOp op) {
+    final delete = op.type == OutboxOpType.delete;
+    final write = <String, dynamic>{
+      K.update: {
+        K.name: '$_root/users/$uid/${op.collection}/${op.docId}',
+        K.fields: <String, dynamic>{
+          K.id: _enc(op.docId),
+          K.deviceId: _enc(op.deviceId),
+          K.schemaVersion: _enc(op.schemaVersion),
+          K.lastOpId: _enc(op.opId),
+          if (!delete) K.deletedAt: const {K.nullValue: null},
+          K.payload: _enc(delete ? <String, dynamic>{} : op.payload),
         },
+      },
+      K.updateTransforms: [
+        {K.fieldPath: 'updatedAt', K.setToServerValue: 'REQUEST_TIME'},
+        if (delete) {K.fieldPath: 'deletedAt', K.setToServerValue: 'REQUEST_TIME'},
       ],
     };
-    final encoded = jsonEncode(writeBody);
-    _assertSize(encoded);
-    final res = await _post('$_base:commit', idToken, encoded);
+    _assertSize(jsonEncode(write));
+    return write;
+  }
+
+  @override
+  Future<void> applyOp(String uid, String idToken, SyncOutboxOp op) => applyOps(uid, idToken, [op]);
+
+  @override
+  Future<void> applyOps(String uid, String idToken, List<SyncOutboxOp> ops) async {
+    if (ops.isEmpty) return;
+    final body = jsonEncode({
+      K.writes: [for (final op in ops) _write(uid, op)],
+    });
+    final res = await _post('$_base:commit', idToken, body);
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Firestore yozish xatosi (${res.statusCode})');
+      throw CloudWriteException(res.statusCode);
     }
   }
 
@@ -98,56 +136,81 @@ class FirestoreSyncClient implements CloudSyncTransport {
     String? sinceIso,
   }) async {
     final parent = '$_base/users/$uid';
-    final query = <String, dynamic>{
-      'structuredQuery': {
-        'from': [
-          {'collectionId': collection}
-        ],
-        if (sinceIso != null && sinceIso.isNotEmpty)
-          'where': {
-            'fieldFilter': {
-              'field': {'fieldPath': 'updatedAt'},
-              'op': 'GREATER_THAN',
-              'value': {'timestampValue': sinceIso},
-            }
-          },
-        'orderBy': [
-          {
-            'field': {'fieldPath': 'updatedAt'},
-            'direction': 'ASCENDING',
-          }
-        ],
-        'limit': 500,
-      }
-    };
-    final res = await _post('$parent:runQuery', idToken, jsonEncode(query));
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Firestore o‘qish xatosi (${res.statusCode})');
-    }
-    final arr = jsonDecode(res.body);
-    if (arr is! List) return const [];
     final out = <SyncRecord>[];
-    for (final row in arr) {
-      if (row is! Map || row['document'] is! Map) continue;
-      final doc = row['document'] as Map<String, dynamic>;
-      final fields = (doc['fields'] as Map<String, dynamic>?) ?? const {};
-      final id = (doc['name']?.toString() ?? '').split('/').last;
-      final updatedAt = _dec(fields['updatedAt']);
-      final deletedAt = _dec(fields['deletedAt']);
-      final payloadRaw = _dec(fields['payload']);
-      final payload = payloadRaw is Map ? payloadRaw.cast<String, dynamic>() : <String, dynamic>{};
-      out.add(SyncRecord(
-        id: id,
-        collection: collection,
-        payload: payload,
-        serverUpdatedAtMs: updatedAt is DateTime ? updatedAt.millisecondsSinceEpoch : 0,
-        deletedAtMs: deletedAt is DateTime ? deletedAt.millisecondsSinceEpoch : null,
-        deviceId: _dec(fields['deviceId'])?.toString() ?? '',
-        schemaVersion: (_dec(fields['schemaVersion']) as num?)?.toInt() ?? SyncRecord.currentSchemaVersion,
-        lastOpId: _dec(fields['lastOpId'])?.toString() ?? '',
-      ));
+    // Bitta paketdagi yozuvlarning `updatedAt` i bir xil bo'ladi, shuning uchun sahifalar
+    // vaqt bo'yicha emas, (updatedAt, hujjat nomi) kursori bo'yicha davom etadi.
+    List<Map<String, dynamic>>? after;
+    while (true) {
+      final query = <String, dynamic>{
+        K.structuredQuery: {
+          K.from: [
+            {K.collectionId: collection}
+          ],
+          if (sinceIso != null && sinceIso.isNotEmpty)
+            K.where: {
+              K.fieldFilter: {
+                K.field: {K.fieldPath: 'updatedAt'},
+                K.op: 'GREATER_THAN',
+                K.value: {K.timestampValue: sinceIso},
+              }
+            },
+          K.orderBy: [
+            {
+              K.field: {K.fieldPath: 'updatedAt'},
+              K.direction: 'ASCENDING',
+            },
+            {
+              K.field: {K.fieldPath: '__name__'},
+              K.direction: 'ASCENDING',
+            },
+          ],
+          if (after != null) K.startAt: {K.values: after, K.before: false},
+          K.limit: pageSize,
+        }
+      };
+      final res = await _post('$parent:runQuery', idToken, jsonEncode(query));
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw Exception('Firestore o‘qish xatosi (${res.statusCode})');
+      }
+      final arr = jsonDecode(res.body);
+      if (arr is! List) break;
+      var count = 0;
+      Map<String, dynamic>? lastDoc;
+      for (final row in arr) {
+        if (row is! Map || row[K.document] is! Map) continue;
+        final doc = row[K.document] as Map<String, dynamic>;
+        count++;
+        lastDoc = doc;
+        out.add(_record(collection, doc));
+      }
+      if (count < pageSize || lastDoc == null) break;
+      final stamp = (lastDoc[K.fields] as Map?)?[K.updatedAt];
+      if (stamp is! Map) break;
+      after = [
+        Map<String, dynamic>.from(stamp),
+        {K.referenceValue: lastDoc[K.name]},
+      ];
     }
     return out;
+  }
+
+  static SyncRecord _record(String collection, Map<String, dynamic> doc) {
+    final fields = (doc[K.fields] as Map<String, dynamic>?) ?? const {};
+    final id = (doc[K.name]?.toString() ?? '').split('/').last;
+    final updatedAt = _dec(fields[K.updatedAt]);
+    final deletedAt = _dec(fields[K.deletedAt]);
+    final payloadRaw = _dec(fields[K.payload]);
+    final payload = payloadRaw is Map ? payloadRaw.cast<String, dynamic>() : <String, dynamic>{};
+    return SyncRecord(
+      id: id,
+      collection: collection,
+      payload: payload,
+      serverUpdatedAtMs: updatedAt is DateTime ? updatedAt.millisecondsSinceEpoch : 0,
+      deletedAtMs: deletedAt is DateTime ? deletedAt.millisecondsSinceEpoch : null,
+      deviceId: _dec(fields[K.deviceId])?.toString() ?? '',
+      schemaVersion: (_dec(fields[K.schemaVersion]) as num?)?.toInt() ?? SyncRecord.currentSchemaVersion,
+      lastOpId: _dec(fields[K.lastOpId])?.toString() ?? '',
+    );
   }
 
   /// Akkauntni o'chirganda `users/{uid}/...` ostidagi barcha hujjatlarni partiyalab o'chiradi.
@@ -155,18 +218,17 @@ class FirestoreSyncClient implements CloudSyncTransport {
   Future<int> deleteAllUserDocs(String uid, String idToken, List<String> collections) async {
     var deleted = 0;
     for (final col in collections) {
-      while (true) {
-        final docs = await fetchCollection(uid, idToken, col);
-        if (docs.isEmpty) break;
+      final docs = await fetchCollection(uid, idToken, col);
+      for (var i = 0; i < docs.length; i += deleteBatchSize) {
+        final part = docs.skip(i).take(deleteBatchSize).toList();
         final writes = [
-          for (final d in docs) {'delete': '$_root/users/$uid/$col/${d.id}'}
+          for (final d in part) {K.delete: '$_root/users/$uid/$col/${d.id}'}
         ];
-        final res = await _post('$_base:commit', idToken, jsonEncode({'writes': writes}));
+        final res = await _post('$_base:commit', idToken, jsonEncode({K.writes: writes}));
         if (res.statusCode < 200 || res.statusCode >= 300) {
           throw Exception('Bulut ma’lumotlari o‘chirilmadi ($col: ${res.statusCode})');
         }
-        deleted += docs.length;
-        if (docs.length < 500) break;
+        deleted += part.length;
       }
     }
     // Oxirida `users/{uid}` ildiz hujjatini ham o'chiramiz. Xato chaqiruvchiga
@@ -174,7 +236,7 @@ class FirestoreSyncClient implements CloudSyncTransport {
     final root = await _http
         .delete(
           Uri.parse('$_base/users/$uid'),
-          headers: {'Authorization': 'Bearer $idToken'},
+          headers: {K.Authorization: 'Bearer $idToken'},
         )
         .timeout(_timeout);
     if ((root.statusCode < 200 || root.statusCode >= 300) && root.statusCode != 404) {
@@ -194,45 +256,45 @@ class FirestoreSyncClient implements CloudSyncTransport {
       .post(
         Uri.parse(url),
         headers: {
-          'Authorization': 'Bearer $idToken',
-          'Content-Type': 'application/json',
+          K.Authorization: 'Bearer $idToken',
+          K.ContentType: 'application/json',
         },
         body: body,
       )
       .timeout(_timeout);
 
   static Map<String, dynamic> _enc(dynamic v) {
-    if (v == null) return const {'nullValue': null};
-    if (v is bool) return {'booleanValue': v};
-    if (v is int) return {'integerValue': '$v'};
-    if (v is double) return {'doubleValue': v};
-    if (v is String) return {'stringValue': v};
-    if (v is DateTime) return {'timestampValue': v.toUtc().toIso8601String()};
-    if (v is List) return {'arrayValue': {'values': v.map(_enc).toList()}};
+    if (v == null) return const {K.nullValue: null};
+    if (v is bool) return {K.booleanValue: v};
+    if (v is int) return {K.integerValue: '$v'};
+    if (v is double) return {K.doubleValue: v};
+    if (v is String) return {K.stringValue: v};
+    if (v is DateTime) return {K.timestampValue: v.toUtc().toIso8601String()};
+    if (v is List) return {K.arrayValue: {K.values: v.map(_enc).toList()}};
     if (v is Map) {
       return {
-        'mapValue': {
-          'fields': v.map((k, val) => MapEntry(k.toString(), _enc(val))),
+        K.mapValue: {
+          K.fields: v.map((k, val) => MapEntry(k.toString(), _enc(val))),
         }
       };
     }
-    return {'stringValue': v.toString()};
+    return {K.stringValue: v.toString()};
   }
 
   static dynamic _dec(dynamic v) {
     if (v is! Map) return null;
     if (v.containsKey('nullValue')) return null;
-    if (v.containsKey('stringValue')) return v['stringValue'];
-    if (v.containsKey('integerValue')) return int.tryParse(v['integerValue'].toString()) ?? 0;
-    if (v.containsKey('doubleValue')) return double.tryParse(v['doubleValue'].toString()) ?? 0.0;
-    if (v.containsKey('booleanValue')) return v['booleanValue'] == true;
-    if (v.containsKey('timestampValue')) return DateTime.tryParse(v['timestampValue'].toString());
+    if (v.containsKey('stringValue')) return v[K.stringValue];
+    if (v.containsKey('integerValue')) return int.tryParse(v[K.integerValue].toString()) ?? 0;
+    if (v.containsKey('doubleValue')) return double.tryParse(v[K.doubleValue].toString()) ?? 0.0;
+    if (v.containsKey('booleanValue')) return v[K.booleanValue] == true;
+    if (v.containsKey('timestampValue')) return DateTime.tryParse(v[K.timestampValue].toString());
     if (v.containsKey('arrayValue')) {
-      final vals = (v['arrayValue']?['values'] as List?) ?? const [];
+      final vals = (v[K.arrayValue]?[K.values] as List?) ?? const [];
       return vals.map(_dec).toList();
     }
     if (v.containsKey('mapValue')) {
-      final fields = (v['mapValue']?['fields'] as Map?) ?? const {};
+      final fields = (v[K.mapValue]?[K.fields] as Map?) ?? const {};
       return fields.map((k, val) => MapEntry(k.toString(), _dec(val)));
     }
     return null;

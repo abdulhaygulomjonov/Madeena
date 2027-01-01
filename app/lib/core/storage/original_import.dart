@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import '../utils/perf.dart';
 import '../app_log.dart';
 import 'dart:async';
@@ -17,8 +18,8 @@ bool jsTruthy(dynamic v) => !(v == null || v == false || v == 0 || v == '');
 Map<String, dynamic> parseBackup(Uint8List bytes) {
   final env = jsonDecode(utf8.decode(bytes));
   if (env is! Map<String, dynamic>) throw const FormatException('Fayl formati noto\'g\'ri');
-  final data = env['data'];
-  if (data is! Map || data['tb'] is! Map || data['tb']['tables'] is! List) {
+  final data = env[K.data];
+  if (data is! Map || data[K.tb] is! Map || data[K.tb][K.tables] is! List) {
     throw const FormatException('Faylda data.tb.tables yo\'q: asl ilova zaxirasi emas');
   }
   return env;
@@ -29,16 +30,16 @@ class BackupStats {
   final lines = <String>[];
 
   BackupStats(Map<String, dynamic> env) {
-    for (final t in env['data']['tb']['tables'] as List) {
-      final tc = t['cols'] as List, tr = t['rows'] as List;
+    for (final t in env[K.data][K.tb][K.tables] as List) {
+      final tc = t[K.cols] as List, tr = t[K.rows] as List;
       var f = 0, k = 0, c = 0;
       for (final r in tr) {
-        final v = (r['v'] as Map?) ?? const {};
+        final v = (r[K.v] as Map?) ?? const {};
         f += v.values.where(jsTruthy).length;
         for (final col in tc) {
-          if (col['t'] == 'check' && jsTruthy(v['${col['id']}'])) k++;
+          if (col[K.t] == 'check' && jsTruthy(v['${col[K.id]}'])) k++;
         }
-        c += (r['bg'] as Map?)?.length ?? 0;
+        c += (r[K.bg] as Map?)?.length ?? 0;
       }
       tables++;
       rows += tr.length;
@@ -46,7 +47,7 @@ class BackupStats {
       filled += f;
       checked += k;
       colored += c;
-      lines.add('${t['n']}: ${tr.length} qator, ${tc.length} ustun, $f to\'la, $k belgi, $c rangli');
+      lines.add('${t[K.n]}: ${tr.length} qator, ${tc.length} ustun, $f to\'la, $k belgi, $c rangli');
     }
   }
 

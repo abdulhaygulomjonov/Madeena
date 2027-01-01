@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/utils/perf.dart';
 import '../../core/models/date_item.dart';
 import '../../core/app_log.dart';
@@ -34,9 +35,9 @@ class NotifService {
       days[key] = PrayerTimesCalculator.calculate(day).toLiveList();
     }
     final payload = jsonEncode({
-      'on': enabled ? 1 : 0,
-      'times': pt.toLiveList(),
-      'days': days,
+      K.on: enabled ? 1 : 0,
+      K.times: pt.toLiveList(),
+      K.days: days,
     });
     return (await _native.liveSync(payload)) ?? 'off';
   }
@@ -56,11 +57,11 @@ class NotifService {
       final fireAt = item.reminderAt;
       if (fireAt == null || !fireAt.isAfter(now)) continue;
       list.add({
-        'id': 'date_${item.rawId}',
-        'ts': fireAt.millisecondsSinceEpoch,
-        'ch': 'dates',
-        'title': item.title,
-        'body': item.remindDays == 0 ? 'Bugun' : '${item.remindDays} kun qoldi',
+        K.id: 'date_${item.rawId}',
+        K.ts: fireAt.millisecondsSinceEpoch,
+        K.ch: 'dates',
+        K.title: item.title,
+        K.body: item.remindDays == 0 ? 'Bugun' : '${item.remindDays} kun qoldi',
       });
     }
 
@@ -85,11 +86,11 @@ class NotifService {
             if (!fireAt.isAfter(now)) continue;
             final end = it.endTime;
             list.add({
-              'id': 'tl_${it.id}_${TimelineItem.isoDay(day)}',
-              'ts': fireAt.millisecondsSinceEpoch,
-              'ch': 'tasks',
-              'title': it.title,
-              'body': it.rem == 0
+              K.id: 'tl_${it.id}_${TimelineItem.isoDay(day)}',
+              K.ts: fireAt.millisecondsSinceEpoch,
+              K.ch: 'tasks',
+              K.title: it.title,
+              K.body: it.rem == 0
                   ? 'Vaqti bo\'ldi · ${it.subtitle}${end.isEmpty ? '' : '–$end'}'
                   : '${it.rem} daqiqadan so\'ng · ${it.subtitle}${end.isEmpty ? '' : '–$end'}',
             });
@@ -103,11 +104,11 @@ class NotifService {
       await _store.ensureLoaded();
       for (final r in blockReminders(_store.data, now, days: 7)) {
         list.add({
-          'id': r.id,
-          'ts': r.at.millisecondsSinceEpoch,
-          'ch': 'tasks',
-          'title': r.title,
-          'body': r.body,
+          K.id: r.id,
+          K.ts: r.at.millisecondsSinceEpoch,
+          K.ch: 'tasks',
+          K.title: r.title,
+          K.body: r.body,
         });
       }
     } catch (err, stack) { AppLog.error(err, stack); }
@@ -123,37 +124,37 @@ class NotifService {
             final at = DateTime(now.year, now.month, now.day + d, int.parse(q[0]), int.parse(q[1]));
             if (!at.isAfter(now)) continue;
             memos.add({
-              'id': 'mm${m.id}_${q[0]}${q[1]}_${at.year}-${at.month}-${at.day}',
-              'ts': at.millisecondsSinceEpoch,
-              'ch': 'memo',
-              'title': 'Eslatma',
-              'body': m.text.trim(),
+              K.id: 'mm${m.id}_${q[0]}${q[1]}_${at.year}-${at.month}-${at.day}',
+              K.ts: at.millisecondsSinceEpoch,
+              K.ch: 'memo',
+              K.title: 'Eslatma',
+              K.body: m.text.trim(),
             });
           }
         }
       }
-      memos.sort((a, b) => (a['ts'] as int).compareTo(b['ts'] as int));
+      memos.sort((a, b) => (a[K.ts] as int).compareTo(b[K.ts] as int));
       list.addAll(memos.take(3000));
     } catch (err, stack) { AppLog.error(err, stack); }
 
     // 4. Namoz vaqti bildirishnomalari: besh vaqt namoz, 14 kun oldinga (sozlamalardan o'chirish mumkin).
     try {
       if (_prefs.getBool('prayer-notif-on', defaultValue: true)) {
-        const names = {'fajr': 'Bomdod', 'dhuhr': 'Peshin', 'asr': 'Asr', 'maghrib': 'Shom', 'isha': 'Xufton'};
+        const names = {K.fajr: 'Bomdod', K.dhuhr: 'Peshin', K.asr: 'Asr', K.maghrib: 'Shom', K.isha: 'Xufton'};
         for (var k = 0; k < 14; k++) {
           final day = DateTime(now.year, now.month, now.day + k);
           final pt = PrayerTimesCalculator.calculate(day);
-          final times = {'fajr': pt.fajr, 'dhuhr': pt.dhuhr, 'asr': pt.asr, 'maghrib': pt.maghrib, 'isha': pt.isha};
+          final times = {K.fajr: pt.fajr, K.dhuhr: pt.dhuhr, K.asr: pt.asr, K.maghrib: pt.maghrib, K.isha: pt.isha};
           for (final e in times.entries) {
             final q = e.value.split(':');
             final at = DateTime(day.year, day.month, day.day, int.parse(q[0]), int.parse(q[1]));
             if (!at.isAfter(now)) continue;
             list.add({
-              'id': 'pr_${e.key}_${day.year}-${day.month}-${day.day}',
-              'ts': at.millisecondsSinceEpoch,
-              'ch': 'prayer',
-              'title': '${names[e.key]} namozi vaqti',
-              'body': 'Soat ${e.value}',
+              K.id: 'pr_${e.key}_${day.year}-${day.month}-${day.day}',
+              K.ts: at.millisecondsSinceEpoch,
+              K.ch: 'prayer',
+              K.title: '${names[e.key]} namozi vaqti',
+              K.body: 'Soat ${e.value}',
             });
           }
         }
@@ -161,7 +162,7 @@ class NotifService {
     } catch (err, stack) { AppLog.error(err, stack); }
 
     // Native tomon ro'yxatni tartib bo'yicha rejalaydi: eng yaqinlari birinchi.
-    list.sort((a, b) => (a['ts'] as int).compareTo(b['ts'] as int));
+    list.sort((a, b) => (a[K.ts] as int).compareTo(b[K.ts] as int));
     final json = jsonEncode(list.take(4000).toList());
     if (json == _lastSynced) return;
     await _native.notifSync(json);

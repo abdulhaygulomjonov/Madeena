@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,12 +105,12 @@ class PromoService {
       Uri.parse(
         'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
       ),
-      headers: {'Content-Type': 'application/json'},
+      headers: {K.ContentType: 'application/json'},
       body: jsonEncode({
-        'postBody': 'access_token=${Uri.encodeComponent(googleToken)}&providerId=google.com',
-        'requestUri': 'http://localhost',
-        'returnSecureToken': true,
-        'returnIdpCredential': true,
+        K.postBody: 'access_token=${Uri.encodeComponent(googleToken)}&providerId=google.com',
+        K.requestUri: 'http://localhost',
+        K.returnSecureToken: true,
+        K.returnIdpCredential: true,
       }),
     ));
     final j = _jsonMap(res.body);
@@ -117,16 +118,16 @@ class PromoService {
       final msg = _errMsg(j, res.statusCode);
       throw Exception(msg);
     }
-    _idToken = j['idToken']?.toString() ?? '';
-    final expSec = int.tryParse(j['expiresIn']?.toString() ?? '3600') ?? 3600;
+    _idToken = j[K.idToken]?.toString() ?? '';
+    final expSec = int.tryParse(j[K.expiresIn]?.toString() ?? '3600') ?? 3600;
     _idExp = DateTime.now().add(Duration(seconds: expSec));
-    _uid = j['localId']?.toString() ?? '';
-    _email = (j['email']?.toString() ?? '').toLowerCase();
+    _uid = j[K.localId]?.toString() ?? '';
+    _email = (j[K.email]?.toString() ?? '').toLowerCase();
   }
 
   String _errMsg(Map<String, dynamic> j, int status) {
-    final err = j['error'] as Map<String, dynamic>?;
-    final m = err?['message']?.toString() ?? err?['status']?.toString() ?? '';
+    final err = j[K.error] as Map<String, dynamic>?;
+    final m = err?[K.message]?.toString() ?? err?[K.status]?.toString() ?? '';
     if (status == 403 || m.contains('PERMISSION_DENIED')) {
       return 'Ruxsat yo’q: kod yaroqsiz, limiti tugagan yoki allaqachon ishlatilgan';
     }
@@ -140,8 +141,8 @@ class PromoService {
     await _ensureAuth();
     final url = path.startsWith('http') ? path : '$_base$path';
     final headers = {
-      'Authorization': 'Bearer $_idToken',
-      'Content-Type': 'application/json',
+      K.Authorization: 'Bearer $_idToken',
+      K.ContentType: 'application/json',
     };
     final http.Response res;
     switch (method) {
@@ -177,55 +178,55 @@ class PromoService {
 
   static dynamic _dec(dynamic v) {
     if (v is! Map<String, dynamic>) return null;
-    if (v.containsKey('stringValue')) return v['stringValue'];
-    if (v.containsKey('integerValue')) return int.tryParse(v['integerValue'].toString()) ?? 0;
-    if (v.containsKey('doubleValue')) return double.tryParse(v['doubleValue'].toString()) ?? 0.0;
-    if (v.containsKey('booleanValue')) return v['booleanValue'] == true;
-    if (v.containsKey('timestampValue')) return DateTime.tryParse(v['timestampValue'].toString());
+    if (v.containsKey('stringValue')) return v[K.stringValue];
+    if (v.containsKey('integerValue')) return int.tryParse(v[K.integerValue].toString()) ?? 0;
+    if (v.containsKey('doubleValue')) return double.tryParse(v[K.doubleValue].toString()) ?? 0.0;
+    if (v.containsKey('booleanValue')) return v[K.booleanValue] == true;
+    if (v.containsKey('timestampValue')) return DateTime.tryParse(v[K.timestampValue].toString());
     if (v.containsKey('arrayValue')) {
-      final vals = (v['arrayValue']?['values'] as List?) ?? [];
+      final vals = (v[K.arrayValue]?[K.values] as List?) ?? [];
       return vals.map(_dec).toList();
     }
     if (v.containsKey('mapValue')) {
-      final fields = (v['mapValue']?['fields'] as Map<String, dynamic>?) ?? {};
+      final fields = (v[K.mapValue]?[K.fields] as Map<String, dynamic>?) ?? {};
       return fields.map((k, val) => MapEntry(k, _dec(val)));
     }
     return null;
   }
 
   static PromoDoc _decDoc(Map<String, dynamic> doc) {
-    final fields = (doc['fields'] as Map<String, dynamic>?) ?? {};
+    final fields = (doc[K.fields] as Map<String, dynamic>?) ?? {};
     final map = fields.map((k, val) => MapEntry(k, _dec(val)));
-    final id = (doc['name']?.toString() ?? '').split('/').last;
-    final rwMap = (map['reward'] as Map<String, dynamic>?) ?? {};
-    final itemsRaw = (rwMap['items'] as List?) ?? [];
+    final id = (doc[K.name]?.toString() ?? '').split('/').last;
+    final rwMap = (map[K.reward] as Map<String, dynamic>?) ?? {};
+    final itemsRaw = (rwMap[K.items] as List?) ?? [];
     return PromoDoc(
       id: id,
-      active: map['active'] == true,
-      uses: (map['uses'] as num?)?.toInt() ?? 0,
-      maxUses: (map['maxUses'] as num?)?.toInt(),
-      expiresAt: map['expiresAt'] as DateTime?,
-      onlyEmail: map['onlyEmail']?.toString(),
+      active: map[K.active] == true,
+      uses: (map[K.uses] as num?)?.toInt() ?? 0,
+      maxUses: (map[K.maxUses] as num?)?.toInt(),
+      expiresAt: map[K.expiresAt] as DateTime?,
+      onlyEmail: map[K.onlyEmail]?.toString(),
       reward: PromoReward(
-        stars: (rwMap['stars'] as num?)?.toInt() ?? 0,
+        stars: (rwMap[K.stars] as num?)?.toInt() ?? 0,
         items: itemsRaw.map((e) => e.toString()).toList(),
-        msg: rwMap['msg']?.toString() ?? '',
+        msg: rwMap[K.msg]?.toString() ?? '',
       ),
     );
   }
 
   static Map<String, dynamic> _enc(dynamic v) {
-    if (v == null) return {'nullValue': null};
-    if (v is bool) return {'booleanValue': v};
-    if (v is int) return {'integerValue': '$v'};
-    if (v is double) return {'doubleValue': v};
-    if (v is String) return {'stringValue': v};
-    if (v is DateTime) return {'timestampValue': v.toUtc().toIso8601String()};
-    if (v is List) return {'arrayValue': {'values': v.map(_enc).toList()}};
+    if (v == null) return {K.nullValue: null};
+    if (v is bool) return {K.booleanValue: v};
+    if (v is int) return {K.integerValue: '$v'};
+    if (v is double) return {K.doubleValue: v};
+    if (v is String) return {K.stringValue: v};
+    if (v is DateTime) return {K.timestampValue: v.toUtc().toIso8601String()};
+    if (v is List) return {K.arrayValue: {K.values: v.map(_enc).toList()}};
     if (v is Map<String, dynamic>) {
-      return {'mapValue': {'fields': v.map((k, val) => MapEntry(k, _enc(val)))}};
+      return {K.mapValue: {K.fields: v.map((k, val) => MapEntry(k, _enc(val)))}};
     }
-    return {'stringValue': v.toString()};
+    return {K.stringValue: v.toString()};
   }
 
   String _norm(String raw) => raw.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
@@ -258,32 +259,32 @@ class PromoService {
       throw Exception('Bu kod boshqa akkaunt uchun');
     }
 
-    final f = (doc['fields'] as Map<String, dynamic>?) ?? {};
+    final f = (doc[K.fields] as Map<String, dynamic>?) ?? {};
     final rid = '${code}_$_uid';
     final body = {
-      'writes': [
+      K.writes: [
         {
-          'update': {
-            'name': '$_root/redemptions/$rid',
-            'fields': {
-              'uid': {'stringValue': _uid},
-              'code': {'stringValue': code},
-              'email': {'stringValue': _email},
-              'reward': f['reward'] ?? {'mapValue': {'fields': {}}},
+          K.update: {
+            K.name: '$_root/redemptions/$rid',
+            K.fields: {
+              K.uid: {K.stringValue: _uid},
+              K.code: {K.stringValue: code},
+              K.email: {K.stringValue: _email},
+              K.reward: f[K.reward] ?? {K.mapValue: {K.fields: {}}},
             },
           },
-          'updateTransforms': [
-            {'fieldPath': 'at', 'setToServerValue': 'REQUEST_TIME'},
+          K.updateTransforms: [
+            {K.fieldPath: 'at', K.setToServerValue: 'REQUEST_TIME'},
           ],
-          'currentDocument': {'exists': false},
+          K.currentDocument: {K.exists: false},
         },
         {
-          'update': {'name': '$_root/promos/$code'},
-          'updateMask': {'fieldPaths': []},
-          'updateTransforms': [
-            {'fieldPath': 'uses', 'increment': {'integerValue': '1'}},
+          K.update: {K.name: '$_root/promos/$code'},
+          K.updateMask: {K.fieldPaths: []},
+          K.updateTransforms: [
+            {K.fieldPath: 'uses', K.increment: {K.integerValue: '1'}},
           ],
-          'currentDocument': {'exists': true},
+          K.currentDocument: {K.exists: true},
         },
       ],
     };
@@ -307,17 +308,17 @@ class PromoService {
       final raw = _prefs.getString(_shopKey);
       if (raw != null && raw.isNotEmpty) shop = jsonDecode(raw) as Map<String, dynamic>;
     } catch (err, stack) { AppLog.error(err, stack); }
-    final grants = (shop['grants'] as Map<String, dynamic>?) ?? {};
+    final grants = (shop[K.grants] as Map<String, dynamic>?) ?? {};
     if (grants[code] != null) return false;
-    final own = ((shop['own'] as List?) ?? []).map((e) => e.toString()).toList();
+    final own = ((shop[K.own] as List?) ?? []).map((e) => e.toString()).toList();
     for (final k in rw.items) {
       if (!own.contains(k)) own.add(k);
     }
-    final bonus = ((shop['bonus'] as num?)?.toInt() ?? 0) + rw.stars;
+    final bonus = ((shop[K.bonus] as num?)?.toInt() ?? 0) + rw.stars;
     grants[code] = 1;
-    shop['own'] = own;
-    shop['bonus'] = bonus;
-    shop['grants'] = grants;
+    shop[K.own] = own;
+    shop[K.bonus] = bonus;
+    shop[K.grants] = grants;
     await _prefs.setString(_shopKey, jsonEncode(shop));
     await _store.setLs(_shopKey, jsonEncode(shop));
     return true;
@@ -328,17 +329,17 @@ class PromoService {
     await _ensureAuth();
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
-      headers: {'Authorization': 'Bearer $_idToken', 'Content-Type': 'application/json'},
+      headers: {K.Authorization: 'Bearer $_idToken', K.ContentType: 'application/json'},
       body: jsonEncode({
-        'structuredQuery': {
-          'from': [
-            {'collectionId': 'redemptions'}
+        K.structuredQuery: {
+          K.from: [
+            {K.collectionId: 'redemptions'}
           ],
-          'where': {
-            'fieldFilter': {
-              'field': {'fieldPath': 'uid'},
-              'op': 'EQUAL',
-              'value': {'stringValue': _uid},
+          K.where: {
+            K.fieldFilter: {
+              K.field: {K.fieldPath: 'uid'},
+              K.op: 'EQUAL',
+              K.value: {K.stringValue: _uid},
             }
           },
         }
@@ -348,18 +349,18 @@ class PromoService {
       throw Exception('Akkaunt o’chirilmadi (${res.statusCode})');
     }
     for (final x in jsonDecode(res.body) as List) {
-      if (x is! Map || x['document'] is! Map) continue;
-      final id = x['document']['name'].toString().split('/').last;
+      if (x is! Map || x[K.document] is! Map) continue;
+      final id = x[K.document][K.name].toString().split('/').last;
       await _api('PATCH', '/redemptions/${Uri.encodeComponent(id)}?updateMask.fieldPaths=email', {
-        'fields': {'email': _enc('')}
+        K.fields: {K.email: _enc('')}
       });
     }
     final del = await _net(http.post(
       Uri.parse(
         'https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
       ),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'idToken': _idToken}),
+      headers: {K.ContentType: 'application/json'},
+      body: jsonEncode({K.idToken: _idToken}),
     ));
     if (del.statusCode < 200 || del.statusCode >= 300) {
       throw Exception('Akkaunt o’chirilmadi (${del.statusCode})');
@@ -375,22 +376,22 @@ class PromoService {
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
       headers: {
-        'Authorization': 'Bearer $_idToken',
-        'Content-Type': 'application/json',
+        K.Authorization: 'Bearer $_idToken',
+        K.ContentType: 'application/json',
       },
       body: jsonEncode({
-        'structuredQuery': {
-          'from': [
-            {'collectionId': 'redemptions'}
+        K.structuredQuery: {
+          K.from: [
+            {K.collectionId: 'redemptions'}
           ],
-          'where': {
-            'fieldFilter': {
-              'field': {'fieldPath': 'uid'},
-              'op': 'EQUAL',
-              'value': {'stringValue': _uid},
+          K.where: {
+            K.fieldFilter: {
+              K.field: {K.fieldPath: 'uid'},
+              K.op: 'EQUAL',
+              K.value: {K.stringValue: _uid},
             }
           },
-          'limit': 500,
+          K.limit: 500,
         }
       }),
     ));
@@ -405,17 +406,17 @@ class PromoService {
     if (arr is! List) return 0;
     var count = 0;
     for (final x in arr) {
-      if (x is! Map || x['document'] is! Map) continue;
-      final doc = x['document'] as Map<String, dynamic>;
-      final fields = (doc['fields'] as Map<String, dynamic>?) ?? {};
+      if (x is! Map || x[K.document] is! Map) continue;
+      final doc = x[K.document] as Map<String, dynamic>;
+      final fields = (doc[K.fields] as Map<String, dynamic>?) ?? {};
       final map = fields.map((k, val) => MapEntry(k, _dec(val)));
-      final id = (doc['name']?.toString() ?? '').split('/').last;
-      final code = (map['code']?.toString() ?? id.split('_').first);
-      final rwMap = (map['reward'] as Map<String, dynamic>?) ?? {};
+      final id = (doc[K.name]?.toString() ?? '').split('/').last;
+      final code = (map[K.code]?.toString() ?? id.split('_').first);
+      final rwMap = (map[K.reward] as Map<String, dynamic>?) ?? {};
       final rw = PromoReward(
-        stars: (rwMap['stars'] as num?)?.toInt() ?? 0,
-        items: ((rwMap['items'] as List?) ?? []).map((e) => e.toString()).toList(),
-        msg: rwMap['msg']?.toString() ?? '',
+        stars: (rwMap[K.stars] as num?)?.toInt() ?? 0,
+        items: ((rwMap[K.items] as List?) ?? []).map((e) => e.toString()).toList(),
+        msg: rwMap[K.msg]?.toString() ?? '',
       );
       if (await _applyReward(code, rw)) count++;
     }

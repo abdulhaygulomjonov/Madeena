@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:math' as math;
 
 /// Toshkent uchun namoz vaqtlarini hisoblash (Sajda ilovasi jadvaliga moslangan).
@@ -23,11 +24,11 @@ class PrayerTimesResult {
   /// Jonli panel, vidjet, qulflash ekrani va bildirishnomalar uchun yagona ro'yxat:
   /// besh vaqt namoz (Quyosh namoz emas, shuning uchun kirmaydi).
   List<Map<String, String>> toLiveList() => [
-        {'n': 'Bomdod', 't': fajr},
-        {'n': 'Peshin', 't': dhuhr},
-        {'n': 'Asr', 't': asr},
-        {'n': 'Shom', 't': maghrib},
-        {'n': 'Xufton', 't': isha},
+        {K.n: 'Bomdod', K.t: fajr},
+        {K.n: 'Peshin', K.t: dhuhr},
+        {K.n: 'Asr', K.t: asr},
+        {K.n: 'Shom', K.t: maghrib},
+        {K.n: 'Xufton', K.t: isha},
       ];
 }
 

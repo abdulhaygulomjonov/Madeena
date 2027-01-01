@@ -25,9 +25,9 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
     super.initState();
     if (widget.actId != null) {
       final a = actOf(_data, widget.actId);
-      _name.text = '${a['n']}';
-      _icon = '${a['i'] ?? 'dot'}';
-      _color = '${a['c'] ?? _color}';
+      _name.text = a.name;
+      _icon = a.icon;
+      _color = a.color ?? _color;
     }
   }
 
@@ -139,17 +139,17 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
     id ??= newUid();
     final isNew = widget.actId == null;
     await ref.read(unifiedStoreProvider).mutateData((d) {
-      final acts = d['acts'] as List;
+      final acts = d[K.acts] as List;
       if (!isNew) {
         for (final a in acts) {
-          if (a is Map && a['id'] == id) {
-            a['n'] = n;
-            a['i'] = _icon;
-            a['c'] = _color;
+          if (a is Map && a[K.id] == id) {
+            a[K.n] = n;
+            a[K.i] = _icon;
+            a[K.c] = _color;
           }
         }
       } else {
-        acts.add({'id': id, 'n': n, 'i': _icon, 'c': _color});
+        acts.add({K.id: id, K.n: n, K.i: _icon, K.c: _color});
       }
     });
     if (mounted) Navigator.of(context).pop(id);
@@ -157,14 +157,14 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
 
   Future<void> _delete() async {
     final id = widget.actId;
-    final used = ((_data['blocks'] as List?) ?? const []).any((b) => b is Map && b['a'] == id);
+    final used = TimeBlock.listFrom(_data[K.blocks]).any((b) => b.activityId == id);
     if (used) {
       setState(() => _err = 'Bu faoliyat bloklarda ishlatilgan. Avval o’sha bloklarni o’chiring');
       return;
     }
     if (!await confirmDelete(context, 'Faoliyat o’chirilsinmi?')) return;
     await ref.read(unifiedStoreProvider).mutateData((d) {
-      (d['acts'] as List).removeWhere((a) => a is Map && a['id'] == id);
+      (d[K.acts] as List).removeWhere((a) => a is Map && a[K.id] == id);
     });
     if (mounted) Navigator.of(context).pop();
   }

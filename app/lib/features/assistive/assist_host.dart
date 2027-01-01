@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -86,13 +87,13 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
 
   void _pushTheme(AppTokens t) {
     final json = jsonEncode({
-      'th': {
-        'ac': _hex(t.ac),
-        'card': _hex(t.card),
-        'bd': _hex(t.bd),
-        'tx': _hex(t.tx),
-        'bg': _hex(t.bg),
-        'mu': _hex(t.mu),
+      K.th: {
+        K.ac: _hex(t.ac),
+        K.card: _hex(t.card),
+        K.bd: _hex(t.bd),
+        K.tx: _hex(t.tx),
+        K.bg: _hex(t.bg),
+        K.mu: _hex(t.mu),
       },
     });
     if (json == _theme) return;

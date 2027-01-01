@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,9 +63,9 @@ class _OnboardingOverlayState extends ConsumerState<OnboardingOverlay> {
     await store.ensureLoaded();
     if (!mounted) return;
     final localPack = <String, dynamic>{
-      'data': store.data,
-      'ls': prefs.exportAllRaw(),
-      'x': {'prefs': prefs.exportAllRaw()},
+      K.data: store.data,
+      K.ls: prefs.exportAllRaw(),
+      K.x: {K.prefs: prefs.exportAllRaw()},
     };
     final hasData = SyncDataProbe.hasUserData(localPack) ||
         (prefs.getString('tracker-auth') ?? '').isNotEmpty ||

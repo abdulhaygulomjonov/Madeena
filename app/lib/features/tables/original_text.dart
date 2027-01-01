@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:math' as math;
 import '../../core/storage/original_import.dart';
 import 'original_common.dart';
@@ -133,8 +134,8 @@ FxNode fxParse(String s, [List<String>? refs]) {
 
 Map? colByName(Map table, String name) {
   final n = name.trim().toLowerCase();
-  for (final c in table['cols'] as List) {
-    if ('${c['n']}'.trim().toLowerCase() == n) return c as Map;
+  for (final c in table[K.cols] as List) {
+    if ('${c[K.n]}'.trim().toLowerCase() == n) return c as Map;
   }
   return null;
 }
@@ -143,15 +144,15 @@ final _fxNodes = <String, FxNode>{};
 
 double? fxValue(Map table, Map row, Map col, [int depth = 0]) {
   try {
-    final src = '${col['fx'] ?? ''}';
+    final src = '${col[K.fx] ?? ''}';
     // Formula matni bir marta o'qiladi (xatolisi keshga tushmaydi).
     final node = _fxNodes[src] ??= fxParse(src);
     final v = node((name) {
       final c = colByName(table, name);
       if (c == null) return 0;
-      if (c['t'] == 'formula') return depth > 6 ? 0 : fxValue(table, row, c, depth + 1) ?? 0;
-      final x = row['v']['${c['id']}'];
-      if (c['t'] == 'check') return jsTruthy(x) ? 1 : 0;
+      if (c[K.t] == 'formula') return depth > 6 ? 0 : fxValue(table, row, c, depth + 1) ?? 0;
+      final x = row[K.v]['${c[K.id]}'];
+      if (c[K.t] == 'check') return jsTruthy(x) ? 1 : 0;
       return double.tryParse('${x ?? ''}') ?? 0;
     });
     return v.isFinite ? v : null;
@@ -192,7 +193,7 @@ String? parseDate(String s) {
 
 /// Joylangan matnni ustun turiga o'giradi (null = bo'sh).
 dynamic convertText(Map col, String s) {
-  switch (col['t']) {
+  switch (col[K.t]) {
     case 'check':
       return RegExp(r'^(1|true|x|✓|✔|yes|ha|\+|ok|да)$', caseSensitive: false).hasMatch(s.trim()) ? 1 : null;
     case 'amount':
@@ -250,12 +251,12 @@ List<List<String>> parseDelimited(String s, String sep) {
 }
 
 String tableCsv(Map table) {
-  final cols = table['cols'] as List;
-  final lines = [cols.map((c) => quoteCell('${c['n']}', ',')).join(',')];
-  for (final r in table['rows'] as List) {
+  final cols = table[K.cols] as List;
+  final lines = [cols.map((c) => quoteCell('${c[K.n]}', ',')).join(',')];
+  for (final r in table[K.rows] as List) {
     lines.add(cols.map((c) {
-      if (c['t'] == 'image') return '';
-      final v = c['t'] == 'formula' ? fmtNum(fxValue(table, r as Map, c as Map)) : '${r['v']['${c['id']}'] ?? ''}';
+      if (c[K.t] == 'image') return '';
+      final v = c[K.t] == 'formula' ? fmtNum(fxValue(table, r as Map, c as Map)) : '${r[K.v]['${c[K.id]}'] ?? ''}';
       return quoteCell(v, ',');
     }).join(','));
   }
@@ -276,7 +277,7 @@ Map<String, dynamic> tableFromCsv(String name, String csv, List<dynamic> tags) {
       type = 'amount';
     }
     final n = data.first[j];
-    cols.add({'id': newId(), 'n': n.isEmpty ? 'Ustun ${j + 1}' : n, 't': type, 'w': colWidths[type]});
+    cols.add({K.id: newId(), K.n: n.isEmpty ? 'Ustun ${j + 1}' : n, K.t: type, K.w: colWidths[type]});
   }
   final rows = <Map<String, dynamic>>[];
   for (final r in body) {
@@ -284,12 +285,12 @@ Map<String, dynamic> tableFromCsv(String name, String csv, List<dynamic> tags) {
     final v = <String, dynamic>{};
     for (var j = 0; j < cols.length && j < r.length; j++) {
       if (r[j].isEmpty) continue;
-      v['${cols[j]['id']}'] = cols[j]['t'] == 'amount' ? num.parse(r[j]) : r[j];
+      v['${cols[j][K.id]}'] = cols[j][K.t] == 'amount' ? num.parse(r[j]) : r[j];
     }
-    rows.add({'id': newId(), 'v': v});
+    rows.add({K.id: newId(), K.v: v});
   }
   return {
-    'id': newId(), 'n': name, 'tags': tags, 'cols': cols, 'rows': rows,
-    'm': DateTime.now().millisecondsSinceEpoch, 'cfg': {'sum': true, 'rh': 'n'}, 'f': null, 's': null,
+    K.id: newId(), K.n: name, K.tags: tags, K.cols: cols, K.rows: rows,
+    K.m: DateTime.now().millisecondsSinceEpoch, K.cfg: {K.sum: true, K.rh: 'n'}, K.f: null, K.s: null,
   };
 }

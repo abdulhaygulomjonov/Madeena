@@ -1,3 +1,4 @@
+import '../core/models/keys.dart';
 import '../core/utils/perf.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -108,7 +109,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     });
     _eventSub = nativeEvents.listen((raw) {
       if (raw is! Map) return;
-      final type = raw['type']?.toString();
+      final type = raw[K.type]?.toString();
       if (type == 'astPoll') {
         _handlePendingAst();
       }

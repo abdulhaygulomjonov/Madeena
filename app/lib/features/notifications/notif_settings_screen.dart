@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_tokens.dart';
@@ -50,7 +51,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
     setState(() => _memos = _memoStore.load());
     if (askPerm) {
       final ps = await ref.read(nativeChannelProvider).permState();
-      if (ps['notif'] == false) await ref.read(nativeChannelProvider).perm('notif');
+      if (ps[K.notif] == false) await ref.read(nativeChannelProvider).perm('notif');
     }
     await ref.read(notifServiceProvider).syncAllNotifications();
   }
@@ -161,7 +162,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                     await ref.read(prefsStoreProvider).setBool('prayer-notif-on', v);
                     if (v) {
                       final ps = await native.permState();
-                      if (ps['notif'] == false) await native.perm('notif');
+                      if (ps[K.notif] == false) await native.perm('notif');
                     }
                     await notifSvc.syncAllNotifications();
                   },
@@ -189,7 +190,7 @@ class _NotifSettingsScreenState extends ConsumerState<NotifSettingsScreen> {
                       // Fonda qulf ekranini ochish uchun "boshqa ilovalar ustida ko'rsatish" ruxsati kerak.
                       final ps = await native.permState();
                       if (!mounted) return;
-                      if (ps['overlay'] == false) {
+                      if (ps[K.overlay] == false) {
                         showAppToast(
                           context,
                           'Qulf ekrani doim chiqishi uchun “Boshqa ilovalar ustida ko’rsatish” ruxsatini yoqing',

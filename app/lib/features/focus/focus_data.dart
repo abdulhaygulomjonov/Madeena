@@ -1,4 +1,5 @@
 // Veb ilovadagi (index.html) Fokus bo'limi ma'lumotlari.
+import '../../core/models/keys.dart';
 import 'package:flutter/material.dart';
 
 const kTreeNames = ['Hurmo palmasi', 'Zaytun', 'Anor', 'Anjir', 'Uzum', 'Sidra'];
@@ -38,7 +39,7 @@ const kCostumes = [
   'Yomg’irpo’sh', 'Kichik nihol', 'Kitobxon', 'Oltin lavr', 'Yulduzli xalat',
 ];
 const kCostumePrices = [0, 250, 250, 300, 350, 350, 400, 450, 500, 500, 600, 1500, 1500, 1500, 1500, 1500, 1500, 1800, 1800, 1800, 2000, 2000, 2200, 2200, 2500, 2500, 2500, 0, 0, 0, 0];
-const kEarnHours = {'h28': 10, 'h29': 50, 'h30': 100, 'h31': 500};
+const kEarnHours = {K.h28: 10, K.h29: 50, K.h30: 100, K.h31: 500};
 const kShopCostumes = 27;
 
 class Decor {

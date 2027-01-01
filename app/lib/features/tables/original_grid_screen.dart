@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'package:flutter/foundation.dart' show compute;
 import '../../core/user_error.dart';
 import '../../core/app_log.dart';
@@ -34,9 +35,9 @@ class OriginalGridScreen extends StatefulWidget {
 
 class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   Map<String, dynamic> get t => widget.table;
-  List get allCols => t['cols'] as List;
-  List get rows => t['rows'] as List;
-  List get cols => _colsCache ??= allCols.where((c) => c['vis'] != false).toList();
+  List get allCols => t[K.cols] as List;
+  List get rows => t[K.rows] as List;
+  List get cols => _colsCache ??= allCols.where((c) => c[K.vis] != false).toList();
 
   /// Og'ir hisoblar keshi: faqat ma'lumot yoki qidiruv o'zgarganda tozalanadi.
   List? _colsCache;
@@ -59,7 +60,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
 
   Timer? _posTimer, _saveTimer, _queryTimer;
   ScaffoldMessengerState? _messenger;
-  String get _posKey => 'grid-pos-${t['id'] ?? t['n']}';
+  String get _posKey => 'grid-pos-${t[K.id] ?? t[K.n]}';
 
   @override
   void initState() {
@@ -96,12 +97,12 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     if (y == null) {
       var last = -1;
       for (var i = 0; i < rows.length; i++) {
-        final v = (rows[i] as Map)['v'];
+        final v = (rows[i] as Map)[K.v];
         if (v is Map && v.length > 1) last = i;
       }
       if (last > 3) {
         final z = _zoom;
-        final rowH = (t['cfg']?['rh'] == 'c' ? 34.0 : 46.0) * z;
+        final rowH = (t[K.cfg]?[K.rh] == 'c' ? 34.0 : 46.0) * z;
         y = (last - 3) * rowH;
       }
     }
@@ -137,9 +138,9 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     _saveTimer!.cancel();
     _saveTimer = null;
     final now = DateTime.now().millisecondsSinceEpoch;
-    widget.env['u'] = now;
-    final data = widget.env['data'];
-    if (data is Map) data['u'] = now;
+    widget.env[K.u] = now;
+    final data = widget.env[K.data];
+    if (data is Map) data[K.u] = now;
     // Ikkala chaqiruv ketma-ket (await'siz) bo'lgani uchun bitta yozuvga birlashadi.
     widget.onSaved?.call();
     try {
@@ -159,7 +160,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   }
 
   /// Har jadvalning o'z masshtabi; tanlanmagan bo'lsa avvalgi umumiy qiymat.
-  double get _zoom => ((t['gz'] ?? widget.env['gz']) as num?)?.toDouble() ?? 1;
+  double get _zoom => ((t[K.gz] ?? widget.env[K.gz]) as num?)?.toDouble() ?? 1;
 
   Future<void> _change(VoidCallback edit) async {
     if (!mounted) return;
@@ -167,7 +168,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
       edit();
       _invalidate();
     });
-    t['m'] = DateTime.now().millisecondsSinceEpoch;
+    t[K.m] = DateTime.now().millisecondsSinceEpoch;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(milliseconds: 800), _flush);
   }
@@ -185,7 +186,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
 
   Map? _col(dynamic id) {
     for (final c in allCols) {
-      if (c['id'] == id) return c as Map;
+      if (c[K.id] == id) return c as Map;
     }
     return null;
   }
@@ -195,33 +196,33 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
 
   List<_ViewRow> _buildView() {
     var out = [for (var i = 0; i < rows.length; i++) _ViewRow(rows[i] as Map, i)];
-    final f = t['f'] as Map?;
-    final fc = f == null ? null : _col(f['c']);
+    final f = t[K.f] as Map?;
+    final fc = f == null ? null : _col(f[K.c]);
     if (fc != null) {
       out = out.where((o) {
-        final v = o.r['v']['${fc['id']}'];
-        if (fc['t'] == 'check') return '${f!['v']}' == '1' ? jsTruthy(v) : !jsTruthy(v);
-        return '${v ?? ''}'.toLowerCase().contains('${f!['v']}'.toLowerCase());
+        final v = o.r[K.v]['${fc[K.id]}'];
+        if (fc[K.t] == 'check') return '${f![K.v]}' == '1' ? jsTruthy(v) : !jsTruthy(v);
+        return '${v ?? ''}'.toLowerCase().contains('${f![K.v]}'.toLowerCase());
       }).toList();
     }
     if (_query.isNotEmpty) {
       final q = _query.toLowerCase();
       out = out
           .where((o) => allCols.any((c) =>
-              c['t'] != 'check' && c['t'] != 'image' && '${o.r['v']['${c['id']}'] ?? ''}'.toLowerCase().contains(q)))
+              c[K.t] != 'check' && c[K.t] != 'image' && '${o.r[K.v]['${c[K.id]}'] ?? ''}'.toLowerCase().contains(q)))
           .toList();
     }
-    final s = t['s'] as Map?;
-    final sc = s == null ? null : _col(s['c']);
+    final s = t[K.s] as Map?;
+    final sc = s == null ? null : _col(s[K.c]);
     if (sc != null) {
-      final dir = s!['asc'] == true ? 1 : -1;
+      final dir = s![K.asc] == true ? 1 : -1;
       // Saralash kaliti har qator uchun bir marta hisoblanadi.
       final keys = <int, (String, num?)>{};
       for (final o in out) {
-        final u = '${sc['t'] == 'formula' ? fxValue(t, o.r, sc) ?? '' : o.r['v']['${sc['id']}'] ?? ''}';
+        final u = '${sc[K.t] == 'formula' ? fxValue(t, o.r, sc) ?? '' : o.r[K.v]['${sc[K.id]}'] ?? ''}';
         keys[o.index] = (u, num.tryParse(u));
       }
-      final numeric = sc['t'] == 'amount' || sc['t'] == 'check';
+      final numeric = sc[K.t] == 'amount' || sc[K.t] == 'check';
       out.sort((a, b) {
         final (u, nu) = keys[a.index]!;
         final (w, nw) = keys[b.index]!;
@@ -234,23 +235,23 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
 
   // ---------- katak ----------
   Future<void> _tapCell(Map r, Map c) async {
-    final id = '${c['id']}';
-    final v = r['v'][id];
+    final id = '${c[K.id]}';
+    final v = r[K.v][id];
     void put(dynamic x) => _change(() => _setValue(r, id, x));
-    switch (c['t']) {
+    switch (c[K.t]) {
       case 'formula':
         _say('Formula ustuni avtomatik hisoblanadi');
       case 'check':
         put(jsTruthy(v) ? null : 1);
       case 'image':
-        final a = await pickMenu(context, '${c['n']}', {1: 'Rasm tanlash', 0: 'Tozalash'});
+        final a = await pickMenu(context, '${c[K.n]}', {1: 'Rasm tanlash', 0: 'Tozalash'});
         if (a == 0) put(null);
         if (a == 1) {
           final url = await _pickImage();
           if (url != null) put(url);
         }
       case 'date':
-        final a = await pickMenu(context, '${c['n']}', {1: 'Sana tanlash', 0: 'Tozalash'});
+        final a = await pickMenu(context, '${c[K.n]}', {1: 'Sana tanlash', 0: 'Tozalash'});
         if (!mounted || a == null) return;
         if (a == 0) return put(null);
         final d = await showDatePicker(
@@ -261,8 +262,8 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
         );
         if (d != null) put(isoDate(d));
       case 'select':
-        final opts = (c['opts'] as List?) ?? const [];
-        final i = await pickMenu(context, '${c['n']}', {
+        final opts = (c[K.opts] as List?) ?? const [];
+        final i = await pickMenu(context, '${c[K.n]}', {
           for (var k = 0; k < opts.length; k++) k: '${opts[k]}',
           -1: 'Boshqa qiymat…',
           -2: 'Tozalash',
@@ -270,11 +271,11 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
         if (!mounted || i == null) return;
         if (i >= 0) return put(opts[i]);
         if (i == -2) return put(null);
-        final other = await askText(context, '${c['n']}', '${v ?? ''}');
+        final other = await askText(context, '${c[K.n]}', '${v ?? ''}');
         if (other != null) put(other);
       default:
-        final amount = c['t'] == 'amount';
-        final s = await askText(context, '${c['n']}', '${v ?? ''}',
+        final amount = c[K.t] == 'amount';
+        final s = await askText(context, '${c[K.n]}', '${v ?? ''}',
             keyboard: amount ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null);
         if (s == null) return;
         if (!amount || s.isEmpty) return put(s);
@@ -304,9 +305,9 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     final shown = cols;
     final view = _view();
     final selecting = _from != null;
-    final showSum = t['cfg']?['sum'] == true;
+    final showSum = t[K.cfg]?[K.sum] == true;
     final z = _zoom;
-    final rowH = (t['cfg']?['rh'] == 'c' ? 34.0 : 46.0) * z;
+    final rowH = (t[K.cfg]?[K.rh] == 'c' ? 34.0 : 46.0) * z;
     final theme = Theme.of(context);
     final sums = showSum ? _sums(view, shown) : const <String>[];
     final textStyle = theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14);
@@ -347,7 +348,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
                           });
                         },
                       )
-                    : Text('${t['n']}'),
+                    : Text('${t[K.n]}'),
                 actions: [
                   IconButton(
                     onPressed: () => setState(() {
@@ -376,7 +377,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
                     child: const Text(UiStr.sRang),
                   ),
                   TextButton(
-                    onPressed: () => _eachSelected((r, c) => (r['v'] as Map).remove(c), 'Tozalandi'),
+                    onPressed: () => _eachSelected((r, c) => (r[K.v] as Map).remove(c), 'Tozalandi'),
                     child: const Text(UiStr.sOchirish2),
                   ),
                   TextButton(onPressed: _copy, child: const Text(UiStr.sNusxa)),
@@ -385,7 +386,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
         body: FastGrid(
           controller: _scroll,
           rowCount: view.length + (showSum ? 1 : 0),
-          colWidths: [for (final c in shown) (((c['w'] as num?) ?? 1.6) * 56).roundToDouble() * z],
+          colWidths: [for (final c in shown) (((c[K.w] as num?) ?? 1.6) * 56).roundToDouble() * z],
           rowHeight: rowH,
           labelWidth: 44.0 * z,
           fontSize: (textStyle.fontSize ?? 14) * z,

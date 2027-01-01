@@ -286,22 +286,22 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
         // Namozning o'zi ham belgilanadigan bo'ladi: bo'lim sarlavhasi (k = namoz id, x = bajarilgani).
         // Aks holda faqat qo'shimcha vazifalar bajarilsa ham "Barchasi bajarildi" chiqib qolardi.
         rows.add({
-          'ty': 's',
-          't': sec.$2,
-          'u': pTime,
-          'k': pr.isEmpty ? '' : pr.first.id,
-          'x': pr.isNotEmpty && pr.first.done ? 1 : 0,
+          K.ty: 's',
+          K.t: sec.$2,
+          K.u: pTime,
+          K.k: pr.isEmpty ? '' : pr.first.id,
+          K.x: pr.isNotEmpty && pr.first.done ? 1 : 0,
         });
       }
       for (final it in items) {
         // Namoz sarlavhasi tagida shu namozning o'zi qayta ko'rinmasin (qulf ekrani va vidjetda 2 tadan bo'lmasin).
         if (it.isPrayer) continue;
         rows.add({
-          'ty': 't',
-          't': it.title,
-          'u': it.subtitle,
-          'k': it.id,
-          'x': it.done ? 1 : 0,
+          K.ty: 't',
+          K.t: it.title,
+          K.u: it.subtitle,
+          K.k: it.id,
+          K.x: it.done ? 1 : 0,
         });
       }
     }
@@ -326,9 +326,9 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
       next[_dayKey(day)] = _rowsOf(items, day);
     }
     final payload = jsonEncode({
-      'd': _dayKey(now),
-      'rows': _rowsOf(state, now),
-      'next': next,
+      K.d: _dayKey(now),
+      K.rows: _rowsOf(state, now),
+      K.next: next,
     });
     if (payload == _lastWidgetJson) return;
     await _native.tlSync(payload);

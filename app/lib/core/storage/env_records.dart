@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 
 /// Zaxira konvertini mayda yozuvlarga bo'ladi va qayta yig'adi (sof Dart).
@@ -27,40 +28,40 @@ Map<String, dynamic> _strip(Map src, String prefix, List<Rec> out) {
 List<Rec> splitEnv(Map<String, dynamic> env) {
   final out = <Rec>[];
   final root = Map<String, dynamic>.from(env);
-  final ls = root['ls'];
+  final ls = root[K.ls];
   if (ls is Map) {
     var i = 0;
     for (final e in ls.entries) {
       out.add(Rec('ls', 0, i++, jsonEncode([e.key, e.value])));
     }
-    root['ls'] = <String, dynamic>{};
+    root[K.ls] = <String, dynamic>{};
   }
-  final data = root['data'];
+  final data = root[K.data];
   if (data is Map) {
     final d = Map<String, dynamic>.from(data);
-    final tb = d['tb'];
+    final tb = d[K.tb];
     if (tb is Map) {
       final t = Map<String, dynamic>.from(tb);
-      final tables = t['tables'];
+      final tables = t[K.tables];
       if (tables is List) {
         for (var i = 0; i < tables.length; i++) {
           final table = Map<String, dynamic>.from(tables[i] as Map);
-          final rows = table['rows'];
+          final rows = table[K.rows];
           if (rows is List) {
             for (var j = 0; j < rows.length; j++) {
               out.add(Rec('row', i, j, jsonEncode(rows[j])));
             }
-            table['rows'] = <dynamic>[];
+            table[K.rows] = <dynamic>[];
           }
           out.add(Rec('table', 0, i, jsonEncode(table)));
         }
-        t['tables'] = <dynamic>[];
+        t[K.tables] = <dynamic>[];
       }
       out.add(Rec('tb', 0, 0, jsonEncode(t)));
       d.remove('tb');
     }
     out.add(Rec('data', 0, 0, jsonEncode(_strip(d, 'd:', out))));
-    root['data'] = <String, dynamic>{};
+    root[K.data] = <String, dynamic>{};
   }
   out.add(Rec('root', 0, 0, jsonEncode(root)));
   return out;
@@ -77,7 +78,7 @@ Map<String, dynamic> joinEnv(List<Rec> recs) {
   final env = one(of('root').single);
   for (final r in of('ls')) {
     final kv = jsonDecode(r.json) as List;
-    (env['ls'] as Map)[kv[0] as String] = kv[1];
+    (env[K.ls] as Map)[kv[0] as String] = kv[1];
   }
   final dataRecs = of('data');
   if (dataRecs.isEmpty) return env;
@@ -92,14 +93,14 @@ Map<String, dynamic> joinEnv(List<Rec> recs) {
     final tb = one(tbRecs.single);
     final tables = of('table');
     for (final r in tables) {
-      (tb['tables'] as List).add(one(r));
+      (tb[K.tables] as List).add(one(r));
     }
     for (final r in of('row')) {
-      ((tb['tables'] as List)[r.parent]['rows'] as List).add(jsonDecode(r.json));
+      ((tb[K.tables] as List)[r.parent][K.rows] as List).add(jsonDecode(r.json));
     }
-    data['tb'] = tb;
+    data[K.tb] = tb;
   }
-  env['data'] = data;
+  env[K.data] = data;
   return env;
 }
 

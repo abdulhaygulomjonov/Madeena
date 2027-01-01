@@ -62,41 +62,41 @@ extension _TablesActions on _OriginalTablesScreenState {
   }
 
   Future<void> _newTable() async {
-    final kind = await pickMenu(context, 'Yangi jadval', {'empty': 'Bo\'sh jadval', 'daily': 'Kunlik (30 kun)'});
+    final kind = await pickMenu(context, 'Yangi jadval', {K.empty: 'Bo\'sh jadval', K.daily: 'Kunlik (30 kun)'});
     if (kind == null || !mounted) return;
     final name = await askText(context, 'Jadval nomi', '');
     if (name == null) return;
     final cols = <Map<String, dynamic>>[];
     final rows = <Map<String, dynamic>>[];
     if (kind == 'daily') {
-      cols.add({'id': newId(), 'n': 'SANA', 't': 'date', 'w': 1.7});
-      cols.add({'id': newId(), 'n': 'No', 't': 'amount', 'w': 1.1});
+      cols.add({K.id: newId(), K.n: 'SANA', K.t: 'date', K.w: 1.7});
+      cols.add({K.id: newId(), K.n: 'No', K.t: 'amount', K.w: 1.1});
       for (var i = 1; i <= 10; i++) {
-        cols.add({'id': newId(), 'n': '$i', 't': 'check', 'w': 1});
+        cols.add({K.id: newId(), K.n: '$i', K.t: 'check', K.w: 1});
       }
       final now = DateTime.now();
       for (var i = 0; i < 30; i++) {
         rows.add({
-          'id': newId(),
-          'v': <String, dynamic>{'${cols[0]['id']}': isoDate(DateTime(now.year, now.month, now.day + i))},
+          K.id: newId(),
+          K.v: <String, dynamic>{'${cols[0][K.id]}': isoDate(DateTime(now.year, now.month, now.day + i))},
         });
       }
     } else {
-      cols.add({'id': newId(), 'n': 'Ustun 1', 't': 'text', 'w': 1.6});
+      cols.add({K.id: newId(), K.n: 'Ustun 1', K.t: 'text', K.w: 1.6});
       for (var i = 0; i < 5; i++) {
-        rows.add({'id': newId(), 'v': <String, dynamic>{}});
+        rows.add({K.id: newId(), K.v: <String, dynamic>{}});
       }
     }
     final table = <String, dynamic>{
-      'id': newId(),
-      'n': name.trim().isEmpty ? 'Jadval' : name.trim(),
-      'tags': <dynamic>[if (_tag != null) _tag],
-      'cols': cols,
-      'rows': rows,
-      'm': DateTime.now().millisecondsSinceEpoch,
-      'cfg': {'sum': true, 'rh': 'n'},
-      'f': null,
-      's': null,
+      K.id: newId(),
+      K.n: name.trim().isEmpty ? 'Jadval' : name.trim(),
+      K.tags: <dynamic>[if (_tag != null) _tag],
+      K.cols: cols,
+      K.rows: rows,
+      K.m: DateTime.now().millisecondsSinceEpoch,
+      K.cfg: {K.sum: true, K.rh: 'n'},
+      K.f: null,
+      K.s: null,
     };
     _change(() => _tables.add(table));
     await _open(table);
@@ -104,17 +104,17 @@ extension _TablesActions on _OriginalTablesScreenState {
 
   /// `stwAdd` / `stwMk` (block-01.js) bilan 1:1
   Future<void> _addToStats(Map t) async {
-    final cols = (t['cols'] as List?) ?? const [];
+    final cols = (t[K.cols] as List?) ?? const [];
     final checks = <Map>[];
     final amounts = <Map>[];
     final texts = <Map>[];
     for (final raw in cols) {
       final c = raw as Map;
-      if (c['t'] == 'check') {
+      if (c[K.t] == 'check') {
         checks.add(c);
-      } else if (c['t'] == 'amount') {
+      } else if (c[K.t] == 'amount') {
         amounts.add(c);
-      } else if (c['t'] == 'text') {
+      } else if (c[K.t] == 'text') {
         texts.add(c);
       }
     }
@@ -124,32 +124,32 @@ extension _TablesActions on _OriginalTablesScreenState {
       opts['check:-1'] = 'Belgilar bajarilishi (doira)';
     }
     for (final c in amounts) {
-      opts['sum:${c['id']}'] = 'Summa grafigi: ${c['n']}';
+      opts['sum:${c[K.id]}'] = 'Summa grafigi: ${c[K.n]}';
     }
     for (final c in texts) {
-      opts['cat:${c['id']}'] = 'Qiymatlar soni: ${c['n']}';
+      opts['cat:${c[K.id]}'] = 'Qiymatlar soni: ${c[K.n]}';
     }
     if (opts.isEmpty) {
       await _info('Statistikaga qo\'shish', 'Bu jadvalda vizualizatsiya uchun belgi (check), summa yoki matn ustuni yo\'q.');
       return;
     }
 
-    final picked = await pickMenu(context, 'Statistikaga qo\'shish — ${t['n']}', opts);
+    final picked = await pickMenu(context, 'Statistikaga qo\'shish — ${t[K.n]}', opts);
     if (picked == null || !mounted) return;
     final parts = picked.split(':');
     final kind = parts[0];
     final cid = int.tryParse(parts[1]) ?? 0;
-    final stw = (_env!['data']['stw'] ??= <dynamic>[]) as List;
-    final exists = stw.any((w) => w['tid'] == t['id'] && w['k'] == kind && (w['c'] ?? 0) == cid);
+    final stw = (_env![K.data][K.stw] ??= <dynamic>[]) as List;
+    final exists = stw.any((w) => w[K.tid] == t[K.id] && w[K.k] == kind && (w[K.c] ?? 0) == cid);
     if (!exists) {
       _change(() {
         stw.add({
-          'id': newId(),
-          'tid': t['id'],
-          'k': kind,
-          'c': cid < 0 ? 0 : cid,
-          'p': kind == 'check' ? 'week' : 'month',
-          'o': 0,
+          K.id: newId(),
+          K.tid: t[K.id],
+          K.k: kind,
+          K.c: cid < 0 ? 0 : cid,
+          K.p: kind == 'check' ? 'week' : 'month',
+          K.o: 0,
         });
       });
     }
@@ -170,31 +170,31 @@ extension _TablesActions on _OriginalTablesScreenState {
   }
 
   Future<void> _tableMenu(Map t) async {
-    final a = await pickMenu(context, '${t['n']}', {
-      'open': 'Ochish',
-      'stats': 'Statistikaga qo\'shish (vizualizatsiya)',
-      'name': 'Nomini o\'zgartirish',
-      'tags': 'Teglar',
-      'dup': 'Nusxa olish',
-      'del': 'O\'chirish',
+    final a = await pickMenu(context, '${t[K.n]}', {
+      K.open: 'Ochish',
+      K.stats: 'Statistikaga qo\'shish (vizualizatsiya)',
+      K.name: 'Nomini o\'zgartirish',
+      K.tags: 'Teglar',
+      K.dup: 'Nusxa olish',
+      K.del: 'O\'chirish',
     });
     if (a == null || !mounted) return;
-    void touch() => t['m'] = DateTime.now().millisecondsSinceEpoch;
+    void touch() => t[K.m] = DateTime.now().millisecondsSinceEpoch;
     switch (a) {
       case 'open':
         await _open(t);
       case 'stats':
         await _addToStats(t);
       case 'name':
-        final n = await askText(context, 'Jadval nomi', '${t['n']}');
+        final n = await askText(context, 'Jadval nomi', '${t[K.n]}');
         if (n != null && n.trim().isNotEmpty) {
           _change(() {
-            t['n'] = n.trim();
+            t[K.n] = n.trim();
             touch();
           });
         }
       case 'tags':
-        final chosen = List<dynamic>.from((t['tags'] as List?) ?? const []);
+        final chosen = List<dynamic>.from((t[K.tags] as List?) ?? const []);
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => StatefulBuilder(
@@ -205,9 +205,9 @@ extension _TablesActions on _OriginalTablesScreenState {
                   : Wrap(spacing: 8, children: [
                       for (final g in _tags)
                         FilterChip(
-                          label: Text('${g['n']}'),
-                          selected: chosen.contains(g['id']),
-                          onSelected: (on) => redraw(() => on ? chosen.add(g['id']) : chosen.remove(g['id'])),
+                          label: Text('${g[K.n]}'),
+                          selected: chosen.contains(g[K.id]),
+                          onSelected: (on) => redraw(() => on ? chosen.add(g[K.id]) : chosen.remove(g[K.id])),
                         ),
                     ]),
               actions: [FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(UiStr.sSaqlash))],
@@ -216,7 +216,7 @@ extension _TablesActions on _OriginalTablesScreenState {
         );
         if (ok == true) {
           _change(() {
-            t['tags'] = chosen;
+            t[K.tags] = chosen;
             touch();
           });
         }
@@ -224,12 +224,12 @@ extension _TablesActions on _OriginalTablesScreenState {
         // Katta jadvalni nusxalash UI oqimini to'xtatmasligi uchun alohida oqimda bajariladi.
         final copy = await compute(_cloneJson, t);
         if (!mounted) return;
-        copy['id'] = newId();
-        copy['n'] = '${t['n']} (nusxa)';
-        copy['m'] = DateTime.now().millisecondsSinceEpoch;
+        copy[K.id] = newId();
+        copy[K.n] = '${t[K.n]} (nusxa)';
+        copy[K.m] = DateTime.now().millisecondsSinceEpoch;
         _change(() => _tables.add(copy));
       case 'del':
-        if (await confirmDelete(context, '"${t['n']}" jadvali o\'chirilsinmi?')) {
+        if (await confirmDelete(context, '"${t[K.n]}" jadvali o\'chirilsinmi?')) {
           _change(() => _tables.remove(t));
         }
     }
@@ -238,48 +238,48 @@ extension _TablesActions on _OriginalTablesScreenState {
   Future<void> _manageTags() async {
     final i = await pickMenu(context, 'Teg bo\'yicha filtr', {
       -1: 'Hamma jadvallar',
-      for (var k = 0; k < _tags.length; k++) k: '${_tags[k]['n']}',
+      for (var k = 0; k < _tags.length; k++) k: '${_tags[k][K.n]}',
       -2: 'Yangi teg yaratish',
       if (_tag != null) -3: 'Tanlangan tegni tahrirlash',
       if (_tag != null) -4: 'Tanlangan tegni o\'chirish',
     });
     if (i == null || !mounted) return;
-    if (i >= 0) return setState(() => _tag = _tags[i]['id']);
+    if (i >= 0) return setState(() => _tag = _tags[i][K.id]);
     if (i == -1) return setState(() => _tag = null);
-    final old = i == -2 ? null : _tags.firstWhere((g) => g['id'] == _tag) as Map;
+    final old = i == -2 ? null : _tags.firstWhere((g) => g[K.id] == _tag) as Map;
     if (i == -4) {
-      if (await confirmDelete(context, '"${old!['n']}" tegi o\'chirilsinmi?')) {
+      if (await confirmDelete(context, '"${old![K.n]}" tegi o\'chirilsinmi?')) {
         _change(() {
           _tags.remove(old);
           for (final t in _tables) {
-            (t['tags'] as List?)?.remove(old['id']);
+            (t[K.tags] as List?)?.remove(old[K.id]);
           }
           _tag = null;
         });
       }
       return;
     }
-    final name = await askText(context, 'Teg nomi', old == null ? '' : '${old['n']}');
+    final name = await askText(context, 'Teg nomi', old == null ? '' : '${old[K.n]}');
     if (name == null || name.trim().isEmpty || !mounted) return;
     final color = await pickColor(context, tagColors);
     if (color == null) return;
-    final c = color.isEmpty ? (old?['c'] ?? tagColors[6]) : color;
+    final c = color.isEmpty ? (old?[K.c] ?? tagColors[6]) : color;
     _change(() {
       if (old == null) {
-        _tags.add(<String, dynamic>{'id': newId(), 'n': name.trim(), 'c': c});
+        _tags.add(<String, dynamic>{K.id: newId(), K.n: name.trim(), K.c: c});
       } else {
-        old['n'] = name.trim();
-        old['c'] = c;
+        old[K.n] = name.trim();
+        old[K.c] = c;
       }
     });
   }
 
   Future<void> _sortMenu() async {
     final a = await pickMenu(context, 'Saralash', {
-      'name': '${_sort == 'name' ? '✓ ' : ''}Nomi bo\'yicha',
-      'new': '${_sort == 'new' ? '✓ ' : ''}Yaratilgan vaqti',
-      'mod': '${_sort == 'mod' ? '✓ ' : ''}O\'zgartirilgan vaqti',
-      'dir': _asc ? 'Tartib: o\'sish ▲ (almashtirish)' : 'Tartib: kamayish ▼ (almashtirish)',
+      K.name: '${_sort == 'name' ? '✓ ' : ''}Nomi bo\'yicha',
+      K.newKey: '${_sort == 'new' ? '✓ ' : ''}Yaratilgan vaqti',
+      K.mod: '${_sort == 'mod' ? '✓ ' : ''}O\'zgartirilgan vaqti',
+      K.dir: _asc ? 'Tartib: o\'sish ▲ (almashtirish)' : 'Tartib: kamayish ▼ (almashtirish)',
     });
     if (a == null || !mounted) return;
     final store = ref.read(unifiedStoreProvider);

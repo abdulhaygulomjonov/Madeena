@@ -44,10 +44,10 @@ class _Snap {
   final bool hadValue, hadBg;
   final dynamic value, bg;
   _Snap(this.row, this.col)
-      : hadValue = (row['v'] as Map).containsKey(col),
-        value = row['v'][col],
-        hadBg = (row['bg'] as Map?)?.containsKey(col) ?? false,
-        bg = (row['bg'] as Map?)?[col];
+      : hadValue = (row[K.v] as Map).containsKey(col),
+        value = row[K.v][col],
+        hadBg = (row[K.bg] as Map?)?.containsKey(col) ?? false,
+        bg = (row[K.bg] as Map?)?[col];
 }
 
 class _Clip {
@@ -60,18 +60,18 @@ class _Clip {
 _Clip? _clip;
 
 void _setBg(Map row, String col, dynamic hex) {
-  var bg = row['bg'] as Map?;
+  var bg = row[K.bg] as Map?;
   if (hex == null || hex == '') {
     bg?.remove(col);
     if (bg != null && bg.isEmpty) row.remove('bg');
   } else {
-    if (bg == null) row['bg'] = bg = <String, dynamic>{};
+    if (bg == null) row[K.bg] = bg = <String, dynamic>{};
     bg[col] = hex;
   }
 }
 
 void _setValue(Map row, String col, dynamic v) {
-  final values = row['v'] as Map;
+  final values = row[K.v] as Map;
   if (v == null || v == '') {
     values.remove(col);
   } else {

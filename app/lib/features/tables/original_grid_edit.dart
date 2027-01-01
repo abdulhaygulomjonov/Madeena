@@ -12,7 +12,7 @@ extension _GridEditing on _GridState {
     _change(() {
       for (var r = q.top; r <= q.bottom && r < view.length; r++) {
         for (var c = q.left; c <= q.right && c < shown.length; c++) {
-          final id = '${shown[c]['id']}';
+          final id = '${shown[c][K.id]}';
           snaps.add(_Snap(view[r].r, id));
           edit(view[r].r, id);
         }
@@ -24,7 +24,7 @@ extension _GridEditing on _GridState {
   void _restore(List<_Snap> snaps, List addedRows, List addedCols) => _change(() {
         final dropRows = Set<dynamic>.identity()..addAll(addedRows);
         for (final o in snaps) {
-          final v = o.row['v'] as Map;
+          final v = o.row[K.v] as Map;
           if (o.hadValue) {
             v[o.col] = o.value;
           } else {
@@ -49,12 +49,12 @@ extension _GridEditing on _GridState {
       final texts = <String>[];
       for (var c = q.left; c <= q.right && c < shown.length; c++) {
         final col = shown[c] as Map;
-        final id = '${col['id']}';
-        final v = col['t'] == 'formula' ? fxValue(t, row, col) : row['v'][id];
-        copied.add([v, col['t'], (row['bg'] as Map?)?[id]]);
-        texts.add(col['t'] == 'check'
+        final id = '${col[K.id]}';
+        final v = col[K.t] == 'formula' ? fxValue(t, row, col) : row[K.v][id];
+        copied.add([v, col[K.t], (row[K.bg] as Map?)?[id]]);
+        texts.add(col[K.t] == 'check'
             ? (jsTruthy(v) ? 'TRUE' : 'FALSE')
-            : (col['t'] == 'image' || v == null ? '' : quoteCell('$v', '\t')));
+            : (col[K.t] == 'image' || v == null ? '' : quoteCell('$v', '\t')));
       }
       cells.add(copied);
       lines.add(texts.join('\t'));
@@ -90,7 +90,7 @@ extension _GridEditing on _GridState {
         addedRows.add(row);
       }
       while (shown.length < q.left + outW) {
-        final col = <String, dynamic>{'id': newId(), 'n': 'Ustun ${allCols.length + 1}', 't': 'text', 'w': 1.6};
+        final col = <String, dynamic>{K.id: newId(), K.n: 'Ustun ${allCols.length + 1}', K.t: 'text', K.w: 1.6};
         allCols.add(col);
         shown.add(col);
         addedCols.add(col);
@@ -99,15 +99,15 @@ extension _GridEditing on _GridState {
         final row = view[q.top + i];
         for (var j = 0; j < outW; j++) {
           final col = shown[q.left + j] as Map;
-          if (col['t'] == 'formula') continue;
+          if (col[K.t] == 'formula') continue;
           final k = j % w;
           final source = matrix[i % h];
           final x = rich != null && i % h < rich.length && k < rich[i % h].length ? rich[i % h][k] : null;
-          final id = '${col['id']}';
+          final id = '${col[K.id]}';
           dynamic value;
-          if (x != null && x[1] == col['t']) {
+          if (x != null && x[1] == col[K.t]) {
             value = x[0];
-          } else if (col['t'] == 'image') {
+          } else if (col[K.t] == 'image') {
             continue;
           } else if (x != null) {
             value = convertText(col, x[1] == 'image' ? '' : '${x[0] ?? ''}');
@@ -147,17 +147,17 @@ extension _GridEditing on _GridState {
     );
     if (result == null || !mounted) return;
     final data = jsonDecode(result) as Map<String, dynamic>;
-    final action = data['action'];
-    final values = data['v'] as Map<String, dynamic>;
+    final action = data[K.action];
+    final values = data[K.v] as Map<String, dynamic>;
     await _change(() {
       if (action == 'del') {
         rows.remove(row);
       } else if (action == 'ins') {
-        rows.insert(rows.indexOf(row) + 1, <String, dynamic>{'id': newId(), 'v': <String, dynamic>{}});
+        rows.insert(rows.indexOf(row) + 1, <String, dynamic>{K.id: newId(), K.v: <String, dynamic>{}});
       } else if (row == null) {
-        rows.add(<String, dynamic>{'id': newId(), 'v': values});
+        rows.add(<String, dynamic>{K.id: newId(), K.v: values});
       } else {
-        row['v'] = values;
+        row[K.v] = values;
       }
     });
     if (action == 'more' && mounted) await _form(null);
@@ -165,46 +165,46 @@ extension _GridEditing on _GridState {
 
   List<String> _sums(List<_ViewRow> view, List shown) => _sumCache ??= [
         for (final c in shown)
-          if (c['t'] == 'check')
-            '${view.where((o) => jsTruthy(o.r['v']['${c['id']}'])).length}'
-          else if (c['t'] == 'amount')
-            fmtNum(view.fold<num>(0, (a, o) => a + (num.tryParse('${o.r['v']['${c['id']}']}') ?? 0)))
-          else if (c['t'] == 'formula')
+          if (c[K.t] == 'check')
+            '${view.where((o) => jsTruthy(o.r[K.v]['${c[K.id]}'])).length}'
+          else if (c[K.t] == 'amount')
+            fmtNum(view.fold<num>(0, (a, o) => a + (num.tryParse('${o.r[K.v]['${c[K.id]}']}') ?? 0)))
+          else if (c[K.t] == 'formula')
             fmtNum(view.fold<num>(0, (a, o) => a + (fxValue(t, o.r, c as Map) ?? 0)))
           else
             '',
       ];
 
   GridCell _cellAt(int ri, int ci, List<_ViewRow> view, List shown, List<String> sums) {
-    if (ri < 0) return GridCell(text: ci < 0 ? '' : '${shown[ci]['n']}');
+    if (ri < 0) return GridCell(text: ci < 0 ? '' : '${shown[ci][K.n]}');
     if (ri == view.length) return GridCell(text: ci < 0 ? 'Σ' : sums[ci]);
     final o = view[ri];
     if (ci < 0) return GridCell(text: '${o.index + 1}');
 
     final c = shown[ci] as Map, r = o.r;
-    final id = '${c['id']}';
-    final v = r['v'][id];
-    final st = c['st'] as Map?;
-    final cellBg = hexColor(r['bg']?[id]);
-    final bg = cellBg ?? hexColor(st?['bg']);
-    final fg = cellBg != null ? textOn(cellBg) : (hexColor(st?['fg']) ?? (bg != null ? textOn(bg) : null));
-    final align = switch (st?['a']) {
+    final id = '${c[K.id]}';
+    final v = r[K.v][id];
+    final st = c[K.st] as Map?;
+    final cellBg = hexColor(r[K.bg]?[id]);
+    final bg = cellBg ?? hexColor(st?[K.bg]);
+    final fg = cellBg != null ? textOn(cellBg) : (hexColor(st?[K.fg]) ?? (bg != null ? textOn(bg) : null));
+    final align = switch (st?[K.a]) {
       'l' => TextAlign.left,
       'r' => TextAlign.right,
       'c' => TextAlign.center,
-      _ => c['t'] == 'check' ? TextAlign.center : TextAlign.left,
+      _ => c[K.t] == 'check' ? TextAlign.center : TextAlign.left,
     };
     var text = '';
     IconData? icon;
     String? url;
-    if (c['t'] == 'check') {
+    if (c[K.t] == 'check') {
       icon = jsTruthy(v) ? Icons.check_box : Icons.check_box_outline_blank;
-    } else if (c['t'] == 'image') {
+    } else if (c[K.t] == 'image') {
       if (v is String && v.isNotEmpty) url = v;
-    } else if (c['t'] == 'formula') {
+    } else if (c[K.t] == 'formula') {
       text = _fxTexts[(ri, ci)] ??= fmtNum(fxValue(t, r, c));
     } else {
-      text = v == null ? '' : (c['t'] == 'date' ? shortDate('$v') : '$v');
+      text = v == null ? '' : (c[K.t] == 'date' ? shortDate('$v') : '$v');
       // Juda uzun matn katakda baribir sig'maydi.
       if (text.length > 200) text = text.substring(0, 200);
     }
@@ -215,8 +215,8 @@ extension _GridEditing on _GridState {
       image: url == null ? null : _imageBytes(url),
       bg: bg,
       fg: fg,
-      bold: jsTruthy(st?['b']),
-      italic: jsTruthy(st?['i']),
+      bold: jsTruthy(st?[K.b]),
+      italic: jsTruthy(st?[K.i]),
       align: align,
       selected: _selected(ri, ci),
     );

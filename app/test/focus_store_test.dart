@@ -81,8 +81,8 @@ void main() {
 
       expect(f.run, isNull);
       expect(f.sessions, hasLength(1));
-      expect(f.sessions.first['m'], 25);
-      expect(f.sessions.first['s'], 2);
+      expect(f.sessions.first.minutes, 25);
+      expect(f.sessions.first.tree, 2);
       expect(f.takeEvent(), FocusEvent.done);
       expect(f.takeEvent(), isNull);
       expect(f.totalMinutes, 25);
@@ -130,9 +130,9 @@ void main() {
       (f.d['run'] as Map)['st'] = _now() - 125000;
       expect(f.finishStopwatch(), isTrue);
       expect(f.sessions, hasLength(1));
-      expect(f.sessions.first['m'], 2);
-      expect(f.sessions.first['sw'], 1);
-      expect(f.sessions.first['nt'], 'Kitob');
+      expect(f.sessions.first.minutes, 2);
+      expect(f.sessions.first.isStopwatch, isTrue);
+      expect(f.sessions.first.note, 'Kitob');
       expect(f.takeEvent(), FocusEvent.swDone);
       f.dispose();
     });
@@ -162,9 +162,9 @@ void main() {
     testWidgets('qo‘shish, nomini o‘zgartirish, tanlash', (tester) async {
       final f = await make();
       final id = f.addTask('Kitob');
-      expect(f.tasks.single['n'], 'Kitob');
+      expect(f.tasks.single.name, 'Kitob');
       f.renameTask(id, 'Kitob o‘qish');
-      expect(f.task(id)!['n'], 'Kitob o‘qish');
+      expect(f.task(id)!.name, 'Kitob o‘qish');
       f.select(id);
       expect(f.selected, id);
       f.dispose();
@@ -184,7 +184,7 @@ void main() {
       expect(f.tasks, isEmpty);
       expect(f.selected, isNull);
       expect(f.sessions, hasLength(1));
-      expect(f.sessions.first['kn'], 'Kitob');
+      expect(f.sessions.first.keptName, 'Kitob');
       f.dispose();
     });
   });

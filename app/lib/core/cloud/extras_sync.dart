@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -44,9 +45,9 @@ class ExtrasSync {
       if (v != null) prefs[k] = v;
     }
     return {
-      'prefs': prefs,
-      'avatar': await _readAvatar(),
-      'native': await _readNative(),
+      K.prefs: prefs,
+      K.avatar: await _readAvatar(),
+      K.native: await _readNative(),
     };
   }
 
@@ -54,15 +55,15 @@ class ExtrasSync {
       sha256.convert(utf8.encode(jsonEncode(snapshot))).toString();
 
   Future<void> restore(Map<String, dynamic> x) async {
-    final prefs = x['prefs'];
+    final prefs = x[K.prefs];
     if (prefs is Map) {
       for (final e in prefs.entries) {
         final k = '${e.key}';
         if (_synced(k)) await _prefs.setRaw(k, _withoutRunningTimer(k, e.value));
       }
     }
-    if (x.containsKey('avatar')) await _writeAvatar(x['avatar']);
-    final n = x['native'];
+    if (x.containsKey('avatar')) await _writeAvatar(x[K.avatar]);
+    final n = x[K.native];
     if (n is Map) await _writeNative(n);
   }
 
@@ -71,7 +72,7 @@ class ExtrasSync {
     if (key != PrefsKeys.ndV1 || value is! String) return value;
     try {
       final m = jsonDecode(value) as Map<String, dynamic>;
-      m['run'] = null;
+      m[K.run] = null;
       return jsonEncode(m);
     } catch (caughtError, caughtStack) {
       AppLog.error(caughtError, caughtStack, 'extras_sync');
@@ -104,8 +105,8 @@ class ExtrasSync {
     if (key == _avatarKey && _avatarCache != null) return _avatarCache;
     final dot = path.lastIndexOf('.');
     final out = <String, dynamic>{
-      'ext': dot >= 0 && path.length - dot <= 5 ? path.substring(dot) : '.jpg',
-      'b64': base64Encode(await f.readAsBytes()),
+      K.ext: dot >= 0 && path.length - dot <= 5 ? path.substring(dot) : '.jpg',
+      K.b64: base64Encode(await f.readAsBytes()),
     };
     _avatarKey = key;
     _avatarCache = out;
@@ -114,15 +115,15 @@ class ExtrasSync {
 
   Future<void> _writeAvatar(Object? avatar) async {
     final old = _prefs.getString(PrefsKeys.pAvatar) ?? '';
-    if (avatar is! Map || avatar['b64'] == null) {
+    if (avatar is! Map || avatar[K.b64] == null) {
       await _prefs.remove(PrefsKeys.pAvatar);
     } else {
       final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/profile');
       await dir.create(recursive: true);
-      var ext = '${avatar['ext']}';
+      var ext = '${avatar[K.ext]}';
       if (!RegExp(r'^\.[A-Za-z0-9]{1,4}$').hasMatch(ext)) ext = '.jpg';
       final dest = File('${dir.path}/avatar_${DateTime.now().millisecondsSinceEpoch}$ext');
-      final bytes = base64Decode('${avatar['b64']}');
+      final bytes = base64Decode('${avatar[K.b64]}');
       // Qabul qilishda ham limitcha: juda katta base64 ni diskka yozmaymiz.
       if (bytes.length > maxAvatarBytes) {
         AppLog.error(
@@ -146,13 +147,13 @@ class ExtrasSync {
 
   Future<Map<String, dynamic>> _readNative() async {
     final out = <String, dynamic>{
-      'keep': await _native.getKeep(),
-      'lockScr': await _native.getLockScr(),
+      K.keep: await _native.getKeep(),
+      K.lockScr: await _native.getLockScr(),
     };
     try {
       final a = jsonDecode(await _native.astGet()) as Map<String, dynamic>;
-      if (a['init'] == 1) {
-        out['ast'] = {'on': a['on'], 'side': a['side'], 'y': a['y'], 'fav': a['fav']};
+      if (a[K.init] == 1) {
+        out[K.ast] = {K.on: a[K.on], K.side: a[K.side], K.y: a[K.y], K.fav: a[K.fav]};
       }
     } catch (err, stack) {
       AppLog.error(err, stack);
@@ -161,8 +162,8 @@ class ExtrasSync {
   }
 
   Future<void> _writeNative(Map<dynamic, dynamic> n) async {
-    if (n['keep'] is bool) await _native.setKeep(n['keep'] as bool);
-    if (n['lockScr'] is bool) await _native.setLockScr(n['lockScr'] as bool);
-    if (n['ast'] is Map) await _native.astSet(jsonEncode(n['ast']));
+    if (n[K.keep] is bool) await _native.setKeep(n[K.keep] as bool);
+    if (n[K.lockScr] is bool) await _native.setLockScr(n[K.lockScr] as bool);
+    if (n[K.ast] is Map) await _native.astSet(jsonEncode(n[K.ast]));
   }
 }

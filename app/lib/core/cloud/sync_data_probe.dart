@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 
 /// Barcha lokal va bulut manbalari bo'yicha "foydalanuvchi ma'lumoti bormi?" tekshiruvi.
@@ -98,58 +99,58 @@ class SyncDataProbe {
   /// Envelope (`{data, ls, x}`) dagi BARCHA manbalarni tekshiradi.
   static UserDataSummary summarize(Map<String, dynamic>? pack) {
     if (pack == null) return const UserDataSummary();
-    final data = (pack['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final ls = (pack['ls'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final x = (pack['x'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final xPrefs = (x['prefs'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = (pack[K.data] as Map?)?.cast<String, dynamic>() ?? const {};
+    final ls = (pack[K.ls] as Map?)?.cast<String, dynamic>() ?? const {};
+    final x = (pack[K.x] as Map?)?.cast<String, dynamic>() ?? const {};
+    final xPrefs = (x[K.prefs] as Map?)?.cast<String, dynamic>() ?? const {};
 
     Object? pref(String key) => xPrefs.containsKey(key) ? xPrefs[key] : ls[key];
 
-    final tb = (data['tb'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final tablesList = (tb['tables'] as List?) ?? const [];
+    final tb = (data[K.tb] as Map?)?.cast<String, dynamic>() ?? const {};
+    final tablesList = (tb[K.tables] as List?) ?? const [];
     final tableRows = tablesList.fold<int>(
       0,
-      (sum, t) => sum + ((t is Map ? (t['rows'] as List?)?.length : null) ?? 0),
+      (sum, t) => sum + ((t is Map ? (t[K.rows] as List?)?.length : null) ?? 0),
     );
 
-    final tasks = ((data['tasks'] as List?) ?? const []).length;
-    final dates = ((data['dates'] as List?) ?? const []).length;
-    final blocks = ((data['blocks'] as List?) ?? const []).length;
-    final acts = ((data['acts'] as List?) ?? const []).length;
-    final daily = ((data['daily'] as List?) ?? const []).length;
-    final library = ((data['lib'] as List?) ?? const []).length;
+    final tasks = ((data[K.tasks] as List?) ?? const []).length;
+    final dates = ((data[K.dates] as List?) ?? const []).length;
+    final blocks = ((data[K.blocks] as List?) ?? const []).length;
+    final acts = ((data[K.acts] as List?) ?? const []).length;
+    final daily = ((data[K.daily] as List?) ?? const []).length;
+    final library = ((data[K.lib] as List?) ?? const []).length;
 
-    final sn = (data['sn'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final snItems = ((sn['i'] as List?) ?? const []).length;
-    final snDays = ((sn['d'] as Map?) ?? const {}).length;
-    final logCount = ((data['log'] as Map?) ?? const {}).length;
-    final bdoneCount = ((data['bdone'] as Map?) ?? const {}).length;
+    final sn = (data[K.sn] as Map?)?.cast<String, dynamic>() ?? const {};
+    final snItems = ((sn[K.i] as List?) ?? const []).length;
+    final snDays = ((sn[K.d] as Map?) ?? const {}).length;
+    final logCount = ((data[K.log] as Map?) ?? const {}).length;
+    final bdoneCount = ((data[K.bdone] as Map?) ?? const {}).length;
     final notesCount = snItems + snDays + logCount + bdoneCount;
 
     // `data['zk']` — standart bo'sh yozuvni e'tiborsiz qoldiramiz.
     var zikrTotal = 0;
     var zikrCustom = 0;
-    final zk = data['zk'];
+    final zk = data[K.zk];
     if (zk is Map) {
-      final items = (zk['items'] as List?) ?? const [];
+      final items = (zk[K.items] as List?) ?? const [];
       for (final raw in items) {
         if (raw is! Map) continue;
-        final c = _asInt(raw['c']);
-        final r = _asInt(raw['r']);
-        final tot = _asInt(raw['tot']);
-        final n = (raw['n']?.toString() ?? '').trim();
+        final c = _asInt(raw[K.c]);
+        final r = _asInt(raw[K.r]);
+        final tot = _asInt(raw[K.tot]);
+        final n = (raw[K.n]?.toString() ?? '').trim();
         if (tot > 0) zikrTotal += tot;
         if (c > 0) zikrTotal += c;
         if (r > 0 && tot == 0) zikrTotal += r;
         final isDefaultBlank = items.length == 1 &&
-            _asInt(raw['id']) == 1 &&
+            _asInt(raw[K.id]) == 1 &&
             (n.isEmpty || n == 'Zikr') &&
             c == 0 &&
             r == 0 &&
             tot == 0;
         if (!isDefaultBlank && n.isNotEmpty) zikrCustom++;
       }
-      if ((zk['day'] as Map?)?.isNotEmpty == true) zikrCustom++;
+      if ((zk[K.day] as Map?)?.isNotEmpty == true) zikrCustom++;
     }
 
     // SharedPreferences `zk-*` kalitlari (yangi zikr ekranidan).
@@ -173,17 +174,17 @@ class SyncDataProbe {
 
     // `nd-v1`: FocusStore seanslarni `ses`, vazifalarni `tasks` kalitida saqlaydi.
     final nd = _decodeMap(pref('nd-v1'));
-    final focusSessions = ((nd?['ses'] as List?) ?? const []).length;
-    final focusTasks = ((nd?['tasks'] as List?) ?? const []).length;
+    final focusSessions = ((nd?[K.ses] as List?) ?? const []).length;
+    final focusTasks = ((nd?[K.tasks] as List?) ?? const []).length;
 
     // `nd-shop` (do'kon buyumlari, bonus yulduzlar, promo grants).
     final shop = _decodeMap(pref('nd-shop'));
     // `c:h1` va `i:0` har bir o'rnatishda avtomatik beriladi: foydalanuvchi ma'lumoti emas.
-    final shopOwn = ((shop?['own'] as List?) ?? const [])
+    final shopOwn = ((shop?[K.own] as List?) ?? const [])
         .where((e) => e != 'c:h1' && e != 'i:0')
         .length;
-    final shopBonus = _asInt(shop?['bonus']);
-    final shopGrants = ((shop?['grants'] as Map?) ?? const {}).length;
+    final shopBonus = _asInt(shop?[K.bonus]);
+    final shopGrants = ((shop?[K.grants] as Map?) ?? const {}).length;
     final shopItems = shopOwn + shopGrants + (shopBonus > 0 ? 1 : 0);
 
     // `nd-memos` (eslatmalar).
@@ -193,8 +194,8 @@ class SyncDataProbe {
     // Profil (ism, familiya yoki avatar).
     final pName = (pref('profile-name')?.toString() ?? '').trim();
     final pSurname = (pref('profile-surname')?.toString() ?? '').trim();
-    final hasAvatar = x['avatar'] is Map &&
-        ((x['avatar'] as Map)['b64']?.toString() ?? '').isNotEmpty;
+    final hasAvatar = x[K.avatar] is Map &&
+        ((x[K.avatar] as Map)[K.b64]?.toString() ?? '').isNotEmpty;
     final hasProfile = pName.isNotEmpty || pSurname.isNotEmpty || hasAvatar;
 
     return UserDataSummary(
@@ -228,21 +229,21 @@ class SyncDataProbe {
     var count = 0;
     for (final item in list) {
       if (item is! Map) continue;
-      final id = item['id']?.toString() ?? '';
-      final isPrayer = item['isPrayer'] == true || defaultPrayerIds.contains(id);
-      final done = item['done'] == true;
-      final skipped = item['skipped'] == true;
-      final hasNote = (item['note']?.toString() ?? '').trim().isNotEmpty;
-      final hasCustomRepeat = item['repeat'] != null &&
-          item['repeat'] != 'daily' &&
-          item['repeat'] != '';
+      final id = item[K.id]?.toString() ?? '';
+      final isPrayer = item[K.isPrayer] == true || defaultPrayerIds.contains(id);
+      final done = item[K.done] == true;
+      final skipped = item[K.skipped] == true;
+      final hasNote = (item[K.note]?.toString() ?? '').trim().isNotEmpty;
+      final hasCustomRepeat = item[K.repeat] != null &&
+          item[K.repeat] != 'daily' &&
+          item[K.repeat] != '';
       final isUntouchedDefaultPrayer = isPrayer &&
           defaultPrayerIds.contains(id) &&
           !done &&
           !skipped &&
           !hasNote &&
-          _asInt(item['dur']) <= 0 &&
-          (item['rem'] == null || _asInt(item['rem']) < 0) &&
+          _asInt(item[K.dur]) <= 0 &&
+          (item[K.rem] == null || _asInt(item[K.rem]) < 0) &&
           !hasCustomRepeat;
       if (!isUntouchedDefaultPrayer) count++;
     }
@@ -250,9 +251,9 @@ class SyncDataProbe {
   }
 
   static bool _isDefaultEmptyZikrItem(Map item, int listLen) {
-    final name = (item['name'] ?? item['n'] ?? item['t'] ?? '').toString().trim().toLowerCase();
-    final count = _asInt(item['count'] ?? item['c']);
-    final total = _asInt(item['total'] ?? item['tot']);
+    final name = (item[K.name] ?? item[K.n] ?? item[K.t] ?? '').toString().trim().toLowerCase();
+    final count = _asInt(item[K.count] ?? item[K.c]);
+    final total = _asInt(item[K.total] ?? item[K.tot]);
     if (count > 0 || total > 0) return false;
     if (listLen == 1 && (name.isEmpty || name == 'zikr' || name == 'subhanallah')) {
       return true;

@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -9,12 +10,12 @@ class AssistApp {
   final String name;
   const AssistApp(this.pkg, this.name);
 
-  Map<String, String> toJson() => {'p': pkg, 'n': name};
+  Map<String, String> toJson() => {K.p: pkg, K.n: name};
 
   static List<AssistApp> parseList(Object? raw) => [
         if (raw is List)
           for (final x in raw)
-            if (x is Map && x['p'] != null) AssistApp('${x['p']}', '${x['n'] ?? x['p']}'),
+            if (x is Map && x[K.p] != null) AssistApp('${x[K.p]}', '${x[K.n] ?? x[K.p]}'),
       ];
 }
 
@@ -66,12 +67,12 @@ class AssistNotifier extends StateNotifier<AssistState> {
     var next = state.copyWith(native: active, loaded: true);
     try {
       final o = jsonDecode(raw) as Map<String, dynamic>;
-      if (o['init'] == 1) {
+      if (o[K.init] == 1) {
         next = next.copyWith(
-          on: o['on'] != false,
-          side: o['side'] == 0 ? 0 : 1,
-          y: (o['y'] as num?)?.toDouble() ?? 0.62,
-          fav: AssistApp.parseList(o['fav']),
+          on: o[K.on] != false,
+          side: o[K.side] == 0 ? 0 : 1,
+          y: (o[K.y] as num?)?.toDouble() ?? 0.62,
+          fav: AssistApp.parseList(o[K.fav]),
         );
       }
     } catch (caughtError, caughtStack) {
@@ -92,18 +93,18 @@ class AssistNotifier extends StateNotifier<AssistState> {
 
   Future<void> setOn(bool on) async {
     state = state.copyWith(on: on);
-    await _native.astSet(jsonEncode({'on': on}));
+    await _native.astSet(jsonEncode({K.on: on}));
     await pull();
   }
 
   Future<void> setPosition(int side, double y) async {
     state = state.copyWith(side: side, y: y);
-    await _native.astSet(jsonEncode({'side': side, 'y': y}));
+    await _native.astSet(jsonEncode({K.side: side, K.y: y}));
   }
 
   Future<void> setFav(List<AssistApp> fav) async {
     state = state.copyWith(fav: fav);
-    await _native.astSet(jsonEncode({'fav': fav.map((e) => e.toJson()).toList()}));
+    await _native.astSet(jsonEncode({K.fav: fav.map((e) => e.toJson()).toList()}));
   }
 }
 

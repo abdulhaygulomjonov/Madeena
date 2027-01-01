@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 
 import 'record_codec.dart';
@@ -70,7 +71,7 @@ class RecordMerge {
   }
 
   static String _id(Object? v) =>
-      v is Map && v['id'] != null ? 'id:${v['id']}' : RecordCodec.canonical(v);
+      v is Map && v[K.id] != null ? 'id:${v[K.id]}' : RecordCodec.canonical(v);
 
   static List<dynamic> _list(List b, List l, List r) {
     final old = {for (final e in b) _id(e): e};

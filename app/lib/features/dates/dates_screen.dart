@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +51,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
     final iso =
         '${_pickedDate.year.toString().padLeft(4, '0')}-${_pickedDate.month.toString().padLeft(2, '0')}-${_pickedDate.day.toString().padLeft(2, '0')}';
     await ref.read(unifiedStoreProvider).mutateData((data) {
-      final list = List<dynamic>.from((data['dates'] as List?) ?? const []);
+      final list = List<dynamic>.from((data[K.dates] as List?) ?? const []);
       list.add(DateItem(
         id: DateTime.now().millisecondsSinceEpoch,
         title: title,
@@ -58,7 +59,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
         remindDays: _remindDays,
         remindTime: _remindTime,
       ).toMap());
-      data['dates'] = list;
+      data[K.dates] = list;
     });
     _titleCtrl.clear();
     await _load();
@@ -154,9 +155,9 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                 icon: Icon(Icons.delete_outline, color: t.mu),
                 onPressed: () async {
                   await ref.read(unifiedStoreProvider).mutateData((data) {
-                    final list = List<dynamic>.from((data['dates'] as List?) ?? const []);
+                    final list = List<dynamic>.from((data[K.dates] as List?) ?? const []);
                     list.removeWhere((x) => x is Map && DateItem.idOf(x) == it.id);
-                    data['dates'] = list;
+                    data[K.dates] = list;
                   });
                   await _load();
                 },

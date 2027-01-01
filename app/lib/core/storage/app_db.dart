@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -36,9 +37,9 @@ class AppDb {
     await d.insert(
       'kv_blobs',
       {
-        'k': key,
-        'v': value is String ? value : jsonEncode(value),
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
+        K.k: key,
+        K.v: value is String ? value : jsonEncode(value),
+        K.updatedAt2: DateTime.now().millisecondsSinceEpoch,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -48,7 +49,7 @@ class AppDb {
     final d = await db;
     final rows = await d.query('kv_blobs', where: 'k = ?', whereArgs: [key]);
     if (rows.isEmpty) return null;
-    return rows.first['v'] as String?;
+    return rows.first[K.v] as String?;
   }
 }
 

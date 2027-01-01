@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -59,12 +60,12 @@ class CrashReporter {
       final w = where.length > 64 ? where.substring(0, 64) : where;
       final plat = Platform.operatingSystem;
       final body = jsonEncode({
-        'fields': {
-          'appVersion': {'stringValue': _appVersion},
-          'platform': {'stringValue': plat.length > 32 ? plat.substring(0, 32) : plat},
-          'where': {'stringValue': w},
-          'message': {'stringValue': message},
-          'at': {'timestampValue': DateTime.now().toUtc().toIso8601String()},
+        K.fields: {
+          K.appVersion: {K.stringValue: _appVersion},
+          K.platform: {K.stringValue: plat.length > 32 ? plat.substring(0, 32) : plat},
+          K.where: {K.stringValue: w},
+          K.message: {K.stringValue: message},
+          K.at: {K.timestampValue: DateTime.now().toUtc().toIso8601String()},
         },
       });
       // Tanlangan o'rin band bo'lsa (409) yana ikki marta boshqasini sinaymiz.
@@ -76,7 +77,7 @@ class CrashReporter {
           '&key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
         );
         final res = await http
-            .post(uri, headers: {'Content-Type': 'application/json'}, body: body)
+            .post(uri, headers: {K.ContentType: 'application/json'}, body: body)
             .timeout(const Duration(seconds: 8));
         if (res.statusCode != 409) return;
       }

@@ -6,14 +6,14 @@ extension _FocusTimerViews on _FocusScreenState {
     final t = context.tokens;
     final run = f.run;
     final running = run != null;
-    final taskId = run?['k'] as String?;
+    final taskId = run?.taskId;
     final task = f.task(taskId);
-    final name = '${task?['n'] ?? (running ? 'Fokus seansi' : 'Vazifa')}';
+    final name = '${task?.rawName ?? (running ? 'Fokus seansi' : 'Vazifa')}';
     final seconds = running ? f.shown : (f.stopwatchMode ? 0 : f.len * 60);
     final isl = kFocusIslands[f.island];
     final species = !running
         ? f.nextTree
-        : (f.isBreak ? f.lastTree : (run['sp'] as num?)?.toInt() ?? 0);
+        : (f.isBreak ? f.lastTree : run.tree ?? 0);
     final stage = !running ? 1 : (f.isBreak ? 10 : f.stage);
 
     if (running) return _runView(f, name, species, stage, seconds);
@@ -32,7 +32,7 @@ extension _FocusTimerViews on _FocusScreenState {
           ),
           if (task != null) ...[
             _round('', glyph: FocusGlyph.pencil, () async {
-              final n = await askText(context, 'Vazifa nomi', 'Saqlash', initial: '${task['n']}');
+              final n = await askText(context, 'Vazifa nomi', 'Saqlash', initial: task.name);
               if (n != null) f.renameTask(taskId!, n);
             }),
             const SizedBox(width: 8),
@@ -100,7 +100,7 @@ extension _FocusTimerViews on _FocusScreenState {
   Widget _runView(FocusStore f, String name, int species, int stage, int seconds) {
     final t = context.tokens;
     final isl = kFocusIslands[f.island];
-    final total = (f.run?['tot'] as num?)?.toInt() ?? f.len * 60;
+    final total = f.run?.totalSeconds ?? f.len * 60;
     final w = MediaQuery.sizeOf(context).width;
     return Column(children: [
       Padding(

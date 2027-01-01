@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -13,16 +14,16 @@ const _siteTq = 'https://abdulhaygulomjonov.github.io/Tibbul-qulub/';
 const _siteIb = 'https://abdulhaygulomjonov.github.io/ibn-sina-academy/';
 
 const _sysPkgs = <String, List<String>>{
-  'ph': [
+  K.ph: [
     'com.google.android.dialer', 'com.samsung.android.dialer', 'com.android.dialer',
     'com.oplus.dialer', 'com.huawei.contacts', 'com.android.contacts',
     'com.asus.contacts', 'com.motorola.dialer',
   ],
-  'sm': [
+  K.sm: [
     'com.google.android.apps.messaging', 'com.samsung.android.messaging', 'com.android.mms',
     'com.android.messaging', 'com.huawei.message', 'com.oplus.mms', 'com.asus.message',
   ],
-  'cm': [
+  K.cm: [
     'com.android.camera', 'com.android.camera2', 'com.oplus.camera', 'com.oppo.camera',
     'com.coloros.camera', 'com.google.android.GoogleCamera', 'com.sec.android.app.camera',
     'com.huawei.camera', 'com.motorola.camera3', 'com.asus.camera',
@@ -30,12 +31,12 @@ const _sysPkgs = <String, List<String>>{
 };
 
 final _sysNames = <String, RegExp>{
-  'ph': RegExp(r'^(telefon|phone|dialer|qo.?ng.?iroqlar?|calls?)$', caseSensitive: false),
-  'sm': RegExp(r'^(sms|xabarlar|xabar|messages|messaging|message)$', caseSensitive: false),
-  'cm': RegExp(r'^(camera|kamera)$', caseSensitive: false),
+  K.ph: RegExp(r'^(telefon|phone|dialer|qo.?ng.?iroqlar?|calls?)$', caseSensitive: false),
+  K.sm: RegExp(r'^(sms|xabarlar|xabar|messages|messaging|message)$', caseSensitive: false),
+  K.cm: RegExp(r'^(camera|kamera)$', caseSensitive: false),
 };
 
-const _sysTitles = {'ph': 'Telefon', 'sm': 'SMS', 'cm': 'Kamera'};
+const _sysTitles = {K.ph: 'Telefon', K.sm: 'SMS', K.cm: 'Kamera'};
 
 final _iconCache = <String, Uint8List>{};
 

@@ -25,7 +25,8 @@ Qaysi ma’lumot qayerga ketishi: [DATA_COVERAGE.md](DATA_COVERAGE.md).
 - Juda katta yozuv (~900 KB) yuborilmaydi va foydalanuvchiga xabar beriladi.
 
 ## Cheklovlar
-- Har bir yozuv alohida so‘rov bilan yuboriladi: katta birinchi sinxron sekin. Keyingi qadam: `commit` paketlari (500 tagacha).
+- Yozuvlar `commit` paketlarida (200 tagacha) yuboriladi; paket rad etilsa (400/403), yozuvlar bittalab yuboriladi. Yozuvlar soni bo‘yicha Firestore kvotasi o‘zgarmaydi.
+- O‘qish `(updatedAt, __name__)` kursori bilan sahifalanadi. Eski versiya paketlangan yozuvlarni sahifa chegarasida o‘tkazib yuborishi mumkin: barcha qurilmalar birga yangilanishi shart.
 - Har sikl kamida 9 ta o‘qish so‘rovi; bepul kvotani kuzatib boring.
 - Tombstone yozuvlar tozalanmaydi.
 - Ilova yopiq paytda fon sinxroni yo‘q.

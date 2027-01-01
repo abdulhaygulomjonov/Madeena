@@ -32,24 +32,25 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
   void initState() {
     super.initState();
     final data = _data;
-    final acts = (data['acts'] as List? ?? const []);
-    Map? b;
+    final acts = Activity.listFrom(data[K.acts]);
+    TimeBlock? b;
     if (widget.blockId != null) {
-      for (final x in (data['blocks'] as List? ?? const [])) {
-        if (x is Map && x['id'] == widget.blockId) b = x;
+      for (final x in TimeBlock.listFrom(data[K.blocks])) {
+        if (x.rawId == widget.blockId) b = x;
       }
     }
     if (b != null) {
-      _act = b['a'];
-      _date = '${b['d']}';
-      _s = '${b['s']}';
-      _e = '${b['e']}';
-      _rp = b['rp'] is Map ? rpClone(b['rp'] as Map) : rpFromOld(b);
-      _n = (b['n'] == null || b['n'] == '') ? -1 : asInt(b['n'], -1);
-      _title.text = '${b['title'] ?? ''}';
-      _desc.text = '${b['desc'] ?? ''}';
+      _act = b.activityId;
+      _date = b.date;
+      _s = '${b.start}';
+      _e = '${b.end}';
+      final rp = b.raw[K.rp];
+      _rp = rp is Map ? rpClone(rp) : rpFromOld(b.raw);
+      _n = b.reminderMinutes ?? -1;
+      _title.text = b.title;
+      _desc.text = b.description;
     } else {
-      _act = acts.isNotEmpty && acts.first is Map ? (acts.first as Map)['id'] : 0;
+      _act = acts.isNotEmpty ? acts.first.rawId : 0;
       _date = widget.day;
       _s = widget.initS ?? '09:00';
       _e = widget.initE ?? '10:00';
@@ -101,25 +102,25 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
     }
     final rp = _rp == null ? null : rpClone(_rp!);
     final o = <String, dynamic>{
-      'a': _act,
-      'd': _date,
-      's': _s,
-      'e': _e,
-      'rp': rp,
-      'rep': rp != null ? 'rp' : 'none',
-      'title': _title.text.trim(),
-      'desc': _desc.text.trim(),
-      'n': _n >= 0 ? _n : null,
+      K.a: _act,
+      K.d: _date,
+      K.s: _s,
+      K.e: _e,
+      K.rp: rp,
+      K.rep: rp != null ? 'rp' : 'none',
+      K.title: _title.text.trim(),
+      K.desc: _desc.text.trim(),
+      K.n: _n >= 0 ? _n : null,
     };
     final id = widget.blockId;
     await ref.read(unifiedStoreProvider).mutateData((d) {
-      final blocks = d['blocks'] as List;
+      final blocks = d[K.blocks] as List;
       if (id != null) {
         for (final b in blocks) {
-          if (b is Map && b['id'] == id) b.addAll(o);
+          if (b is Map && b[K.id] == id) b.addAll(o);
         }
       } else {
-        o['id'] = newUid();
+        o[K.id] = newUid();
         blocks.add(o);
       }
     });
@@ -131,8 +132,8 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
     if (!await confirmDelete(context, 'Blok o’chirilsinmi?')) return;
     final id = widget.blockId;
     await ref.read(unifiedStoreProvider).mutateData((d) {
-      (d['blocks'] as List).removeWhere((b) => b is Map && b['id'] == id);
-      (d['bdone'] as Map).removeWhere((k, _) => '$k'.startsWith('${idStr(id)}|'));
+      (d[K.blocks] as List).removeWhere((b) => b is Map && b[K.id] == id);
+      (d[K.bdone] as Map).removeWhere((k, _) => '$k'.startsWith('${idStr(id)}|'));
     });
     _resyncNotifs(ref);
     if (mounted) Navigator.of(context).pop();
@@ -141,7 +142,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final acts = (_data['acts'] as List? ?? const []).whereType<Map>().toList();
+    final acts = Activity.listFrom(_data[K.acts]);
     final remOpts = [...kReminderOpts];
     if (!remOpts.any((o) => o.$1 == _n)) remOpts.add((_n, '$_n daqiqa oldin'));
 
@@ -161,11 +162,11 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
                   children: [
                     for (final a in acts)
                       ActPill(
-                        name: '${a['n']}',
-                        icon: '${a['i'] ?? 'dot'}',
-                        color: hexColor(a['c']),
-                        selected: a['id'] == _act,
-                        onTap: () => setState(() => _act = a['id']),
+                        name: a.name,
+                        icon: a.icon,
+                        color: hexColor(a.color),
+                        selected: a.rawId == _act,
+                        onTap: () => setState(() => _act = a.rawId),
                       ),
                     OutlinedButton(
                       onPressed: _newAct,

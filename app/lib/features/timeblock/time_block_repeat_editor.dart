@@ -36,28 +36,28 @@ class _RepeatEditorState extends State<_RepeatEditor> {
     _r = widget.initial != null
         ? rpClone(widget.initial!)
         : {
-            't': 'none',
-            'n': 1,
-            'wd': [_startDow],
-            'mo': 'num',
-            'lim': {'t': 'none', 'v': ''},
+            K.t: 'none',
+            K.n: 1,
+            K.wd: [_startDow],
+            K.mo: 'num',
+            K.lim: {K.t: 'none', K.v: ''},
           };
-    if ((_r['wd'] as List).isEmpty) _r['wd'] = [_startDow];
-    _r['mo'] ??= 'num';
+    if ((_r[K.wd] as List).isEmpty) _r[K.wd] = [_startDow];
+    _r[K.mo] ??= 'num';
   }
 
-  int get _n => math.max(1, asInt(_r['n'], 1));
+  int get _n => math.max(1, asInt(_r[K.n], 1));
 
   void _sel(String t) {
-    if (_r['t'] == t) return;
+    if (_r[K.t] == t) return;
     setState(() {
-      _r['t'] = t;
-      _r['n'] = 1;
-      if (t == 'week' && (_r['wd'] as List).isEmpty) _r['wd'] = [_startDow];
+      _r[K.t] = t;
+      _r[K.n] = 1;
+      if (t == 'week' && (_r[K.wd] as List).isEmpty) _r[K.wd] = [_startDow];
     });
   }
 
-  void _step(int d) => setState(() => _r['n'] = math.max(1, math.min(999, _n + d)));
+  void _step(int d) => setState(() => _r[K.n] = math.max(1, math.min(999, _n + d)));
 
   Future<void> _typeN() async {
     final c = TextEditingController(text: '$_n');
@@ -76,14 +76,14 @@ class _RepeatEditorState extends State<_RepeatEditor> {
           ],
         ),
       );
-      if (mounted && v != null && v > 0 && v < 1000) setState(() => _r['n'] = v);
+      if (mounted && v != null && v > 0 && v < 1000) setState(() => _r[K.n] = v);
     } finally {
       c.dispose();
     }
   }
 
   void _toggleWd(int d) {
-    final wd = (_r['wd'] as List).cast<int>();
+    final wd = (_r[K.wd] as List).cast<int>();
     setState(() {
       if (wd.contains(d)) {
         if (wd.length > 1) wd.remove(d);
@@ -94,10 +94,10 @@ class _RepeatEditorState extends State<_RepeatEditor> {
   }
 
   Future<void> _limit() async {
-    final l = Map<String, dynamic>.from(_r['lim'] as Map);
-    var type = '${l['t']}';
-    var date = type == 'date' ? '${l['v']}' : '';
-    final cnt = TextEditingController(text: type == 'count' ? '${l['v']}' : '');
+    final l = Map<String, dynamic>.from(_r[K.lim] as Map);
+    var type = '${l[K.t]}';
+    var date = type == 'date' ? '${l[K.v]}' : '';
+    final cnt = TextEditingController(text: type == 'count' ? '${l[K.v]}' : '');
     final Map<String, dynamic>? res;
     try {
       res = await showAppModal<Map<String, dynamic>>(
@@ -157,11 +157,11 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                 onPressed: () {
                   Map<String, dynamic> out;
                   if (type == 'date' && date.isNotEmpty) {
-                    out = {'t': 'date', 'v': date};
+                    out = {K.t: 'date', K.v: date};
                   } else if (type == 'count') {
-                    out = {'t': 'count', 'v': int.tryParse(cnt.text.trim()) ?? 1};
+                    out = {K.t: 'count', K.v: int.tryParse(cnt.text.trim()) ?? 1};
                   } else {
-                    out = {'t': 'none', 'v': ''};
+                    out = {K.t: 'none', K.v: ''};
                   }
                   Navigator.of(ctx).pop(out);
                 },
@@ -175,34 +175,34 @@ class _RepeatEditorState extends State<_RepeatEditor> {
     } finally {
       cnt.dispose();
     }
-    if (res != null && mounted) setState(() => _r['lim'] = res);
+    if (res != null && mounted) setState(() => _r[K.lim] = res);
   }
 
   /// Asl `okRp`.
   Map<String, dynamic>? _finish() {
-    if (_r['t'] == 'none') return null;
+    if (_r[K.t] == 'none') return null;
     final r = rpClone(_r);
-    r['n'] = math.max(1, math.min(999, asInt(r['n'], 1)));
-    final lim = Map<String, dynamic>.from(r['lim'] as Map);
-    if (lim['t'] == 'count') {
-      lim['v'] = math.max(1, math.min(999, asInt(lim['v'], 1)));
-    } else if (lim['t'] == 'date') {
-      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch('${lim['v'] ?? ''}')) {
-        lim['t'] = 'none';
-        lim['v'] = '';
+    r[K.n] = math.max(1, math.min(999, asInt(r[K.n], 1)));
+    final lim = Map<String, dynamic>.from(r[K.lim] as Map);
+    if (lim[K.t] == 'count') {
+      lim[K.v] = math.max(1, math.min(999, asInt(lim[K.v], 1)));
+    } else if (lim[K.t] == 'date') {
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch('${lim[K.v] ?? ''}')) {
+        lim[K.t] = 'none';
+        lim[K.v] = '';
       }
     } else {
-      lim['t'] = 'none';
-      lim['v'] = '';
+      lim[K.t] = 'none';
+      lim[K.v] = '';
     }
-    r['lim'] = lim;
-    if (r['t'] != 'week') r['wd'] = <int>[];
-    if (r['t'] != 'month') r['mo'] = 'num';
+    r[K.lim] = lim;
+    if (r[K.t] != 'week') r[K.wd] = <int>[];
+    if (r[K.t] != 'month') r[K.mo] = 'num';
     return r;
   }
 
   Widget _row(AppTokens t, String type, String title) {
-    final on = _r['t'] == type;
+    final on = _r[K.t] == type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -246,7 +246,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
   }
 
   Widget _body(AppTokens t, String type) {
-    final wd = (_r['wd'] as List).cast<int>();
+    final wd = (_r[K.wd] as List).cast<int>();
     return Padding(
       padding: const EdgeInsets.fromLTRB(36, 0, 0, 8),
       child: Column(
@@ -276,7 +276,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
           if (type == 'month') ...[
             Text(UiStr.sQachon, style: TextStyle(color: t.mu, fontSize: 12.5)),
             DropdownButton<String>(
-              value: '${_r['mo']}',
+              value: '${_r[K.mo]}',
               isExpanded: true,
               dropdownColor: t.card,
               style: TextStyle(color: t.tx, fontSize: 16),
@@ -285,7 +285,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                 DropdownMenuItem(value: 'dow', child: Text(UiStr.sBirXilHaftaKuni)),
                 DropdownMenuItem(value: 'last', child: Text(UiStr.sOyningOxirgiKuni)),
               ],
-              onChanged: (v) => setState(() => _r['mo'] = v ?? 'num'),
+              onChanged: (v) => setState(() => _r[K.mo] = v ?? 'num'),
             ),
           ],
           const SizedBox(height: 4),
@@ -297,7 +297,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                 children: [
                   Text(UiStr.sLimit, style: TextStyle(color: t.mu, fontSize: 12.5)),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(limTxt(_r['lim']), style: TextStyle(color: t.tx, fontSize: 15))),
+                  Expanded(child: Text(limTxt(_r[K.lim]), style: TextStyle(color: t.tx, fontSize: 15))),
                   Icon(Icons.chevron_right_rounded, color: t.mu),
                 ],
               ),
@@ -325,8 +325,8 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                   _row(
                     t,
                     ty,
-                    rpNm(ty, _r['t'] == ty ? _n : 1) +
-                        (ty == 'week' && _r['t'] == 'week' ? ' (${rpWdTxt(_r)})' : ''),
+                    rpNm(ty, _r[K.t] == ty ? _n : 1) +
+                        (ty == 'week' && _r[K.t] == 'week' ? ' (${rpWdTxt(_r)})' : ''),
                   ),
               ],
             ),

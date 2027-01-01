@@ -27,7 +27,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
     super.initState();
     final f = ref.read(focusProvider);
     final cur = f.task(f.selected);
-    _name = TextEditingController(text: cur == null ? '' : '${cur['n']}');
+    _name = TextEditingController(text: cur == null ? '' : cur.name);
     _len = f.len;
     _brk = f.breakLen;
     _sw = f.stopwatchMode;
@@ -74,7 +74,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
     String? id;
     if (n.isNotEmpty) {
       for (final t in f.tasks) {
-        if ('${t['n']}'.toLowerCase() == n.toLowerCase()) id = '${t['id']}';
+        if (t.name.toLowerCase() == n.toLowerCase()) id = '${t.id}';
       }
       id ??= f.addTask(n);
     }
@@ -87,8 +87,8 @@ class _SetupViewState extends ConsumerState<_SetupView> {
   }
 
   /// Tahrirlash rejimidagi vazifa nomi: nomini o'zgartirish va ro'yxatdan o'chirish.
-  Widget _editChip(AppTokens t, FocusStore f, Map<String, dynamic> task) {
-    final id = '${task['id']}', name = '${task['n']}';
+  Widget _editChip(AppTokens t, FocusStore f, FocusTask task) {
+    final id = '${task.id}', name = task.name;
     Widget btn(IconData icon, String label, VoidCallback onTap) => Tappable(
           label: label,
           behavior: HitTestBehavior.opaque,
@@ -114,7 +114,7 @@ class _SetupViewState extends ConsumerState<_SetupView> {
   Future<void> _rename(FocusStore f, String id, String old) async {
     final n = await askText(context, 'Nomini o’zgartirish', 'Saqlash', initial: old);
     if (n == null || n == old || !mounted) return;
-    final dup = f.tasks.any((x) => x['id'] != id && '${x['n']}'.toLowerCase() == n.toLowerCase());
+    final dup = f.tasks.any((x) => x.id != id && x.name.toLowerCase() == n.toLowerCase());
     if (dup) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text(UiStr.sBundayNomAllaqachonBor)));
       return;
@@ -230,9 +230,9 @@ class _SetupViewState extends ConsumerState<_SetupView> {
               if (_edit)
                 _editChip(t, f, task)
               else
-                FocusChip('${task['n']}',
-                    on: _name.text.trim().toLowerCase() == '${task['n']}'.toLowerCase(),
-                    onTap: () => setState(() => _name.text = '${task['n']}')),
+                FocusChip(task.name,
+                    on: _name.text.trim().toLowerCase() == task.name.toLowerCase(),
+                    onTap: () => setState(() => _name.text = task.name)),
           ]),
         ],
         const SizedBox(height: 12),

@@ -1,4 +1,5 @@
 // Fokus: bosh qism, Daraxtlar / Orollar / Bog', taymer ko'rinishi.
+import '../../core/models/keys.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/widgets/tappable.dart';
 import '../../app/l10n/strings_uz.dart';
@@ -218,7 +219,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(f.isBreak ? 'Tanaffus' : (f.isStopwatch ? 'Sekundomer davom etmoqda' : 'Fokus davom etmoqda'),
                   style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
-              Text('${f.task(f.run?['k'] as String?)?['n'] ?? 'Fokus seansi'}', style: TextStyle(color: t.mu, fontSize: 13)),
+              Text('${f.task(f.run?.taskId)?.rawName ?? 'Fokus seansi'}', style: TextStyle(color: t.mu, fontSize: 13)),
             ]),
           ),
           ValueListenableBuilder<int>(

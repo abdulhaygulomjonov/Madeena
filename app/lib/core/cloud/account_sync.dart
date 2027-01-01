@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import '../user_error.dart';
 import '../app_log.dart';
 import 'dart:async';
@@ -112,10 +113,10 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
     final done = Completer<String>();
     late StreamSubscription sub;
     sub = nativeEvents.listen((raw) {
-      if (done.isCompleted || raw is! Map || raw['type'] != 'gTok') return;
-      if (raw['ok'] == true) {
-        final tok = raw['token']?.toString() ?? '';
-        final exp = (raw['expiresSec'] as num?)?.toInt() ?? 3000;
+      if (done.isCompleted || raw is! Map || raw[K.type] != 'gTok') return;
+      if (raw[K.ok] == true) {
+        final tok = raw[K.token]?.toString() ?? '';
+        final exp = (raw[K.expiresSec] as num?)?.toInt() ?? 3000;
         if (tok.isNotEmpty) {
           _token = tok;
           _tokenExpiry = DateTime.now().add(Duration(seconds: exp));
@@ -124,7 +125,7 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
           done.completeError(Exception('Google token bo’sh qaytdi'));
         }
       } else {
-        done.completeError(Exception(raw['err']?.toString() ?? 'Google kirish xatosi'));
+        done.completeError(Exception(raw[K.err]?.toString() ?? 'Google kirish xatosi'));
       }
     });
 
@@ -147,7 +148,7 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
     final res = await http
         .get(
           Uri.parse('https://www.googleapis.com/oauth2/v3/userinfo'),
-          headers: {'Authorization': 'Bearer $token'},
+          headers: {K.Authorization: 'Bearer $token'},
         )
         .timeout(
           const Duration(seconds: 20),
@@ -155,13 +156,13 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
         );
     if (res.statusCode != 200) throw Exception('Email aniqlanmadi (${res.statusCode})');
     final j = jsonDecode(res.body) as Map<String, dynamic>;
-    final name = j['name']?.toString() ?? '';
+    final name = j[K.name]?.toString() ?? '';
     if (name.isNotEmpty) {
       await _prefs.setString(PrefsKeys.gName, name);
     } else {
       await _prefs.remove(PrefsKeys.gName);
     }
-    return j['email']?.toString() ?? '';
+    return j[K.email]?.toString() ?? '';
   }
 
   static const _ownerKey = 'g-owner'; // `g-` prefiksi: bulutga yuborilmaydi
@@ -208,8 +209,8 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
       return false;
     }
     await _store.replaceEnvelope(Map<String, dynamic>.from(pack)..remove('x'));
-    final x = pack['x'] as Map;
-    final prefs = x['prefs'] as Map;
+    final x = pack[K.x] as Map;
+    final prefs = x[K.prefs] as Map;
     final extras = <String, dynamic>{};
     for (final k in prefKeys) {
       if (k.startsWith('ext-')) {
@@ -297,14 +298,14 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
     for (final e in _store.ls.entries) {
       if (!gSkip(e.key)) ls[e.key] = _prefs.raw(e.key) ?? e.value;
     }
-    final u = (env['u'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    final u = (env[K.u] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
     return {
-      'app': 'sanalar-va-vazifalar',
-      'v': 3,
-      'u': u,
-      'data': env['data'],
-      'ls': ls,
-      'x': await _extras.snapshot(),
+      K.app: 'sanalar-va-vazifalar',
+      K.v: 3,
+      K.u: u,
+      K.data: env[K.data],
+      K.ls: ls,
+      K.x: await _extras.snapshot(),
     };
   }
 }

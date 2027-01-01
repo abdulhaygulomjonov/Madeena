@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,10 +70,10 @@ class GoogleAuthService extends StateNotifier<GoogleAuthState> {
     final done = Completer<String>();
     late StreamSubscription sub;
     sub = nativeEvents.listen((raw) {
-      if (done.isCompleted || raw is! Map || raw['type'] != 'gTok') return;
-      if (raw['ok'] == true) {
-        final tok = raw['token']?.toString() ?? '';
-        final exp = (raw['expiresSec'] as num?)?.toInt() ?? 3000;
+      if (done.isCompleted || raw is! Map || raw[K.type] != 'gTok') return;
+      if (raw[K.ok] == true) {
+        final tok = raw[K.token]?.toString() ?? '';
+        final exp = (raw[K.expiresSec] as num?)?.toInt() ?? 3000;
         if (tok.isNotEmpty) {
           _token = tok;
           _tokenExpiry = DateTime.now().add(Duration(seconds: exp));
@@ -81,7 +82,7 @@ class GoogleAuthService extends StateNotifier<GoogleAuthState> {
           done.completeError(Exception('Google token bo’sh qaytdi'));
         }
       } else {
-        done.completeError(Exception(raw['err']?.toString() ?? 'Google kirish xatosi'));
+        done.completeError(Exception(raw[K.err]?.toString() ?? 'Google kirish xatosi'));
       }
     });
 

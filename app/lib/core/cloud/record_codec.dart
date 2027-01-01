@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -8,8 +9,8 @@ class RecordCodec {
 
   static const _lists = ['tasks', 'dates', 'daily', 'blocks', 'acts', 'lib', 'cats', 'ttags', 'stw'];
   static const _maps = ['log', 'bdone', 'sn', 'zk'];
-  static const _prefLists = {'tl': 'home-timeline', 'memo': 'nd-memos'};
-  static const _ndLists = {'ses': 'ses', 'ftask': 'tasks'};
+  static const _prefLists = {K.tl: 'home-timeline', K.memo: 'nd-memos'};
+  static const _ndLists = {K.ses: 'ses', K.ftask: 'tasks'};
 
   /// `x` ichidagi qo'shimcha bo'limlar: profil rasmi va telefon (native) sozlamalari.
   static const _extras = ['avatar', 'native'];
@@ -51,7 +52,7 @@ class RecordCodec {
 
   static String keyFor(String kind, Object? item) {
     var id = '';
-    if (item is Map) id = '${item['id'] ?? (kind == 'ses' ? item['t'] ?? '' : '')}';
+    if (item is Map) id = '${item[K.id] ?? (kind == 'ses' ? item[K.t] ?? '' : '')}';
     if (id.isEmpty || id.length > 80 || !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(id)) {
       id = sha1.convert(utf8.encode(id.isEmpty ? canonical(item) : id)).toString();
     }
@@ -74,9 +75,9 @@ class RecordCodec {
   }
 
   static Map<String, String> _tableRecords(String key, Map table) {
-    final rows = _rowsOf(key, table['rows']);
+    final rows = _rowsOf(key, table[K.rows]);
     return {
-      for (final e in rows.entries) e.key: canonical({'t': key, 'r': e.value}),
+      for (final e in rows.entries) e.key: canonical({K.t: key, K.r: e.value}),
       key: canonical({...table}
         ..remove('rows')
         ..['ro'] = [for (final k in rows.keys) k.substring(4)]),
@@ -93,10 +94,10 @@ class RecordCodec {
   }
 
   static void _applyTables(Map<String, dynamic> tb, Map<String, String?> changes) {
-    final list = tb['tables'] is List ? tb['tables'] as List : const [];
+    final list = tb[K.tables] is List ? tb[K.tables] as List : const [];
     final tables = <String, dynamic>{for (final t in list) keyFor('tbl', t): t};
     final rows = <String, Map<String, dynamic>>{
-      for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? e.value['rows'] : null),
+      for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? e.value[K.rows] : null),
     };
     final order = <String, List<String>>{};
     final dirty = <String>{};
@@ -129,9 +130,9 @@ class RecordCodec {
         continue;
       }
       final rec = jsonDecode(json) as Map;
-      final t = '${rec['t']}';
+      final t = '${rec[K.t]}';
       if (!tables.containsKey(t)) continue; // jadvali hali kelmagan
-      rows[t]![c.key] = rec['r'];
+      rows[t]![c.key] = rec[K.r];
       dirty.add(t);
     }
 
@@ -144,9 +145,9 @@ class RecordCodec {
         if (left.containsKey(h)) out.add(left.remove(h));
       }
       out.addAll(left.values);
-      table['rows'] = out;
+      table[K.rows] = out;
     }
-    tb['tables'] = tables.values.toList();
+    tb[K.tables] = tables.values.toList();
   }
 
   static String canonical(Object? v) {
@@ -176,9 +177,9 @@ class RecordCodec {
 
   static Map<String, String> project(Map<String, dynamic> pack) {
     final out = <String, String>{};
-    final data = _map(pack['data']);
-    final x = _map(pack['x']);
-    final prefs = _map(x['prefs']);
+    final data = _map(pack[K.data]);
+    final x = _map(pack[K.x]);
+    final prefs = _map(x[K.prefs]);
     void addAll(String kind, Object? list) {
       if (list is! List) return;
       for (final item in list) {
@@ -189,8 +190,8 @@ class RecordCodec {
     for (final l in _lists) {
       addAll(l, data[l]);
     }
-    final tb = _map(data['tb']);
-    final tables = tb['tables'];
+    final tb = _map(data[K.tb]);
+    final tables = tb[K.tables];
     if (tables is List) {
       for (final t in tables) {
         final key = keyFor('tbl', t);
@@ -201,15 +202,15 @@ class RecordCodec {
         }
       }
     }
-    addAll('tag', tb['tags']);
+    addAll('tag', tb[K.tags]);
     for (final m in _maps) {
       if (data[m] != null) out['data-$m'] = canonical(data[m]);
     }
     _prefLists.forEach((kind, key) => addAll(kind, _decode(prefs[key])));
-    final nd = _map(_decode(prefs['nd-v1']));
+    final nd = _map(_decode(prefs[K.ndV1]));
     _ndLists.forEach((kind, key) => addAll(kind, nd[key]));
     final rest = {...nd}..removeWhere((k, _) => k == 'run' || k == 'ses' || k == 'tasks' || k == 'nx');
-    if (rest.isNotEmpty) out['pref-nd-v1'] = canonical(rest);
+    if (rest.isNotEmpty) out[K.prefNdV1] = canonical(rest);
     for (final e in prefs.entries) {
       final k = e.key;
       if (_skip.contains(k) || k.startsWith('g-') || k.startsWith('sync-')) continue;
@@ -229,11 +230,11 @@ class RecordCodec {
   /// qaytgan to'plam — yozilishi kerak bo'lgan SharedPreferences kalitlari
   /// va `ext-*` (alohida tiklanadigan bo'limlar).
   static Set<String> apply(Map<String, dynamic> pack, Map<String, String?> changes) {
-    final data = _map(pack['data']);
-    final x = _map(pack['x']);
-    final prefs = _map(x['prefs']);
-    final ls = _map(pack['ls']);
-    final tb = _map(data['tb']);
+    final data = _map(pack[K.data]);
+    final x = _map(pack[K.x]);
+    final prefs = _map(x[K.prefs]);
+    final ls = _map(pack[K.ls]);
+    final tb = _map(data[K.tb]);
     final touched = <String>{};
 
     void setPref(String key, Object? value) {
@@ -265,8 +266,8 @@ class RecordCodec {
       } else if (kind == 'tbl' || kind == 'row') {
         continue; // quyida birga qo'llanadi
       } else if (kind == 'tag') {
-        tb['tags'] = patch(tb['tags'], kind, c.key, json);
-        data['tb'] = tb;
+        tb[K.tags] = patch(tb[K.tags], kind, c.key, json);
+        data[K.tb] = tb;
       } else if (kind == 'ext') {
         if (json != null) {
           x[name] = jsonDecode(json);
@@ -278,13 +279,13 @@ class RecordCodec {
         final key = _prefLists[kind]!;
         setPref(key, jsonEncode(patch(_decode(prefs[key]), kind, c.key, json)));
       } else if (_ndLists.containsKey(kind)) {
-        final nd = _map(_decode(prefs['nd-v1']));
+        final nd = _map(_decode(prefs[K.ndV1]));
         final f = _ndLists[kind]!;
         nd[f] = patch(nd[f], kind, c.key, json);
         setPref('nd-v1', jsonEncode(nd));
       } else if (kind == 'pref' && json != null) {
         if (name == 'nd-v1') {
-          final nd = _map(_decode(prefs['nd-v1']))..addAll(_map(jsonDecode(json)));
+          final nd = _map(_decode(prefs[K.ndV1]))..addAll(_map(jsonDecode(json)));
           setPref('nd-v1', jsonEncode(nd));
         } else {
           setPref(name, jsonDecode(json));
@@ -293,11 +294,11 @@ class RecordCodec {
     }
     if (changes.keys.any((k) => k.startsWith('tbl-') || k.startsWith('row-'))) {
       _applyTables(tb, changes);
-      data['tb'] = tb;
+      data[K.tb] = tb;
     }
-    pack['data'] = data;
-    pack['ls'] = ls;
-    pack['x'] = x..['prefs'] = prefs;
+    pack[K.data] = data;
+    pack[K.ls] = ls;
+    pack[K.x] = x..['prefs'] = prefs;
     return touched;
   }
 }

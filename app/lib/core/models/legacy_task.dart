@@ -1,5 +1,6 @@
 /// Eski `data['tasks']` yozuvi (`{t, g, s, d, x}`). Faqat Timeline'ga
 /// ko'chirishda o'qiladi.
+import 'keys.dart';
 class LegacyTask {
   final String title;
   final String section;
@@ -28,18 +29,18 @@ class LegacyTask {
   /// Nomi bo'sh yoki Map bo'lmagan yozuv uchun `null`.
   static LegacyTask? fromRaw(Object? r) {
     if (r is! Map) return null;
-    final title = '${r['t'] ?? ''}'.trim();
+    final title = '${r[K.t] ?? ''}'.trim();
     if (title.isEmpty) return null;
-    final g = r['g'];
+    final g = r[K.g];
     final first = g is List && g.isNotEmpty ? g.first : null;
-    final time = '${r['s'] ?? ''}';
-    final date = '${r['d'] ?? ''}';
+    final time = '${r[K.s] ?? ''}';
+    final date = '${r[K.d] ?? ''}';
     return LegacyTask(
       title: title,
       section: _sections[first is num ? first.toInt() : null] ?? 'before_fajr',
       time: RegExp(r'^\d{1,2}:\d{2}$').hasMatch(time) ? time : '',
       date: date.length == 10 ? date : '',
-      done: r['x'] == true,
+      done: r[K.x] == true,
     );
   }
 }

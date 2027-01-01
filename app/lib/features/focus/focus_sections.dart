@@ -7,7 +7,7 @@ extension _FocusSections on _FocusScreenState {
   Widget _sectionView(FocusStore f) {
     if (f.section == 's') return _SetupView(key: const ValueKey('focus-setup'), onTreeGrid: _treeGrid);
     final t = context.tokens;
-    final title = const {'t': 'Daraxtlar', 'i': 'Orollar', 'g': 'Bog’'}[f.section] ?? '';
+    final title = const {K.t: 'Daraxtlar', K.i: 'Orollar', K.g: 'Bog’'}[f.section] ?? '';
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 4, 16, 108 + MediaQuery.paddingOf(context).bottom),
       children: [
@@ -47,7 +47,7 @@ extension _FocusSections on _FocusScreenState {
     );
   }
 
-  List<int> _counts(FocusStore f, Iterable<Map<String, dynamic>> list) {
+  List<int> _counts(FocusStore f, Iterable<FocusSession> list) {
     final c = List.filled(6, 0);
     for (final s in list) {
       c[f.speciesOf(s)]++;
@@ -112,8 +112,8 @@ extension _FocusSections on _FocusScreenState {
       'y' => DateTime(now.year),
       _ => DateTime.fromMillisecondsSinceEpoch(0),
     };
-    final list = f.sessions.where((s) => (s['t'] as num) >= from.millisecondsSinceEpoch).toList();
-    final minutes = list.fold<int>(0, (a, s) => a + (s['m'] as num).toInt());
+    final list = f.sessions.where((s) => s.time >= from.millisecondsSinceEpoch).toList();
+    final minutes = list.fold<int>(0, (a, s) => a + s.minutes);
 
     Widget stat(String v, String l) => Expanded(
           child: Container(
@@ -152,9 +152,9 @@ extension _FocusSections on _FocusScreenState {
         _GardenIsland(
           sessions: list.skip(max(0, list.length - 36)).toList(),
           speciesOf: f.speciesOf,
-          taskName: (s) => '${f.task(s['k'] as String?)?['n'] ?? s['kn'] ?? 'Vazifasiz'}',
+          taskName: (s) => '${f.task(s.taskId)?.rawName ?? s.keptName ?? 'Vazifasiz'}',
           onEditNote: (s) async {
-            final n = await askNote(context, 'Izoh', initial: '${s['nt'] ?? ''}');
+            final n = await askNote(context, 'Izoh', initial: s.note);
             if (n != null) f.setSessionNote(s, n);
           },
         ),

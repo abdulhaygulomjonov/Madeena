@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -113,14 +114,14 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
     if (raw != null && raw.isNotEmpty) {
       try {
         final decoded = jsonDecode(raw);
-        final items = decoded is Map ? ((decoded['items'] as List?) ?? const []) : const [];
+        final items = decoded is Map ? ((decoded[K.items] as List?) ?? const []) : const [];
         for (final it in items) {
           if (it is! Map) continue;
           list.add(NoteEntry(
-            id: '${it['id'] ?? ''}',
-            title: '${it['t'] ?? ''}',
-            body: '${it['x'] ?? ''}',
-            tags: ((it['g'] as List?) ?? const []).map((e) => '$e').toList(),
+            id: '${it[K.id] ?? ''}',
+            title: '${it[K.t] ?? ''}',
+            body: '${it[K.x] ?? ''}',
+            tags: ((it[K.g] as List?) ?? const []).map((e) => '$e').toList(),
           ));
         }
       } catch (err, stack) { AppLog.error(err, stack); }
@@ -132,7 +133,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
   Future<void> _persist(NoteEntry note) async {
     final store = _store;
     await store.ensureLoaded();
-    Map<String, dynamic> doc = {'v': 3, 'items': <dynamic>[]};
+    Map<String, dynamic> doc = {K.v: 3, K.items: <dynamic>[]};
     final raw = store.getLs('notes-v1');
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -140,21 +141,21 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
         if (d is Map<String, dynamic>) doc = d;
       } catch (err, stack) { AppLog.error(err, stack); }
     }
-    final items = List<dynamic>.from((doc['items'] as List?) ?? const []);
-    final idx = items.indexWhere((x) => x is Map && '${x['id']}' == note.id);
+    final items = List<dynamic>.from((doc[K.items] as List?) ?? const []);
+    final idx = items.indexWhere((x) => x is Map && '${x[K.id]}' == note.id);
     final entry = <String, dynamic>{
-      'id': note.id,
-      't': note.title,
-      'x': note.body,
-      if (note.tags.isNotEmpty) 'g': note.tags,
-      'm': DateTime.now().millisecondsSinceEpoch,
+      K.id: note.id,
+      K.t: note.title,
+      K.x: note.body,
+      if (note.tags.isNotEmpty) K.g: note.tags,
+      K.m: DateTime.now().millisecondsSinceEpoch,
     };
     if (idx >= 0) {
       items[idx] = entry;
     } else {
       items.insert(0, entry);
     }
-    doc['items'] = items;
+    doc[K.items] = items;
     await store.setLs('notes-v1', jsonEncode(doc));
   }
 

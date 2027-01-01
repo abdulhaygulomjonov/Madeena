@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
 import '../../core/storage/prefs_store.dart';
@@ -14,18 +15,18 @@ class Memo {
   Memo copyWith({String? text, List<String>? times, bool? on}) =>
       Memo(id: id, text: text ?? this.text, times: times ?? this.times, on: on ?? this.on);
 
-  Map<String, dynamic> toJson() => {'id': id, 'text': text, 'times': times, 'on': on ? 1 : 0};
+  Map<String, dynamic> toJson() => {K.id: id, K.text: text, K.times: times, K.on: on ? 1 : 0};
 
   static Memo? fromJson(Object? j) {
     if (j is! Map) return null;
-    final id = j['id'];
+    final id = j[K.id];
     if (id is! num) return null;
     final ts = <String>{
-      for (final t in (j['times'] as List? ?? const []))
+      for (final t in (j[K.times] as List? ?? const []))
         if (RegExp(r'^\d{1,2}:\d{2}$').hasMatch('$t')) _norm('$t'),
     }.toList()
       ..sort();
-    return Memo(id: id.toInt(), text: '${j['text'] ?? ''}', times: ts, on: j['on'] == 1 || j['on'] == true);
+    return Memo(id: id.toInt(), text: '${j[K.text] ?? ''}', times: ts, on: j[K.on] == 1 || j[K.on] == true);
   }
 
   static String _norm(String t) {

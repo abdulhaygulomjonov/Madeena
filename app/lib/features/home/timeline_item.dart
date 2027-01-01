@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../core/utils/hijri_date.dart';
 
@@ -83,45 +84,45 @@ class TimelineItem {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'sec': section,
-        't': title,
-        'u': subtitle,
-        'pr': isPrayer ? 1 : 0,
-        'x': done ? 1 : 0,
-        if (days.isNotEmpty) 'd': days,
-        if (mdays.isNotEmpty) 'md': mdays,
-        if (hmdays.isNotEmpty) 'hmd': hmdays,
-        if (dur > 0) 'dur': dur,
-        if (rem >= 0) 'rem': rem,
-        if (date.isNotEmpty) 'dt': date,
+        K.id: id,
+        K.sec: section,
+        K.t: title,
+        K.u: subtitle,
+        K.pr: isPrayer ? 1 : 0,
+        K.x: done ? 1 : 0,
+        if (days.isNotEmpty) K.d: days,
+        if (mdays.isNotEmpty) K.md: mdays,
+        if (hmdays.isNotEmpty) K.hmd: hmdays,
+        if (dur > 0) K.dur: dur,
+        if (rem >= 0) K.rem: rem,
+        if (date.isNotEmpty) K.dt: date,
       };
 
   factory TimelineItem.fromJson(Map<String, dynamic> j) => TimelineItem(
-        id: j['id']?.toString() ?? '',
-        section: j['sec']?.toString() ?? 'before_fajr',
-        title: j['t']?.toString() ?? '',
-        subtitle: j['u']?.toString() ?? '',
-        isPrayer: j['pr'] == 1,
-        done: j['x'] == 1,
+        id: j[K.id]?.toString() ?? '',
+        section: j[K.sec]?.toString() ?? 'before_fajr',
+        title: j[K.t]?.toString() ?? '',
+        subtitle: j[K.u]?.toString() ?? '',
+        isPrayer: j[K.pr] == 1,
+        done: j[K.x] == 1,
         days: [
-          if (j['d'] is List)
-            for (final x in (j['d'] as List))
+          if (j[K.d] is List)
+            for (final x in (j[K.d] as List))
               if (x is num && x >= 1 && x <= 7) x.toInt(),
         ],
         mdays: [
-          if (j['md'] is List)
-            for (final x in (j['md'] as List))
+          if (j[K.md] is List)
+            for (final x in (j[K.md] as List))
               if (x is num && x >= 1 && x <= 31) x.toInt(),
         ],
         hmdays: [
-          if (j['hmd'] is List)
-            for (final x in (j['hmd'] as List))
+          if (j[K.hmd] is List)
+            for (final x in (j[K.hmd] as List))
               if (x is num && x >= 1 && x <= 30) x.toInt(),
         ],
-        dur: (j['dur'] as num?)?.toInt() ?? 0,
-        rem: (j['rem'] as num?)?.toInt() ?? -1,
-        date: j['dt']?.toString() ?? '',
+        dur: (j[K.dur] as num?)?.toInt() ?? 0,
+        rem: (j[K.rem] as num?)?.toInt() ?? -1,
+        date: j[K.dt]?.toString() ?? '',
       );
 }
 

@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'sync_data_probe.dart';
 
 /// Foydalanuvchiga ko'rsatiladigan yagona sinxron holatlari.
@@ -157,25 +158,25 @@ class SyncRecord {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'collection': collection,
-        'payload': payload,
-        'serverUpdatedAtMs': serverUpdatedAtMs,
-        'deletedAtMs': deletedAtMs,
-        'deviceId': deviceId,
-        'schemaVersion': schemaVersion,
-        'lastOpId': lastOpId,
+        K.id: id,
+        K.collection: collection,
+        K.payload: payload,
+        K.serverUpdatedAtMs: serverUpdatedAtMs,
+        K.deletedAtMs: deletedAtMs,
+        K.deviceId: deviceId,
+        K.schemaVersion: schemaVersion,
+        K.lastOpId: lastOpId,
       };
 
   factory SyncRecord.fromJson(Map<String, dynamic> json) => SyncRecord(
-        id: json['id']?.toString() ?? '',
-        collection: json['collection']?.toString() ?? '',
-        payload: (json['payload'] as Map?)?.cast<String, dynamic>() ?? const {},
-        serverUpdatedAtMs: (json['serverUpdatedAtMs'] as num?)?.toInt() ?? 0,
-        deletedAtMs: (json['deletedAtMs'] as num?)?.toInt(),
-        deviceId: json['deviceId']?.toString() ?? '',
-        schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? currentSchemaVersion,
-        lastOpId: json['lastOpId']?.toString() ?? '',
+        id: json[K.id]?.toString() ?? '',
+        collection: json[K.collection]?.toString() ?? '',
+        payload: (json[K.payload] as Map?)?.cast<String, dynamic>() ?? const {},
+        serverUpdatedAtMs: (json[K.serverUpdatedAtMs] as num?)?.toInt() ?? 0,
+        deletedAtMs: (json[K.deletedAtMs] as num?)?.toInt(),
+        deviceId: json[K.deviceId]?.toString() ?? '',
+        schemaVersion: (json[K.schemaVersion] as num?)?.toInt() ?? currentSchemaVersion,
+        lastOpId: json[K.lastOpId]?.toString() ?? '',
       );
 }
 
@@ -226,31 +227,31 @@ class SyncOutboxOp {
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'opId': opId,
-        'collection': collection,
-        'docId': docId,
-        'type': type.name,
-        'payload': payload,
-        'deviceId': deviceId,
-        'schemaVersion': schemaVersion,
-        'createdSeq': createdSeq,
-        'attempts': attempts,
-        'nextRetryAtMs': nextRetryAtMs,
+        K.opId: opId,
+        K.collection: collection,
+        K.docId: docId,
+        K.type: type.name,
+        K.payload: payload,
+        K.deviceId: deviceId,
+        K.schemaVersion: schemaVersion,
+        K.createdSeq: createdSeq,
+        K.attempts: attempts,
+        K.nextRetryAtMs: nextRetryAtMs,
       };
 
   factory SyncOutboxOp.fromJson(Map<String, dynamic> json) => SyncOutboxOp(
-        opId: json['opId']?.toString() ?? '',
-        collection: json['collection']?.toString() ?? '',
-        docId: json['docId']?.toString() ?? '',
+        opId: json[K.opId]?.toString() ?? '',
+        collection: json[K.collection]?.toString() ?? '',
+        docId: json[K.docId]?.toString() ?? '',
         type: OutboxOpType.values.firstWhere(
-          (e) => e.name == json['type'],
+          (e) => e.name == json[K.type],
           orElse: () => OutboxOpType.upsert,
         ),
-        payload: (json['payload'] as Map?)?.cast<String, dynamic>() ?? const {},
-        deviceId: json['deviceId']?.toString() ?? '',
-        schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? SyncRecord.currentSchemaVersion,
-        createdSeq: (json['createdSeq'] as num?)?.toInt() ?? 0,
-        attempts: (json['attempts'] as num?)?.toInt() ?? 0,
-        nextRetryAtMs: (json['nextRetryAtMs'] as num?)?.toInt() ?? 0,
+        payload: (json[K.payload] as Map?)?.cast<String, dynamic>() ?? const {},
+        deviceId: json[K.deviceId]?.toString() ?? '',
+        schemaVersion: (json[K.schemaVersion] as num?)?.toInt() ?? SyncRecord.currentSchemaVersion,
+        createdSeq: (json[K.createdSeq] as num?)?.toInt() ?? 0,
+        attempts: (json[K.attempts] as num?)?.toInt() ?? 0,
+        nextRetryAtMs: (json[K.nextRetryAtMs] as num?)?.toInt() ?? 0,
       );
 }

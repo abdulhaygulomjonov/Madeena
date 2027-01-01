@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -29,11 +30,11 @@ class RecordDb {
   }
 
   static Map<String, Object> _row(Rec r) =>
-      {'kind': r.kind, 'parent': r.parent, 'pos': r.pos, 'json': r.json};
+      {K.kind: r.kind, K.parent: r.parent, K.pos: r.pos, K.json: r.json};
 
   static Future<List<Rec>> _read(DatabaseExecutor x) async => [
         for (final m in await x.query('rec'))
-          Rec(m['kind'] as String, m['parent'] as int, m['pos'] as int, m['json'] as String),
+          Rec(m[K.kind] as String, m[K.parent] as int, m[K.pos] as int, m[K.json] as String),
       ];
 
   /// Ko'chirish: bo'lish va tekshirish alohida oqimda; yozilgani qayta o'qib

@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'dart:convert';
 
@@ -38,9 +39,9 @@ class RecordSync {
     final raw = await storage.read();
     if (raw != null && raw.isNotEmpty) {
       final m = jsonDecode(raw) as Map<String, dynamic>;
-      if (m['uid'] == uid) return m;
+      if (m[K.uid] == uid) return m;
     }
-    return <String, dynamic>{'uid': uid};
+    return <String, dynamic>{K.uid: uid};
   }
 
   /// [flush] navbatni yuboradi; navbat bo'shamasa sikl to'xtaydi.
@@ -61,11 +62,11 @@ class RecordSync {
     await outbox.clearAll();
     final state = await _load(uid);
     // Lokal baza tiklangan bo'lsa eski kelishuv yaroqsiz: hammasi bulutdan qayta olinadi.
-    final shadow = Map<String, String>.from((recovered ? null : state['rec'] as Map?) ?? const {});
-    final cursors = Map<String, int>.from((recovered ? null : state['cur'] as Map?) ?? const {});
+    final shadow = Map<String, String>.from((recovered ? null : state[K.rec] as Map?) ?? const {});
+    final cursors = Map<String, int>.from((recovered ? null : state[K.cur] as Map?) ?? const {});
     // Jadvali hali kelmagan qatorlar keyingi siklda qayta ko'riladi.
     final remote = <String, String?>{
-      ...Map<String, String>.from((recovered ? null : state['orph'] as Map?) ?? const {}),
+      ...Map<String, String>.from((recovered ? null : state[K.orph] as Map?) ?? const {}),
     };
     // Parallel fetch: birinchi sinxronni sezilarli tezlashtiradi (har kolleksiya alohida so'rov edi).
     // Firestore free limit: parallel 8 ta so'rov hali xavfsiz (kunlik o'qish limitiga nisbatan).
@@ -77,7 +78,7 @@ class RecordSync {
           since == 0 ? null : DateTime.fromMillisecondsSinceEpoch(since, isUtc: true).toIso8601String(),
         );
         for (final r in page) {
-          remote[r.id] = r.isDeleted ? null : r.payload['j'] as String?;
+          remote[r.id] = r.isDeleted ? null : r.payload[K.j] as String?;
         }
         if (page.isEmpty || page.last.serverUpdatedAtMs <= since) break;
         since = page.last.serverUpdatedAtMs;
@@ -140,18 +141,18 @@ class RecordSync {
     for (final r in counters) {
       if (r.id != own) others += _value(r);
     }
-    final prefs = (pack['x'] as Map)['prefs'] as Map;
-    final total = int.tryParse('${prefs['zk-total'] ?? 0}') ?? 0;
-    final lastTotal = state['total'] as int?;
-    var mine = (state['own'] as int?) ?? 0;
+    final prefs = (pack[K.x] as Map)[K.prefs] as Map;
+    final total = int.tryParse('${prefs[K.zkTotal] ?? 0}') ?? 0;
+    final lastTotal = state[K.total] as int?;
+    var mine = (state[K.own] as int?) ?? 0;
     mine += lastTotal == null
         ? (total > others ? total - others : 0)
         : total - lastTotal; // manfiy: foydalanuvchi hisobni nolga tushirgan
     final newTotal = others + mine;
     if (newTotal != total) {
-      prefs['zk-total'] = '$newTotal';
-      final ls = pack['ls'] as Map;
-      if (ls.containsKey('zk-total')) ls['zk-total'] = '$newTotal';
+      prefs[K.zkTotal] = '$newTotal';
+      final ls = pack[K.ls] as Map;
+      if (ls.containsKey('zk-total')) ls[K.zkTotal] = '$newTotal';
       prefKeys.add('zk-total');
     }
 
@@ -164,7 +165,7 @@ class RecordSync {
     for (final e in remote.entries) {
       final v = e.value;
       if (v != null && e.key.startsWith('row-') && changes.containsKey(e.key) && !after.containsKey(e.key)) {
-        final table = (jsonDecode(v) as Map)['t'];
+        final table = (jsonDecode(v) as Map)[K.t];
         if (!after.containsKey(table)) {
           orphans[e.key] = v;
           shadow.remove(e.key); // bulutdan o'chirib yuborilmasin
@@ -183,7 +184,7 @@ class RecordSync {
     }
     // Bulutda hozir turgan holat: yuborish o'xshamasa shunga qaytamiz.
     final server = Map<String, String>.from(shadow)..removeWhere((k, _) => legacy.contains(k));
-    var sent = (state['sent'] as int?) ?? (state['own'] as int?) ?? 0;
+    var sent = (state[K.sent] as int?) ?? (state[K.own] as int?) ?? 0;
     await outbox.batch(() async {
       for (final e in after.entries) {
         if (shadow[e.key] == e.value && !legacy.contains(e.key)) continue;
@@ -205,7 +206,7 @@ class RecordSync {
           collection: RecordCodec.collectionOf(e.key),
           docId: e.key,
           type: OutboxOpType.upsert,
-          payload: {'j': e.value},
+          payload: {K.j: e.value},
         );
         shadow[e.key] = e.value;
       }
@@ -223,7 +224,7 @@ class RecordSync {
           collection: 'counters',
           docId: own,
           type: OutboxOpType.upsert,
-          payload: {'j': '$mine'},
+          payload: {K.j: '$mine'},
         );
       }
       await flush();
@@ -243,13 +244,13 @@ class RecordSync {
     }
     if (!counterPending) sent = mine;
     await storage.write(jsonEncode({
-      'uid': uid,
-      'rec': shadow,
-      'orph': orphans,
-      'cur': cursors,
-      'own': mine,
-      'sent': sent,
-      'total': newTotal,
+      K.uid: uid,
+      K.rec: shadow,
+      K.orph: orphans,
+      K.cur: cursors,
+      K.own: mine,
+      K.sent: sent,
+      K.total: newTotal,
     }));
     saved = true;
     return outbox.isEmpty;
@@ -266,7 +267,7 @@ class RecordSync {
       return out;
     }
     if (base is List && extra is List) {
-      String id(Object? v) => v is Map && v['id'] != null ? 'id:${v['id']}' : RecordCodec.canonical(v);
+      String id(Object? v) => v is Map && v[K.id] != null ? 'id:${v[K.id]}' : RecordCodec.canonical(v);
       final seen = base.map(id).toSet();
       return [...base, ...extra.where((e) => !seen.contains(id(e)))];
     }
@@ -281,5 +282,5 @@ class RecordSync {
     return base;
   }
 
-  static int _value(SyncRecord r) => int.tryParse('${r.payload['j'] ?? 0}') ?? 0;
+  static int _value(SyncRecord r) => int.tryParse('${r.payload[K.j] ?? 0}') ?? 0;
 }

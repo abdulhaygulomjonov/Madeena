@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'package:flutter/material.dart';
 import '../../app/l10n/strings_ui.dart';
 
@@ -11,15 +12,15 @@ const tagColors = [
   '#1e88e5', '#2a3492', '#9b5de5', '#8d6e63', '#607d8b',
 ];
 const colTypes = {
-  'formula': 'Formula',
-  'amount': 'Summa',
-  'select': 'Tanlanadigan',
-  'check': 'Belgi',
-  'text': 'Matn',
-  'date': 'Sana',
-  'image': 'Rasm',
+  K.formula: 'Formula',
+  K.amount: 'Summa',
+  K.select: 'Tanlanadigan',
+  K.check: 'Belgi',
+  K.text: 'Matn',
+  K.date: 'Sana',
+  K.image: 'Rasm',
 };
-const colWidths = {'formula': 1.2, 'amount': 1.2, 'select': 1.6, 'check': 1.0, 'text': 1.6, 'date': 1.7, 'image': 1.2};
+const colWidths = {K.formula: 1.2, K.amount: 1.2, K.select: 1.6, K.check: 1.0, K.text: 1.6, K.date: 1.7, K.image: 1.2};
 
 int _lastId = 0;
 int newId() {
@@ -70,7 +71,7 @@ String tbGroupKey(String n) {
 }
 
 /// Yangi bo'sh qator: hech bir katak (sana, belgi va h.k.) o'zidan to'ldirilmaydi.
-Map<String, dynamic> blankRow(Map table) => {'id': newId(), 'v': <String, dynamic>{}};
+Map<String, dynamic> blankRow(Map table) => {K.id: newId(), K.v: <String, dynamic>{}};
 
 /// null = bekor qilindi.
 Future<String?> askText(BuildContext context, String title, String initial, {TextInputType? keyboard}) {

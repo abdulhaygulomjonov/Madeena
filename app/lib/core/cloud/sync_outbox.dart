@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -99,16 +100,16 @@ class SyncOutbox {
     if (raw != null && raw.trim().isNotEmpty) {
       try {
         final m = jsonDecode(raw) as Map<String, dynamic>;
-        _deviceId = (m['deviceId']?.toString() ?? '').trim();
-        _seq = (m['seq'] as num?)?.toInt() ?? 0;
-        final list = (m['ops'] as List?) ?? const [];
+        _deviceId = (m[K.deviceId]?.toString() ?? '').trim();
+        _seq = (m[K.seq] as num?)?.toInt() ?? 0;
+        final list = (m[K.ops] as List?) ?? const [];
         for (final item in list) {
           if (item is Map) {
             final op = SyncOutboxOp.fromJson(item.cast<String, dynamic>());
             if (op.opId.isNotEmpty) _ops.add(op);
           }
         }
-        final applied = (m['applied'] as List?) ?? const [];
+        final applied = (m[K.applied] as List?) ?? const [];
         for (final id in applied) {
           final s = id.toString();
           if (s.isNotEmpty && _appliedOpIds.add(s)) _appliedOrder.add(s);
@@ -184,19 +185,32 @@ class SyncOutbox {
     await _persist();
   }
 
-  /// Xato yuz berdi: eksponensial backoff bilan qayta urinish vaqtini belgilaymiz.
-  Future<void> markFailed(String opId, {int? nowMs}) async {
+  /// [markDone] ning paket varianti: diskka bir marta yoziladi.
+  Future<void> markDoneAll(Iterable<String> opIds) async {
     await ensureLoaded();
-    final idx = _ops.indexWhere((o) => o.opId == opId);
-    if (idx < 0) return;
-    final op = _ops[idx];
-    final nextAttempts = op.attempts + 1;
-    final waitIdx = (nextAttempts - 1).clamp(0, backoffSeconds.length - 1);
+    final ids = opIds.toSet();
+    _ops.removeWhere((o) => ids.contains(o.opId));
+    ids.forEach(_recordApplied);
+    await _persist();
+  }
+
+  /// Xato yuz berdi: eksponensial backoff bilan qayta urinish vaqtini belgilaymiz.
+  Future<void> markFailed(String opId, {int? nowMs}) => markFailedAll([opId], nowMs: nowMs);
+
+  Future<void> markFailedAll(Iterable<String> opIds, {int? nowMs}) async {
+    await ensureLoaded();
+    final ids = opIds.toSet();
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
-    _ops[idx] = op.copyWith(
-      attempts: nextAttempts,
-      nextRetryAtMs: now + backoffSeconds[waitIdx] * 1000,
-    );
+    for (var i = 0; i < _ops.length; i++) {
+      final op = _ops[i];
+      if (!ids.contains(op.opId)) continue;
+      final nextAttempts = op.attempts + 1;
+      final waitIdx = (nextAttempts - 1).clamp(0, backoffSeconds.length - 1);
+      _ops[i] = op.copyWith(
+        attempts: nextAttempts,
+        nextRetryAtMs: now + backoffSeconds[waitIdx] * 1000,
+      );
+    }
     await _persist();
   }
 
@@ -243,10 +257,10 @@ class SyncOutbox {
   Future<void> _persist() async {
     if (_held) return;
     final data = <String, dynamic>{
-      'deviceId': _deviceId,
-      'seq': _seq,
-      'ops': [for (final o in _ops) o.toJson()],
-      'applied': _appliedOrder,
+      K.deviceId: _deviceId,
+      K.seq: _seq,
+      K.ops: [for (final o in _ops) o.toJson()],
+      K.applied: _appliedOrder,
     };
     await _storage.write(jsonEncode(data));
   }

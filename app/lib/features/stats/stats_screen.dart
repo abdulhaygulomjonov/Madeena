@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -93,7 +94,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final d = pk(day);
     final isToday = day == todayKey();
     final env = _env;
-    final data = (env?['data'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    final data = (env?[K.data] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
 
     void shift(int n) =>
         ref.read(tbDayProvider.notifier).state = keyOf(DateTime(d.year, d.month, d.day + n));
@@ -159,8 +160,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final store = ref.read(unifiedStoreProvider);
     final env = store.env;
     Map<String, dynamic>? table;
-    for (final x in (env['data']['tb']['tables'] as List)) {
-      if (x is Map<String, dynamic> && x['id'] == tid) table = x;
+    for (final x in (env[K.data][K.tb][K.tables] as List)) {
+      if (x is Map<String, dynamic> && x[K.id] == tid) table = x;
     }
     if (table == null) return; // boshqa qurilmada o'chirilgan
     final found = table;
@@ -181,8 +182,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   Future<void> _removeCard(Map card) async {
     final store = ref.read(unifiedStoreProvider);
     final env = store.env;
-    (env['data']['stw'] as List).removeWhere(
-      (x) => x is Map && x['tid'] == card['tid'] && x['k'] == card['k'] && x['c'] == card['c'],
+    (env[K.data][K.stw] as List).removeWhere(
+      (x) => x is Map && x[K.tid] == card[K.tid] && x[K.k] == card[K.k] && x[K.c] == card[K.c],
     );
     await store.saveEdited(env);
     await _loadEnv();
@@ -192,13 +193,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final tk = context.tokens;
     final env = _env;
     if (env == null) return const [];
-    final stw = (env['data']?['stw'] as List?) ?? const [];
-    final tables = (env['data']?['tb']?['tables'] as List?) ?? const [];
+    final stw = (env[K.data]?[K.stw] as List?) ?? const [];
+    final tables = (env[K.data]?[K.tb]?[K.tables] as List?) ?? const [];
     if (stw.isEmpty) return const [];
 
     Map? findTable(dynamic tid) {
       for (final x in tables) {
-        if (x is Map && x['id'] == tid) return x;
+        if (x is Map && x[K.id] == tid) return x;
       }
       return null;
     }
@@ -206,31 +207,31 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final out = <Widget>[];
     for (final raw in stw) {
       if (raw is! Map) continue;
-      final t = findTable(raw['tid']);
+      final t = findTable(raw[K.tid]);
       if (t == null) continue;
-      final cols = (t['cols'] as List?) ?? const [];
-      final rows = (t['rows'] as List?) ?? const [];
-      final kind = '${raw['k'] ?? 'check'}';
-      final cid = raw['c'];
+      final cols = (t[K.cols] as List?) ?? const [];
+      final rows = (t[K.rows] as List?) ?? const [];
+      final kind = '${raw[K.k] ?? 'check'}';
+      final cid = raw[K.c];
       Map? col;
       for (final c in cols) {
-        if (c is Map && c['id'] == cid) {
+        if (c is Map && c[K.id] == cid) {
           col = c;
           break;
         }
       }
-      final title = '${t['n']}${(kind != 'check' && col != null) ? ' · ${col['n']}' : ''}';
+      final title = '${t[K.n]}${(kind != 'check' && col != null) ? ' · ${col[K.n]}' : ''}';
 
       Widget body;
       if (kind == 'check') {
-        final cc = cols.where((c) => c is Map && c['t'] == 'check').cast<Map>().toList();
+        final cc = cols.where((c) => c is Map && c[K.t] == 'check').cast<Map>().toList();
         var done = 0, tot = 0;
         for (final r in rows) {
           if (r is! Map) continue;
-          final v = (r['v'] as Map?) ?? const {};
+          final v = (r[K.v] as Map?) ?? const {};
           for (final c in cc) {
             tot++;
-            if (jsTruthy(v['${c['id']}'])) done++;
+            if (jsTruthy(v['${c[K.id]}'])) done++;
           }
         }
         final pct = tot == 0 ? 0.0 : done / tot;
@@ -265,7 +266,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         final vals = <double>[];
         for (final r in rows) {
           if (r is! Map) continue;
-          final num? v = num.tryParse('${r['v']?['${col['id']}'] ?? ''}');
+          final num? v = num.tryParse('${r[K.v]?['${col[K.id]}'] ?? ''}');
           if (v != null) {
             final d = v.toDouble();
             total += d;
@@ -309,7 +310,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         final counts = <String, int>{};
         for (final r in rows) {
           if (r is! Map) continue;
-          final s = '${r['v']?['${col['id']}'] ?? ''}'.trim();
+          final s = '${r[K.v]?['${col[K.id]}'] ?? ''}'.trim();
           if (s.isNotEmpty) counts[s] = (counts[s] ?? 0) + 1;
         }
         final top = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
@@ -362,11 +363,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     icon: Icon(Icons.more_vert_rounded, color: tk.mu),
                     onPressed: () async {
                       final act = await pickMenu(context, title, {
-                        'open': 'Jadvalni ochish',
-                        'del': 'Statistikadan olib tashlash',
+                        K.open: 'Jadvalni ochish',
+                        K.del: 'Statistikadan olib tashlash',
                       });
                       if (act == 'open' && mounted) {
-                        await _openTable(raw['tid']);
+                        await _openTable(raw[K.tid]);
                       } else if (act == 'del' && context.mounted) {
                         if (await confirmDelete(context, 'Statistikadan olib tashlansinmi?') && mounted) {
                           await _removeCard(raw);

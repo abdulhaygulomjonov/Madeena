@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import '../app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,22 +24,22 @@ class UserPrefs {
 
   factory UserPrefs.fromJson(Map<String, dynamic> json) {
     return UserPrefs(
-      theme: (json['theme'] as String?) ?? 'auto',
-      sound: (json['sound'] as bool?) ?? true,
-      vibe: (json['vibe'] as bool?) ?? true,
-      gsync: (json['gsync'] as bool?) ?? true,
-      dk: (json['dk'] as String?) ?? '19:00',
-      lt: (json['lt'] as String?) ?? '06:00',
+      theme: (json[K.theme] as String?) ?? 'auto',
+      sound: (json[K.sound] as bool?) ?? true,
+      vibe: (json[K.vibe] as bool?) ?? true,
+      gsync: (json[K.gsync] as bool?) ?? true,
+      dk: (json[K.dk] as String?) ?? '19:00',
+      lt: (json[K.lt] as String?) ?? '06:00',
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'theme': theme,
-        'sound': sound,
-        'vibe': vibe,
-        'gsync': gsync,
-        'dk': dk,
-        'lt': lt,
+        K.theme: theme,
+        K.sound: sound,
+        K.vibe: vibe,
+        K.gsync: gsync,
+        K.dk: dk,
+        K.lt: lt,
       };
 
   UserPrefs copyWith({

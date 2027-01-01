@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/app_log.dart';
 import '../../core/utils/hijri_date.dart';
@@ -92,22 +93,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     for (final item in list) {
-      final tStr = item['t'] ?? '00:00';
+      final tStr = item[K.t] ?? '00:00';
       final pMin = parseMin(tStr);
       if (pMin > curMin) {
         final diff = pMin - curMin;
         final h = (diff ~/ 60).toString().padLeft(2, '0');
         final m = (diff % 60).toString().padLeft(2, '0');
-        return (item['n'] ?? '', tStr, '$h:$m qoldi');
+        return (item[K.n] ?? '', tStr, '$h:$m qoldi');
       }
     }
     // Ertangi Bomdod
     final first = list.first;
-    final tStr = first['t'] ?? '05:00';
+    final tStr = first[K.t] ?? '05:00';
     final diff = (24 * 60 - curMin) + parseMin(tStr);
     final h = (diff ~/ 60).toString().padLeft(2, '0');
     final m = (diff % 60).toString().padLeft(2, '0');
-    return (first['n'] ?? 'Bomdod', tStr, '$h:$m qoldi');
+    return (first[K.n] ?? 'Bomdod', tStr, '$h:$m qoldi');
   }
 
   @override

@@ -10,9 +10,9 @@ class _RowForm extends StatefulWidget {
 }
 
 class _RowFormState extends State<_RowForm> {
-  late final Map<String, dynamic> v = Map<String, dynamic>.from(widget.row['v'] as Map);
+  late final Map<String, dynamic> v = Map<String, dynamic>.from(widget.row[K.v] as Map);
 
-  void _done(String action) => Navigator.of(context).pop(jsonEncode({'action': action, 'v': v}));
+  void _done(String action) => Navigator.of(context).pop(jsonEncode({K.action: action, K.v: v}));
 
   @override
   Widget build(BuildContext context) {
@@ -21,8 +21,8 @@ class _RowFormState extends State<_RowForm> {
         TextButton(onPressed: () => _done('save'), child: const Text(UiStr.sSaqlash)),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        for (final c in widget.table['cols'] as List)
-          if (c['t'] != 'formula') _field(c as Map),
+        for (final c in widget.table[K.cols] as List)
+          if (c[K.t] != 'formula') _field(c as Map),
         if (widget.isNew)
           OutlinedButton(onPressed: () => _done('more'), child: const Text(UiStr.sSaqlashVaYanaQoshish))
         else ...[
@@ -39,7 +39,7 @@ class _RowFormState extends State<_RowForm> {
   }
 
   Widget _field(Map c) {
-    final id = '${c['id']}';
+    final id = '${c[K.id]}';
     void put(dynamic x) => setState(() {
           if (x == null || x == '') {
             v.remove(id);
@@ -47,16 +47,16 @@ class _RowFormState extends State<_RowForm> {
             v[id] = x;
           }
         });
-    switch (c['t']) {
+    switch (c[K.t]) {
       case 'check':
         return CheckboxListTile(
-          title: Text('${c['n']}'),
+          title: Text('${c[K.n]}'),
           value: jsTruthy(v[id]),
           onChanged: (on) => put(on == true ? 1 : null),
         );
       case 'date':
         return ListTile(
-          title: Text('${c['n']}'),
+          title: Text('${c[K.n]}'),
           subtitle: Text(shortDate('${v[id] ?? ''}')),
           trailing: IconButton(tooltip: UiStr.sTozalash, onPressed: () => put(null), icon: const Icon(Icons.clear)),
           onTap: () async {
@@ -71,7 +71,7 @@ class _RowFormState extends State<_RowForm> {
         );
       case 'image':
         return ListTile(
-          title: Text('${c['n']}'),
+          title: Text('${c[K.n]}'),
           leading: v[id] is String ? SizedBox(width: 56, child: _image(v[id] as String)) : null,
           trailing: IconButton(tooltip: UiStr.sTozalash, onPressed: () => put(null), icon: const Icon(Icons.clear)),
           onTap: () async {
@@ -80,12 +80,12 @@ class _RowFormState extends State<_RowForm> {
           },
         );
       default:
-        final amount = c['t'] == 'amount';
+        final amount = c[K.t] == 'amount';
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextFormField(
             initialValue: '${v[id] ?? ''}',
-            decoration: InputDecoration(labelText: '${c['n']}'),
+            decoration: InputDecoration(labelText: '${c[K.n]}'),
             keyboardType: amount ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
             onChanged: (s) {
               final x = amount ? num.tryParse(s.replaceAll(',', '.')) : s;

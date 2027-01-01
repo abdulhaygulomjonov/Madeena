@@ -225,12 +225,12 @@ class DayChart extends StatelessWidget {
   }
 
   Widget _legendRow(AppTokens t, DaySeg q) {
-    final a = actOf(data, q.b['a']);
+    final a = actOf(data, q.block.activityId);
     final m = q.e - q.s;
-    final title = '${q.b['title'] ?? ''}'.isNotEmpty ? '${q.b['title']}' : '${a['n']}';
+    final title = q.block.title.isNotEmpty ? q.block.title : a.name;
     return _row(
       t,
-      hexColor(a['c']),
+      hexColor(a.color),
       title,
       '${hm(q.s)} – ${hm(q.e)} · ${durText(m)} · ${(m / 14.4).toStringAsFixed(m % 144 != 0 ? 1 : 0)}%',
     );
@@ -330,9 +330,9 @@ class _ChartPainter extends CustomPainter {
 
     // Sektorlar
     for (final q in segs) {
-      final a = actOf(data, q.b['a']);
+      final a = actOf(data, q.block.activityId);
       final path = _sector(q.s / 4, q.e / 4);
-      canvas.drawPath(path, Paint()..color = hexColor(a['c']));
+      canvas.drawPath(path, Paint()..color = hexColor(a.color));
       canvas.drawPath(
         path,
         Paint()
@@ -345,8 +345,8 @@ class _ChartPainter extends CustomPainter {
     // Sektor ichidagi stikerlar (75 daqiqadan uzun bloklarda)
     for (final q in segs) {
       if (q.e - q.s < 75) continue;
-      final a = actOf(data, q.b['a']);
-      final icon = '${a['i'] ?? 'dot'}';
+      final a = actOf(data, q.block.activityId);
+      final icon = a.icon;
       final mid = _pt((R + r) / 2, (q.s + q.e) / 8);
       canvas.save();
       canvas.translate(mid.dx - 5.5, mid.dy - 5.5);

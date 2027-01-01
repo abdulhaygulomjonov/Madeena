@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -45,19 +46,19 @@ class LegacyMigrator {
     }
 
     var enqueued = 0;
-    final data = (pack['data'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final ls = (pack['ls'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final x = (pack['x'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final xPrefs = (x['prefs'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = (pack[K.data] as Map?)?.cast<String, dynamic>() ?? const {};
+    final ls = (pack[K.ls] as Map?)?.cast<String, dynamic>() ?? const {};
+    final x = (pack[K.x] as Map?)?.cast<String, dynamic>() ?? const {};
+    final xPrefs = (x[K.prefs] as Map?)?.cast<String, dynamic>() ?? const {};
 
     Object? pref(String k) => xPrefs.containsKey(k) ? xPrefs[k] : ls[k];
 
     // 1. Tasks
-    final tasks = (data['tasks'] as List?) ?? const [];
+    final tasks = (data[K.tasks] as List?) ?? const [];
     for (var i = 0; i < tasks.length; i++) {
       final item = tasks[i];
       if (item is! Map) continue;
-      final id = _safeDocId(item['id'] ?? 'task_$i');
+      final id = _safeDocId(item[K.id] ?? 'task_$i');
       await _outbox.enqueue(
         collection: 'tasks',
         docId: id,
@@ -69,11 +70,11 @@ class LegacyMigrator {
     }
 
     // 2. Dates
-    final dates = (data['dates'] as List?) ?? const [];
+    final dates = (data[K.dates] as List?) ?? const [];
     for (var i = 0; i < dates.length; i++) {
       final item = dates[i];
       if (item is! Map) continue;
-      final id = _safeDocId(item['id'] ?? 'date_$i');
+      final id = _safeDocId(item[K.id] ?? 'date_$i');
       await _outbox.enqueue(
         collection: 'dates',
         docId: id,
@@ -85,12 +86,12 @@ class LegacyMigrator {
     }
 
     // 3. Tables (har jadval alohida hujjat).
-    final tb = (data['tb'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final tables = (tb['tables'] as List?) ?? const [];
+    final tb = (data[K.tb] as Map?)?.cast<String, dynamic>() ?? const {};
+    final tables = (tb[K.tables] as List?) ?? const [];
     for (var i = 0; i < tables.length; i++) {
       final item = tables[i];
       if (item is! Map) continue;
-      final id = _safeDocId(item['id'] ?? 'table_$i');
+      final id = _safeDocId(item[K.id] ?? 'table_$i');
       await _outbox.enqueue(
         collection: 'tables',
         docId: id,
@@ -107,12 +108,12 @@ class LegacyMigrator {
       for (var i = 0; i < list.length; i++) {
         final item = list[i];
         if (item is! Map) continue;
-        final id = _safeDocId('${col}_${item['id'] ?? i}');
+        final id = _safeDocId('${col}_${item[K.id] ?? i}');
         await _outbox.enqueue(
           collection: 'blocks',
           docId: id,
           type: OutboxOpType.upsert,
-          payload: {'_src': col, ...item.cast<String, dynamic>()},
+          payload: {K.uSrc: col, ...item.cast<String, dynamic>()},
           opId: 'mig-$id',
         );
         enqueued++;
@@ -125,7 +126,7 @@ class LegacyMigrator {
         collection: 'timeline',
         docId: 'home_timeline',
         type: OutboxOpType.upsert,
-        payload: {'raw': pref('home-timeline').toString()},
+        payload: {K.raw: pref('home-timeline').toString()},
         opId: 'mig-timeline-home',
       );
       enqueued++;
@@ -138,7 +139,7 @@ class LegacyMigrator {
         collection: 'memos',
         docId: 'nd_memos',
         type: OutboxOpType.upsert,
-        payload: {'raw': rawMemos.toString()},
+        payload: {K.raw: rawMemos.toString()},
         opId: 'mig-memos-nd',
       );
       enqueued++;
@@ -151,7 +152,7 @@ class LegacyMigrator {
         collection: 'counters',
         docId: 'zikr_total',
         type: OutboxOpType.upsert,
-        payload: {'base': zkTot, 'ops': <String, int>{}, 'total': zkTot},
+        payload: {K.base: zkTot, K.ops: <String, int>{}, K.total: zkTot},
         opId: 'mig-counter-zikr',
       );
       enqueued++;
@@ -166,7 +167,7 @@ class LegacyMigrator {
         collection: 'prefs',
         docId: docId,
         type: OutboxOpType.upsert,
-        payload: {'key': key, 'value': v.toString()},
+        payload: {K.key: key, K.value: v.toString()},
         opId: 'mig-pref-$docId',
       );
       enqueued++;

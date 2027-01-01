@@ -1,5 +1,9 @@
+import '../../core/models/keys.dart';
 import 'package:flutter/material.dart';
+import '../../core/models/time_block.dart';
 import 'time_block_consts.dart';
+
+export '../../core/models/time_block.dart';
 
 /// Asl ilovadagi (`block-01.js`) faoliyat / blok / takrorlash mantig'ining
 /// aynan ko'chirmasi. Ma'lumot formati o'zgarmagan: `data['acts']`,
@@ -84,11 +88,11 @@ bool isEmojiSticker(String i) => i.codeUnits.any((u) => u > 127);
 // Faoliyatlar
 // ---------------------------------------------------------------------------
 
-Map<String, dynamic> actOf(Map<String, dynamic> data, dynamic id) {
-  for (final a in (data['acts'] as List? ?? const [])) {
-    if (a is Map && a['id'] == id) return Map<String, dynamic>.from(a);
+Activity actOf(Map<String, dynamic> data, dynamic id) {
+  for (final a in Activity.listFrom(data[K.acts])) {
+    if (a.rawId == id) return a;
   }
-  return {'id': 0, 'n': 'Noma’lum', 'i': 'dot', 'c': '#607d8b'};
+  return Activity.unknown;
 }
 
 int _uidCounter = 0;
@@ -100,7 +104,7 @@ int newUid() {
 /// Asl `migrate()`: faoliyatlar bo'sh bo'lsa 6 ta standart faoliyat qo'shiladi.
 /// Faqat `acts` bo'sh bo'lganda ishlaydi — mavjud ma'lumotga tegmaydi.
 bool seedDefaultActs(Map<String, dynamic> data) {
-  final acts = (data['acts'] as List?) ?? <dynamic>[];
+  final acts = (data[K.acts] as List?) ?? <dynamic>[];
   if (acts.isNotEmpty) return false;
   const seed = [
     ['Uyqu', 'moon', 0],
@@ -110,8 +114,8 @@ bool seedDefaultActs(Map<String, dynamic> data) {
     ['Sport', 'gym', 7],
     ['Ibodat', 'star', 6],
   ];
-  data['acts'] = [
-    for (final x in seed) {'id': newUid(), 'n': x[0], 'i': x[1], 'c': kTbDefaultCols[x[2] as int]},
+  data[K.acts] = [
+    for (final x in seed) {K.id: newUid(), K.n: x[0], K.i: x[1], K.c: kTbDefaultCols[x[2] as int]},
   ];
   return true;
 }
@@ -127,25 +131,22 @@ int _dayDiff(DateTime a, DateTime b) =>
 
 int _dimN(int y, int month1) => DateTime(y, month1 + 1, 0).day;
 
-List<int> _rpWd(Map r) => [for (final x in (r['wd'] as List? ?? const [])) asInt(x)];
-
-bool rpHit(Map r, DateTime s, DateTime d) {
-  final n = asInt(r['n'], 1) < 1 ? 1 : asInt(r['n'], 1);
-  final t = r['t'];
+bool rpHit(RepeatRule r, DateTime s, DateTime d) {
+  final n = r.every;
+  final t = r.type;
   if (t == 'day') return _dayDiff(s, d) % n == 0;
   if (t == 'week') {
     final wk = _dayDiff(_wkStart(s), _wkStart(d)) ~/ 7;
     if (wk % n != 0) return false;
-    final wl = _rpWd(r);
-    final wd = wl.isNotEmpty ? wl : [jsDay(s)];
+    final wd = r.weekdays.isNotEmpty ? r.weekdays : [jsDay(s)];
     return wd.contains(jsDay(d));
   }
   if (t == 'month') {
     final mm = (d.year - s.year) * 12 + d.month - s.month;
     if (mm < 0 || mm % n != 0) return false;
     final dm = _dimN(d.year, d.month);
-    if (r['mo'] == 'last') return d.day == dm;
-    if (r['mo'] == 'dow') {
+    if (r.monthMode == 'last') return d.day == dm;
+    if (r.monthMode == 'dow') {
       if (jsDay(d) != jsDay(s)) return false;
       final o = (s.day / 7).ceil();
       if (o >= 5) return d.day + 7 > dm;
@@ -162,18 +163,16 @@ bool rpHit(Map r, DateTime s, DateTime d) {
   return false;
 }
 
-bool occursRp(Map b, String k) {
-  final r = b['rp'] as Map;
-  final bd = '${b['d']}';
+bool _occursRule(RepeatRule r, String bd, String k) {
   if (k.compareTo(bd) < 0) return false;
   if (k == bd) return true;
-  final lim = r['lim'];
-  if (lim is Map && lim['t'] == 'date' && '${lim['v'] ?? ''}'.isNotEmpty && k.compareTo('${lim['v']}') > 0) {
+  final lim = r.limit;
+  if (lim != null && lim.type == 'date' && lim.value.isNotEmpty && k.compareTo(lim.value) > 0) {
     return false;
   }
   final s = pk(bd), d = pk(k);
   if (!rpHit(r, s, d)) return false;
-  if (lim is Map && lim['t'] == 'count') {
+  if (lim != null && lim.type == 'count') {
     var c = 1;
     var x = DateTime(s.year, s.month, s.day + 1);
     var g = 0;
@@ -181,41 +180,45 @@ bool occursRp(Map b, String k) {
       if (rpHit(r, s, x)) c++;
       x = DateTime(x.year, x.month, x.day + 1);
     }
-    final v = asInt(lim['v'], 1);
-    return c <= (v == 0 ? 1 : v);
+    return c <= lim.count;
   }
   return true;
 }
 
+bool occursRp(Map b, String k) => _occursRule(RepeatRule.fromMap(b[K.rp] as Map), '${b[K.d]}', k);
+
 Map<String, dynamic> rpClone(Map r) => {
-      't': r['t'],
-      'n': r['n'],
-      'wd': [for (final x in (r['wd'] as List? ?? const [])) asInt(x)],
-      'mo': r['mo'] ?? 'num',
-      'lim': {
-        't': (r['lim'] is Map ? r['lim']['t'] : null) ?? 'none',
-        'v': (r['lim'] is Map ? r['lim']['v'] : null) ?? '',
+      K.t: r[K.t],
+      K.n: r[K.n],
+      K.wd: [for (final x in (r[K.wd] as List? ?? const [])) asInt(x)],
+      K.mo: r[K.mo] ?? 'num',
+      K.lim: {
+        K.t: (r[K.lim] is Map ? r[K.lim][K.t] : null) ?? 'none',
+        K.v: (r[K.lim] is Map ? r[K.lim][K.v] : null) ?? '',
       },
     };
 
 /// Asl `rpFromOld`.
 Map<String, dynamic>? rpFromOld(Map b) {
-  Map<String, dynamic> lim() => {'t': 'none', 'v': ''};
-  switch (b['rep']) {
+  Map<String, dynamic> lim() => {K.t: 'none', K.v: ''};
+  switch (b[K.rep]) {
     case 'daily':
-      return {'t': 'day', 'n': 1, 'wd': <int>[], 'mo': 'num', 'lim': lim()};
+      return {K.t: 'day', K.n: 1, K.wd: <int>[], K.mo: 'num', K.lim: lim()};
     case 'weekdays':
-      return {'t': 'week', 'n': 1, 'wd': [1, 2, 3, 4, 5], 'mo': 'num', 'lim': lim()};
+      return {K.t: 'week', K.n: 1, K.wd: [1, 2, 3, 4, 5], K.mo: 'num', K.lim: lim()};
     case 'weekly':
-      return {'t': 'week', 'n': 1, 'wd': [jsDay(pk('${b['d']}'))], 'mo': 'num', 'lim': lim()};
+      return {K.t: 'week', K.n: 1, K.wd: [jsDay(pk('${b[K.d]}'))], K.mo: 'num', K.lim: lim()};
   }
   return null;
 }
 
-bool occurs(Map b, String k) {
-  if (b['rp'] is Map) return occursRp(b, k);
-  final rep = b['rep'];
-  final bd = '${b['d']}';
+bool occurs(Map b, String k) => occursBlock(TimeBlock.fromMap(b), k);
+
+bool occursBlock(TimeBlock b, String k) {
+  final rule = b.repeat;
+  if (rule != null) return _occursRule(rule, b.date, k);
+  final rep = b.legacyRepeat;
+  final bd = b.date;
   if (rep == 'none' || rep == 'rp') return bd == k;
   if (k.compareTo(bd) < 0) return false;
   final w = jsDay(pk(k));
@@ -225,11 +228,11 @@ bool occurs(Map b, String k) {
 }
 
 class DaySeg {
-  final Map<String, dynamic> b;
+  final TimeBlock block;
   final int s;
   final int e;
   final bool tail;
-  const DaySeg(this.b, this.s, this.e, {this.tail = false});
+  const DaySeg(this.block, this.s, this.e, {this.tail = false});
 }
 
 /// Asl `daySegs(k)`: o'sha kundagi bloklar (yarim tundan oshganlarning
@@ -237,15 +240,12 @@ class DaySeg {
 List<DaySeg> daySegs(Map<String, dynamic> data, String k) {
   final r = <DaySeg>[];
   final pv = prevKey(k);
-  for (final raw in (data['blocks'] as List? ?? const [])) {
-    if (raw is! Map) continue;
-    final b = raw.cast<String, dynamic>();
-    final String? ss = b['s']?.toString(), ee = b['e']?.toString();
-    if (ss == null || ee == null || !ss.contains(':') || !ee.contains(':')) continue;
-    final s = m2(ss), e = m2(ee);
+  for (final b in TimeBlock.listFrom(data[K.blocks])) {
+    if (!b.hasTimes) continue;
+    final s = m2(b.start!), e = m2(b.end!);
     final w = e <= s;
-    if (occurs(b, k)) r.add(DaySeg(b, s, w ? 1440 : e));
-    if (w && e > 0 && occurs(b, pv)) r.add(DaySeg(b, 0, e, tail: true));
+    if (occursBlock(b, k)) r.add(DaySeg(b, s, w ? 1440 : e));
+    if (w && e > 0 && occursBlock(b, pv)) r.add(DaySeg(b, 0, e, tail: true));
   }
   // Barqaror saralash (JS sort kabi).
   final idx = <DaySeg, int>{for (var i = 0; i < r.length; i++) r[i]: i};
@@ -271,42 +271,52 @@ String rpNm(String t, int n) {
   return '';
 }
 
-String rpWdTxt(Map r) {
-  final w = _rpWd(r)..sort((a, b) => kRpWeekOrder.indexOf(a).compareTo(kRpWeekOrder.indexOf(b)));
+String rpWdTxt(Map r) => _wdTxt(RepeatRule.fromMap(r));
+
+String _wdTxt(RepeatRule r) {
+  final w = [...r.weekdays]..sort((a, b) => kRpWeekOrder.indexOf(a).compareTo(kRpWeekOrder.indexOf(b)));
   if (w.join(',') == '1,2,3,4,5') return 'Dush–Juma';
   return w.map((d) => kWeekShort[d]).join(', ');
 }
 
-String rpTitle(Map r) {
-  final n = asInt(r['n'], 1) < 1 ? 1 : asInt(r['n'], 1);
-  var s = rpNm('${r['t']}', n);
-  if (r['t'] == 'week' && _rpWd(r).isNotEmpty) s += ' (${rpWdTxt(r)})';
+String rpTitle(Map r) => _ruleTitle(RepeatRule.fromMap(r));
+
+String _ruleTitle(RepeatRule r) {
+  var s = rpNm(r.type, r.every);
+  if (r.type == 'week' && r.weekdays.isNotEmpty) s += ' (${_wdTxt(r)})';
   return s;
 }
 
-String limTxt(dynamic l) {
-  if (l is! Map || l['t'] == 'none' || '${l['v'] ?? ''}'.isEmpty) return 'Cheklovsiz';
-  if (l['t'] == 'date') return 'sanagacha ${l['v']}';
-  return '${l['v']} marta';
+String limTxt(dynamic l) => _limitTxt(l is Map ? RepeatLimit.fromMap(l) : null);
+
+String _limitTxt(RepeatLimit? l) {
+  if (l == null || l.isNone) return 'Cheklovsiz';
+  if (l.type == 'date') return 'sanagacha ${l.value}';
+  return '${l.value} marta';
 }
 
-String rpLabel(Map r) {
-  var s = rpTitle(r);
-  final l = r['lim'];
-  if (l is Map && l['t'] != 'none' && '${l['v'] ?? ''}'.isNotEmpty) s += ' · ${limTxt(l)}';
+String rpLabel(Map r) => _ruleLabel(RepeatRule.fromMap(r));
+
+String _ruleLabel(RepeatRule r) {
+  var s = _ruleTitle(r);
+  final l = r.limit;
+  if (l != null && !l.isNone) s += ' · ${_limitTxt(l)}';
   return s;
 }
 
 const Map<String, String> _repOld = {
-  'none': '',
-  'daily': ' · har kuni',
-  'weekdays': ' · Dush–Juma',
-  'weekly': ' · har hafta',
+  K.none: '',
+  K.daily: ' · har kuni',
+  K.weekdays: ' · Dush–Juma',
+  K.weekly: ' · har hafta',
 };
 
-String repTxt(Map b) {
-  if (b['rp'] is Map) return ' · ${rpLabel(b['rp'] as Map)}';
-  return _repOld['${b['rep']}'] ?? '';
+String repTxt(Map b) => blockRepeatText(TimeBlock.fromMap(b));
+
+String blockRepeatText(TimeBlock b) {
+  final rule = b.repeat;
+  if (rule != null) return ' · ${_ruleLabel(rule)}';
+  return _repOld[b.legacyRepeat] ?? '';
 }
 
 String reminderLabel(int m) {
@@ -324,29 +334,22 @@ List<({String id, DateTime at, String title, String body})> blockReminders(
   int days = 7,
 }) {
   final out = <({String id, DateTime at, String title, String body})>[];
-  final blocks = (data['blocks'] as List? ?? const []);
-  final bdone = (data['bdone'] as Map? ?? const {});
-  for (final raw in blocks) {
-    if (raw is! Map) continue;
-    final b = raw.cast<String, dynamic>();
-    final nv = b['n'];
-    if (nv == null || nv == '') continue;
-    final n = asInt(nv, -1);
-    if (n < 0) continue;
-    final ss = b['s']?.toString(), ee = b['e']?.toString();
-    if (ss == null || ee == null || !ss.contains(':') || !ee.contains(':')) continue;
+  final bdone = (data[K.bdone] as Map? ?? const {});
+  for (final b in TimeBlock.listFrom(data[K.blocks])) {
+    final n = b.reminderMinutes;
+    if (n == null || !b.hasTimes) continue;
+    final ss = b.start!, ee = b.end!;
     final s = m2(ss);
-    final a = actOf(data, b['a']);
-    final title = '${b['title'] ?? ''}'.isNotEmpty ? '${b['title']}' : '${a['n']}';
+    final title = b.title.isNotEmpty ? b.title : actOf(data, b.activityId).name;
     for (var k = 0; k <= days; k++) {
       final day = DateTime(from.year, from.month, from.day + k);
       final dk = keyOf(day);
-      if (!occurs(b, dk)) continue;
-      if (bdone['${idStr(b['id'])}|$dk'] != null) continue;
+      if (!occursBlock(b, dk)) continue;
+      if (bdone['${idStr(b.rawId)}|$dk'] != null) continue;
       final at = DateTime(day.year, day.month, day.day, s ~/ 60, s % 60).subtract(Duration(minutes: n));
       if (!at.isAfter(from)) continue;
       out.add((
-        id: 'blk_${idStr(b['id'])}_$dk',
+        id: 'blk_${idStr(b.rawId)}_$dk',
         at: at,
         title: title,
         body: n == 0 ? 'Vaqti bo’ldi · $ss–$ee' : '$n daqiqadan so’ng · $ss–$ee',

@@ -1,3 +1,4 @@
+import '../models/keys.dart';
 import '../app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,15 +36,15 @@ class MigrationService {
       throw const FormatException('Invalid snapshot format');
     }
 
-    final hasV3Data = decoded['data'] is Map;
-    final hasLs = decoded['ls'] is Map;
+    final hasV3Data = decoded[K.data] is Map;
+    final hasLs = decoded[K.ls] is Map;
     if (!hasV3Data && !hasLs && decoded.isEmpty) {
       throw const FormatException('Invalid snapshot format');
     }
 
     if (hasV3Data) {
-      final rawData = Map<String, dynamic>.from(decoded['data'] as Map);
-      if (rawData['tb'] is! Map || (rawData['tb'] as Map)['tables'] is! List) {
+      final rawData = Map<String, dynamic>.from(decoded[K.data] as Map);
+      if (rawData[K.tb] is! Map || (rawData[K.tb] as Map)[K.tables] is! List) {
         throw const FormatException('Faylda data.tb.tables yo\'q: yaroqli zaxira emas');
       }
     }
@@ -56,9 +57,9 @@ class MigrationService {
     int importedCount = 0;
 
     if (hasV3Data) {
-      final rawData = UnifiedStore.gNorm(Map<String, dynamic>.from(decoded['data'] as Map));
-      final rawLs = decoded['ls'] is Map
-          ? Map<String, dynamic>.from(decoded['ls'] as Map)
+      final rawData = UnifiedStore.gNorm(Map<String, dynamic>.from(decoded[K.data] as Map));
+      final rawLs = decoded[K.ls] is Map
+          ? Map<String, dynamic>.from(decoded[K.ls] as Map)
           : <String, dynamic>{};
       final filteredLs = <String, dynamic>{};
       for (final e in rawLs.entries) {
@@ -70,21 +71,21 @@ class MigrationService {
 
       final now = DateTime.now().millisecondsSinceEpoch;
       final nextEnv = <String, dynamic>{
-        'app': decoded['app']?.toString() ?? 'sanalar-va-vazifalar',
-        'v': 3,
-        'u': now,
-        'data': rawData,
-        'ls': filteredLs,
+        K.app: decoded[K.app]?.toString() ?? 'sanalar-va-vazifalar',
+        K.v: 3,
+        K.u: now,
+        K.data: rawData,
+        K.ls: filteredLs,
       };
       await _store.replaceEnvelope(nextEnv);
       importedCount++;
 
-      if (decoded['x'] is Map) {
-        final rawX = Map<String, dynamic>.from(decoded['x'] as Map);
-        if (rawX['prefs'] is Map) {
-          final xPrefs = Map<String, dynamic>.from(rawX['prefs'] as Map);
+      if (decoded[K.x] is Map) {
+        final rawX = Map<String, dynamic>.from(decoded[K.x] as Map);
+        if (rawX[K.prefs] is Map) {
+          final xPrefs = Map<String, dynamic>.from(rawX[K.prefs] as Map);
           xPrefs.removeWhere((k, _) => _isSensitiveOrLocalKey(k.toString()));
-          rawX['prefs'] = xPrefs;
+          rawX[K.prefs] = xPrefs;
         }
         await _extras.restore(rawX);
         importedCount++;
@@ -93,7 +94,7 @@ class MigrationService {
       // Eski {v: 2, ts, ls} yoki tekis {key: val} formati: mavjud jadvallarni bo'shatmaydi.
       await _store.ensureLoaded();
       final Map<String, dynamic> kv = hasLs
-          ? Map<String, dynamic>.from(decoded['ls'] as Map)
+          ? Map<String, dynamic>.from(decoded[K.ls] as Map)
           : decoded;
 
       for (final entry in kv.entries) {
@@ -114,7 +115,7 @@ class MigrationService {
         } else if (k == 'tracker-s') {
           try {
             final parsed = jsonDecode(strVal);
-            if (parsed is Map && parsed['tb'] is Map && (parsed['tb'] as Map)['tables'] is List) {
+            if (parsed is Map && parsed[K.tb] is Map && (parsed[K.tb] as Map)[K.tables] is List) {
               await _store.mutateData((d) {
                 final norm = UnifiedStore.gNorm(Map<String, dynamic>.from(parsed));
                 d.clear();
@@ -180,15 +181,15 @@ class MigrationService {
         if (v != null) ls[k] = v;
       }
     }
-    final u = (env['u'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    final u = (env[K.u] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
     final x = await _extras.snapshot();
     return jsonEncode({
-      'app': 'sanalar-va-vazifalar',
-      'v': 3,
-      'u': u,
-      'data': env['data'],
-      'ls': ls,
-      'x': x,
+      K.app: 'sanalar-va-vazifalar',
+      K.v: 3,
+      K.u: u,
+      K.data: env[K.data],
+      K.ls: ls,
+      K.x: x,
     });
   }
 

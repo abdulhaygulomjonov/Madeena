@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Fokus: seans, vazifa, taymer va hamyon tipli modellarga o‘tdi (`core/models/focus.dart`); saqlash formati o‘zgarmagan.
+- Map kalitlari `K` konstantalariga o‘tkazildi (`core/models/keys.dart`); saqlash formati o‘zgarmagan.
+- Sinxron: yozuvlar paketlab yuboriladi; sahifalash hujjat kursori bilan; 400 tadan ortiq hujjatni o‘chirish paketlarga bo‘lindi. Barcha qurilmalar birga yangilanishi shart.
+- Time block: faoliyat, blok va takrorlash uchun tipli modellar (`core/models/time_block.dart`).
 - Tekshiruv: CI to‘liq o‘tdi; `VERIFICATION.md` ro‘yxati 2–3 ta Android telefonda qo‘lda tekshirildi (31.12.2026 holatiga).
 - Xavfsizlik: PIN qulfi ochiq sahifa va dialoglar ustini ham yopadi; qulf paytida "orqaga" tugmasi hech narsani yopmaydi.
 - Xavfsizlik: PINni o‘chirish/almashtirish joriy PINni so‘raydi.

@@ -1,5 +1,6 @@
 /// `data['dates']` yozuvining tipli ko'rinishi. Saqlash formati o'zgarmagan:
 /// `{id, t, d, rd?, rt?}`.
+import 'keys.dart';
 class DateItem {
   final int id;
 
@@ -20,19 +21,19 @@ class DateItem {
   });
 
   static int idOf(Map<dynamic, dynamic> m) {
-    final v = m['id'];
+    final v = m[K.id];
     return v is num ? v.toInt() : 0;
   }
 
   factory DateItem.fromMap(Map<dynamic, dynamic> m) {
-    final rd = m['rd'];
+    final rd = m[K.rd];
     return DateItem(
       id: idOf(m),
-      rawId: m['id'],
-      title: '${m['t'] ?? ''}',
-      dateIso: '${m['d'] ?? ''}',
+      rawId: m[K.id],
+      title: '${m[K.t] ?? ''}',
+      dateIso: '${m[K.d] ?? ''}',
       remindDays: rd is num ? rd.toInt() : null,
-      remindTime: m['rt']?.toString(),
+      remindTime: m[K.rt]?.toString(),
     );
   }
 
@@ -44,11 +45,11 @@ class DateItem {
       ];
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        't': title,
-        'd': dateIso,
-        if (remindDays != null) 'rd': remindDays,
-        if (remindDays != null) 'rt': remindTime,
+        K.id: id,
+        K.t: title,
+        K.d: dateIso,
+        if (remindDays != null) K.rd: remindDays,
+        if (remindDays != null) K.rt: remindTime,
       };
 
   /// Kalendarda belgilash uchun `y-m-d` (nolsiz). Sana yaroqsiz bo'lsa `null`.

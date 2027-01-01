@@ -4,11 +4,13 @@ part of 'focus_store.dart';
 
 extension FocusStoreShop on FocusStore {
   // ---- do'kon (1 daqiqa fokus = 1 yulduz) ----
-  List<String> get _owned => ((_read('nd-shop')['own'] as List?) ?? const []).map((e) => '$e').toList();
+  FocusWallet get _wallet => FocusWallet(_read('nd-shop'));
+  void _saveWallet(FocusWallet w) => _sp.setString('nd-shop', jsonEncode(w.raw));
+  List<String> get _owned => _wallet.owned;
 
   void _own(List<String> keys) {
-    final shop = _read('nd-shop');
-    final own = _owned;
+    final wallet = _wallet;
+    final own = wallet.owned;
     var changed = false;
     for (final k in keys) {
       if (!own.contains(k)) {
@@ -17,8 +19,8 @@ extension FocusStoreShop on FocusStore {
       }
     }
     if (!changed) return;
-    shop['own'] = own;
-    _sp.setString('nd-shop', jsonEncode(shop));
+    wallet.owned = own;
+    _saveWallet(wallet);
   }
 
   bool owns(String key) {
@@ -30,16 +32,16 @@ extension FocusStoreShop on FocusStore {
   }
 
   int get balance {
-    final shop = _read('nd-shop');
-    return max(0, totalMinutes + _int(shop['bonus']) - _int(shop['spent']));
+    final wallet = _wallet;
+    return max(0, totalMinutes + wallet.bonus - wallet.spent);
   }
 
   bool buy(String key, int price) {
     if (owns(key) || balance < price) return false;
-    final shop = _read('nd-shop');
-    shop['own'] = [..._owned, key];
-    shop['spent'] = _int(shop['spent']) + price;
-    _sp.setString('nd-shop', jsonEncode(shop));
+    final wallet = _wallet;
+    wallet.owned = [...wallet.owned, key];
+    wallet.spent = wallet.spent + price;
+    _saveWallet(wallet);
     notifyListeners();
     return true;
   }

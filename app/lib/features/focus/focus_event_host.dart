@@ -45,7 +45,7 @@ class _FocusEventHostState extends ConsumerState<FocusEventHost> {
             Image.asset(poseAsset(f.character, 7), width: 170),
             dialogTitle('Tabriklaymiz!'),
             Text('Vazifa bajarildi! ${kTreeNames[tree]}${tree == 0 ? '' : ' daraxti'} '
-                '${f.sessions.isEmpty ? 0 : (f.sessions.last['m'] as num?)?.toInt() ?? 0} daqiqa bilan bog’ingizga qo’shildi'),
+                '${f.sessions.isEmpty ? 0 : f.sessions.last.minutes} daqiqa bilan bog’ingizga qo’shildi'),
             close,
           ],
         FocusEvent.swShort => [

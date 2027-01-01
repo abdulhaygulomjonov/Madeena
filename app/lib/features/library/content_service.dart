@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -23,21 +24,21 @@ class DaloilSection {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'arabic': arabic,
-        'translation': translation,
-        'order': order,
-        'published': published,
+        K.id: id,
+        K.title: title,
+        K.arabic: arabic,
+        K.translation: translation,
+        K.order: order,
+        K.published: published,
       };
 
   factory DaloilSection.fromJson(Map<String, dynamic> j) => DaloilSection(
-        id: j['id']?.toString() ?? '',
-        title: j['title']?.toString() ?? '',
-        arabic: j['arabic']?.toString() ?? '',
-        translation: j['translation']?.toString() ?? '',
-        order: (j['order'] as num?)?.toInt() ?? 0,
-        published: j['published'] == true,
+        id: j[K.id]?.toString() ?? '',
+        title: j[K.title]?.toString() ?? '',
+        arabic: j[K.arabic]?.toString() ?? '',
+        translation: j[K.translation]?.toString() ?? '',
+        order: (j[K.order] as num?)?.toInt() ?? 0,
+        published: j[K.published] == true,
       );
 }
 
@@ -59,21 +60,21 @@ class HadithItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'arabic': arabic,
-        'translation': translation,
-        'source': source,
-        'order': order,
-        'published': published,
+        K.id: id,
+        K.arabic: arabic,
+        K.translation: translation,
+        K.source: source,
+        K.order: order,
+        K.published: published,
       };
 
   factory HadithItem.fromJson(Map<String, dynamic> j) => HadithItem(
-        id: j['id']?.toString() ?? '',
-        arabic: j['arabic']?.toString() ?? '',
-        translation: j['translation']?.toString() ?? '',
-        source: j['source']?.toString() ?? '',
-        order: (j['order'] as num?)?.toInt() ?? 0,
-        published: j['published'] == true,
+        id: j[K.id]?.toString() ?? '',
+        arabic: j[K.arabic]?.toString() ?? '',
+        translation: j[K.translation]?.toString() ?? '',
+        source: j[K.source]?.toString() ?? '',
+        order: (j[K.order] as num?)?.toInt() ?? 0,
+        published: j[K.published] == true,
       );
 }
 
@@ -147,16 +148,16 @@ class ContentService {
       throw Exception('Meta xatosi (${res.statusCode})');
     }
     final j = jsonDecode(res.body) as Map<String, dynamic>;
-    final fields = (j['fields'] as Map<String, dynamic>?) ?? {};
+    final fields = (j[K.fields] as Map<String, dynamic>?) ?? {};
     String readTs(String k) {
       final v = fields[k];
       if (v is! Map) return '';
-      return (v['timestampValue'] ?? v['stringValue'] ?? v['integerValue'] ?? '').toString();
+      return (v[K.timestampValue] ?? v[K.stringValue] ?? v[K.integerValue] ?? '').toString();
     }
 
     return {
-      'daloil': readTs('daloilUpdatedAt'),
-      'hadiths': readTs('hadithsUpdatedAt'),
+      K.daloil: readTs('daloilUpdatedAt'),
+      K.hadiths: readTs('hadithsUpdatedAt'),
     };
   }
 
@@ -170,21 +171,21 @@ class ContentService {
       final res = await http
           .post(
             Uri.parse('$_base:runQuery?$_keyParam'),
-            headers: {'Content-Type': 'application/json'},
+            headers: {K.ContentType: 'application/json'},
             body: jsonEncode({
-              'structuredQuery': {
-                'from': [
-                  {'collectionId': collection}
+              K.structuredQuery: {
+                K.from: [
+                  {K.collectionId: collection}
                 ],
-                'where': {
-                  'fieldFilter': {
-                    'field': {'fieldPath': 'published'},
-                    'op': 'EQUAL',
-                    'value': {'booleanValue': true},
+                K.where: {
+                  K.fieldFilter: {
+                    K.field: {K.fieldPath: 'published'},
+                    K.op: 'EQUAL',
+                    K.value: {K.booleanValue: true},
                   }
                 },
-                'limit': pageSize,
-                if (offset > 0) 'offset': offset,
+                K.limit: pageSize,
+                if (offset > 0) K.offset: offset,
               }
             }),
           )
@@ -198,8 +199,8 @@ class ContentService {
 
       var pageCount = 0;
       for (final row in arr) {
-        if (row is Map && row['document'] is Map) {
-          all.add(Map<String, dynamic>.from(row['document'] as Map));
+        if (row is Map && row[K.document] is Map) {
+          all.add(Map<String, dynamic>.from(row[K.document] as Map));
           pageCount++;
         }
       }
@@ -211,17 +212,17 @@ class ContentService {
 
   static dynamic _dec(dynamic v) {
     if (v is! Map) return null;
-    if (v.containsKey('stringValue')) return v['stringValue'];
-    if (v.containsKey('integerValue')) return int.tryParse(v['integerValue'].toString()) ?? 0;
-    if (v.containsKey('doubleValue')) return double.tryParse(v['doubleValue'].toString()) ?? 0.0;
-    if (v.containsKey('booleanValue')) return v['booleanValue'] == true;
+    if (v.containsKey('stringValue')) return v[K.stringValue];
+    if (v.containsKey('integerValue')) return int.tryParse(v[K.integerValue].toString()) ?? 0;
+    if (v.containsKey('doubleValue')) return double.tryParse(v[K.doubleValue].toString()) ?? 0.0;
+    if (v.containsKey('booleanValue')) return v[K.booleanValue] == true;
     return null;
   }
 
   static Map<String, dynamic> _docMap(Map<String, dynamic> doc) {
-    final fields = (doc['fields'] as Map?) ?? const {};
+    final fields = (doc[K.fields] as Map?) ?? const {};
     final out = <String, dynamic>{
-      'id': (doc['name']?.toString() ?? '').split('/').last,
+      K.id: (doc[K.name]?.toString() ?? '').split('/').last,
     };
     for (final e in fields.entries) {
       out['${e.key}'] = _dec(e.value);
@@ -233,8 +234,8 @@ class ContentService {
     final cached = getCachedDaloil();
     final meta = _cachedMeta();
     final remoteMeta = await _fetchRemoteMeta();
-    final rVer = remoteMeta['daloil'] ?? '';
-    final cVer = meta['daloil'] ?? '';
+    final rVer = remoteMeta[K.daloil] ?? '';
+    final cVer = meta[K.daloil] ?? '';
 
     if (!force && cached.isNotEmpty && rVer.isNotEmpty && rVer == cVer) {
       return cached;
@@ -246,7 +247,7 @@ class ContentService {
 
     await _prefs.setString(_daloilCacheKey, jsonEncode(items.map((e) => e.toJson()).toList()));
     if (rVer.isNotEmpty) {
-      meta['daloil'] = rVer;
+      meta[K.daloil] = rVer;
       await _prefs.setString(_metaCacheKey, jsonEncode(meta));
     }
     return items;
@@ -256,8 +257,8 @@ class ContentService {
     final cached = getCachedHadiths();
     final meta = _cachedMeta();
     final remoteMeta = await _fetchRemoteMeta();
-    final rVer = remoteMeta['hadiths'] ?? '';
-    final cVer = meta['hadiths'] ?? '';
+    final rVer = remoteMeta[K.hadiths] ?? '';
+    final cVer = meta[K.hadiths] ?? '';
 
     if (!force && cached.isNotEmpty && rVer.isNotEmpty && rVer == cVer) {
       return cached;
@@ -269,7 +270,7 @@ class ContentService {
 
     await _prefs.setString(_hadithsCacheKey, jsonEncode(items.map((e) => e.toJson()).toList()));
     if (rVer.isNotEmpty) {
-      meta['hadiths'] = rVer;
+      meta[K.hadiths] = rVer;
       await _prefs.setString(_metaCacheKey, jsonEncode(meta));
     }
     return items;

@@ -3,10 +3,10 @@ part of 'focus_screen.dart';
 
 /// Izometrik orol, 6x6 katak. Daraxtni bossangiz — qaysi vazifaga qancha vaqt ketgani ko'rinadi.
 class _GardenIsland extends StatefulWidget {
-  final List<Map<String, dynamic>> sessions;
-  final int Function(Map<String, dynamic>) speciesOf;
-  final String Function(Map<String, dynamic>) taskName;
-  final void Function(Map<String, dynamic>) onEditNote;
+  final List<FocusSession> sessions;
+  final int Function(FocusSession) speciesOf;
+  final String Function(FocusSession) taskName;
+  final void Function(FocusSession) onEditNote;
   const _GardenIsland({required this.sessions, required this.speciesOf, required this.taskName, required this.onEditNote});
 
   static const _order = [21, 14, 15, 8, 20, 26, 19, 9, 10, 25, 28, 16, 33, 27, 3, 13, 22, 7, 23, 6, 34, 11, 12, 24, 1, 32, 18, 2, 31, 4, 29, 17, 35, 0, 5, 30];
@@ -25,8 +25,8 @@ class _GardenIsland extends StatefulWidget {
 class _GardenIslandState extends State<_GardenIsland> {
   int? _sel;
 
-  String _when(Map<String, dynamic> s) {
-    final ms = s['t'];
+  String _when(FocusSession s) {
+    final ms = s.rawTime;
     if (ms is! num) return '';
     final d = DateTime.fromMillisecondsSinceEpoch(ms.toInt());
     final hh = d.hour.toString().padLeft(2, '0'), mm = d.minute.toString().padLeft(2, '0');
@@ -53,8 +53,8 @@ class _GardenIslandState extends State<_GardenIsland> {
           final bw = min(w * .72, 240.0);
           final left = (p.dx * w - bw / 2).clamp(0.0, max(0.0, w - bw)).toDouble();
           final top = max(0.0, p.dy * h - ts * .86 - 6);
-          final m = (s['m'] is num) ? (s['m'] as num).toInt() : 0;
-          final note = '${s['nt'] ?? ''}'.trim();
+          final m = s.minutes;
+          final note = s.note.trim();
           bubble = Positioned(
             left: left,
             top: top,

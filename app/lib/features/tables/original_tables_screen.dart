@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import 'dart:async';
 import '../../core/widgets/tappable.dart';
 import '../../core/app_log.dart';
@@ -33,9 +34,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   String _sort = 'name';
   bool _asc = true;
 
-  Map get _tb => _env!['data']['tb'] as Map;
-  List get _tables => _tb['tables'] as List;
-  List get _tags => (_tb['tags'] ??= <dynamic>[]) as List;
+  Map get _tb => _env![K.data][K.tb] as Map;
+  List get _tables => _tb[K.tables] as List;
+  List get _tags => (_tb[K.tags] ??= <dynamic>[]) as List;
 
   @override
   void initState() {
@@ -96,13 +97,13 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   List<Map> _shown() {
     final out = [
       for (final t in _tables)
-        if ((_tag == null || ((t['tags'] as List?) ?? const []).contains(_tag)) &&
-            '${t['n']}'.toLowerCase().contains(_query.toLowerCase()))
+        if ((_tag == null || ((t[K.tags] as List?) ?? const []).contains(_tag)) &&
+            '${t[K.n]}'.toLowerCase().contains(_query.toLowerCase()))
           t as Map,
     ];
     out.sort((a, b) {
       final r = _sort == 'name'
-          ? _naturalCompare('${a['n']}', '${b['n']}')
+          ? _naturalCompare('${a[K.n]}', '${b[K.n]}')
           : ((a[_sort == 'new' ? 'id' : 'm'] ?? 0) as num).compareTo((b[_sort == 'new' ? 'id' : 'm'] ?? 0) as num);
       return _asc ? r : -r;
     });
@@ -117,14 +118,14 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
     String? activeTagName;
     if (ready && _tag != null) {
       for (final g in _tags) {
-        if (g['id'] == _tag) activeTagName = '${g['n']}';
+        if (g[K.id] == _tag) activeTagName = '${g[K.n]}';
       }
     }
 
     // Group by leading number (tbGroupKey)
     final grouped = <String, List<Map>>{};
     for (final t in list) {
-      final k = tbGroupKey('${t['n']}');
+      final k = tbGroupKey('${t[K.n]}');
       final label = k.isEmpty ? 'Boshqa' : k;
       grouped.putIfAbsent(label, () => []).add(t);
     }
@@ -187,9 +188,9 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                           tooltip: UiStr.sCsvZaxira,
                           onPressed: () async {
                             final act = await pickMenu(context, 'Jadvallar', {
-                              'tags': 'Teglarni boshqarish',
-                              'csv': 'CSV fayldan import',
-                              'bak': 'Zaxira faylidan import',
+                              K.tags: 'Teglarni boshqarish',
+                              K.csv: 'CSV fayldan import',
+                              K.bak: 'Zaxira faylidan import',
                             });
                             if (act == 'tags') _manageTags();
                             if (act == 'csv') _importCsv();
@@ -264,27 +265,27 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '${t['n']}',
+                                            '${t[K.n]}',
                                             style: TextStyle(color: tk.tx, fontSize: 15.5, fontWeight: FontWeight.w800),
                                           ),
-                                          if (((t['tags'] as List?) ?? const []).isNotEmpty) ...[
+                                          if (((t[K.tags] as List?) ?? const []).isNotEmpty) ...[
                                             const SizedBox(height: 6),
                                             Wrap(
                                               spacing: 6,
                                               runSpacing: 4,
                                               children: [
                                                 for (final g in _tags)
-                                                  if (((t['tags'] as List?) ?? const []).contains(g['id']))
+                                                  if (((t[K.tags] as List?) ?? const []).contains(g[K.id]))
                                                     Container(
                                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                                       decoration: BoxDecoration(
-                                                        color: hexColor(g['c']) ?? tk.ac,
+                                                        color: hexColor(g[K.c]) ?? tk.ac,
                                                         borderRadius: BorderRadius.circular(10),
                                                       ),
                                                       child: Text(
-                                                        '${g['n']}',
+                                                        '${g[K.n]}',
                                                         style: TextStyle(
-                                                          color: textOn(hexColor(g['c']) ?? tk.ac),
+                                                          color: textOn(hexColor(g[K.c]) ?? tk.ac),
                                                           fontSize: 12,
                                                           fontWeight: FontWeight.w700,
                                                         ),
@@ -295,7 +296,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
                                           ],
                                           const SizedBox(height: 4),
                                           Text(
-                                            '${(t['rows'] as List).length} qator · ${(t['cols'] as List).length} ustun',
+                                            '${(t[K.rows] as List).length} qator · ${(t[K.cols] as List).length} ustun',
                                             style: TextStyle(color: tk.mu, fontSize: 12.5),
                                           ),
                                         ],

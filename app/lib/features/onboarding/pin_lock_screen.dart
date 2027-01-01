@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/security/pin_hash.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     _checkKeystoreLoss();
     _checkBio();
     _bioSub = nativeEvents.listen((raw) {
-      if (raw is Map && raw['type'] == 'lkBio' && raw['ok'] == true) {
+      if (raw is Map && raw[K.type] == 'lkBio' && raw[K.ok] == true) {
         _clearLockState();
         ref.read(navProvider.notifier).setUnlocked(true);
       }

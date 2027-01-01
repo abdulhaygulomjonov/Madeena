@@ -1,3 +1,4 @@
+import '../../core/models/keys.dart';
 import '../../core/widgets/tappable.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -88,7 +89,7 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
 
     WidgetsBinding.instance.addObserver(this);
     _evSub = nativeEvents.listen((raw) {
-      if (raw is Map && raw['type']?.toString() == 'zkPoll') _absorbNative();
+      if (raw is Map && raw[K.type]?.toString() == 'zkPoll') _absorbNative();
     });
     _absorbNative();
   }

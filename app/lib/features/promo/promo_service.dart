@@ -3,6 +3,7 @@ import '../../core/app_log.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../../core/cloud/app_check.dart';
 import '../../core/cloud/account_sync.dart';
 import '../../core/storage/prefs_store.dart';
 import '../../core/storage/unified_store.dart';
@@ -105,7 +106,9 @@ class PromoService {
       Uri.parse(
         'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
       ),
-      headers: {K.ContentType: 'application/json'},
+      headers: await appCheckHeaders(Uri.parse(
+        'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
+      ), {K.ContentType: 'application/json'}),
       body: jsonEncode({
         K.postBody: 'access_token=${Uri.encodeComponent(googleToken)}&providerId=google.com',
         K.requestUri: 'http://localhost',
@@ -147,16 +150,16 @@ class PromoService {
     final http.Response res;
     switch (method) {
       case 'GET':
-        res = await _net(http.get(Uri.parse(url), headers: headers));
+        res = await _net(http.get(Uri.parse(url), headers: await appCheckHeaders(Uri.parse(url), headers)));
         break;
       case 'POST':
-        res = await _net(http.post(Uri.parse(url), headers: headers, body: body != null ? jsonEncode(body) : null));
+        res = await _net(http.post(Uri.parse(url), headers: await appCheckHeaders(Uri.parse(url), headers), body: body != null ? jsonEncode(body) : null));
         break;
       case 'PATCH':
-        res = await _net(http.patch(Uri.parse(url), headers: headers, body: body != null ? jsonEncode(body) : null));
+        res = await _net(http.patch(Uri.parse(url), headers: await appCheckHeaders(Uri.parse(url), headers), body: body != null ? jsonEncode(body) : null));
         break;
       case 'DELETE':
-        res = await _net(http.delete(Uri.parse(url), headers: headers));
+        res = await _net(http.delete(Uri.parse(url), headers: await appCheckHeaders(Uri.parse(url), headers)));
         break;
       default:
         throw UnsupportedError(method);
@@ -329,7 +332,7 @@ class PromoService {
     await _ensureAuth();
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
-      headers: {K.Authorization: 'Bearer $_idToken', K.ContentType: 'application/json'},
+      headers: await appCheckHeaders(Uri.parse('$_base:runQuery'), {K.Authorization: 'Bearer $_idToken', K.ContentType: 'application/json'}),
       body: jsonEncode({
         K.structuredQuery: {
           K.from: [
@@ -359,7 +362,9 @@ class PromoService {
       Uri.parse(
         'https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
       ),
-      headers: {K.ContentType: 'application/json'},
+      headers: await appCheckHeaders(Uri.parse(
+        'https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
+      ), {K.ContentType: 'application/json'}),
       body: jsonEncode({K.idToken: _idToken}),
     ));
     if (del.statusCode < 200 || del.statusCode >= 300) {
@@ -375,10 +380,10 @@ class PromoService {
     await _ensureAuth();
     final res = await _net(http.post(
       Uri.parse('$_base:runQuery'),
-      headers: {
+      headers: await appCheckHeaders(Uri.parse('$_base:runQuery'), {
         K.Authorization: 'Bearer $_idToken',
         K.ContentType: 'application/json',
-      },
+      }),
       body: jsonEncode({
         K.structuredQuery: {
           K.from: [

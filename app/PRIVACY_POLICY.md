@@ -1,4 +1,6 @@
-# Maxfiylik siyosati (shablon, nashr oldidan yuridik tekshiruv kerak)
+# Maxfiylik siyosati
+
+**Kuchga kirgan sana:** 2027-01-01.
 
 **Ilova:** Madeena. **Aloqa:** abdulkhay.gulomjonov@gmail.com.
 
@@ -18,10 +20,16 @@
 4. **Xatolik hisobotlari:** kutilmagan xatoda ilova versiyasi, platforma va xato matni
    (fayl yo'llari qisqartirilgan) Firebase'ga yuboriladi. Xato matniga shaxsiy ma'lumot qo'shilmasligiga
    harakat qilinadi, lekin bu to'liq kafolatlanmaydi.
-5. **Maxsus ruxsatlar:** yordamchi tugma (accessibility) ekran mazmunini o'qimaydi va yig'maydi;
-   ilovalar ro'yxati faqat tugmadan ilova ochish uchun ishlatiladi.
+5. **Maxsus ruxsatlar:** Yordamchi tugma Android "Maxsus imkoniyatlar" (Accessibility) xizmati orqali ishlaydi va faqat siz yoqsangiz ishga tushadi. U:
+   (a) boshqa ilovalar ustida tugmani ko‘rsatadi va Bosh ekran, Oxirgilar, Ekranni qulflash amallarini bajaradi;
+   (b) ekranda oyna almashganini va ochilgan ilovaning paket nomini oladi, faqat tugma panelini yopish uchun;
+   (c) qurilmaning tugma bosishlari hodisasini oladi (tugma filtrlash). Faqat Zikr rejimi yoqilganda "Ovozni oshirish" tugmasi sanaladi: 3 marta tez bosilsa qora zikr oynasi ochiladi yoki yopiladi, oyna ochiq paytida bu tugma ovozni o‘zgartirmaydi. Boshqa tugmalar o‘zgartirilmasdan o‘tkazib yuboriladi.
+   Tugma bosishlari va ilova nomlari saqlanmaydi va hech qayerga yuborilmaydi; faqat zikr oynasida sanalgan zikr soni saqlanadi. Xizmat ekrandagi matnni o‘qimaydi. Xizmatni istalgan payt telefon sozlamalaridan o‘chirish mumkin.
+   O‘rnatilgan ilovalar ro‘yxati faqat tugmadan ilova ochish uchun qurilmada ishlatiladi.
 6. **Uchinchi tomonga berish:** reklama yoki ma'lumot sotish yo'q.
 7. **O'chirish:** Sozlamalar → **"Akkauntni o'chirish"** orqali bulutdagi `users/{uid}/...`
    ma'lumotlaringiz, promo yozuvlardagi email va Firebase akkauntingiz
    o'chiriladi. Telefondagi ma'lumotlar qoladi. Eski versiyalardan Google Drive'da qolgan zaxirani
    ilova o'chirmaydi: uni Google Drive → Sozlamalar → Ilovalarni boshqarish bo'limida o'zingiz o'chirasiz.
+8. **Ilova yaxlitligi:** Firebase App Check: Firebase’ga so‘rovlar haqiqiy ilovadan kelayotganini tekshirish uchun Google Play Integrity qurilma va ilova yaxlitligi haqidagi ma’lumotni Google’ga yuboradi.
+9. **O‘zgarishlar:** siyosat yangilansa, shu sahifadagi sana o‘zgaradi.

@@ -3,6 +3,7 @@ import '../../core/models/keys.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../../core/cloud/app_check.dart';
 import '../../core/app_log.dart';
 import '../../core/storage/prefs_store.dart';
 import '../promo/promo_service.dart';
@@ -141,8 +142,7 @@ class ContentService {
   }
 
   Future<Map<String, String>> _fetchRemoteMeta() async {
-    final res = await http
-        .get(Uri.parse('$_base/content_meta/version?$_keyParam'))
+    final res = await http.get(Uri.parse('$_base/content_meta/version?$_keyParam'), headers: await appCheckHeaders(Uri.parse('$_base/content_meta/version?$_keyParam')))
         .timeout(_timeout);
     if (res.statusCode == 404) return {};
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -169,10 +169,9 @@ class ContentService {
     var offset = 0;
 
     while (true) {
-      final res = await http
-          .post(
+      final res = await http.post(
             Uri.parse('$_base:runQuery?$_keyParam'),
-            headers: {K.ContentType: 'application/json'},
+            headers: await appCheckHeaders(Uri.parse('$_base:runQuery?$_keyParam'), {K.ContentType: 'application/json'}),
             body: jsonEncode({
               K.structuredQuery: {
                 K.from: [

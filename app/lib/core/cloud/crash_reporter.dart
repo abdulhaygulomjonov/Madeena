@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
 import 'package:http/http.dart' as http;
+import 'app_check.dart';
 import '../../features/promo/promo_service.dart';
 import '../app_log.dart';
 
@@ -76,8 +77,7 @@ class CrashReporter {
           '?documentId=${docId(DateTime.now(), Random().nextInt(dailySlots))}'
           '&key=${Uri.encodeComponent(FirebasePromoConfig.apiKey)}',
         );
-        final res = await http
-            .post(uri, headers: {K.ContentType: 'application/json'}, body: body)
+        final res = await http.post(uri, headers: await appCheckHeaders(uri, {K.ContentType: 'application/json'}), body: body)
             .timeout(const Duration(seconds: 8));
         if (res.statusCode != 409) return;
       }

@@ -133,6 +133,12 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "bioAvail" -> result.success(bioAvail())
             "ksSign" -> result.success(ksSign(call.argument<String>("data")))
             "ksHas" -> result.success(ksHas())
+            "appCheckToken" -> AppCheck.token(
+                a,
+                call.argument<String>("appId") ?: "",
+                call.argument<String>("apiKey") ?: "",
+                call.argument<String>("projectId") ?: ""
+            ) { result.success(it) }
             "bioAuth" -> { bioAuth(); result.success(null) }
             "exitApp" -> { exitApp(); result.success(null) }
             "astGet" -> result.success(astGet())

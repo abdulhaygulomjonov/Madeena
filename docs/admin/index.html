@@ -124,6 +124,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script>
 // === BU YERNI FIREBASE CONSOLE WEB APP SOZLAMALARI BILAN TO'LDIRING ===
 const FIREBASE_WEB_CONFIG = {
@@ -137,6 +138,11 @@ const MAX_DOC_BYTES = 1000000; // 1 MiB chegaradan xavfsiz zaxira bilan
 // ======================================================================
 
 firebase.initializeApp(FIREBASE_WEB_CONFIG);
+// App Check: Console'da web ilovani reCAPTCHA v3 bilan ro'yxatdan o'tkazib, sayt kalitini yozing.
+const APP_CHECK_SITE_KEY = "";
+if (APP_CHECK_SITE_KEY) {
+  firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), true);
+}
 const auth = firebase.auth();
 const db = firebase.firestore();
 

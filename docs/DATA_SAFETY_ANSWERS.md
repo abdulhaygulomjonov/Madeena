@@ -12,6 +12,7 @@ Ha — faqat foydalanuvchi akkaunti va ilova ma'lumotlari.
 | App activity | Vazifa, jadval, eslatma, sana | Ilova funksiyasi | Ha |
 | Photos and videos | Profil rasmi (ixtiyoriy) | Profil | Yo'q |
 | Device IDs | Qurilma identifikatori (sinxron) | Konflikt/qurilma farqi | Ha (texnik) |
+| Device or other IDs / integrity | Play Integrity (App Check) | Xavfsizlik, firibgarlikning oldini olish | Ha |
 
 ### Uchinchi tomonlarga ulashiladimi?
 - **Google Firebase / Firestore** — sinxron va autentifikatsiya

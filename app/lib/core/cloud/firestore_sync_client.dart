@@ -2,6 +2,7 @@ import '../models/keys.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'app_check.dart';
 
 import '../../features/promo/promo_service.dart';
 import 'sync_models.dart';
@@ -236,7 +237,7 @@ class FirestoreSyncClient implements CloudSyncTransport {
     final root = await _http
         .delete(
           Uri.parse('$_base/users/$uid'),
-          headers: {K.Authorization: 'Bearer $idToken'},
+          headers: await appCheckHeaders(Uri.parse('$_base/users/$uid'), {K.Authorization: 'Bearer $idToken'}),
         )
         .timeout(_timeout);
     if ((root.statusCode < 200 || root.statusCode >= 300) && root.statusCode != 404) {
@@ -252,13 +253,13 @@ class FirestoreSyncClient implements CloudSyncTransport {
     }
   }
 
-  Future<http.Response> _post(String url, String idToken, String body) => _http
+  Future<http.Response> _post(String url, String idToken, String body) async => _http
       .post(
         Uri.parse(url),
-        headers: {
+        headers: await appCheckHeaders(Uri.parse(url), {
           K.Authorization: 'Bearer $idToken',
           K.ContentType: 'application/json',
-        },
+        }),
         body: body,
       )
       .timeout(_timeout);

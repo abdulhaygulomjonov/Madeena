@@ -24,7 +24,7 @@
 
 ## Ma’lum cheklovlar
 - `FLAG_SECURE` faqat `MainActivity` da yoqilgan (skrinshot va oxirgi ilovalardagi ko‘rinish bloklanadi); qulflash ekrani oynasi (`LockScreenActivity`) bunga kirmaydi.
-- App Check yo‘q; `crash_reports` kunlik limitini tashqaridan to‘ldirish mumkin.
+- App Check (Play Integrity) kodga qo‘shilgan. Console’da "Enforce" yoqilmaguncha `crash_reports` kunlik limitini tashqaridan to‘ldirish mumkin.
 - Akkaunt o‘chirilib qayta ochilsa, promo kodni yana ishlatish mumkin.
 - Yulduz balansi qurilmada hisoblanadi, serverda tekshirilmaydi.
 

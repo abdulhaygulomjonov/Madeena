@@ -1,5 +1,7 @@
 # Tekshiruv ro‘yxati (2–3 ta haqiqiy Android telefonda qo‘lda sinov)
 
+> 2027-01-01: egasi qo‘lda tekshirganini va hammasi yaxshi chiqqanini bildirdi (App Check qo‘shilishidan oldingi versiya).
+
 Har bir release oldidan kamida **2–3 xil qurilmada** (masalan, Samsung One UI, Xiaomi HyperOS/MIUI, Pixel/Android 13–15) quyidagilar qo‘lda tekshiriladi:
 
 ## 1. Avtomatik tekshiruv (CI / lokal SDK)

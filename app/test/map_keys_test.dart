@@ -11,6 +11,7 @@ void main() {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue; // izohlar kod emas
         if (literal.hasMatch(lines[i])) bad.add('${f.path}:${i + 1}');
       }
     }

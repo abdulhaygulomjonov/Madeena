@@ -19,9 +19,10 @@ class RecordDb {
   static const _maxChars = 500000;
 
   static Future<RecordDb> open() async {
-    final path = p.join(await getDatabasesPath(), 'madeena.db');
-    final db = await openDatabase(path, version: 1, onCreate: (db, _) async {
-      await db.execute('CREATE TABLE rec(kind TEXT NOT NULL, parent INTEGER NOT NULL, '
+    // Alohida nom: `madeena.db` eski versiyada boshqa tuzilma bilan yaratilgan bo'lishi mumkin.
+    final path = p.join(await getDatabasesPath(), 'madeena_records.db');
+    final db = await openDatabase(path, version: 1, onOpen: (db) async {
+      await db.execute('CREATE TABLE IF NOT EXISTS rec(kind TEXT NOT NULL, parent INTEGER NOT NULL, '
           'pos INTEGER NOT NULL, json TEXT NOT NULL, PRIMARY KEY(kind, parent, pos))');
     });
     return RecordDb._(db);

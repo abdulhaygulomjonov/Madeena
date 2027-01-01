@@ -68,7 +68,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     onAc: Color(0xFFFFFFFF),
     bd: Color(0xFFEFECE4),
     fg: Color(0xFF16211D),
-    gold: Color(0xFFB68D40),
+    gold: Color(0xFFB08840),
     hi: Color(0xFFB68D40),
     rd: Color(0xFFB33F32),
     wbd: Color(0x00000000),

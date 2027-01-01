@@ -1,3 +1,4 @@
+import '../core/utils/perf.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -63,6 +64,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Perf.start();
     _autoThemeTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted) return;
       final now = DateTime.now();
@@ -86,7 +88,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       // Og'ir ishlar (fayl o'qish, eslatmalarni rejalash) birinchi kadr chizilgandan keyin boshlanadi.
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return;
-      await ref.read(unifiedStoreProvider).ensureLoaded();
+      await Perf.op('ensureLoaded', () => ref.read(unifiedStoreProvider).ensureLoaded());
       if (!mounted) return;
       _dbTestTimer = Timer(const Duration(seconds: 15), _testDb);
       await notifSvc.syncLivePrayerNotification();
@@ -184,6 +186,7 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
   @override
   void dispose() {
     _dbTestTimer?.cancel();
+    Perf.stop();
     _autoThemeTimer?.cancel();
     _eventSub?.cancel();
     _storeSub?.cancel();
@@ -284,6 +287,7 @@ class _MadeenaShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final nav = ref.watch(navProvider);
+    Perf.screen(nav.inMiniApp ? nav.app.name : nav.tab.name);
     // Fokus seansi ketayotganda — to'liq ekran (yuqori panel va pastki menyu yo'q).
     final fullFocus = ref.watch(focusProvider.select((f) => f.run != null && f.timerOpen)) &&
         !nav.inMiniApp &&

@@ -1,3 +1,5 @@
+import '../../core/utils/perf.dart';
+import 'package:flutter/services.dart';
 import '../../core/user_error.dart';
 import '../../core/app_log.dart';
 import 'dart:io';
@@ -436,8 +438,19 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         ListTile(
-          title: const Text('Yangi baza sinovi'),
-          subtitle: Text(prefsStore.getString('db-test') ?? 'Hali o‘tkazilmagan'),
+          title: const Text('Tezlik hisoboti'),
+          subtitle: const Text('Nusxa olish uchun bosing. Uzoq bossangiz, qaytadan boshlanadi.'),
+          onTap: () async {
+            final text = Perf.report(prefsStore.getString('db-test') ?? '-');
+            await Clipboard.setData(ClipboardData(text: text));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Hisobot nusxalandi')));
+            }
+          },
+          onLongPress: () {
+            Perf.reset();
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('O‘lchash qaytadan boshlandi')));
+          },
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import '../utils/perf.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -121,7 +122,9 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   }
 
   /// To'liq sikl: yuborish va olish.
-  Future<void> syncAll({bool interactive = false}) async {
+  Future<void> syncAll({bool interactive = false}) => Perf.op('syncAll', () => _syncAll(interactive: interactive));
+
+  Future<void> _syncAll({bool interactive = false}) async {
     final read = readPack;
     final write = writePack;
     if (!mounted || _syncing || read == null || write == null) return;

@@ -1,3 +1,4 @@
+import '../../core/utils/perf.dart';
 import '../../core/models/date_item.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
@@ -42,7 +43,9 @@ class NotifService {
 
   String? _lastSynced;
 
-  Future<void> syncAllNotifications() async {
+  Future<void> syncAllNotifications() => Perf.op('syncAllNotifications', () => _syncAllNotifications());
+
+  Future<void> _syncAllNotifications() async {
     final now = DateTime.now();
     final list = <Map<String, dynamic>>[];
 

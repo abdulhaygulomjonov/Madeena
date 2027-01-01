@@ -1,3 +1,4 @@
+import '../utils/perf.dart';
 import '../app_log.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -183,7 +184,9 @@ Completer<void>? _pendingDone;
 
 /// Saqlash: ketma-ket tez o'zgarishlar bitta yozuvga birlashtiriladi (oxirgi holat yoziladi),
 /// JSON kodlash alohida oqimda bajariladi, yozuv atomik (.tmp → .bak → almashtirish).
-Future<void> saveWork(Map<String, dynamic> env) {
+Future<void> saveWork(Map<String, dynamic> env) => Perf.op('saveWork', () => _saveWork(env));
+
+Future<void> _saveWork(Map<String, dynamic> env) {
   _pendingEnv = env;
   final existing = _pendingDone;
   if (existing != null) return existing.future;

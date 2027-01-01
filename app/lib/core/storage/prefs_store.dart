@@ -1,3 +1,4 @@
+import '../utils/json_read.dart';
 import '../models/keys.dart';
 import '../app_log.dart';
 import 'dart:convert';
@@ -22,18 +23,18 @@ class UserPrefs {
     this.lt = '06:00',
   });
 
-  factory UserPrefs.fromJson(Map<String, dynamic> json) {
+  factory UserPrefs.fromJson(Map<String, Object?> json) {
     return UserPrefs(
-      theme: (json[K.theme] as String?) ?? 'auto',
-      sound: (json[K.sound] as bool?) ?? true,
-      vibe: (json[K.vibe] as bool?) ?? true,
-      gsync: (json[K.gsync] as bool?) ?? true,
-      dk: (json[K.dk] as String?) ?? '19:00',
-      lt: (json[K.lt] as String?) ?? '06:00',
+      theme: asString(json[K.theme]) ?? 'auto',
+      sound: asBool(json[K.sound]) ?? true,
+      vibe: asBool(json[K.vibe]) ?? true,
+      gsync: asBool(json[K.gsync]) ?? true,
+      dk: asString(json[K.dk]) ?? '19:00',
+      lt: asString(json[K.lt]) ?? '06:00',
     );
   }
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
         K.theme: theme,
         K.sound: sound,
         K.vibe: vibe,
@@ -97,7 +98,7 @@ class PrefsStore {
     final raw = _sp.getString(PrefsKeys.prefs);
     if (raw == null || raw.isEmpty) return const UserPrefs();
     try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final map = jsonDecode(raw) as Map<String, Object?>;
       return UserPrefs.fromJson(map);
     } catch (caughtError, caughtStack) {
       AppLog.error(caughtError, caughtStack, 'prefs_store');

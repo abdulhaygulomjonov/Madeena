@@ -28,7 +28,7 @@ class NotifService {
     final now = DateTime.now();
     final pt = PrayerTimesCalculator.calculate(now);
     // Bugun + keyingi 7 kun: native tomon yarim tundan keyin ilovani ochmasdan ham to'g'ri kun vaqtini oladi.
-    final days = <String, dynamic>{};
+    final days = <String, Object?>{};
     for (var k = 0; k < 8; k++) {
       final day = DateTime(now.year, now.month, now.day + k);
       final key = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -48,7 +48,7 @@ class NotifService {
 
   Future<void> _syncAllNotifications() async {
     final now = DateTime.now();
-    final list = <Map<String, dynamic>>[];
+    final list = <Map<String, Object?>>[];
 
     await _store.ensureLoaded();
 
@@ -72,7 +72,7 @@ class NotifService {
       if (raw != null && raw.isNotEmpty) {
         final items = (jsonDecode(raw) as List)
             .whereType<Map>()
-            .map((e) => TimelineItem.fromJson(e.cast<String, dynamic>()));
+            .map((e) => TimelineItem.fromJson(e.cast<String, Object?>()));
         for (final it in items) {
           if (it.isPrayer || it.rem < 0) continue;
           final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(it.subtitle);
@@ -115,7 +115,7 @@ class NotifService {
 
     // 3. Maxsus bildirishnoma: yozilgan matn belgilangan vaqtlarda har kuni (30 kun oldinga).
     try {
-      final memos = <Map<String, dynamic>>[];
+      final memos = <Map<String, Object?>>[];
       for (final m in MemoStore(_prefs).load()) {
         if (!m.on || m.text.trim().isEmpty) continue;
         for (final tm in m.times) {

@@ -7,9 +7,9 @@ import 'record_merge.dart';
 import 'sync_models.dart';
 import 'sync_outbox.dart';
 
-typedef PackReader = Future<Map<String, dynamic>> Function();
+typedef PackReader = Future<Map<String, Object?>> Function();
 typedef PackWriter = Future<bool> Function(
-  Map<String, dynamic> pack,
+  Map<String, Object?> pack,
   Set<String> prefKeys,
   Map<String, String> base,
 );
@@ -35,13 +35,13 @@ class RecordSync {
 
   Future<void> reset() => storage.write('{}');
 
-  Future<Map<String, dynamic>> _load(String uid) async {
+  Future<Map<String, Object?>> _load(String uid) async {
     final raw = await storage.read();
     if (raw != null && raw.isNotEmpty) {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final m = jsonDecode(raw) as Map<String, Object?>;
       if (m[K.uid] == uid) return m;
     }
-    return <String, dynamic>{K.uid: uid};
+    return <String, Object?>{K.uid: uid};
   }
 
   /// [flush] navbatni yuboradi; navbat bo'shamasa sikl to'xtaydi.
@@ -259,7 +259,7 @@ class RecordSync {
   /// [base] (bulut) ustiga [extra] (telefon)dagi yetishmayotgan narsalarni qo'shadi.
   static Object? _fill(Object? base, Object? extra) {
     if (base is Map && extra is Map) {
-      final out = Map<String, dynamic>.from(base);
+      final out = Map<String, Object?>.from(base);
       for (final e in extra.entries) {
         final k = '${e.key}';
         out[k] = out.containsKey(k) ? _fill(out[k], e.value) : e.value;

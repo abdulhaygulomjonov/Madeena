@@ -2,6 +2,7 @@
 // ishlaydi: o'zgartirish o'sha Map'ga yoziladi, saqlash formati o'zgarmagan.
 // Saqlashga (`jsonEncode`) doim `raw` beriladi.
 
+import '../utils/json_read.dart';
 import 'keys.dart';
 
 int _int(Object? v, [int def = 0]) => v is num ? v.toInt() : def;
@@ -10,7 +11,7 @@ int? _intOrNull(Object? v) => v is num ? v.toInt() : null;
 /// Tugallangan seans (bog'dagi bitta daraxt).
 class FocusSession {
   FocusSession(this.raw);
-  final Map<String, dynamic> raw;
+  final Map<String, Object?> raw;
 
   /// Tugagan vaqti (ms).
   int get time => _int(raw[K.t]);
@@ -20,7 +21,7 @@ class FocusSession {
   /// Daraxt turi; eski yozuvlarda bo'lmasligi mumkin.
   int? get tree => _intOrNull(raw[K.s]);
   Object? get taskKey => raw[K.k];
-  String? get taskId => raw[K.k] as String?;
+  String? get taskId => asString(raw[K.k]);
 
   /// O'chirilgan vazifaning saqlab qolingan nomi.
   Object? get keptName => raw[K.kn];
@@ -30,7 +31,7 @@ class FocusSession {
 
 class FocusTask {
   FocusTask(this.raw);
-  final Map<String, dynamic> raw;
+  final Map<String, Object?> raw;
 
   Object? get id => raw[K.id];
   Object? get rawName => raw[K.n];
@@ -40,7 +41,7 @@ class FocusTask {
 /// Davom etayotgan taymer yoki sekundomer.
 class FocusRun {
   FocusRun(this.raw);
-  final Map<String, dynamic> raw;
+  final Map<String, Object?> raw;
 
   bool get isBreak => _int(raw[K.brk]) == 1;
   bool get isStopwatch => _int(raw[K.sw]) == 1;
@@ -65,7 +66,7 @@ class FocusRun {
   set minutes(int v) => raw[K.m] = v;
 
   Object? get taskKey => raw[K.k];
-  String? get taskId => raw[K.k] as String?;
+  String? get taskId => asString(raw[K.k]);
   int? get tree => _intOrNull(raw[K.sp]);
   Object? get rawNote => raw[K.nt];
 }
@@ -73,7 +74,7 @@ class FocusRun {
 /// Do'kon hamyoni (`nd-shop`). Boshqa maydonlar (masalan `grants`) `raw` da saqlanib qoladi.
 class FocusWallet {
   FocusWallet(this.raw);
-  final Map<String, dynamic> raw;
+  final Map<String, Object?> raw;
 
   List<String> get owned {
     final v = raw[K.own];
@@ -88,7 +89,7 @@ class FocusWallet {
 
 /// Bildirishnoma tugmasidan kelgan amal.
 class FocusLiveAction {
-  FocusLiveAction(Map<dynamic, dynamic> m)
+  FocusLiveAction(Map<Object?, Object?> m)
       : at = _int(m[K.t]),
         isToggle = m[K.a] == 'toggle';
   final int at;

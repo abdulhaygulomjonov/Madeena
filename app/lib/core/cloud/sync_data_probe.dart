@@ -97,16 +97,16 @@ class SyncDataProbe {
   };
 
   /// Envelope (`{data, ls, x}`) dagi BARCHA manbalarni tekshiradi.
-  static UserDataSummary summarize(Map<String, dynamic>? pack) {
+  static UserDataSummary summarize(Map<String, Object?>? pack) {
     if (pack == null) return const UserDataSummary();
-    final data = (pack[K.data] as Map?)?.cast<String, dynamic>() ?? const {};
-    final ls = (pack[K.ls] as Map?)?.cast<String, dynamic>() ?? const {};
-    final x = (pack[K.x] as Map?)?.cast<String, dynamic>() ?? const {};
-    final xPrefs = (x[K.prefs] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = (pack[K.data] as Map?)?.cast<String, Object?>() ?? const {};
+    final ls = (pack[K.ls] as Map?)?.cast<String, Object?>() ?? const {};
+    final x = (pack[K.x] as Map?)?.cast<String, Object?>() ?? const {};
+    final xPrefs = (x[K.prefs] as Map?)?.cast<String, Object?>() ?? const {};
 
     Object? pref(String key) => xPrefs.containsKey(key) ? xPrefs[key] : ls[key];
 
-    final tb = (data[K.tb] as Map?)?.cast<String, dynamic>() ?? const {};
+    final tb = (data[K.tb] as Map?)?.cast<String, Object?>() ?? const {};
     final tablesList = (tb[K.tables] as List?) ?? const [];
     final tableRows = tablesList.fold<int>(
       0,
@@ -120,7 +120,7 @@ class SyncDataProbe {
     final daily = ((data[K.daily] as List?) ?? const []).length;
     final library = ((data[K.lib] as List?) ?? const []).length;
 
-    final sn = (data[K.sn] as Map?)?.cast<String, dynamic>() ?? const {};
+    final sn = (data[K.sn] as Map?)?.cast<String, Object?>() ?? const {};
     final snItems = ((sn[K.i] as List?) ?? const []).length;
     final snDays = ((sn[K.d] as Map?) ?? const {}).length;
     final logCount = ((data[K.log] as Map?) ?? const {}).length;
@@ -220,7 +220,7 @@ class SyncDataProbe {
   }
 
   /// Paketda birorta ham haqiqiy foydalanuvchi ma'lumoti bormi?
-  static bool hasUserData(Map<String, dynamic>? pack) => summarize(pack).hasAny;
+  static bool hasUserData(Map<String, Object?>? pack) => summarize(pack).hasAny;
 
   /// `home-timeline` ichidan standart bajarilmagan 5 namozdan tashqari elementlarni sanaydi.
   static int countCustomTimelineItems(Object? raw) {
@@ -268,13 +268,13 @@ class SyncDataProbe {
     return 0;
   }
 
-  static Map<String, dynamic>? _decodeMap(Object? raw) {
-    if (raw is Map<String, dynamic>) return raw;
-    if (raw is Map) return raw.cast<String, dynamic>();
+  static Map<String, Object?>? _decodeMap(Object? raw) {
+    if (raw is Map<String, Object?>) return raw;
+    if (raw is Map) return raw.cast<String, Object?>();
     if (raw is String && raw.trim().isNotEmpty) {
       try {
         final d = jsonDecode(raw);
-        if (d is Map) return d.cast<String, dynamic>();
+        if (d is Map) return d.cast<String, Object?>();
       } on FormatException {
         return null;
       }
@@ -282,7 +282,7 @@ class SyncDataProbe {
     return null;
   }
 
-  static List<dynamic>? _decodeList(Object? raw) {
+  static List<Object?>? _decodeList(Object? raw) {
     if (raw is List) return raw;
     if (raw is String && raw.trim().isNotEmpty) {
       try {

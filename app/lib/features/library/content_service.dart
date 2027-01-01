@@ -1,3 +1,4 @@
+import '../../core/utils/json_read.dart';
 import '../../core/models/keys.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ class DaloilSection {
     required this.published,
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
         K.id: id,
         K.title: title,
         K.arabic: arabic,
@@ -32,12 +33,12 @@ class DaloilSection {
         K.published: published,
       };
 
-  factory DaloilSection.fromJson(Map<String, dynamic> j) => DaloilSection(
+  factory DaloilSection.fromJson(Map<String, Object?> j) => DaloilSection(
         id: j[K.id]?.toString() ?? '',
         title: j[K.title]?.toString() ?? '',
         arabic: j[K.arabic]?.toString() ?? '',
         translation: j[K.translation]?.toString() ?? '',
-        order: (j[K.order] as num?)?.toInt() ?? 0,
+        order: asNum(j[K.order])?.toInt() ?? 0,
         published: j[K.published] == true,
       );
 }
@@ -59,7 +60,7 @@ class HadithItem {
     required this.published,
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
         K.id: id,
         K.arabic: arabic,
         K.translation: translation,
@@ -68,12 +69,12 @@ class HadithItem {
         K.published: published,
       };
 
-  factory HadithItem.fromJson(Map<String, dynamic> j) => HadithItem(
+  factory HadithItem.fromJson(Map<String, Object?> j) => HadithItem(
         id: j[K.id]?.toString() ?? '',
         arabic: j[K.arabic]?.toString() ?? '',
         translation: j[K.translation]?.toString() ?? '',
         source: j[K.source]?.toString() ?? '',
-        order: (j[K.order] as num?)?.toInt() ?? 0,
+        order: asNum(j[K.order])?.toInt() ?? 0,
         published: j[K.published] == true,
       );
 }
@@ -100,7 +101,7 @@ class ContentService {
       final list = jsonDecode(raw) as List;
       return list
           .whereType<Map>()
-          .map((e) => DaloilSection.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => DaloilSection.fromJson(Map<String, Object?>.from(e)))
           .where((e) => e.published)
           .toList()
         ..sort((a, b) => a.order.compareTo(b.order));
@@ -117,7 +118,7 @@ class ContentService {
       final list = jsonDecode(raw) as List;
       return list
           .whereType<Map>()
-          .map((e) => HadithItem.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => HadithItem.fromJson(Map<String, Object?>.from(e)))
           .where((e) => e.published)
           .toList()
         ..sort((a, b) => a.order.compareTo(b.order));
@@ -147,8 +148,8 @@ class ContentService {
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw Exception('Meta xatosi (${res.statusCode})');
     }
-    final j = jsonDecode(res.body) as Map<String, dynamic>;
-    final fields = (j[K.fields] as Map<String, dynamic>?) ?? {};
+    final j = jsonDecode(res.body) as Map<String, Object?>;
+    final fields = (j[K.fields] as Map<String, Object?>?) ?? {};
     String readTs(String k) {
       final v = fields[k];
       if (v is! Map) return '';
@@ -162,8 +163,8 @@ class ContentService {
   }
 
   /// `published == true` hujjatlarini `runQuery` + sahifalash (`offset` va `pageToken` fallback) bilan oladi.
-  Future<List<Map<String, dynamic>>> _queryPublished(String collection) async {
-    final all = <Map<String, dynamic>>[];
+  Future<List<Map<String, Object?>>> _queryPublished(String collection) async {
+    final all = <Map<String, Object?>>[];
     const pageSize = 100;
     var offset = 0;
 
@@ -200,7 +201,7 @@ class ContentService {
       var pageCount = 0;
       for (final row in arr) {
         if (row is Map && row[K.document] is Map) {
-          all.add(Map<String, dynamic>.from(row[K.document] as Map));
+          all.add(Map<String, Object?>.from(row[K.document] as Map));
           pageCount++;
         }
       }
@@ -210,7 +211,7 @@ class ContentService {
     return all;
   }
 
-  static dynamic _dec(dynamic v) {
+  static Object? _dec(Object? v) {
     if (v is! Map) return null;
     if (v.containsKey('stringValue')) return v[K.stringValue];
     if (v.containsKey('integerValue')) return int.tryParse(v[K.integerValue].toString()) ?? 0;
@@ -219,9 +220,9 @@ class ContentService {
     return null;
   }
 
-  static Map<String, dynamic> _docMap(Map<String, dynamic> doc) {
+  static Map<String, Object?> _docMap(Map<String, Object?> doc) {
     final fields = (doc[K.fields] as Map?) ?? const {};
-    final out = <String, dynamic>{
+    final out = <String, Object?>{
       K.id: (doc[K.name]?.toString() ?? '').split('/').last,
     };
     for (final e in fields.entries) {

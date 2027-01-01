@@ -23,7 +23,7 @@ class Activity {
   /// Topilmagan faoliyat o'rniga.
   static const unknown = Activity(rawId: 0, name: 'Noma’lum', color: '#607d8b');
 
-  factory Activity.fromMap(Map<dynamic, dynamic> m) => Activity(
+  factory Activity.fromMap(Map<Object?, Object?> m) => Activity(
         rawId: m[K.id],
         name: '${m[K.n]}',
         icon: '${m[K.i] ?? 'dot'}',
@@ -47,7 +47,7 @@ class RepeatLimit {
 
   const RepeatLimit({this.type, this.value = '', this.count = 1});
 
-  factory RepeatLimit.fromMap(Map<dynamic, dynamic> m) {
+  factory RepeatLimit.fromMap(Map<Object?, Object?> m) {
     final n = _int(m[K.v], 1);
     return RepeatLimit(type: m[K.t]?.toString(), value: '${m[K.v] ?? ''}', count: n == 0 ? 1 : n);
   }
@@ -76,7 +76,7 @@ class RepeatRule {
     this.limit,
   });
 
-  factory RepeatRule.fromMap(Map<dynamic, dynamic> m) {
+  factory RepeatRule.fromMap(Map<Object?, Object?> m) {
     final n = _int(m[K.n], 1);
     final wd = m[K.wd];
     final lim = m[K.lim];
@@ -113,7 +113,7 @@ class TimeBlock {
   final int? reminderMinutes;
 
   /// Asl yozuv (o'zgartirish va eski funksiyalar uchun).
-  final Map<dynamic, dynamic> raw;
+  final Map<Object?, Object?> raw;
 
   const TimeBlock._({
     required this.rawId,
@@ -129,7 +129,7 @@ class TimeBlock {
     required this.raw,
   });
 
-  factory TimeBlock.fromMap(Map<dynamic, dynamic> m) {
+  factory TimeBlock.fromMap(Map<Object?, Object?> m) {
     final rp = m[K.rp];
     final n = m[K.n];
     final minutes = n == null || n == '' ? -1 : _int(n, -1);

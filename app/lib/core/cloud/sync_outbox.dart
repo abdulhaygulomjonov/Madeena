@@ -99,13 +99,13 @@ class SyncOutbox {
     final raw = await _storage.read();
     if (raw != null && raw.trim().isNotEmpty) {
       try {
-        final m = jsonDecode(raw) as Map<String, dynamic>;
+        final m = jsonDecode(raw) as Map<String, Object?>;
         _deviceId = (m[K.deviceId]?.toString() ?? '').trim();
         _seq = (m[K.seq] as num?)?.toInt() ?? 0;
         final list = (m[K.ops] as List?) ?? const [];
         for (final item in list) {
           if (item is Map) {
-            final op = SyncOutboxOp.fromJson(item.cast<String, dynamic>());
+            final op = SyncOutboxOp.fromJson(item.cast<String, Object?>());
             if (op.opId.isNotEmpty) _ops.add(op);
           }
         }
@@ -130,7 +130,7 @@ class SyncOutbox {
     required String collection,
     required String docId,
     required OutboxOpType type,
-    required Map<String, dynamic> payload,
+    required Map<String, Object?> payload,
     String? opId,
   }) async {
     await ensureLoaded();
@@ -162,7 +162,7 @@ class SyncOutbox {
       collection: collection,
       docId: docId,
       type: type,
-      payload: Map<String, dynamic>.from(payload),
+      payload: Map<String, Object?>.from(payload),
       deviceId: _deviceId,
       createdSeq: _seq,
     );
@@ -256,7 +256,7 @@ class SyncOutbox {
 
   Future<void> _persist() async {
     if (_held) return;
-    final data = <String, dynamic>{
+    final data = <String, Object?>{
       K.deviceId: _deviceId,
       K.seq: _seq,
       K.ops: [for (final o in _ops) o.toJson()],

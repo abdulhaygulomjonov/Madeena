@@ -110,7 +110,7 @@ class SyncRecord {
 
   final String id;
   final String collection;
-  final Map<String, dynamic> payload;
+  final Map<String, Object?> payload;
 
   /// Server `REQUEST_TIME` (ms). Hali yuborilmagan lokal yozuvda `0`.
   final int serverUpdatedAtMs;
@@ -138,7 +138,7 @@ class SyncRecord {
   SyncRecord copyWith({
     String? id,
     String? collection,
-    Map<String, dynamic>? payload,
+    Map<String, Object?>? payload,
     int? serverUpdatedAtMs,
     int? deletedAtMs,
     String? deviceId,
@@ -157,7 +157,7 @@ class SyncRecord {
     );
   }
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
+  Map<String, Object?> toJson() => <String, Object?>{
         K.id: id,
         K.collection: collection,
         K.payload: payload,
@@ -168,10 +168,10 @@ class SyncRecord {
         K.lastOpId: lastOpId,
       };
 
-  factory SyncRecord.fromJson(Map<String, dynamic> json) => SyncRecord(
+  factory SyncRecord.fromJson(Map<String, Object?> json) => SyncRecord(
         id: json[K.id]?.toString() ?? '',
         collection: json[K.collection]?.toString() ?? '',
-        payload: (json[K.payload] as Map?)?.cast<String, dynamic>() ?? const {},
+        payload: (json[K.payload] as Map?)?.cast<String, Object?>() ?? const {},
         serverUpdatedAtMs: (json[K.serverUpdatedAtMs] as num?)?.toInt() ?? 0,
         deletedAtMs: (json[K.deletedAtMs] as num?)?.toInt(),
         deviceId: json[K.deviceId]?.toString() ?? '',
@@ -189,7 +189,7 @@ class SyncOutboxOp {
   final String collection;
   final String docId;
   final OutboxOpType type;
-  final Map<String, dynamic> payload;
+  final Map<String, Object?> payload;
   final String deviceId;
   final int schemaVersion;
   final int createdSeq;
@@ -226,7 +226,7 @@ class SyncOutboxOp {
         nextRetryAtMs: nextRetryAtMs ?? this.nextRetryAtMs,
       );
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
+  Map<String, Object?> toJson() => <String, Object?>{
         K.opId: opId,
         K.collection: collection,
         K.docId: docId,
@@ -239,7 +239,7 @@ class SyncOutboxOp {
         K.nextRetryAtMs: nextRetryAtMs,
       };
 
-  factory SyncOutboxOp.fromJson(Map<String, dynamic> json) => SyncOutboxOp(
+  factory SyncOutboxOp.fromJson(Map<String, Object?> json) => SyncOutboxOp(
         opId: json[K.opId]?.toString() ?? '',
         collection: json[K.collection]?.toString() ?? '',
         docId: json[K.docId]?.toString() ?? '',
@@ -247,7 +247,7 @@ class SyncOutboxOp {
           (e) => e.name == json[K.type],
           orElse: () => OutboxOpType.upsert,
         ),
-        payload: (json[K.payload] as Map?)?.cast<String, dynamic>() ?? const {},
+        payload: (json[K.payload] as Map?)?.cast<String, Object?>() ?? const {},
         deviceId: json[K.deviceId]?.toString() ?? '',
         schemaVersion: (json[K.schemaVersion] as num?)?.toInt() ?? SyncRecord.currentSchemaVersion,
         createdSeq: (json[K.createdSeq] as num?)?.toInt() ?? 0,

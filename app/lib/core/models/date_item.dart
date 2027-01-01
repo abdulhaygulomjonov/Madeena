@@ -20,12 +20,12 @@ class DateItem {
     this.remindTime,
   });
 
-  static int idOf(Map<dynamic, dynamic> m) {
+  static int idOf(Map<Object?, Object?> m) {
     final v = m[K.id];
     return v is num ? v.toInt() : 0;
   }
 
-  factory DateItem.fromMap(Map<dynamic, dynamic> m) {
+  factory DateItem.fromMap(Map<Object?, Object?> m) {
     final rd = m[K.rd];
     return DateItem(
       id: idOf(m),
@@ -44,7 +44,7 @@ class DateItem {
             if (r is Map) DateItem.fromMap(r),
       ];
 
-  Map<String, dynamic> toMap() => {
+  Map<String, Object?> toMap() => {
         K.id: id,
         K.t: title,
         K.d: dateIso,

@@ -15,7 +15,7 @@ class Memo {
   Memo copyWith({String? text, List<String>? times, bool? on}) =>
       Memo(id: id, text: text ?? this.text, times: times ?? this.times, on: on ?? this.on);
 
-  Map<String, dynamic> toJson() => {K.id: id, K.text: text, K.times: times, K.on: on ? 1 : 0};
+  Map<String, Object?> toJson() => {K.id: id, K.text: text, K.times: times, K.on: on ? 1 : 0};
 
   static Memo? fromJson(Object? j) {
     if (j is! Map) return null;

@@ -19,19 +19,19 @@ class LegacyMigrator {
 
   final PrefsStore _prefs;
   final SyncOutbox _outbox;
-  final Future<void> Function(Map<String, dynamic> pack)? _backupWriter;
+  final Future<void> Function(Map<String, Object?> pack)? _backupWriter;
 
   LegacyMigrator(
     this._prefs,
     this._outbox, {
-    Future<void> Function(Map<String, dynamic> pack)? backupWriter,
+    Future<void> Function(Map<String, Object?> pack)? backupWriter,
   }) : _backupWriter = backupWriter;
 
   bool get isMigrated => _prefs.getString(migratedKey) == '1';
 
   /// Qayta chaqirilsa ikki marta yozmaydi (idempotent).
   /// Migratsiya boshlanishidan oldin lokal zaxira nusxa olinadi.
-  Future<int> migrateEnvelope(Map<String, dynamic> pack, {bool force = false}) async {
+  Future<int> migrateEnvelope(Map<String, Object?> pack, {bool force = false}) async {
     if (isMigrated && !force) return 0;
     if (!SyncDataProbe.hasUserData(pack)) {
       await _prefs.setString(migratedKey, '1');
@@ -46,10 +46,10 @@ class LegacyMigrator {
     }
 
     var enqueued = 0;
-    final data = (pack[K.data] as Map?)?.cast<String, dynamic>() ?? const {};
-    final ls = (pack[K.ls] as Map?)?.cast<String, dynamic>() ?? const {};
-    final x = (pack[K.x] as Map?)?.cast<String, dynamic>() ?? const {};
-    final xPrefs = (x[K.prefs] as Map?)?.cast<String, dynamic>() ?? const {};
+    final data = (pack[K.data] as Map?)?.cast<String, Object?>() ?? const {};
+    final ls = (pack[K.ls] as Map?)?.cast<String, Object?>() ?? const {};
+    final x = (pack[K.x] as Map?)?.cast<String, Object?>() ?? const {};
+    final xPrefs = (x[K.prefs] as Map?)?.cast<String, Object?>() ?? const {};
 
     Object? pref(String k) => xPrefs.containsKey(k) ? xPrefs[k] : ls[k];
 
@@ -63,7 +63,7 @@ class LegacyMigrator {
         collection: 'tasks',
         docId: id,
         type: OutboxOpType.upsert,
-        payload: item.cast<String, dynamic>(),
+        payload: item.cast<String, Object?>(),
         opId: 'mig-task-$id',
       );
       enqueued++;
@@ -79,14 +79,14 @@ class LegacyMigrator {
         collection: 'dates',
         docId: id,
         type: OutboxOpType.upsert,
-        payload: item.cast<String, dynamic>(),
+        payload: item.cast<String, Object?>(),
         opId: 'mig-date-$id',
       );
       enqueued++;
     }
 
     // 3. Tables (har jadval alohida hujjat).
-    final tb = (data[K.tb] as Map?)?.cast<String, dynamic>() ?? const {};
+    final tb = (data[K.tb] as Map?)?.cast<String, Object?>() ?? const {};
     final tables = (tb[K.tables] as List?) ?? const [];
     for (var i = 0; i < tables.length; i++) {
       final item = tables[i];
@@ -96,7 +96,7 @@ class LegacyMigrator {
         collection: 'tables',
         docId: id,
         type: OutboxOpType.upsert,
-        payload: item.cast<String, dynamic>(),
+        payload: item.cast<String, Object?>(),
         opId: 'mig-table-$id',
       );
       enqueued++;
@@ -113,7 +113,7 @@ class LegacyMigrator {
           collection: 'blocks',
           docId: id,
           type: OutboxOpType.upsert,
-          payload: {K.uSrc: col, ...item.cast<String, dynamic>()},
+          payload: {K.uSrc: col, ...item.cast<String, Object?>()},
           opId: 'mig-$id',
         );
         enqueued++;
@@ -179,7 +179,7 @@ class LegacyMigrator {
 
   /// Almashtirish yoki migratsiyadan oldin lokal zaxira nusxa oladi (oxirgi 3 tasi saqlanadi).
   static Future<File?> savePreReplaceBackup(
-    Map<String, dynamic> pack, {
+    Map<String, Object?> pack, {
     String prefix = 'prelocal',
   }) async {
     try {

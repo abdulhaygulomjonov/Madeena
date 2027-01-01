@@ -155,7 +155,7 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
           onTimeout: () => throw Exception('Internet sekin yoki ulanish yo’q.'),
         );
     if (res.statusCode != 200) throw Exception('Email aniqlanmadi (${res.statusCode})');
-    final j = jsonDecode(res.body) as Map<String, dynamic>;
+    final j = jsonDecode(res.body) as Map<String, Object?>;
     final name = j[K.name]?.toString() ?? '';
     if (name.isNotEmpty) {
       await _prefs.setString(PrefsKeys.gName, name);
@@ -168,7 +168,7 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
   static const _ownerKey = 'g-owner'; // `g-` prefiksi: bulutga yuborilmaydi
 
   /// Telefondagi ma'lumot [previous] akkauntiga tegishli bo'lsa va [next] ulanayotgan bo'lsa so'raladi.
-  static bool needsSwitchConfirm(String previous, String next, Map<String, dynamic> localPack) =>
+  static bool needsSwitchConfirm(String previous, String next, Map<String, Object?> localPack) =>
       previous.isNotEmpty &&
       previous.toLowerCase() != next.toLowerCase() &&
       SyncDataProbe.hasUserData(localPack);
@@ -187,16 +187,16 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
   }
 
   /// Yozuvli sinxron uchun joriy snapshot.
-  Future<Map<String, dynamic>> exportPack() async {
+  Future<Map<String, Object?>> exportPack() async {
     await _store.ensureLoaded();
-    return jsonDecode(jsonEncode(await _gPack())) as Map<String, dynamic>;
+    return jsonDecode(jsonEncode(await _gPack())) as Map<String, Object?>;
   }
 
   /// Firestore'dan kelgan o'zgarishni yozadi. Fokus taymeriga tegmaydi.
   /// [base] — o'zgarish hisoblangan paytdagi holat. Undan beri foydalanuvchi yozgan yoki
   /// tahrirlash oynasi ochiq bo'lsa `false`: keyingi siklda qayta hisoblanadi.
   Future<bool> applySynced(
-    Map<String, dynamic> pack,
+    Map<String, Object?> pack,
     Set<String> prefKeys,
     Map<String, String> base,
   ) async {
@@ -208,10 +208,10 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
     if (_store.editing > 0 || RecordCodec.canonical(now) != RecordCodec.canonical(base)) {
       return false;
     }
-    await _store.replaceEnvelope(Map<String, dynamic>.from(pack)..remove('x'));
+    await _store.replaceEnvelope(Map<String, Object?>.from(pack)..remove('x'));
     final x = pack[K.x] as Map;
     final prefs = x[K.prefs] as Map;
-    final extras = <String, dynamic>{};
+    final extras = <String, Object?>{};
     for (final k in prefKeys) {
       if (k.startsWith('ext-')) {
         extras[k.substring(4)] = x[k.substring(4)];
@@ -292,9 +292,9 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
   }
 
   /// `gPack()` (block-01.js)
-  Future<Map<String, dynamic>> _gPack() async {
+  Future<Map<String, Object?>> _gPack() async {
     final env = await _store.ensureLoaded();
-    final ls = <String, dynamic>{};
+    final ls = <String, Object?>{};
     for (final e in _store.ls.entries) {
       if (!gSkip(e.key)) ls[e.key] = _prefs.raw(e.key) ?? e.value;
     }

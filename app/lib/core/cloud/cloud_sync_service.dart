@@ -204,7 +204,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   }
 
   /// Akkaunt o'zgarganini tekshiradi: boshqa email bo'lsa `accountMismatch` qo'yadi.
-  Future<bool> checkAccountSwitch(String nextEmail, Map<String, dynamic> localPack) async {
+  Future<bool> checkAccountSwitch(String nextEmail, Map<String, Object?> localPack) async {
     final prevEmail = (_prefs.getString(_lastEmailKey) ?? _prefs.getString(PrefsKeys.gEmail) ?? '').trim();
     if (prevEmail.isNotEmpty &&
         prevEmail.toLowerCase() != nextEmail.trim().toLowerCase() &&
@@ -227,7 +227,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     required String collection,
     required String docId,
     required OutboxOpType type,
-    required Map<String, dynamic> payload,
+    required Map<String, Object?> payload,
     String? opId,
   }) async {
     await _outbox.enqueue(

@@ -37,8 +37,8 @@ class ExtrasSync {
 
   bool _synced(String k) => !_local.contains(k) && !_skip(k);
 
-  Future<Map<String, dynamic>> snapshot() async {
-    final prefs = <String, dynamic>{};
+  Future<Map<String, Object?>> snapshot() async {
+    final prefs = <String, Object?>{};
     final keys = _prefs.keys.where(_synced).toList()..sort();
     for (final k in keys) {
       final v = _prefs.raw(k);
@@ -54,7 +54,7 @@ class ExtrasSync {
   static String fingerprint(Object? snapshot) =>
       sha256.convert(utf8.encode(jsonEncode(snapshot))).toString();
 
-  Future<void> restore(Map<String, dynamic> x) async {
+  Future<void> restore(Map<String, Object?> x) async {
     final prefs = x[K.prefs];
     if (prefs is Map) {
       for (final e in prefs.entries) {
@@ -71,7 +71,7 @@ class ExtrasSync {
   Object? _withoutRunningTimer(String key, Object? value) {
     if (key != PrefsKeys.ndV1 || value is! String) return value;
     try {
-      final m = jsonDecode(value) as Map<String, dynamic>;
+      final m = jsonDecode(value) as Map<String, Object?>;
       m[K.run] = null;
       return jsonEncode(m);
     } catch (caughtError, caughtStack) {
@@ -82,9 +82,9 @@ class ExtrasSync {
 
   // Rasm o'zgarmaguncha base64 qayta hisoblanmaydi (fayl yo'li + hajmi + o'zgargan vaqti bo'yicha).
   String? _avatarKey;
-  Map<String, dynamic>? _avatarCache;
+  Map<String, Object?>? _avatarCache;
 
-  Future<Map<String, dynamic>?> _readAvatar() async {
+  Future<Map<String, Object?>?> _readAvatar() async {
     final path = _prefs.getString(PrefsKeys.pAvatar) ?? '';
     if (path.isEmpty) return null;
     final f = File(path);
@@ -104,7 +104,7 @@ class ExtrasSync {
     final key = '$path|${st.size}|${st.modified.millisecondsSinceEpoch}';
     if (key == _avatarKey && _avatarCache != null) return _avatarCache;
     final dot = path.lastIndexOf('.');
-    final out = <String, dynamic>{
+    final out = <String, Object?>{
       K.ext: dot >= 0 && path.length - dot <= 5 ? path.substring(dot) : '.jpg',
       K.b64: base64Encode(await f.readAsBytes()),
     };
@@ -145,13 +145,13 @@ class ExtrasSync {
     }
   }
 
-  Future<Map<String, dynamic>> _readNative() async {
-    final out = <String, dynamic>{
+  Future<Map<String, Object?>> _readNative() async {
+    final out = <String, Object?>{
       K.keep: await _native.getKeep(),
       K.lockScr: await _native.getLockScr(),
     };
     try {
-      final a = jsonDecode(await _native.astGet()) as Map<String, dynamic>;
+      final a = jsonDecode(await _native.astGet()) as Map<String, Object?>;
       if (a[K.init] == 1) {
         out[K.ast] = {K.on: a[K.on], K.side: a[K.side], K.y: a[K.y], K.fav: a[K.fav]};
       }
@@ -161,7 +161,7 @@ class ExtrasSync {
     return out;
   }
 
-  Future<void> _writeNative(Map<dynamic, dynamic> n) async {
+  Future<void> _writeNative(Map<Object?, Object?> n) async {
     if (n[K.keep] is bool) await _native.setKeep(n[K.keep] as bool);
     if (n[K.lockScr] is bool) await _native.setLockScr(n[K.lockScr] as bool);
     if (n[K.ast] is Map) await _native.astSet(jsonEncode(n[K.ast]));

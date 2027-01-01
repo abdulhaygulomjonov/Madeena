@@ -1,3 +1,4 @@
+import '../../core/utils/json_read.dart';
 import '../../core/models/keys.dart';
 import '../../core/app_log.dart';
 import 'dart:convert';
@@ -71,7 +72,7 @@ class AssistNotifier extends StateNotifier<AssistState> {
         next = next.copyWith(
           on: o[K.on] != false,
           side: o[K.side] == 0 ? 0 : 1,
-          y: (o[K.y] as num?)?.toDouble() ?? 0.62,
+          y: asNum(o[K.y])?.toDouble() ?? 0.62,
           fav: AssistApp.parseList(o[K.fav]),
         );
       }

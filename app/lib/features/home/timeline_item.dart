@@ -1,3 +1,4 @@
+import '../../core/utils/json_read.dart';
 import '../../core/models/keys.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../core/utils/hijri_date.dart';
@@ -83,7 +84,7 @@ class TimelineItem {
         date: date,
       );
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
         K.id: id,
         K.sec: section,
         K.t: title,
@@ -98,7 +99,7 @@ class TimelineItem {
         if (date.isNotEmpty) K.dt: date,
       };
 
-  factory TimelineItem.fromJson(Map<String, dynamic> j) => TimelineItem(
+  factory TimelineItem.fromJson(Map<String, Object?> j) => TimelineItem(
         id: j[K.id]?.toString() ?? '',
         section: j[K.sec]?.toString() ?? 'before_fajr',
         title: j[K.t]?.toString() ?? '',
@@ -107,21 +108,21 @@ class TimelineItem {
         done: j[K.x] == 1,
         days: [
           if (j[K.d] is List)
-            for (final x in (j[K.d] as List))
+            for (final x in (asList(j[K.d]) ?? const []))
               if (x is num && x >= 1 && x <= 7) x.toInt(),
         ],
         mdays: [
           if (j[K.md] is List)
-            for (final x in (j[K.md] as List))
+            for (final x in (asList(j[K.md]) ?? const []))
               if (x is num && x >= 1 && x <= 31) x.toInt(),
         ],
         hmdays: [
           if (j[K.hmd] is List)
-            for (final x in (j[K.hmd] as List))
+            for (final x in (asList(j[K.hmd]) ?? const []))
               if (x is num && x >= 1 && x <= 30) x.toInt(),
         ],
-        dur: (j[K.dur] as num?)?.toInt() ?? 0,
-        rem: (j[K.rem] as num?)?.toInt() ?? -1,
+        dur: asNum(j[K.dur])?.toInt() ?? 0,
+        rem: asNum(j[K.rem])?.toInt() ?? -1,
         date: j[K.dt]?.toString() ?? '',
       );
 }

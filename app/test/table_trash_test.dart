@@ -15,7 +15,7 @@ void main() {
     final sp = await SharedPreferences.getInstance();
     final prefs = PrefsStore(sp);
     final store = UnifiedStore(prefs, backupLoader: () async => null);
-    await store.load();
+    await store.ensureLoaded();
     return (prefs, store);
   }
 

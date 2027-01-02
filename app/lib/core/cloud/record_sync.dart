@@ -259,6 +259,16 @@ class RecordSync {
     final resetRequest = int.tryParse('${prefs['zk-reset-request'] ?? 0}') ?? 0;
     final localTotal = int.tryParse('${prefs[K.zkTotal] ?? 0}') ?? 0;
     final previousTotal = (state[K.total] as num?)?.toInt();
+    // Calculate other devices' contributions before deriving a legacy local seed.
+    // Only contributions in the active reset generation are counted.
+    var others = 0;
+    final provisionalEpoch = remoteReset > localEpoch ? remoteReset : localEpoch;
+    for (final r in counters) {
+      if (!r.id.startsWith('zk_') || r.id == 'zk_reset') continue;
+      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+      if (generation != provisionalEpoch || r.id == own) continue;
+      others += _value(r);
+    }
     // Old app builds reset only zk-total. Treat a backwards local move as a
     // reset request too, preserving compatibility during rolling upgrades.
     final legacyReset = previousTotal != null && localTotal < previousTotal && resetRequest == 0;
@@ -277,17 +287,13 @@ class RecordSync {
     final legacyDelta = previousTotal == null ? 0 : localTotal - previousTotal;
     final localIncrement = pendingTotal > 0 ? pendingTotal : (legacyDelta > 0 ? legacyDelta : 0);
     final mine = (resetNow || remoteResetObserved) ? localIncrement : seededOwn + localIncrement;
-    var others = 0;
-    for (final r in counters) {
-      if (!r.id.startsWith('zk_') || r.id == 'zk_reset') continue;
-      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
-      if (generation != epoch) continue;
-      final value = _value(r);
-      if (r.id == own) {
-        // Only the current generation is authoritative for this device.
-        continue;
+    if (epoch != provisionalEpoch) {
+      others = 0;
+      for (final r in counters) {
+        if (!r.id.startsWith('zk_') || r.id == 'zk_reset' || r.id == own) continue;
+        final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+        if (generation == epoch) others += _value(r);
       }
-      others += value;
     }
     final newTotal = others + mine;
     if (newTotal.toString() != '${prefs[K.zkTotal] ?? 0}') {

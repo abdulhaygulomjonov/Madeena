@@ -45,9 +45,8 @@ void main() {
     await tester.tap(find.text(StringsUz.titleSettings));
     await tester.pump();
     expect(nav().tab, MainTab.settings);
-    await tester.tap(find.text(StringsUz.titleApps));
-    await tester.pump();
-    expect(nav().tab, MainTab.apps);
+    expect(find.text(StringsUz.titleApps), findsNothing);
+    expect(find.text(UiStr.sBildirishnomalar), findsNothing);
   });
 
   testWidgets('ilovalar ekrani: mini ilova va tashqi sayt', (tester) async {

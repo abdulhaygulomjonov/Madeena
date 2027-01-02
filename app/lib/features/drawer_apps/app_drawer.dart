@@ -77,18 +77,8 @@ class AppDrawer extends ConsumerWidget {
                           label: StringsUz.titleActs,
                           onTap: () => notifier.openApp(MiniApp.acts),
                         ),
-                        _DrawerTile(
-                          glyph: MadeenaGlyph.apps,
-                          label: StringsUz.titleApps,
-                          onTap: () => notifier.showTab(MainTab.apps),
-                        ),
                         const SizedBox(height: 12),
                         _SectionLabel(text: 'VOSITALAR', color: t.mu),
-                        _DrawerTile(
-                          glyph: MadeenaGlyph.notifications,
-                          label: UiStr.sBildirishnomalar,
-                          onTap: () => notifier.showTab(MainTab.settings),
-                        ),
                         _DrawerTile(
                           glyph: MadeenaGlyph.zikr,
                           label: UiStr.sZikrHisoblagich,

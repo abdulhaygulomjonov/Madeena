@@ -5,8 +5,8 @@ import '../../app/theme/app_tokens.dart';
 import 'cloud_sync_service.dart';
 import 'sync_models.dart';
 
-/// Yuqori qismdagi ixcham sinxron holat belgisi.
-/// Mehmon rejimida umuman ko'rinmaydi (bezovta qilmaslik uchun).
+/// Yuqori qismdagi ixcham sinxron belgisi. Faqat xato bo'lganda ko'rinadi:
+/// aks holda ma'lumot bulutga bormayotganini foydalanuvchi bilmay qoladi.
 class SyncStatusPill extends ConsumerWidget {
   final VoidCallback? onTap;
   const SyncStatusPill({super.key, this.onTap});
@@ -15,7 +15,7 @@ class SyncStatusPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sync = ref.watch(cloudSyncProvider);
     final label = sync.label;
-    if (!sync.linked || label.isEmpty) {
+    if (!sync.linked || label.isEmpty || sync.phase != SyncPhase.error) {
       return const SizedBox.shrink();
     }
 

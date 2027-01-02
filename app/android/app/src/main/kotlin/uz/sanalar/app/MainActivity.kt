@@ -124,8 +124,8 @@ class MainActivity : FlutterFragmentActivity() {
             val last = cp.getString("last", null)
             if (last != null) {
                 cp.edit().remove("last").apply()
-                Log.e("MadeenaCrash", last)
                 val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                if (isDebug) Log.e("MadeenaCrash", last)
                 AlertDialog.Builder(this)
                     .setTitle(if (isDebug) "Xato (Debug)" else "Kutilmagan xatolik")
                     .setMessage(
@@ -186,10 +186,6 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onStart() {
         super.onStart()
         lkVis = true
-    }
-
-    override fun onPause() {
-        super.onPause()
     }
 
     override fun onStop() {

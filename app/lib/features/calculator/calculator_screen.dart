@@ -25,6 +25,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _result = _eval(_expr);
       } else if (key == '=') {
         _result = _eval(_expr);
+        // Tugallangan ifoda bo'lsa natija bilan davom etiladi.
+        if (RegExp(r'[0-9)]$').hasMatch(_expr) && !_expr.contains('..') && double.tryParse(_result) != null && !_result.contains('e')) {
+          _expr = _result;
+        }
       } else if (key == '( )') {
         _expr += _nextParen();
         _result = _eval(_expr);

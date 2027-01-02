@@ -14,6 +14,7 @@ import org.json.JSONObject
 object Store {
     const val NOT = "notifs"
     const val NCODES = "notif_codes"
+    const val SNOOZE = "notif_snoozed"
     const val WID = "widget"
 
     const val SHOWN = "notif_shown"
@@ -140,20 +141,47 @@ object Store {
     }
 
     @JvmStatic
-    fun saveNotifs(c: Context, json: String) {
+    fun saveNotifs(c: Context, json: String): Boolean {
+        JSONArray(json) // buzilgan ro'yxat eskisini bosib yubormasin
         fireDue(c)
-        p(c).edit().putString(NOT, json).apply()
-        scheduleNotifs(c)
+        val saved = p(c).edit().putString(NOT, json).commit()
+        return scheduleNotifs(c) && saved
+    }
+
+    /** "10 daqiqadan keyin": alohida saqlanadi, ro'yxat yangilansa ham, reboot'dan keyin ham qoladi. */
+    @Synchronized
+    @JvmStatic
+    fun addSnooze(c: Context, o: JSONObject) {
+        val old = JSONArray(p(c).getString(SNOOZE, "[]") ?: "[]")
+        val lim = System.currentTimeMillis() - CATCHUP_MS
+        val next = JSONArray()
+        for (i in 0 until old.length()) {
+            val x = old.getJSONObject(i)
+            if (x.optLong("ts", 0) >= lim) next.put(x)
+        }
+        next.put(o)
+        p(c).edit().putString(SNOOZE, next.toString()).commit()
+    }
+
+    /** Kechiktirilganlar birinchi (WINDOW chegarasiga tushib qolmasin), keyin asosiy ro'yxat. */
+    private fun pending(sp: SharedPreferences): JSONArray {
+        val out = JSONArray()
+        for (key in arrayOf(SNOOZE, NOT)) {
+            try {
+                val a = JSONArray(sp.getString(key, "[]") ?: "[]")
+                for (i in 0 until a.length()) out.put(a.get(i))
+            } catch (_e: Exception) { log(_e) }
+        }
+        return out
     }
 
     @JvmStatic
-    fun scheduleNotifs(c: Context) {
-        scheduleNotifs(c, true, false)
-    }
+    fun scheduleNotifs(c: Context): Boolean = scheduleNotifs(c, true, false)
 
     @Synchronized
     @JvmStatic
-    fun scheduleNotifs(c: Context, full: Boolean, catchUp: Boolean) {
+    fun scheduleNotifs(c: Context, full: Boolean, catchUp: Boolean): Boolean {
+        var ok = true
         fireDue(c, catchUp)
         val now = HashSet<String>()
         try {
@@ -175,7 +203,7 @@ object Store {
                     } catch (_e: Exception) { Store.log(_e) }
                 }
             }
-            val arr = JSONArray(sp.getString(NOT, "[]") ?: "[]")
+            val arr = pending(sp)
             val used = HashSet<Int>()
             var n = 0
             for (i in 0 until arr.length()) {
@@ -195,16 +223,28 @@ object Store {
                         putExtra("body", o.optString("body", ""))
                     }
                     val pi = PendingIntent.getBroadcast(c, code, `in`, flags())
-                    if (!setAt(am, ts, pi)) break
+                    if (!setAt(am, ts, pi)) {
+                        ok = false
+                        break
+                    }
                     now.add("$code|$ts")
                     n++
-                } catch (_e: Exception) { Store.log(_e) }
+                } catch (_e: Exception) {
+                    ok = false
+                    Store.log(_e)
+                }
             }
             val h = Intent(c, NotifReceiver::class.java).apply { putExtra("hb", true) }
             val hp = PendingIntent.getBroadcast(c, HB_CODE, h, flags())
-            if (n > 0 || Live.on(c) || LockService.enabled(c)) setAt(am, cur + HB_MS, hp)
-            else am.cancel(hp)
-        } catch (_e: Exception) { Store.log(_e) }
+            if (n > 0 || Live.on(c) || LockService.enabled(c)) {
+                // Heartbeat aniq vaqt talab qilmaydi: noaniq signal batareyani tejaydi.
+                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cur + HB_MS, hp)
+                else am.set(AlarmManager.RTC_WAKEUP, cur + HB_MS, hp)
+            } else am.cancel(hp)
+        } catch (_e: Exception) {
+            ok = false
+            Store.log(_e)
+        }
         try {
             p(c).edit().putStringSet(NCODES, now).apply()
         } catch (_e: Exception) { Store.log(_e) }
@@ -213,6 +253,7 @@ object Store {
         } catch (_e: Throwable) { Store.log(_e) }
         KeepService.ensure(c)
         LockService.ensure(c)
+        return ok
     }
 
     @JvmStatic
@@ -221,7 +262,7 @@ object Store {
     fun fireDue(c: Context, allowStale: Boolean = false) {
         try {
             val sp = p(c)
-            val arr = JSONArray(sp.getString(NOT, "[]") ?: "[]")
+            val arr = pending(sp)
             val cur = System.currentTimeMillis()
             val items = ArrayList<JSONObject>()
             for (i in 0 until arr.length()) {
@@ -246,7 +287,8 @@ object Store {
             val ts = o.optLong("ts", 0)
             val ch = o.optString("ch", "dates")
             if (!claim(c, id, ts)) return
-            Notif.show(c, ("n$id").hashCode(), ch, o.optString("title", ""), o.optString("body", ""), ts)
+            val shown = Notif.show(c, ("n$id").hashCode(), ch, o.optString("title", ""), o.optString("body", ""), ts)
+            if (!shown) unclaim(c, id, ts)
         } catch (_e: Throwable) { Store.log(_e) }
     }
 
@@ -266,6 +308,20 @@ object Store {
             sp.edit().putString(SHOWN, b.toString()).apply()
         } catch (_e: Exception) { Store.log(_e) }
         return true
+    }
+
+    /** Ko'rsatib bo'lmasa belgini qaytarib oladi: keyingi heartbeat qayta urinadi. */
+    @Synchronized
+    @JvmStatic
+    fun unclaim(c: Context, id: String?, ts: Long) {
+        if (id.isNullOrEmpty()) return
+        try {
+            val sp = p(c)
+            val a = JSONArray(sp.getString(SHOWN, "[]") ?: "[]")
+            val b = JSONArray()
+            for (i in 0 until a.length()) if (a.getString(i) != "$id|$ts") b.put(a.getString(i))
+            sp.edit().putString(SHOWN, b.toString()).apply()
+        } catch (_e: Exception) { log(_e) }
     }
 
     @JvmStatic

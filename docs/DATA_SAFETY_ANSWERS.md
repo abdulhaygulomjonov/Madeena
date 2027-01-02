@@ -9,6 +9,7 @@ Ha — faqat foydalanuvchi akkaunti va ilova ma'lumotlari.
 | Tur | Misollar | Maqsad | Majburiy? |
 |-----|----------|--------|-----------|
 | Personal info | Email, ism (Google Sign-In) | Akkaunt, sinxron | Ha (sinxron uchun) |
+| Crash logs | Xato matni, ilova versiyasi, platforma | Barqarorlik | Yo'q (o'chirish mumkin) |
 | App activity | Vazifa, jadval, eslatma, sana | Ilova funksiyasi | Ha |
 | Photos and videos | Profil rasmi (ixtiyoriy) | Profil | Yo'q |
 | Device IDs | Qurilma identifikatori (sinxron) | Konflikt/qurilma farqi | Ha (texnik) |

@@ -85,19 +85,6 @@ object Notif {
         return true
     }
 
-    private fun dropOld(nm: NotificationManager, keepId: Int) {
-        if (Build.VERSION.SDK_INT < 26) return
-        try {
-            for (s in nm.activeNotifications) {
-                if (s.id == keepId) continue
-                val cid = s.notification.channelId
-                if (cid == "dates" || cid == "tasks" || cid == "virds" || cid == "news" || cid == "memo" || cid == "prayer") {
-                    nm.cancel(s.tag, s.id)
-                }
-            }
-        } catch (_e: Throwable) { Store.log(_e) }
-    }
-
     @JvmStatic
     @JvmOverloads
     fun show(
@@ -124,7 +111,12 @@ object Notif {
                 .setWhen(whenMs)
                 .setShowWhen(true)
                 .setAutoCancel(true)
-            b.setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC)
+            // Qulf ekranida "maxfiy matnni yashirish" yoqilgan bo'lsa, faqat umumiy nusxa ko'rinadi.
+            val pub = builder(c, ch)
+            brand(c, pub).setContentTitle("Madeena").setContentText("Eslatma")
+            b.setCategory(Notification.CATEGORY_REMINDER)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(pub.build())
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL)
             if (Build.VERSION.SDK_INT >= 24) {
@@ -161,10 +153,10 @@ object Notif {
                 )
             }
             val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            dropOld(nm, id)
             nm.notify(id, b.build())
             true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            Store.log(t)
             false
         }
     }

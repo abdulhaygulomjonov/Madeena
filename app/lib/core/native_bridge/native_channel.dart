@@ -65,6 +65,7 @@ class NativeChannel {
 
   /// Telefon yoqilganidan beri o'tgan vaqt (soatni o'zgartirish ta'sir qilmaydi).
   Future<int?> elapsed() => _invoke<int>('elapsed');
+  Future<int?> bootCount() => _invoke<int>('bootCount');
 
   /// Android Keystore'dagi PIN kaliti bilan HMAC-SHA256 (base64 → base64). Xato bo'lsa null.
   Future<String?> ksSign(String dataBase64) => _invoke<String>('ksSign', {K.data: dataBase64});
@@ -73,7 +74,7 @@ class NativeChannel {
   Future<bool?> ksHas() => _invoke<bool>('ksHas');
 
   // --- Notifications ---
-  Future<void> notifSync(String json) => _invoke('notifSync', {K.json: json});
+  Future<bool> notifSync(String json) async => (await _invoke<bool>('notifSync', {K.json: json})) ?? false;
   Future<bool> notifTest() async => (await _invoke<bool>('notifTest')) ?? false;
   Future<void> notifSettings() => _invoke('notifSettings');
   Future<String?> liveSync(String json) => _invoke<String>('liveSync', {K.json: json});

@@ -82,7 +82,14 @@ class TrackerWidget : AppWidgetProvider() {
         fun roundedBg(c: Context, data: String, wdp: Int, hdp: Int, dim: Int): Bitmap? {
             return try {
                 val b = Base64.decode(data.substring(data.indexOf(',') + 1), Base64.DEFAULT)
-                val src = BitmapFactory.decodeByteArray(b, 0, b.size) ?: return null
+                // Avval o'lchami o'qiladi, katta rasm kichraytirib ochiladi (xotira tejaladi).
+                val opt = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(b, 0, b.size, opt)
+                var sample = 1
+                while (maxOf(opt.outWidth, opt.outHeight) / (sample * 2) >= 1120) sample *= 2
+                opt.inJustDecodeBounds = false
+                opt.inSampleSize = sample
+                val src = BitmapFactory.decodeByteArray(b, 0, b.size, opt) ?: return null
                 val d = c.resources.displayMetrics.density
                 val w = maxOf(100f, wdp * d)
                 val h = maxOf(60f, hdp * d)

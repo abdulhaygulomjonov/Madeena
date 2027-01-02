@@ -49,4 +49,4 @@ Manba: `RecordCodec.project`, `ExtrasSync`, `FirestoreSyncClient.userCollections
 
 ## Drive
 
-Avtomatik yozish o'chirilgan. Pack o'qish/yozish hali CloudSync uchun ishlatiladi (exportPack/applySynced). Drive fayllari o'chirilmaydi.
+Ilova Google Drive'dan foydalanmaydi. Sinxron faqat Cloud Firestore orqali. Eski versiyalar yaratgan Drive fayllari o'chirilmaydi.

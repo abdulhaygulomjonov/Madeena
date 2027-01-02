@@ -8,6 +8,9 @@
         <exclude domain="sharedpref" path="gauth.xml" />
         <include domain="root" path="app_flutter/" />
         <exclude domain="root" path="app_flutter/orig/sync/" />
+        <exclude domain="root" path="app_flutter/orig/work/snaps/" />
+        <exclude domain="root" path="app_flutter/orig/drive_backups/" />
+        <include domain="device_sharedpref" path="tracker_native.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
@@ -17,5 +20,8 @@
         <exclude domain="sharedpref" path="gauth.xml" />
         <include domain="root" path="app_flutter/" />
         <exclude domain="root" path="app_flutter/orig/sync/" />
+        <exclude domain="root" path="app_flutter/orig/work/snaps/" />
+        <exclude domain="root" path="app_flutter/orig/drive_backups/" />
+        <include domain="device_sharedpref" path="tracker_native.xml" />
     </device-transfer>
 </data-extraction-rules>

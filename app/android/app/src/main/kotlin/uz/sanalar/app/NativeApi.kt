@@ -82,8 +82,8 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "notifSync" -> {
                 val json = call.argument<String>("json") ?: "[]"
                 notifExec.execute {
-                    try { notifSync(json) } catch (e: Exception) { Store.log(e) }
-                    a.runOnUiThread { result.success(null) }
+                    val ok = try { notifSync(json) } catch (e: Exception) { Store.log(e); false }
+                    a.runOnUiThread { result.success(ok) }
                 }
             }
             "tlSync" -> { tlSync(call.argument<String>("json")); result.success(null) }
@@ -144,6 +144,7 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "bioAuth" -> { bioAuth(); result.success(null) }
             "devAuth" -> devAuth(result)
             "elapsed" -> result.success(android.os.SystemClock.elapsedRealtime())
+            "bootCount" -> result.success(Settings.Global.getInt(a.contentResolver, Settings.Global.BOOT_COUNT, 0))
             "exactOk" -> result.success(Store.canExact(Store.am(a)))
             "exactSettings" -> {
                 try {
@@ -278,7 +279,7 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
     fun openSite(url: String?) { a.runOnUiThread { Site.open(a, url) } }
     fun getLockScr(): Boolean = LockService.enabled(a)
     fun lockScrTest() = LockService.preview(a)
-    fun notifSync(json: String) = Store.saveNotifs(a, json)
+    fun notifSync(json: String): Boolean = Store.saveNotifs(a, json)
 
     fun tlSync(json: String?) {
         TimelineWidget.save(a, json)

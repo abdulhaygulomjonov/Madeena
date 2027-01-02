@@ -1,6 +1,7 @@
 import '../core/models/keys.dart';
 import '../core/utils/perf.dart';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import '../features/calendar/calendar_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,7 +94,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       if (!mounted) return;
       await _showRecoveryNotice();
       if (!mounted) return;
-      _dbTestTimer = Timer(const Duration(seconds: 15), _testDb);
+      // Tajriba sinovi foydalanuvchi telefonida (release) ishlamaydi.
+      if (!kReleaseMode) _dbTestTimer = Timer(const Duration(seconds: 15), _testDb);
       await notifSvc.syncLivePrayerNotification();
       await notifSvc.syncAllNotifications();
       _storeSub = ref.read(unifiedStoreProvider).changes.listen((_) {

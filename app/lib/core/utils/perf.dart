@@ -61,12 +61,14 @@ class Perf {
   static String _screen = 'home';
   static int _since = 0, _start = 0, _beat = 0;
   static Timer? _timer;
+  static bool _started = false;
   static FlutterExceptionHandler? _oldError;
 
   static _Screen get _cur => _screens.putIfAbsent(_screen, _Screen.new);
 
   static void start() {
-    if (_timer != null) return;
+    if (_started) return;
+    _started = true;
     WidgetsBinding.instance.addTimingsCallback(_frames);
     WidgetsBinding.instance.pointerRouter.addGlobalRoute(_pointer);
     _oldError = FlutterError.onError;
@@ -76,12 +78,16 @@ class Perf {
       _oldError?.call(d);
     };
     reset();
-    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) => _heartbeat());
+    // Release'da doimiy 100 ms taymer ishlamaydi (batareya).
+    if (!kReleaseMode) {
+      _timer = Timer.periodic(const Duration(milliseconds: 100), (_) => _heartbeat());
+    }
   }
 
   static void stop() {
-    if (_timer == null) return;
-    _timer!.cancel();
+    if (!_started) return;
+    _started = false;
+    _timer?.cancel();
     _timer = null;
     WidgetsBinding.instance.removeTimingsCallback(_frames);
     WidgetsBinding.instance.pointerRouter.removeGlobalRoute(_pointer);

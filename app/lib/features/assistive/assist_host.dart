@@ -37,7 +37,7 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _poll = Timer.periodic(const Duration(seconds: 2), (_) => _sync());
+    _poll = Timer.periodic(const Duration(seconds: 10), (_) => _sync());
     Future.microtask(_sync);
     _wake();
   }
@@ -83,7 +83,7 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
     });
   }
 
-  static String _hex(Color c) => '#${c.value.toRadixString(16).padLeft(8, '0')}';
+  static String _hex(Color c) => '#${c.toARGB32().toRadixString(16).padLeft(8, '0')}';
 
   void _pushTheme(AppTokens t) {
     final json = jsonEncode({
@@ -114,6 +114,8 @@ class _AssistHostState extends ConsumerState<AssistHost> with WidgetsBindingObse
     final t = context.tokens;
     final s = ref.watch(assistProvider);
     final unlocked = ref.watch(navProvider.select((n) => n.unlocked));
+    // Qulf holati o'zgarsa native tugma kutmasdan yangilanadi.
+    ref.listen(navProvider.select((n) => n.unlocked), (_, __) => _sync());
     // Avval native holat o'qilsin, keyin yozilsin.
     if (s.loaded) _pushTheme(t);
 

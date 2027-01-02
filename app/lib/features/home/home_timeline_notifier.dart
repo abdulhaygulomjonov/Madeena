@@ -240,10 +240,16 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
   /// Savat: oxirgi 30 kunda o'chirilgan vazifalar (faqat shu telefonda).
   List<Map<String, Object?>> trash() {
     final limit = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
-    return [
-      for (final e in jsonDecode(_prefs.getString(_trashKey) ?? '[]') as List)
-        if (((e as Map)[K.at] as int) >= limit) Map<String, Object?>.from(e),
-    ];
+    try {
+      return [
+        for (final e in jsonDecode(_prefs.getString(_trashKey) ?? '[]') as List)
+          if (((e as Map)[K.at] as int) >= limit) Map<String, Object?>.from(e),
+      ];
+    } catch (err, stack) {
+      // Buzilgan savat vazifa o'chirishni to'xtatmasin.
+      AppLog.error(err, stack);
+      return [];
+    }
   }
 
   /// Yangi id beriladi: eski id bulutda o'chirilgan deb belgilangan bo'lishi mumkin.

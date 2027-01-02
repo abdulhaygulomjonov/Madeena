@@ -2,6 +2,7 @@ import '../app_log.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute, kReleaseMode;
 
 /// Base64 ma'lumotni Keystore kaliti bilan HMAC-SHA256 qilib, base64 qaytaradi (yo'q bo'lsa null).
 typedef PinSigner = Future<String?> Function(String dataBase64);
@@ -26,7 +27,7 @@ class PinHash {
   static Future<String> create(String pin, PinSigner sign) async {
     final rnd = Random.secure();
     final salt = List<int>.generate(16, (_) => rnd.nextInt(256));
-    final dk = _pbkdf2(utf8.encode(pin), salt, _iterations);
+    final dk = await _derive(utf8.encode(pin), salt, _iterations);
     String? mac;
     try {
       mac = await sign(base64.encode(dk));
@@ -47,7 +48,7 @@ class PinHash {
     try {
       final salt = base64.decode(parts[2]);
       final expected = base64.decode(parts[3]);
-      final dk = _pbkdf2(utf8.encode(pin), salt, iter);
+      final dk = await _derive(utf8.encode(pin), salt, iter);
       String? mac;
       try {
         mac = await sign(base64.encode(dk));
@@ -62,6 +63,13 @@ class PinHash {
       return false;
     }
   }
+
+  /// Release'da alohida oqimda (ekran qotmaydi). Testlarda isolate kutilmasligi uchun shu oqimda.
+  static Future<List<int>> _derive(List<int> password, List<int> salt, int iterations) => kReleaseMode
+      ? compute(_deriveJob, (password, salt, iterations))
+      : Future.value(_pbkdf2(password, salt, iterations));
+
+  static List<int> _deriveJob((List<int>, List<int>, int) a) => _pbkdf2(a.$1, a.$2, a.$3);
 
   static bool _constEq(List<int> a, List<int> b) {
     if (a.length != b.length) return false;

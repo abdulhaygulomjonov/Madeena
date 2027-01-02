@@ -81,10 +81,10 @@ void main() {
   });
 
   group('namoz bildirishnomalari', () {
-    test('standart holatda 14 kunlik besh vaqt namoz (o‘tganlari tashqari)', () async {
+    test('standart holatda 60 kunlik besh vaqt namoz (o‘tganlari tashqari)', () async {
       final s = await setup();
       final prayer = byCh(await s.sync(), 'prayer');
-      expect(prayer.length, inInclusiveRange(65, 70));
+      expect(prayer.length, inInclusiveRange(295, 300));
       expect(prayer.first['title'], endsWith('namozi vaqti'));
       expect(prayer.first['body'], startsWith('Soat '));
     });
@@ -144,18 +144,18 @@ void main() {
   });
 
   group('vazifa eslatmalari', () {
-    test('bajarilmagan takroriy vazifa: bugundan 7 kungacha', () async {
+    test('bajarilmagan takroriy vazifa: bugundan 30 kungacha', () async {
       final s = await setup(prefsInit: {'home-timeline': jsonEncode([task(id: 'a')])});
       final l = byCh(await s.sync(), 'tasks');
-      // 12:00 - 30 daq = 11:30: bugungi vaqt o‘tgan bo‘lsa 7, aks holda 8 ta.
-      expect(l.length, inInclusiveRange(7, 8));
+      // 12:00 - 30 daq = 11:30: bugungi vaqt o‘tgan bo‘lsa 30, aks holda 31 ta.
+      expect(l.length, inInclusiveRange(30, 31));
       expect(l.first['title'], 'Vazifa a');
       expect(l.first['body'], '30 daqiqadan so\'ng · 12:00');
     });
 
-    test('bugun bajarilgan vazifa bugunga rejalanmaydi (7 ta qoladi)', () async {
+    test('bugun bajarilgan vazifa bugunga rejalanmaydi (30 ta qoladi)', () async {
       final s = await setup(prefsInit: {'home-timeline': jsonEncode([task(id: 'a', done: 1)])});
-      expect(byCh(await s.sync(), 'tasks'), hasLength(7));
+      expect(byCh(await s.sync(), 'tasks'), hasLength(30));
     });
 
     test('rem = 0: "Vaqti bo‘ldi" va tugash vaqti ko‘rsatiladi', () async {
@@ -212,14 +212,14 @@ void main() {
   });
 
   group('jonli namoz bildirishnomasi', () {
-    test('enableOverride prefsga yoziladi va payload on=0 bo‘ladi; 8 kunlik ro‘yxat', () async {
+    test('enableOverride prefsga yoziladi va payload on=0 bo‘ladi; 30 kunlik ro‘yxat', () async {
       final s = await setup(native: const {'liveSync': 'on'});
       final res = await s.svc.syncLivePrayerNotification(enableOverride: false);
       expect(res, 'on');
       final call = s.log.lastWhere((c) => c.method == 'liveSync');
       final payload = jsonDecode((call.arguments as Map)['json'] as String) as Map<String, dynamic>;
       expect(payload['on'], 0);
-      expect((payload['days'] as Map).length, 8);
+      expect((payload['days'] as Map).length, 30);
       expect(payload['times'], isA<List>());
       expect(payload['days'], contains(iso(today())));
     });

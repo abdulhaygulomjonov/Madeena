@@ -10,6 +10,7 @@ import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderF
 object AppCheck {
     private var ready = false
 
+    @Synchronized
     private fun init(c: Context, appId: String, apiKey: String, projectId: String) {
         if (ready) return
         if (FirebaseApp.getApps(c).isEmpty()) {

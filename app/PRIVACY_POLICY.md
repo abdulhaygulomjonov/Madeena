@@ -6,7 +6,8 @@
 
 1. **Mehmon rejimi va qurilmada saqlanadigan ma'lumotlar:** ilova akkauntsiz to'liq ishlaydi.
    Vazifalar, eslatmalar, kun jadvali, jadvallar, fokus tarixi, zikr sanagichi va sozlamalar
-   telefonda saqlanadi. **PIN qulfi faqat tuzlangan xesh ko'rinishida telefonda qoladi va hech qachon
+   telefonda saqlanadi. Telefoningizda Android zaxiralash yoqilgan bo'lsa, ilova ma'lumotlari va sozlamalari
+   Google zaxirangizga ham tushishi mumkin. **PIN qulfi faqat tuzlangan xesh ko'rinishida telefonda qoladi va hech qachon
    bulutga yuborilmaydi.**
 2. **Google bilan kirish va bulut sinxroni (ixtiyoriy — C variant):** foydalanuvchi o'z ixtiyori
    bilan Google akkaunt bog'lasa:

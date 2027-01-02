@@ -131,21 +131,27 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
 
   void _startProbe() {
     _connectivityTimer?.cancel();
-    _connectivityTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       unawaited(_probeConnectivity());
     });
     unawaited(_probeConnectivity());
   }
 
   /// Ilova fonda: tarmoqni tekshirish to'xtaydi (batareya tejaladi).
-  void pauseProbe() => _connectivityTimer?.cancel();
+  void pauseProbe() {
+    _connectivityTimer?.cancel();
+    _cycleTimer?.cancel();
+  }
 
   void resumeProbe() {
-    if (_cycleTimer != null) _startProbe();
+    if (_cycleTimer == null) return;
+    _cycleTimer?.cancel();
+    _cycleTimer = Timer.periodic(const Duration(minutes: 15), (_) => unawaited(syncAll()));
+    _startProbe();
   }
 
   /// Android tarmoq holati API'sidan mustaqil, haqiqiy internet endpointiga
-  /// TCP ulanish bilan tekshiradi. Internet qaytishi 20 soniyadan kechikmay aniqlanadi.
+  /// TCP ulanish bilan tekshiradi. Internet qaytishi 60 soniyadan kechikmay aniqlanadi.
   Future<void> _probeConnectivity() async {
     if (!mounted || !state.linked || _probingConnectivity) return;
     _probingConnectivity = true;

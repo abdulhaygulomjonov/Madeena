@@ -39,6 +39,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   static const _kFails = 'g-pin-fails';
   static const _kLockUntil = 'g-pin-lock';
   static const _kLockElapsed = 'g-pin-lock-el';
+  static const _kLockBoot = 'g-pin-lock-boot';
   int _fails = 0;
   DateTime? _lockedUntil;
   bool _busy = false;
@@ -82,6 +83,20 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   /// Har 5 ta xato urinishdan keyin kutish ikki baravar oshadi: 30 s, 60 s, 2 min ... eng ko'pi 1 soat.
   /// Soat oldinga surilsa ham blokirovka saqlanadi.
   Future<void> _checkElapsedLock() async {
+    final savedBoot = int.tryParse(ref.read(prefsStoreProvider).getString(_kLockBoot) ?? '');
+    if (savedBoot != null && _fails >= 5 && _fails % 5 == 0) {
+      final boot = await ref.read(nativeChannelProvider).bootCount();
+      if (!mounted) return;
+      if (boot != null && boot != savedBoot) {
+        // Qayta yoqilgan: soatga ishonmaymiz, kutish boshidan boshlanadi.
+        final delay = _lockDelay(_fails);
+        final until = DateTime.now().add(delay);
+        setState(() => _lockedUntil = until);
+        await ref.read(prefsStoreProvider).setString(_kLockUntil, '${until.millisecondsSinceEpoch}');
+        await _saveElapsedLock(delay);
+        return;
+      }
+    }
     final until = int.tryParse(ref.read(prefsStoreProvider).getString(_kLockElapsed) ?? '');
     if (until == null) return;
     final now = await ref.read(nativeChannelProvider).elapsed();
@@ -96,6 +111,8 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     final prefs = ref.read(prefsStoreProvider);
     final now = await ref.read(nativeChannelProvider).elapsed();
     if (now != null) await prefs.setString(_kLockElapsed, '${now + delay.inMilliseconds}');
+    final boot = await ref.read(nativeChannelProvider).bootCount();
+    if (boot != null) await prefs.setString(_kLockBoot, '$boot');
   }
 
   Duration _lockDelay(int fails) {
@@ -111,6 +128,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     prefs.remove(_kFails);
     prefs.remove(_kLockUntil);
     prefs.remove(_kLockElapsed);
+    prefs.remove(_kLockBoot);
   }
 
   Future<String?> _sign(String b64) => ref.read(nativeChannelProvider).ksSign(b64);
@@ -317,7 +335,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                 _PinKey(
                   icon: Icons.backspace_outlined,
                   onTap: () {
-                    if (_pin.isNotEmpty) {
+                    if (!_busy && _pin.isNotEmpty) {
                       setState(() => _pin = _pin.substring(0, _pin.length - 1));
                     }
                   },

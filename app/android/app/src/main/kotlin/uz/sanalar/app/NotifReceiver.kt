@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import org.json.JSONObject
 
 /**
  * (1) Rejalashtirilgan bildirishnomani ko'rsatish, (2) "10 daqiqadan keyin" tugmasi,
@@ -27,7 +28,7 @@ class NotifReceiver : BroadcastReceiver() {
             val ts = i.getLongExtra("ts", System.currentTimeMillis())
             val ch = i.getStringExtra("ch")
             if (Notif.canShow(c, ch) && (sid.isNullOrEmpty() || Store.claim(c, sid, ts))) {
-                Notif.show(
+                val shown = Notif.show(
                     c,
                     i.getIntExtra("id", 1),
                     ch,
@@ -35,6 +36,7 @@ class NotifReceiver : BroadcastReceiver() {
                     i.getStringExtra("body"),
                     ts
                 )
+                if (!shown) Store.unclaim(c, sid, ts)
             }
             Store.fireDue(c)
         } catch (_e: Throwable) { Store.log(_e) } finally {
@@ -50,15 +52,15 @@ class NotifReceiver : BroadcastReceiver() {
             (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(id)
         } catch (_e: Throwable) { Store.log(_e) }
         val whenMs = System.currentTimeMillis() + Notif.SNOOZE_MS
-        val `in` = Intent(c, NotifReceiver::class.java).apply {
-            putExtra("id", id)
-            putExtra("ch", i.getStringExtra("ch"))
-            putExtra("title", i.getStringExtra("title"))
-            putExtra("body", i.getStringExtra("body"))
-            putExtra("ts", whenMs)
-        }
-        val pi = PendingIntent.getBroadcast(c, ("z$id").hashCode(), `in`, Store.flags())
-        val am = Store.am(c)
-        Store.setAt(am, whenMs, pi)
+        // Rejalashni onReceive'dagi finally bloki (scheduleNotifs) bajaradi.
+        Store.addSnooze(
+            c,
+            JSONObject()
+                .put("id", "snz_${id}_$whenMs")
+                .put("ts", whenMs)
+                .put("ch", i.getStringExtra("ch") ?: "dates")
+                .put("title", i.getStringExtra("title") ?: "")
+                .put("body", i.getStringExtra("body") ?: "")
+        )
     }
 }

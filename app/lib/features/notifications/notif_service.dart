@@ -27,9 +27,9 @@ class NotifService {
     }
     final now = DateTime.now();
     final pt = PrayerTimesCalculator.calculate(now);
-    // Bugun + keyingi 7 kun: native tomon yarim tundan keyin ilovani ochmasdan ham to'g'ri kun vaqtini oladi.
+    // Bugun + keyingi 29 kun: native tomon yarim tundan keyin ilovani ochmasdan ham to'g'ri kun vaqtini oladi.
     final days = <String, Object?>{};
-    for (var k = 0; k < 8; k++) {
+    for (var k = 0; k < 30; k++) {
       final day = DateTime(now.year, now.month, now.day + k);
       final key = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
       days[key] = PrayerTimesCalculator.calculate(day).toLiveList();
@@ -66,7 +66,7 @@ class NotifService {
     }
 
     // 2. Vazifa eslatmalari: Vazifalar va Timeline uchun yagona manba (`home-timeline`).
-    //    Bugundan 7 kungacha, takrorlanishini hisobga olib; bugun bajarilganlari o'tkazib yuboriladi.
+    //    Bugundan 30 kungacha, takrorlanishini hisobga olib; bugun bajarilganlari o'tkazib yuboriladi.
     try {
       final raw = _prefs.getString('home-timeline');
       if (raw != null && raw.isNotEmpty) {
@@ -77,7 +77,7 @@ class NotifService {
           if (it.isPrayer || it.rem < 0) continue;
           final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(it.subtitle);
           if (m == null) continue;
-          for (var k = 0; k <= 7; k++) {
+          for (var k = 0; k <= 30; k++) {
             final day = DateTime(now.year, now.month, now.day + k);
             if (!it.runsOn(day)) continue;
             if (k == 0 && it.done) continue;
@@ -99,10 +99,10 @@ class NotifService {
       }
     } catch (err, stack) { AppLog.error(err, stack); }
 
-    // 2b. Time block eslatmalari (bugundan 7 kungacha, takrorlanishi hisobga olinadi).
+    // 2b. Time block eslatmalari (bugundan 30 kungacha, takrorlanishi hisobga olinadi).
     try {
       await _store.ensureLoaded();
-      for (final r in blockReminders(_store.data, now, days: 7)) {
+      for (final r in blockReminders(_store.data, now, days: 30)) {
         list.add({
           K.id: r.id,
           K.ts: r.at.millisecondsSinceEpoch,
@@ -137,11 +137,11 @@ class NotifService {
       list.addAll(memos.take(3000));
     } catch (err, stack) { AppLog.error(err, stack); }
 
-    // 4. Namoz vaqti bildirishnomalari: besh vaqt namoz, 14 kun oldinga (sozlamalardan o'chirish mumkin).
+    // 4. Namoz vaqti bildirishnomalari: besh vaqt namoz, 60 kun oldinga (sozlamalardan o'chirish mumkin).
     try {
       if (_prefs.getBool('prayer-notif-on', defaultValue: true)) {
         const names = {K.fajr: 'Bomdod', K.dhuhr: 'Peshin', K.asr: 'Asr', K.maghrib: 'Shom', K.isha: 'Xufton'};
-        for (var k = 0; k < 14; k++) {
+        for (var k = 0; k < 60; k++) {
           final day = DateTime(now.year, now.month, now.day + k);
           final pt = PrayerTimesCalculator.calculate(day);
           final times = {K.fajr: pt.fajr, K.dhuhr: pt.dhuhr, K.asr: pt.asr, K.maghrib: pt.maghrib, K.isha: pt.isha};
@@ -165,8 +165,8 @@ class NotifService {
     list.sort((a, b) => (a[K.ts] as int).compareTo(b[K.ts] as int));
     final json = jsonEncode(list.take(4000).toList());
     if (json == _lastSynced) return;
-    await _native.notifSync(json);
-    _lastSynced = json;
+    // Native rejalay olmasa yodda saqlanmaydi: keyingi chaqiruv qayta yuboradi.
+    if (await _native.notifSync(json)) _lastSynced = json;
   }
 
   Future<bool> sendTestNotification() => _native.notifTest();

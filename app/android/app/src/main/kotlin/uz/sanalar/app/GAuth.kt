@@ -166,7 +166,8 @@ object GAuth {
             } else {
                 pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES).signatures
             }
-            val d = MessageDigest.getInstance("SHA-1").digest(sg!![0].toByteArray())
+            val certBytes = sg?.firstOrNull()?.toByteArray() ?: return "fp xato"
+            val d = MessageDigest.getInstance("SHA-1").digest(certBytes)
             val sb = StringBuilder()
             for (i in d.indices) {
                 if (i > 0) sb.append(' ')

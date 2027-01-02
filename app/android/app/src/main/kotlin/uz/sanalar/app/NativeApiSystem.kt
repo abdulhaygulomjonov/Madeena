@@ -89,12 +89,12 @@ internal fun NativeApi.appIcon(pkg: String?): String {
         try {
             pm.getLaunchIntentForPackage(pkg)?.let { d = pm.getActivityIcon(it) }
         } catch (_e: Throwable) { Store.log(_e) }
-        if (d == null) d = pm.getApplicationIcon(pkg)
+        val drawable = d ?: pm.getApplicationIcon(pkg) ?: return ""
         val sz = 120
         val bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bm)
-        d!!.setBounds(0, 0, sz, sz)
-        d!!.draw(cv)
+        drawable.setBounds(0, 0, sz, sz)
+        drawable.draw(cv)
         val bo = ByteArrayOutputStream()
         bm.compress(Bitmap.CompressFormat.PNG, 100, bo)
         bm.recycle()

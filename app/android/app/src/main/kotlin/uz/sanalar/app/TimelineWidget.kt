@@ -285,9 +285,9 @@ class TimelineWidget : AppWidgetProvider() {
         fun toggle(c: Context, key: String?) {
             if (key.isNullOrEmpty()) return
             try {
-                val s = snap(c)
+                val s = snap(c) ?: return
                 if (!fresh(s)) return
-                val rows = s!!.optJSONArray("rows") ?: return
+                val rows = s.optJSONArray("rows") ?: return
                 var hit = false
                 for (i in 0 until rows.length()) {
                     val r = rows.getJSONObject(i)
@@ -344,8 +344,8 @@ class TimelineWidget : AppWidgetProvider() {
                 }
                 var best = mid.timeInMillis
                 val s = snap(c)
-                if (fresh(s) && s?.optJSONArray("rows") != null) {
-                    val rows = s.optJSONArray("rows")!!
+                val rows = if (fresh(s)) s?.optJSONArray("rows") else null
+                if (rows != null) {
                     val nm = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
                     for (i in 0 until rows.length()) {
                         val mm = rows.getJSONObject(i).optInt("m", -1)
@@ -401,8 +401,8 @@ class TimelineWidget : AppWidgetProvider() {
                     "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"
                 )
                 title = "Timeline · ${n.get(Calendar.DAY_OF_MONTH)}-${mo[n.get(Calendar.MONTH)]}"
-                if (fresh(s) && s?.optJSONArray("rows") != null) {
-                    val rows = s.optJSONArray("rows")!!
+                val rows = if (fresh(s)) s?.optJSONArray("rows") else null
+                if (rows != null) {
                     var tot = 0
                     var dn = 0
                     for (i in 0 until rows.length()) {

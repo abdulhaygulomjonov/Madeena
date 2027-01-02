@@ -174,20 +174,25 @@ Future<void> showTaskSheet(
                       !_durOpts.contains(dur),
                       () async {
                         final c = TextEditingController(text: _durOpts.contains(dur) ? '' : '$dur');
-                        final v = await showDialog<int>(
-                          context: ctx,
-                          builder: (dc) => AlertDialog(
-                            title: const Text(UiStr.sDavomiylikDaqiqa),
-                            content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.number),
-                            actions: [
-                              TextButton(onPressed: () => Navigator.pop(dc), child: const Text(UiStr.sBekor)),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(dc, int.tryParse(c.text.trim())),
-                                child: const Text(UiStr.sOk),
-                              ),
-                            ],
-                          ),
-                        );
+                        int? v;
+                        try {
+                          v = await showDialog<int>(
+                            context: ctx,
+                            builder: (dc) => AlertDialog(
+                              title: const Text(UiStr.sDavomiylikDaqiqa),
+                              content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.number),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(dc), child: const Text(UiStr.sBekor)),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dc, int.tryParse(c.text.trim())),
+                                  child: const Text(UiStr.sOk),
+                                ),
+                              ],
+                            ),
+                          );
+                        } finally {
+                          c.dispose();
+                        }
                         if (v != null && v >= 0 && v <= 24 * 60) setS(() => dur = v);
                       },
                     ),

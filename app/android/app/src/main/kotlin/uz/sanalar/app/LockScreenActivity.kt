@@ -339,8 +339,8 @@ class LockScreenActivity : Activity() {
         val s = TimelineWidget.snap(this)
         var prog = ""
         try {
-            if (TimelineWidget.fresh(s) && s?.optJSONArray("rows") != null) {
-                val rows = s.optJSONArray("rows")!!
+            val rows = if (TimelineWidget.fresh(s)) s?.optJSONArray("rows") else null
+            if (rows != null) {
                 var tot = 0
                 var dn = 0
                 for (i in 0 until rows.length()) {
@@ -369,7 +369,7 @@ class LockScreenActivity : Activity() {
         }
         renderPrayers(if (TimelineWidget.fresh(s)) s else null)
         chev.setImageResource(if (expanded) R.drawable.tl_chev_up else R.drawable.tl_chev_down)
-        keepY = if (expanded && lastSv != null) lastSv!!.scrollY else -1
+        keepY = if (expanded) (lastSv?.scrollY ?: -1) else -1
         lastSv = null
         content.removeAllViews()
         if (expanded) renderList(s) else renderOne(s)

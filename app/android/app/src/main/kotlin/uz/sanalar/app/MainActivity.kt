@@ -115,8 +115,8 @@ class MainActivity : FlutterFragmentActivity() {
             old?.uncaughtException(t, e)
         }
         super.onCreate(savedInstanceState)
-        // Maxfiy ma'lumotlar skrinshotga va oxirgi ilovalar ro'yxatiga tushmasin.
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Skrinshotga ruxsat bor. Android 13+ da oxirgi ilovalar ro'yxatida mazmun ko'rinmaydi.
+        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         HOME = isHomeIntent(intent)
         astIntent(intent)
         try {

@@ -244,7 +244,9 @@ class UnifiedStore {
     for (final k in syncKeys) {
       final v = ls[k];
       if (v != null && (overwrite || _prefs.raw(k) == null)) {
-        await _prefs.setString(k, v is String ? v : jsonEncode(v));
+        final text = v is String ? v : jsonEncode(v);
+        // Bir xil qiymatni qayta yozish onChanged orqali yangi sinxronni boshlaydi.
+        if (_prefs.raw(k) != text) await _prefs.setString(k, text);
       }
     }
   }

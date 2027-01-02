@@ -59,7 +59,7 @@ class RecordSync {
     }
     if (raw != null && raw.trim().isNotEmpty) {
       try {
-        final decoded = jsonDecode(raw);
+        final decoded = await compute(jsonDecode, raw);
         if (decoded is! Map) throw const FormatException('Shadow root is not an object');
         final m = Map<String, Object?>.from(decoded);
         if (m[K.uid] == uid) {
@@ -165,6 +165,9 @@ class RecordSync {
       remote.addAll(parts);
       legacy.addAll(parts.keys);
     }
+
+    remote.removeWhere((k, _) => RecordCodec.localOnly(k));
+    shadow.removeWhere((k, _) => RecordCodec.localOnly(k));
 
     // "Telefondagi" tanlovi faqat bulutda haqiqiy ma'lumot bo'lsa ma'noga ega.
     final replaceCloud = preferLocal && !wasRecovered && remote.values.any((v) => v != null);
@@ -391,21 +394,35 @@ class RecordSync {
     }
     // If reset occurred, old per-zikr remote docs are ignored; new totals contain
     // only this device's post-reset pending contributions plus current-generation peers.
-    prefs[K.zkPerOwn] = jsonEncode(ownPerZikr);
-    prefs[K.zkPerCount] = jsonEncode(perZikrTotals);
-    prefs[K.zkPending] = '0';
-    prefs[K.zkPerPending] = jsonEncode(<String, int>{});
-    if (resetNow) prefs[K.zkResetRequest] = '0';
-    if (ls.containsKey('zk-per-count')) ls[K.zkPerCount] = prefs[K.zkPerCount];
-    prefKeys.addAll(['zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending']);
-    if (resetNow) prefKeys.add('zk-reset-request');
+    // Faqat haqiqatan o'zgargan qiymat yoziladi. Aks holda har sikl butun bazani qayta
+    // yozadi, ekranlarni yangilaydi va yangi sinxronni chaqiradi.
+    void putCounts(String key, Map<String, int> next) {
+      final old = readCounts(prefs[key] ?? '{}');
+      if (old.length == next.length && next.entries.every((e) => old[e.key] == e.value)) return;
+      prefs[key] = jsonEncode(next);
+      prefKeys.add(key);
+    }
+    putCounts(K.zkPerOwn, ownPerZikr);
+    putCounts(K.zkPerCount, perZikrTotals);
+    putCounts(K.zkPerPending, <String, int>{});
+    if ('${prefs[K.zkPending] ?? 0}' != '0') {
+      prefs[K.zkPending] = '0';
+      prefKeys.add(K.zkPending);
+    }
+    if (resetNow) {
+      prefs[K.zkResetRequest] = '0';
+      prefKeys.add(K.zkResetRequest);
+    }
+    if (ls.containsKey('zk-per-count') && prefKeys.contains(K.zkPerCount)) {
+      ls[K.zkPerCount] = prefs[K.zkPerCount];
+    }
 
     if ((changes.isNotEmpty || prefKeys.isNotEmpty) && !await write(pack, prefKeys, base)) {
       return false;
     }
     // Zikr holatini darhol saqlaymiz: yuborish paytida ilova yopilsa,
     // boshqa qurilmalar hissasi keyingi siklda "lokal" deb qayta qo'shilmasin.
-    await storage.write(jsonEncode({
+    await storage.write(await compute(jsonEncode, <String, Object?>{
       ...state,
       K.uid: uid,
       K.own: mine,
@@ -482,7 +499,7 @@ class RecordSync {
         shadow[op.docId] = old;
       }
     }
-    await storage.write(jsonEncode({
+    await storage.write(await compute(jsonEncode, <String, Object?>{
       K.uid: uid,
       K.rec: shadow,
       K.orph: orphans,

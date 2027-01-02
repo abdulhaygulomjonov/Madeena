@@ -120,6 +120,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
   Future<void> _testDb() async {
     if (!mounted) return;
     final prefs = ref.read(prefsStoreProvider);
+    // Sinov bir marta o'tsa yetarli: har ochilishda butun bazani qayta yozmaymiz.
+    if ((prefs.getString('db-test') ?? '').startsWith('Muvaffaqiyatli')) return;
     final env = ref.read(unifiedStoreProvider).env;
     final watch = Stopwatch()..start();
     String result;

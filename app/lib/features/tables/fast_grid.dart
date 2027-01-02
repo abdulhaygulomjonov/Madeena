@@ -96,7 +96,8 @@ class FastGrid extends StatefulWidget {
 
 class _FastGridState extends State<FastGrid> with TickerProviderStateMixin {
   late final AnimationController _fx, _fy;
-  final _texts = <(String, double, TextStyle, TextAlign), TextPainter>{};
+  // Kalitda TextStyle yo'q: har katak uchun uslub yasash va xeshlash qimmat.
+  final _texts = <(String, double, Color?, int, TextAlign), TextPainter>{};
   final _images = <String, ui.Image?>{};
   final _imageTick = ValueNotifier<int>(0);
   List<double> _xs = const [0];
@@ -234,18 +235,42 @@ class _FastGridState extends State<FastGrid> with TickerProviderStateMixin {
     if (h != null && h.$1 >= 0 && h.$2 >= 0) widget.onSelectDrag(h.$1, h.$2);
   }
 
-  TextPainter _text(String s, double width, TextStyle style, TextAlign align, TextDirection dir) {
-    final key = (s, width, style, align);
+  /// Tezlik hisoboti uchun: keshda bo'lmagan matnlar soni va o'lchash vaqti.
+  int _newTexts = 0, _newTextUs = 0;
+
+  /// [kind]: 1 — qalin, 2 — kursiv, 4 — ikonka.
+  TextPainter _text(
+      String s, double width, Color? color, int kind, TextStyle Function() style, TextAlign align, TextDirection dir) {
+    final key = (s, width, color, kind, align);
     final old = _texts[key];
     if (old != null) return old;
-    if (_texts.length > 4000) _clearTexts();
-    return _texts[key] = TextPainter(
-      text: TextSpan(text: s, style: style),
+    // Hammasini birdan o'chirish skrollda sakrash beradi: faqat eng eskilari chiqariladi.
+    if (_texts.length >= 4000) {
+      for (final k in _texts.keys.take(500).toList()) {
+        _texts.remove(k)?.dispose();
+      }
+    }
+    final watch = Stopwatch()..start();
+    final painter = TextPainter(
+      text: TextSpan(text: s, style: style()),
       textAlign: align,
       textDirection: dir,
       maxLines: 2,
       ellipsis: '…',
     )..layout(minWidth: width, maxWidth: width);
+    _newTexts++;
+    _newTextUs += watch.elapsedMicroseconds;
+    return _texts[key] = painter;
+  }
+
+  @override
+  void didUpdateWidget(FastGrid old) {
+    super.didUpdateWidget(old);
+    if (old.textStyle != widget.textStyle || old.fontSize != widget.fontSize) _clearTexts();
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onScroll);
+      widget.controller.addListener(_onScroll);
+    }
   }
 
   ui.Image? _image(String key, Uint8List bytes) {
@@ -337,7 +362,15 @@ class _GridPainter extends CustomPainter {
     }
 
     final watch = Stopwatch()..start();
+    final cellWatch = Stopwatch();
+    final textsBefore = s._newTexts;
     var drawn = 0, images = 0;
+    GridCell data(int r, int c) {
+      cellWatch.start();
+      final cell = w.cell(r, c);
+      cellWatch.stop();
+      return cell;
+    }
 
     // Chiziqlar har katakka alohida emas, har hududga bitta amal bilan chiziladi.
     final line = Paint()
@@ -373,21 +406,28 @@ class _GridPainter extends CustomPainter {
     region(Rect.fromLTRB(lw, rh, size.width, size.height), () {
       for (var r = firstRow; r < endRow; r++) {
         for (var c = firstCol; c < endCol; c++) {
-          cellAt(rect(r, c), w.cell(r, c));
+          cellAt(rect(r, c), data(r, c));
         }
       }
     });
     region(Rect.fromLTRB(0, rh, lw, size.height), () {
       for (var r = firstRow; r < endRow; r++) {
-        cellAt(rect(r, -1), w.cell(r, -1), head: true);
+        cellAt(rect(r, -1), data(r, -1), head: true);
       }
     });
     region(Rect.fromLTRB(lw, 0, size.width, rh), () {
       for (var c = firstCol; c < endCol; c++) {
-        cellAt(rect(-1, c), w.cell(-1, c), head: true);
+        cellAt(rect(-1, c), data(-1, c), head: true);
       }
     });
     region(Rect.fromLTRB(0, 0, lw, rh), () => cellAt(rect(-1, -1), const GridCell(), head: true));
+    // Skroll va tinch holat alohida: qaysi biri sekinligi ko'rinsin.
+    final mode = s._moving ? 'skroll' : 'tinch';
+    Perf.sample('jadval.chizish.$mode', watch.elapsedMicroseconds);
+    Perf.sample('jadval.katak-malumoti.$mode', cellWatch.elapsedMicroseconds);
+    // "soni" — matni qaytadan o'lchangan chizishlar, qiymatlar — bir chizishdagi jami vaqt.
+    if (s._newTexts != textsBefore) Perf.sample('jadval.matn-olchash', s._newTextUs);
+    s._newTextUs = 0;
     Perf.note('jadval',
         '${w.rowCount} qator, $cols ustun, ekranda $drawn katak ($images rasm), yozish ${watch.elapsedMilliseconds} ms');
 
@@ -419,13 +459,17 @@ class _GridPainter extends CustomPainter {
     final icon = cell.icon;
     final bytes = cell.image, key = cell.imageKey;
     if (icon != null) {
-      final style = TextStyle(
-        fontFamily: icon.fontFamily,
-        package: icon.fontPackage,
-        fontSize: w.fontSize * 1.43,
-        color: cell.fg ?? w.textStyle.color,
-      );
-      draw(s._text(String.fromCharCode(icon.codePoint), inner, style, cell.align, dir));
+      final color = cell.fg ?? w.textStyle.color;
+      draw(s._text(
+        String.fromCharCode(icon.codePoint),
+        inner,
+        color,
+        4,
+        () => TextStyle(
+            fontFamily: icon.fontFamily, package: icon.fontPackage, fontSize: w.fontSize * 1.43, color: color),
+        cell.align,
+        dir,
+      ));
     } else if (bytes != null && key != null) {
       final image = s._image(key, bytes);
       if (image != null) paintImage(canvas: canvas, rect: r.deflate(1), image: image, fit: BoxFit.contain);
@@ -436,13 +480,20 @@ class _GridPainter extends CustomPainter {
         Paint()..color = (cell.fg ?? w.textStyle.color ?? w.lineColor).withValues(alpha: 0.3),
       );
     } else if (cell.text.isNotEmpty && inner > 1) {
-      final style = w.textStyle.copyWith(
-        fontSize: w.fontSize,
-        color: cell.fg,
-        fontWeight: cell.bold ? FontWeight.w700 : null,
-        fontStyle: cell.italic ? FontStyle.italic : null,
-      );
-      draw(s._text(cell.text, inner, style, cell.align, dir));
+      draw(s._text(
+        cell.text,
+        inner,
+        cell.fg,
+        (cell.bold ? 1 : 0) | (cell.italic ? 2 : 0),
+        () => w.textStyle.copyWith(
+          fontSize: w.fontSize,
+          color: cell.fg,
+          fontWeight: cell.bold ? FontWeight.w700 : null,
+          fontStyle: cell.italic ? FontStyle.italic : null,
+        ),
+        cell.align,
+        dir,
+      ));
     }
 
     if (cell.selected) {

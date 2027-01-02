@@ -24,6 +24,10 @@ class RecordCodec {
     'zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending', 'zk-reset-request',
   };
 
+  /// Faqat shu telefonga tegishli yozuv (tezlik sinovi, jadvalda turgan joy): har safar
+  /// o'zgaradi, bulutga yuborilsa keraksiz sinxron va qayta yozishni keltirib chiqaradi.
+  static bool localOnly(String key) => key == 'pref-db-test' || key.startsWith('pref-grid-pos-');
+
   /// Sinxron paytida bosilgan zikr ustidan yozilmasligi uchun solishtiriladi.
   static const zikrStampKey = 'zk-live';
   static const zikrSourceKeys = [K.zkTotal, K.zkPending, K.zkPerOwn, K.zkPerPending, K.zkResetRequest];
@@ -223,6 +227,7 @@ class RecordCodec {
       final k = e.key;
       if (_skip.contains(k) || k.startsWith('g-') || k.startsWith('sync-')) continue;
       if (!RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(k) || e.value == null) continue;
+      if (localOnly('pref-$k')) continue;
       out['pref-$k'] = canonical(e.value);
     }
     for (final name in _extras) {

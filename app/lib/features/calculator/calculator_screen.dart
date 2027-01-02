@@ -103,6 +103,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final total = expr();
       if (pos != tokens.length) return _result;
       if (!total.isFinite) return '—';
+      // double ~15 xonagacha aniq: kattarog'i int chegarasida noto'g'ri raqamga aylanardi.
+      if (total.abs() >= 1e15) return total.toStringAsPrecision(10);
       if (total == total.roundToDouble()) return total.toInt().toString();
       return total.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
     } on FormatException {

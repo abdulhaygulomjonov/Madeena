@@ -157,7 +157,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   /// Lokal commit tugagach qisqa debounce bilan to'liq sinxronni boshlaydi.
   void onLocalMutation() {
     _mutationTimer?.cancel();
-    _mutationTimer = Timer(const Duration(milliseconds: 100), () {
+    _mutationTimer = Timer(const Duration(seconds: 4), () {
       if (!mounted || !state.linked) return;
       unawaited(syncAll());
     });
@@ -482,7 +482,8 @@ final cloudSyncProvider = StateNotifierProvider<CloudSyncService, SyncStatusStat
   prefs.onChanged = (key) {
     // Local app metadata is not cloud data. All user-facing preference keys
     // (including zikr pending counters) schedule the same debounced sync.
-    if (!key.startsWith('g-') &&
+    if (key != 'db-test' &&
+        !key.startsWith('g-') &&
         !key.startsWith('sync-') &&
         !key.startsWith('tracker-') &&
         !key.startsWith('zk-') &&

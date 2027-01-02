@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/storage/original_import.dart';
+import '../../core/utils/perf.dart';
 import 'fast_grid.dart';
 import 'original_common.dart';
 import 'original_text.dart';
@@ -65,6 +66,16 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    // Jadval ichi ro'yxatdan alohida "ekran" bo'lib o'lchanadi.
+    Perf.push('jadval-ichi');
+    final opened = Stopwatch()..start();
+    WidgetsBinding.instance.addPostFrameCallback((_) => Perf.sample('jadval.ochilish', opened.elapsedMicroseconds));
+    // Faqat sonlar: jadval nomi va matni hisobotga yozilmaydi.
+    int count(String type) => allCols.where((c) => c[K.t] == type).length;
+    Perf.note('jadval-tuzilishi',
+        '${rows.length} qator, ${allCols.length} ustun (formula ${count('formula')}, rasm ${count('image')}, '
+        'belgi ${count('check')}), yigindi ${t[K.cfg]?[K.sum] == true}, '
+        'saralash ${t[K.s] != null}, filtr ${t[K.f] != null}');
     WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(_posDebounced);
     _restorePos();
@@ -116,6 +127,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     _queryTimer?.cancel();
     _savePos();
     _flush();
+    Perf.pop();
     WidgetsBinding.instance.removeObserver(this);
     _scroll.removeListener(_posDebounced);
     _scroll.dispose();
@@ -192,7 +204,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   }
 
   /// visRows: filtr, qidiruv, saralash.
-  List<_ViewRow> _view() => _viewCache ??= _buildView();
+  List<_ViewRow> _view() => _viewCache ??= Perf.time<List<_ViewRow>>('jadval.korinish', _buildView);
 
   List<_ViewRow> _buildView() {
     var out = [for (var i = 0; i < rows.length; i++) _ViewRow(rows[i] as Map, i)];
@@ -309,7 +321,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     final z = _zoom;
     final rowH = (t[K.cfg]?[K.rh] == 'c' ? 34.0 : 46.0) * z;
     final theme = Theme.of(context);
-    final sums = showSum ? _sums(view, shown) : const <String>[];
+    final sums = showSum ? Perf.time('jadval.yigindi', () => _sums(view, shown)) : const <String>[];
     final textStyle = theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14);
 
     final q = _rect;

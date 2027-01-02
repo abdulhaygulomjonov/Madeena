@@ -40,6 +40,7 @@ class _Device {
 
   var busy = false;
   var online = true;
+  var writes = 0;
 
   List<dynamic> get tasks => pack['data']['tasks'] as List;
   Map get prefs => pack['x']['prefs'] as Map;
@@ -58,6 +59,7 @@ class _Device {
         read: () async => jsonDecode(jsonEncode(pack)) as Map<String, dynamic>,
         write: (next, _, __) async {
           if (busy) return false;
+          writes++;
           pack = next;
           return true;
         },
@@ -65,6 +67,26 @@ class _Device {
 }
 
 void main() {
+  test('faqat shu telefonga tegishli kalitlar bulutga yuborilmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    a.prefs['db-test'] = 'Muvaffaqiyatli';
+    a.prefs['grid-pos-7-y'] = 120.0;
+    await a.run();
+    expect(server.docs.values.where((d) => d.id.startsWith('pref-db-test')), isEmpty);
+    expect(server.docs.values.where((d) => d.id.startsWith('pref-grid-pos-')), isEmpty);
+  });
+
+  test('o‘zgarish bo‘lmasa sinxron telefonga hech narsa yozmaydi', () async {
+    final a = _Device(_Server());
+    a.tasks.add({'id': 't1', 't': 'Vazifa'});
+    await a.run();
+    a.writes = 0;
+    await a.run();
+    await a.run();
+    expect(a.writes, 0);
+  });
+
   test('profil rasmi Firestore orqali boradi va o‘chirilishi ham yetib boradi', () async {
     final server = _Server();
     final a = _Device(server);

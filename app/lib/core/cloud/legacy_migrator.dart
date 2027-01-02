@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show compute;
 import '../models/keys.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -186,7 +187,7 @@ class LegacyMigrator {
       final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/orig/drive_backups');
       await dir.create(recursive: true);
       final file = File('${dir.path}/${prefix}_${DateTime.now().millisecondsSinceEpoch}.json');
-      await file.writeAsString(jsonEncode(pack), flush: true);
+      await file.writeAsString(await compute(jsonEncode, pack), flush: true);
       final all = dir
           .listSync()
           .whereType<File>()

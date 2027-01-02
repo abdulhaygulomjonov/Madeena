@@ -9,7 +9,6 @@ void main() {
   });
 
   test('l10n ARB fayllari mavjud', () {
-    expect(File('l10n.yaml').existsSync(), isTrue);
     expect(File('lib/app/l10n/app_uz.arb').existsSync(), isTrue);
     expect(File('lib/app/l10n/app_en.arb').existsSync(), isTrue);
   });

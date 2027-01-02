@@ -87,7 +87,7 @@ class TimelineWidget : AppWidgetProvider() {
         fun isOpen(c: Context): Boolean {
             return try {
                 Store.p(c).getBoolean(OPEN, false)
-            } catch (_: Exception) {
+            } catch (e: Exception) { Store.log(e); 
                 false
             }
         }
@@ -118,8 +118,7 @@ class TimelineWidget : AppWidgetProvider() {
             try {
                 val old = try {
                     JSONArray(Store.p(c).getString(SKIPS, "[]") ?: "[]")
-                } catch (_: Exception) {
-                    JSONArray()
+                } catch (e: Exception) { Store.log(e); JSONArray()
                 }
                 val n = JSONArray()
                 for (v in Logic.addSkip(List(old.length()) { old.optString(it) }, todayKey(), key)) n.put(v)
@@ -215,7 +214,7 @@ class TimelineWidget : AppWidgetProvider() {
                 if (anySk && secName.isNotEmpty()) r.skipKey = "s:$secName"
                 r.text = if (anySk) "Qolganlari o’tkazib yuborildi" else "Barchasi bajarildi"
                 r.done = true
-            } catch (_: Exception) {
+            } catch (e: Exception) { Store.log(e); 
                 r.text = "Timeline"
             }
             return r
@@ -259,7 +258,7 @@ class TimelineWidget : AppWidgetProvider() {
                 n.put("next", rest)
                 Store.p(c).edit().putString(SNAP, n.toString()).apply()
                 return n
-            } catch (_: Exception) {
+            } catch (e: Exception) { Store.log(e); 
                 return o
             }
         }
@@ -300,8 +299,7 @@ class TimelineWidget : AppWidgetProvider() {
                 Store.p(c).edit().putString(SNAP, s.toString()).apply()
                 val q = try {
                     JSONArray(Store.p(c).getString(QUEUE, "[]") ?: "[]")
-                } catch (_: Exception) {
-                    JSONArray()
+                } catch (e: Exception) { Store.log(e); JSONArray()
                 }
                 q.put("${todayKey()}@$key")
                 Store.p(c).edit().putString(QUEUE, q.toString()).apply()

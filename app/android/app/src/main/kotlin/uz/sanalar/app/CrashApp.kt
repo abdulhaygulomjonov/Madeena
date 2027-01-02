@@ -34,7 +34,7 @@ class CrashApp : Application() {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     }
                     base.startActivity(i)
-                    Thread.sleep(800)
+                    Thread.sleep(200)
                 } catch (_e: Throwable) { Store.log(_e) }
                 try {
                     Process.killProcess(Process.myPid())

@@ -101,7 +101,7 @@ internal fun NativeApi.appIcon(pkg: String?): String {
         val r = "data:image/png;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP)
         synchronized(icCache) { icCache[pkg] = r }
         r
-    } catch (_: Throwable) {
+    } catch (e: Exception) { Store.log(e); 
         ""
     }
 }
@@ -155,7 +155,7 @@ internal fun NativeApi.homeDefault(): Boolean {
         val h = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val r = a.packageManager.resolveActivity(h, PackageManager.MATCH_DEFAULT_ONLY)
         r?.activityInfo != null && a.packageName == r.activityInfo.packageName
-    } catch (_: Exception) {
+    } catch (e: Exception) { Store.log(e); 
         false
     }
 }
@@ -192,7 +192,7 @@ internal fun NativeApi.launchApp(pkg: String): Boolean {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         afterUnlock { a.startActivity(i) }
         true
-    } catch (_: Exception) {
+    } catch (e: Exception) { Store.log(e); 
         false
     }
 }
@@ -223,7 +223,7 @@ internal fun NativeApi.setWall(dataUrl: String?): Boolean {
             } catch (_e: Throwable) { Store.log(_e) }
         }.start()
         true
-    } catch (_: Throwable) {
+    } catch (e: Exception) { Store.log(e); 
         false
     }
 }
@@ -231,7 +231,7 @@ internal fun NativeApi.setWall(dataUrl: String?): Boolean {
 internal fun NativeApi.homeSet() {
     try {
         a.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: Exception) {
+    } catch (e: Exception) { Store.log(e); 
         try {
             a.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_e: Exception) { Store.log(_e) }

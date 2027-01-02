@@ -126,7 +126,7 @@ service cloud.firestore {
     }
 
     match /articles/{id} {
-      allow read: if true;
+      allow read: if resource.data.published == true || isAdmin();
       allow write: if isAdmin();
     }
 
@@ -155,7 +155,7 @@ service cloud.firestore {
     match /crash_reports/{id} {
       allow create: if validCrashId(id)
         && request.resource.data.keys().hasOnly(['appVersion', 'platform', 'where', 'message', 'at'])
-        && request.resource.data.at is timestamp
+        && request.resource.data.at == request.time
         && request.resource.data.appVersion is string
         && request.resource.data.appVersion.size() <= 32
         && request.resource.data.platform is string

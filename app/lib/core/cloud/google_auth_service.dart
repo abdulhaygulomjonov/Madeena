@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app_log.dart';
 import '../native_bridge/native_channel.dart';
 import '../storage/prefs_store.dart';
-import '../user_error.dart';
 
 /// Google kirish holati.
 class GoogleAuthState {

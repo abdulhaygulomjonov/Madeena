@@ -9,6 +9,9 @@ import '../focus/focus_store.dart';
 import 'promo_service.dart';
 import '../../app/l10n/strings_ui.dart';
 
+const _kPromoEmpty = 'Kodni kiriting';
+const _kPromoChecking = 'Tekshirilmoqda…';
+
 Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
   final codeCtrl = TextEditingController();
   final promo = ref.read(promoServiceProvider);
@@ -70,14 +73,14 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
                       final raw = codeCtrl.text.trim();
                       if (raw.isEmpty) {
                         setS(() {
-                          statusMsg = 'Kodni kiriting';
+                          statusMsg = _kPromoEmpty;
                           statusOk = false;
                         });
                         return;
                       }
                       setS(() {
                         busy = true;
-                        statusMsg = 'Tekshirilmoqda…';
+                        statusMsg = _kPromoChecking;
                         statusOk = true;
                       });
                       try {

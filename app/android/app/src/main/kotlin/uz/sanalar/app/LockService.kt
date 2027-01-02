@@ -34,7 +34,7 @@ class LockService : Service() {
         @JvmStatic
         fun setEnabled(c: Context, on: Boolean) {
             try {
-                Store.p(c).edit().putBoolean("lockscr", on).commit()
+                Store.p(c).edit().putBoolean("lockscr", on).apply()
             } catch (_e: Throwable) { Store.log(_e) }
             ensure(c)
         }

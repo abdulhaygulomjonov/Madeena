@@ -60,7 +60,8 @@ class FloatBtn(internal val s: AssistService) {
                 val p = Store.p(c)
                 val fav = try {
                     JSONArray(p.getString(K_FAV, "[]") ?: "[]")
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+            Store.log(e)
                     JSONArray()
                 }
                 o.put("init", if (p.getBoolean(K_INIT, false)) 1 else 0)
@@ -93,7 +94,8 @@ class FloatBtn(internal val s: AssistService) {
             val svc = AssistService.INST ?: return false
             return try {
                 Store.p(svc).getBoolean(K_ON, true)
-            } catch (_: Throwable) {
+            } catch (e: Exception) {
+            Store.log(e)
                 false
             }
         }
@@ -193,7 +195,8 @@ class FloatBtn(internal val s: AssistService) {
         return try {
             val km = s.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
             km != null && km.isKeyguardLocked
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             false
         }
     }
@@ -245,7 +248,8 @@ class FloatBtn(internal val s: AssistService) {
             place()
             wm.addView(b, lp)
             b.wake()
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             btn = null
         }
     }
@@ -297,7 +301,8 @@ class FloatBtn(internal val s: AssistService) {
             panel = p
             fill(false)
             wm.addView(p, lp)
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             panel = null
         }
     }

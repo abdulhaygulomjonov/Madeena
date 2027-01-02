@@ -60,7 +60,8 @@ object GAuth {
                             if (t.isNullOrEmpty()) done(a, false, "", "Google token bermadi")
                             else done(a, true, t, "")
                         }
-                    } catch (_: Throwable) {
+                    } catch (e: Exception) {
+                        Store.log(e)
                         done(a, false, "", "Google oynasini ochib bo‘lmadi")
                     }
                 }
@@ -70,7 +71,8 @@ object GAuth {
                     val msg = if (isDebug(a)) "Google xatosi [${e.javaClass.simpleName}]: $m APK: ${fp(a)}" else "Google bilan ulanib bo‘lmadi. Qayta urinib ko‘ring."
                     done(a, false, "", msg)
                 }
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             done(a, false, "", "Google xizmati topilmadi (Play Services kerak)")
         }
     }
@@ -93,11 +95,13 @@ object GAuth {
             client.signOut().addOnCompleteListener {
                 try {
                     a.startActivityForResult(client.signInIntent, REQ_PICK)
-                } catch (_: Throwable) {
+                } catch (e: Exception) {
+                    Store.log(e)
                     systemPick(a)
                 }
             }
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             systemPick(a)
         }
     }
@@ -109,7 +113,8 @@ object GAuth {
                 null, null, arrayOf("com.google"), true, null, null, null, null
             )
             a.startActivityForResult(i, REQ_SYSTEM_PICK)
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             a.getSharedPreferences("gauth", 0).edit().remove("acc").apply()
             authorize(a, true)
         }
@@ -125,7 +130,8 @@ object GAuth {
             // 12501: foydalanuvchi bekor qildi
             if (e.statusCode == 12501) done(a, false, "", "Akkaunt tanlash bekor qilindi")
             else systemPick(a)
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             systemPick(a)
         }
     }
@@ -174,7 +180,8 @@ object GAuth {
                 sb.append(String.format("%02X", d[i].toInt() and 0xff))
             }
             "$pkg $sb"
-        } catch (_: Throwable) {
+        } catch (e: Exception) {
+            Store.log(e)
             "fp xato"
         }
     }

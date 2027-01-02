@@ -12,8 +12,8 @@ class SplashGate extends StatefulWidget {
 
 class _SplashGateState extends State<SplashGate>
     with SingleTickerProviderStateMixin {
-  static const _lightAsset = 'assets/img/splash_light.png';
-  static const _darkAsset = 'assets/img/splash_dark.png';
+  static const _lightAsset = 'assets/img/splash_light.webp';
+  static const _darkAsset = 'assets/img/splash_dark.webp';
   static const _lightBg = Color(0xFFFBF9F4);
   static const _darkBg = Color(0xFF0C1613);
 

@@ -64,7 +64,7 @@ object ZikrVol {
     fun take(c: Context): Int = try {
         val p = Store.p(c)
         val n = p.getInt(K_PEND, 0)
-        if (n > 0) p.edit().putInt(K_PEND, 0).commit()
+        if (n > 0) p.edit().putInt(K_PEND, 0).apply()
         n
     } catch (_: Throwable) {
         0

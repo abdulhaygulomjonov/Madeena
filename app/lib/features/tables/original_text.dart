@@ -192,7 +192,7 @@ String? parseDate(String s) {
 }
 
 /// Joylangan matnni ustun turiga o'giradi (null = bo'sh).
-dynamic convertText(Map col, String s) {
+Object? convertText(Map col, String s) {
   switch (col[K.t]) {
     case 'check':
       return RegExp(r'^(1|true|x|✓|✔|yes|ha|\+|ok|да)$', caseSensitive: false).hasMatch(s.trim()) ? 1 : null;
@@ -263,11 +263,11 @@ String tableCsv(Map table) {
   return lines.join('\n');
 }
 
-Map<String, dynamic> tableFromCsv(String name, String csv, List<dynamic> tags) {
+Map<String, Object?> tableFromCsv(String name, String csv, List<Object?> tags) {
   final data = parseDelimited(csv, ',');
   if (data.isEmpty) throw const FormatException('CSV bo\'sh');
   final body = data.sublist(1);
-  final cols = <Map<String, dynamic>>[];
+  final cols = <Map<String, Object?>>[];
   for (var j = 0; j < data.first.length; j++) {
     final vals = [for (final r in body) if (j < r.length && r[j].isNotEmpty) r[j]];
     var type = 'text';
@@ -279,10 +279,10 @@ Map<String, dynamic> tableFromCsv(String name, String csv, List<dynamic> tags) {
     final n = data.first[j];
     cols.add({K.id: newId(), K.n: n.isEmpty ? 'Ustun ${j + 1}' : n, K.t: type, K.w: colWidths[type]});
   }
-  final rows = <Map<String, dynamic>>[];
+  final rows = <Map<String, Object?>>[];
   for (final r in body) {
     if (r.every((x) => x.isEmpty)) continue;
-    final v = <String, dynamic>{};
+    final v = <String, Object?>{};
     for (var j = 0; j < cols.length && j < r.length; j++) {
       if (r[j].isEmpty) continue;
       v['${cols[j][K.id]}'] = cols[j][K.t] == 'amount' ? num.parse(r[j]) : r[j];

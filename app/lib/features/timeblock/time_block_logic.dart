@@ -64,17 +64,17 @@ String durText(int m) {
   return s.isEmpty ? '0 daq' : s;
 }
 
-String idStr(dynamic id) {
+String idStr(Object? id) {
   if (id is num && id == id.truncate()) return id.toInt().toString();
   return '$id';
 }
 
-int asInt(dynamic v, [int def = 0]) {
+int asInt(Object? v, [int def = 0]) {
   if (v is num) return v.toInt();
   return int.tryParse('$v') ?? def;
 }
 
-Color hexColor(dynamic c) {
+Color hexColor(Object? c) {
   var s = '$c'.replaceAll('#', '').trim();
   if (s.length == 3) s = s.split('').map((e) => '$e$e').join();
   if (s.length != 6) return const Color(0xFF607D8B);
@@ -88,7 +88,7 @@ bool isEmojiSticker(String i) => i.codeUnits.any((u) => u > 127);
 // Faoliyatlar
 // ---------------------------------------------------------------------------
 
-Activity actOf(Map<String, dynamic> data, dynamic id) {
+Activity actOf(Map<String, Object?> data, Object? id) {
   for (final a in Activity.listFrom(data[K.acts])) {
     if (a.rawId == id) return a;
   }
@@ -103,8 +103,8 @@ int newUid() {
 
 /// Asl `migrate()`: faoliyatlar bo'sh bo'lsa 6 ta standart faoliyat qo'shiladi.
 /// Faqat `acts` bo'sh bo'lganda ishlaydi — mavjud ma'lumotga tegmaydi.
-bool seedDefaultActs(Map<String, dynamic> data) {
-  final acts = (data[K.acts] as List?) ?? <dynamic>[];
+bool seedDefaultActs(Map<String, Object?> data) {
+  final acts = (data[K.acts] as List?) ?? <Object?>[];
   if (acts.isNotEmpty) return false;
   const seed = [
     ['Uyqu', 'moon', 0],
@@ -187,7 +187,7 @@ bool _occursRule(RepeatRule r, String bd, String k) {
 
 bool occursRp(Map b, String k) => _occursRule(RepeatRule.fromMap(b[K.rp] as Map), '${b[K.d]}', k);
 
-Map<String, dynamic> rpClone(Map r) => {
+Map<String, Object?> rpClone(Map r) => {
       K.t: r[K.t],
       K.n: r[K.n],
       K.wd: [for (final x in (r[K.wd] as List? ?? const [])) asInt(x)],
@@ -199,8 +199,8 @@ Map<String, dynamic> rpClone(Map r) => {
     };
 
 /// Asl `rpFromOld`.
-Map<String, dynamic>? rpFromOld(Map b) {
-  Map<String, dynamic> lim() => {K.t: 'none', K.v: ''};
+Map<String, Object?>? rpFromOld(Map b) {
+  Map<String, Object?> lim() => {K.t: 'none', K.v: ''};
   switch (b[K.rep]) {
     case 'daily':
       return {K.t: 'day', K.n: 1, K.wd: <int>[], K.mo: 'num', K.lim: lim()};
@@ -237,7 +237,7 @@ class DaySeg {
 
 /// Asl `daySegs(k)`: o'sha kundagi bloklar (yarim tundan oshganlarning
 /// ertasi kungi "dumi" ham).
-List<DaySeg> daySegs(Map<String, dynamic> data, String k) {
+List<DaySeg> daySegs(Map<String, Object?> data, String k) {
   final r = <DaySeg>[];
   final pv = prevKey(k);
   for (final b in TimeBlock.listFrom(data[K.blocks])) {
@@ -287,7 +287,7 @@ String _ruleTitle(RepeatRule r) {
   return s;
 }
 
-String limTxt(dynamic l) => _limitTxt(l is Map ? RepeatLimit.fromMap(l) : null);
+String limTxt(Object? l) => _limitTxt(l is Map ? RepeatLimit.fromMap(l) : null);
 
 String _limitTxt(RepeatLimit? l) {
   if (l == null || l.isNone) return 'Cheklovsiz';
@@ -329,7 +329,7 @@ String reminderLabel(int m) {
 /// Blok eslatmalari uchun: `n` (daqiqa oldin) berilgan bloklarning
 /// [from] dan boshlab [days] kun ichidagi ishga tushish vaqtlari.
 List<({String id, DateTime at, String title, String body})> blockReminders(
-  Map<String, dynamic> data,
+  Map<String, Object?> data,
   DateTime from, {
   int days = 7,
 }) {

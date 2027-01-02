@@ -7,7 +7,7 @@ import '../../features/assistive/assist_store.dart';
 /// Typed MethodChannel bridge corresponding 1:1 to `NativeApi.java` (82 methods).
 /// Native hodisalar uchun YAGONA oqim. Har joyda alohida receiveBroadcastStream()
 /// chaqirilsa, tinglovchilar bir-birini uzib qo'yadi.
-final Stream<dynamic> nativeEvents =
+final Stream<Object?> nativeEvents =
     const EventChannel('uz.sanalar.app/native_events').receiveBroadcastStream();
 
 class NativeChannel {
@@ -16,12 +16,12 @@ class NativeChannel {
   /// Sinxronlanadigan Android sozlamasi o'zgarganda chaqiriladi.
   void Function()? onSettingChanged;
 
-  Future<void> _setting(String method, Map<String, dynamic> args) async {
-    await _invoke<dynamic>(method, args);
+  Future<void> _setting(String method, Map<String, Object?> args) async {
+    await _invoke<Object?>(method, args);
     onSettingChanged?.call();
   }
 
-  Future<T?> _invoke<T>(String method, [Map<String, dynamic>? args]) async {
+  Future<T?> _invoke<T>(String method, [Map<String, Object?>? args]) async {
     try {
       return await _ch.invokeMethod<T>(method, args);
     } on MissingPluginException {
@@ -32,10 +32,10 @@ class NativeChannel {
   }
 
   // --- Permissions & System ---
-  Future<Map<String, dynamic>> permState() async {
+  Future<Map<String, Object?>> permState() async {
     final res = await _invoke<String>('permState');
     if (res == null || res.isEmpty) return {};
-    return jsonDecode(res) as Map<String, dynamic>;
+    return jsonDecode(res) as Map<String, Object?>;
   }
 
   Future<void> perm(String which) => _invoke('perm', {K.which: which});

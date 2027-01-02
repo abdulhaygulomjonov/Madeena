@@ -26,8 +26,8 @@ part 'original_grid_row_form.dart';
 part 'original_grid_edit.dart';
 
 class OriginalGridScreen extends StatefulWidget {
-  final Map<String, dynamic> env;
-  final Map<String, dynamic> table;
+  final Map<String, Object?> env;
+  final Map<String, Object?> table;
   final VoidCallback? onSaved;
   const OriginalGridScreen(this.env, this.table, {this.onSaved, super.key});
   @override
@@ -35,7 +35,7 @@ class OriginalGridScreen extends StatefulWidget {
 }
 
 class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
-  Map<String, dynamic> get t => widget.table;
+  Map<String, Object?> get t => widget.table;
   List get allCols => t[K.cols] as List;
   List get rows => t[K.rows] as List;
   List get cols => _colsCache ??= allCols.where((c) => c[K.vis] != false).toList();
@@ -196,7 +196,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
       ));
   }
 
-  Map? _col(dynamic id) {
+  Map? _col(Object? id) {
     for (final c in allCols) {
       if (c[K.id] == id) return c as Map;
     }
@@ -249,7 +249,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
   Future<void> _tapCell(Map r, Map c) async {
     final id = '${c[K.id]}';
     final v = r[K.v][id];
-    void put(dynamic x) => _change(() => _setValue(r, id, x));
+    void put(Object? x) => _change(() => _setValue(r, id, x));
     switch (c[K.t]) {
       case 'formula':
         _say('Formula ustuni avtomatik hisoblanadi');

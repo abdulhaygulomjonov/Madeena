@@ -77,7 +77,7 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
     if (raw != null && raw.isNotEmpty) {
       try {
         var list = (jsonDecode(raw) as List)
-            .map((e) => TimelineItem.fromJson(e as Map<String, dynamic>))
+            .map((e) => TimelineItem.fromJson(e as Map<String, Object?>))
             .toList();
         if (savedDay != today) {
           // Yangi kun: belgilar tozalanadi, namoz vaqtlari yangilanadi.
@@ -238,11 +238,11 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
   static const _trashKey = 'pg-trash';
 
   /// Savat: oxirgi 30 kunda o'chirilgan vazifalar (faqat shu telefonda).
-  List<Map<String, dynamic>> trash() {
+  List<Map<String, Object?>> trash() {
     final limit = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
     return [
       for (final e in jsonDecode(_prefs.getString(_trashKey) ?? '[]') as List)
-        if (((e as Map)[K.at] as int) >= limit) Map<String, dynamic>.from(e),
+        if (((e as Map)[K.at] as int) >= limit) Map<String, Object?>.from(e),
     ];
   }
 
@@ -251,7 +251,7 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
     final all = trash();
     final i = all.indexWhere((e) => e[K.at] == at);
     if (i < 0) return;
-    final json = Map<String, dynamic>.from(all[i][K.items] as Map);
+    final json = Map<String, Object?>.from(all[i][K.items] as Map);
     json[K.id] = 'r${DateTime.now().microsecondsSinceEpoch}';
     state = _sorted([...state, TimelineItem.fromJson(json)]);
     await _saveUser();
@@ -305,8 +305,8 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
     await _syncNativeWidget();
   }
 
-  List<Map<String, dynamic>> _rowsOf(List<TimelineItem> list, DateTime day) {
-    final rows = <Map<String, dynamic>>[];
+  List<Map<String, Object?>> _rowsOf(List<TimelineItem> list, DateTime day) {
+    final rows = <Map<String, Object?>>[];
     for (final sec in kPrayerSections) {
       // Faqat shu hafta kuni uchun belgilangan vazifalar (namozlar har kuni).
       final items = list.where((i) => i.section == sec.$1 && i.runsOn(day)).toList();
@@ -345,7 +345,7 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
   /// (TimelineWidget.roll): vidjet va qulflash ekrani avtomatik yangilanadi.
   Future<void> _syncNativeWidget() async {
     final now = DateTime.now();
-    final next = <String, dynamic>{};
+    final next = <String, Object?>{};
     for (var d = 1; d <= 7; d++) {
       final day = DateTime(now.year, now.month, now.day + d);
       final pt = PrayerTimesCalculator.calculate(day);

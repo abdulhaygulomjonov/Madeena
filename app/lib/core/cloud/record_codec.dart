@@ -73,8 +73,8 @@ class RecordCodec {
 
   /// Jadval qatorlari alohida yozuv: `row-<hash>` = `{t: jadval kaliti, r: qator}`.
   /// Jadval yozuvida qatorlar o'rniga faqat tartib (`ro`) turadi.
-  static Map<String, dynamic> _rowsOf(String tableKey, Object? rows) {
-    final out = <String, dynamic>{};
+  static Map<String, Object?> _rowsOf(String tableKey, Object? rows) {
+    final out = <String, Object?>{};
     if (rows is! List) return out;
     final seen = <String, int>{};
     for (final row in rows) {
@@ -105,10 +105,10 @@ class RecordCodec {
     return _tableRecords(key, table);
   }
 
-  static void _applyTables(Map<String, dynamic> tb, Map<String, String?> changes) {
+  static void _applyTables(Map<String, Object?> tb, Map<String, String?> changes) {
     final list = tb[K.tables] is List ? tb[K.tables] as List : const [];
-    final tables = <String, dynamic>{for (final t in list) keyFor('tbl', t): t};
-    final rows = <String, Map<String, dynamic>>{
+    final tables = <String, Object?>{for (final t in list) keyFor('tbl', t): t};
+    final rows = <String, Map<String, Object?>>{
       for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? e.value[K.rows] : null),
     };
     final order = <String, List<String>>{};
@@ -121,11 +121,11 @@ class RecordCodec {
         tables.remove(c.key);
         continue;
       }
-      final header = Map<String, dynamic>.from(jsonDecode(json) as Map);
+      final header = Map<String, Object?>.from(jsonDecode(json) as Map);
       final ro = header.remove('ro');
       if (ro is List) order[c.key] = [for (final h in ro) 'row-$h'];
       tables[c.key] = header;
-      rows.putIfAbsent(c.key, () => <String, dynamic>{});
+      rows.putIfAbsent(c.key, () => <String, Object?>{});
       dirty.add(c.key);
     }
 
@@ -151,8 +151,8 @@ class RecordCodec {
     for (final key in dirty) {
       final table = tables[key];
       if (table is! Map) continue;
-      final left = Map<String, dynamic>.from(rows[key]!);
-      final out = <dynamic>[];
+      final left = Map<String, Object?>.from(rows[key]!);
+      final out = <Object?>[];
       for (final h in order[key] ?? const <String>[]) {
         if (left.containsKey(h)) out.add(left.remove(h));
       }
@@ -184,10 +184,10 @@ class RecordCodec {
     }
   }
 
-  static Map<String, dynamic> _map(Object? v) =>
-      v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+  static Map<String, Object?> _map(Object? v) =>
+      v is Map ? Map<String, Object?>.from(v) : <String, Object?>{};
 
-  static Map<String, String> project(Map<String, dynamic> pack) {
+  static Map<String, String> project(Map<String, Object?> pack) {
     final out = <String, String>{};
     final data = _map(pack[K.data]);
     final x = _map(pack[K.x]);
@@ -233,7 +233,7 @@ class RecordCodec {
     for (final name in _extras) {
       if (!x.containsKey(name)) continue;
       // Rasm yo'qligi bo'sh obyekt: o'chirish ham boshqa qurilmaga yetib boradi.
-      final json = canonical(x[name] ?? <String, dynamic>{});
+      final json = canonical(x[name] ?? <String, Object?>{});
       if (json.length <= _maxExtra) out['ext-$name'] = json;
     }
     return out;
@@ -242,7 +242,7 @@ class RecordCodec {
   /// [changes]: kalit -> yangi JSON; `null` = o'chirish. [pack] joyida o'zgaradi;
   /// qaytgan to'plam — yozilishi kerak bo'lgan SharedPreferences kalitlari
   /// va `ext-*` (alohida tiklanadigan bo'limlar).
-  static Set<String> apply(Map<String, dynamic> pack, Map<String, String?> changes) {
+  static Set<String> apply(Map<String, Object?> pack, Map<String, String?> changes) {
     final data = _map(pack[K.data]);
     final x = _map(pack[K.x]);
     final prefs = _map(x[K.prefs]);
@@ -256,8 +256,8 @@ class RecordCodec {
       touched.add(key);
     }
 
-    List<dynamic> patch(Object? list, String kind, String key, String? json) {
-      final out = list is List ? List<dynamic>.from(list) : <dynamic>[];
+    List<Object?> patch(Object? list, String kind, String key, String? json) {
+      final out = list is List ? List<Object?>.from(list) : <Object?>[];
       final i = out.indexWhere((e) => keyFor(kind, e) == key);
       if (json == null) {
         if (i >= 0) out.removeAt(i);

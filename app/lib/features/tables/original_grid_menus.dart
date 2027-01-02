@@ -3,7 +3,7 @@ part of 'original_grid_screen.dart';
 /// Ustun menyusi, formula, jadval menyusi va grafik.
 extension _GridMenus on _GridState {
   // ---------- ustun ----------
-  Map<String, dynamic> _newCol() => {K.id: newId(), K.n: 'Ustun ${allCols.length + 1}', K.t: 'text', K.w: 1.6};
+  Map<String, Object?> _newCol() => {K.id: newId(), K.n: 'Ustun ${allCols.length + 1}', K.t: 'text', K.w: 1.6};
 
   Future<void> _editFormula(Map c) async {
     final s = await askText(context, 'Formula, masalan [1] + [2] * 2', '${c[K.fx] ?? ''}');
@@ -21,8 +21,8 @@ extension _GridMenus on _GridState {
 
   Future<void> _colMenu(Map c) async {
     final id = '${c[K.id]}';
-    final st = Map<String, dynamic>.from((c[K.st] as Map?) ?? const {});
-    void style(String k, dynamic v) => _change(() {
+    final st = Map<String, Object?>.from((c[K.st] as Map?) ?? const {});
+    void style(String k, Object? v) => _change(() {
           if (v == null || v == 0 || v == '') {
             st.remove(k);
           } else {
@@ -167,12 +167,12 @@ extension _GridMenus on _GridState {
         if (_view().isNotEmpty && cols.isNotEmpty) _select(0, 0, 0, 0);
       case 'rh':
         await _change(() {
-          final cfg = (t[K.cfg] ??= <String, dynamic>{}) as Map;
+          final cfg = (t[K.cfg] ??= <String, Object?>{}) as Map;
           cfg[K.rh] = cfg[K.rh] == 'c' ? 'n' : 'c';
         });
       case 'sum':
         await _change(() {
-          final cfg = (t[K.cfg] ??= <String, dynamic>{}) as Map;
+          final cfg = (t[K.cfg] ??= <String, Object?>{}) as Map;
           cfg[K.sum] = !(cfg[K.sum] == true);
         });
       case 'graph':

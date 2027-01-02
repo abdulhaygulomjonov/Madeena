@@ -5,12 +5,12 @@ part of 'time_block_view.dart';
 // ===========================================================================
 
 class _RpPick {
-  final Map<String, dynamic>? rp;
+  final Map<String, Object?>? rp;
   const _RpPick(this.rp);
 }
 
 class _RepeatEditor extends StatefulWidget {
-  final Map<String, dynamic>? initial;
+  final Map<String, Object?>? initial;
   final String start;
   const _RepeatEditor({required this.initial, required this.start});
 
@@ -19,7 +19,7 @@ class _RepeatEditor extends StatefulWidget {
 }
 
 class _RepeatEditorState extends State<_RepeatEditor> {
-  late Map<String, dynamic> _r;
+  late Map<String, Object?> _r;
 
   int get _startDow {
     try {
@@ -94,13 +94,13 @@ class _RepeatEditorState extends State<_RepeatEditor> {
   }
 
   Future<void> _limit() async {
-    final l = Map<String, dynamic>.from(_r[K.lim] as Map);
+    final l = Map<String, Object?>.from(_r[K.lim] as Map);
     var type = '${l[K.t]}';
     var date = type == 'date' ? '${l[K.v]}' : '';
     final cnt = TextEditingController(text: type == 'count' ? '${l[K.v]}' : '');
-    final Map<String, dynamic>? res;
+    final Map<String, Object?>? res;
     try {
-      res = await showAppModal<Map<String, dynamic>>(
+      res = await showAppModal<Map<String, Object?>>(
       context: context,
       title: UiStr.sLimit,
       child: StatefulBuilder(
@@ -155,7 +155,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
                 onPressed: () {
-                  Map<String, dynamic> out;
+                  Map<String, Object?> out;
                   if (type == 'date' && date.isNotEmpty) {
                     out = {K.t: 'date', K.v: date};
                   } else if (type == 'count') {
@@ -179,11 +179,11 @@ class _RepeatEditorState extends State<_RepeatEditor> {
   }
 
   /// Asl `okRp`.
-  Map<String, dynamic>? _finish() {
+  Map<String, Object?>? _finish() {
     if (_r[K.t] == 'none') return null;
     final r = rpClone(_r);
     r[K.n] = math.max(1, math.min(999, asInt(r[K.n], 1)));
-    final lim = Map<String, dynamic>.from(r[K.lim] as Map);
+    final lim = Map<String, Object?>.from(r[K.lim] as Map);
     if (lim[K.t] == 'count') {
       lim[K.v] = math.max(1, math.min(999, asInt(lim[K.v], 1)));
     } else if (lim[K.t] == 'date') {

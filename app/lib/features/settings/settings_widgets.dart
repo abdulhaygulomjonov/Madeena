@@ -258,7 +258,7 @@ Future<void> _restoreHistory(BuildContext context, WidgetRef ref) async {
     await store.ensureLoaded();
     final env = await readSnapshot(picked);
     if (env == null) throw const FormatException('Nusxa o’qilmadi');
-    env[K.data] = UnifiedStore.gNorm(Map<String, dynamic>.from(env[K.data] as Map));
+    env[K.data] = UnifiedStore.gNorm(Map<String, Object?>.from(env[K.data] as Map));
     env[K.ls] = store.ls; // joriy sozlamalar o'zgarmaydi
     await store.saveEdited(env);
     messenger.showSnackBar(const SnackBar(content: Text('Tiklandi. Ilovani qayta oching.')));

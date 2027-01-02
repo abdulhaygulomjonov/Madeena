@@ -12,16 +12,16 @@ import 'prefs_store.dart';
 /// Asosiy ma'lumot SQLite'da emas, JSON faylda saqlanadi.
 class UnifiedStore {
   final PrefsStore _prefs;
-  Map<String, dynamic>? _env;
-  Future<Map<String, dynamic>>? _loadFuture;
-  final Future<Map<String, dynamic>?> Function() _backupLoader;
+  Map<String, Object?>? _env;
+  Future<Map<String, Object?>>? _loadFuture;
+  final Future<Map<String, Object?>?> Function() _backupLoader;
   bool _importing = false;
   final _changeCtrl = StreamController<void>.broadcast();
   void Function()? onMutated;
 
   UnifiedStore(
     this._prefs, {
-    Future<Map<String, dynamic>?> Function()? backupLoader,
+    Future<Map<String, Object?>?> Function()? backupLoader,
   }) : _backupLoader = backupLoader ?? loadBackup;
 
   Stream<void> get changes => _changeCtrl.stream;
@@ -34,63 +34,63 @@ class UnifiedStore {
   int editing = 0;
   bool get isLoaded => _env != null;
 
-  static Map<String, dynamic> gNorm(Map<String, dynamic> d) {
-    d[K.dates] ??= <dynamic>[];
-    d[K.tasks] ??= <dynamic>[];
-    d[K.daily] ??= <dynamic>[];
-    d[K.log] ??= <String, dynamic>{};
-    d[K.blocks] ??= <dynamic>[];
-    d[K.acts] ??= <dynamic>[];
-    d[K.bdone] ??= <String, dynamic>{};
-    d[K.lib] ??= <dynamic>[];
+  static Map<String, Object?> gNorm(Map<String, Object?> d) {
+    d[K.dates] ??= <Object?>[];
+    d[K.tasks] ??= <Object?>[];
+    d[K.daily] ??= <Object?>[];
+    d[K.log] ??= <String, Object?>{};
+    d[K.blocks] ??= <Object?>[];
+    d[K.acts] ??= <Object?>[];
+    d[K.bdone] ??= <String, Object?>{};
+    d[K.lib] ??= <Object?>[];
     d[K.cats] = (d[K.cats] is List && (d[K.cats] as List).isNotEmpty)
         ? d[K.cats]
-        : <dynamic>[
+        : <Object?>[
             {K.id: 1, K.t: 'Zikrlar'}
           ];
-    d[K.tb] ??= <String, dynamic>{K.tags: <dynamic>[], K.tables: <dynamic>[], K.open: 0};
+    d[K.tb] ??= <String, Object?>{K.tags: <Object?>[], K.tables: <Object?>[], K.open: 0};
     if (d[K.tb] is Map) {
-      d[K.tb][K.tags] ??= <dynamic>[];
-      d[K.tb][K.tables] ??= <dynamic>[];
+      d[K.tb][K.tags] ??= <Object?>[];
+      d[K.tb][K.tables] ??= <Object?>[];
     }
-    d[K.ttags] ??= <dynamic>[];
-    d[K.stw] ??= <dynamic>[];
+    d[K.ttags] ??= <Object?>[];
+    d[K.stw] ??= <Object?>[];
     d.remove('f40'); // eski "40" bo'limi ma'lumoti butunlay o'chiriladi
-    d[K.sn] ??= <String, dynamic>{K.i: <dynamic>[], K.d: <String, dynamic>{}, K.fz: 0};
-    d[K.zk] ??= <String, dynamic>{
+    d[K.sn] ??= <String, Object?>{K.i: <Object?>[], K.d: <String, Object?>{}, K.fz: 0};
+    d[K.zk] ??= <String, Object?>{
       K.sel: 1,
       K.items: [
         {K.id: 1, K.n: 'Zikr', K.t: 33, K.c: 0, K.r: 0, K.tot: 0}
       ],
-      K.day: <String, dynamic>{},
+      K.day: <String, Object?>{},
     };
     return d;
   }
 
-  Map<String, dynamic> _defaultEnvelope() {
+  Map<String, Object?> _defaultEnvelope() {
     final now = DateTime.now().millisecondsSinceEpoch;
-    return <String, dynamic>{
+    return <String, Object?>{
       K.app: 'sanalar-va-vazifalar',
       K.v: 3,
       K.u: now,
-      K.data: gNorm(<String, dynamic>{K.u: now}),
-      K.ls: Map<String, dynamic>.from(_prefs.exportAllRaw()),
+      K.data: gNorm(<String, Object?>{K.u: now}),
+      K.ls: Map<String, Object?>.from(_prefs.exportAllRaw()),
     };
   }
 
   /// Birinchi yuklashni yagona Future orqali boshqaradi. Bir vaqtdagi barcha
   /// chaqiruvchilar aynan shu Future natijasini kutadi; vaqtga asoslangan
   /// polling ishlatilmaydi.
-  Future<Map<String, dynamic>> ensureLoaded() {
+  Future<Map<String, Object?>> ensureLoaded() {
     // Tekshirish tartibi muhim: _env yuklash/sinxronlash tugashidan oldin
     // tayinlanishi mumkin, shuning uchun avval davom etayotgan Future kutiladi.
     final inFlight = _loadFuture;
     if (inFlight != null) return inFlight;
 
     final current = _env;
-    if (current != null) return Future<Map<String, dynamic>>.value(current);
+    if (current != null) return Future<Map<String, Object?>>.value(current);
 
-    late final Future<Map<String, dynamic>> load;
+    late final Future<Map<String, Object?>> load;
     load = _loadFromDisk().whenComplete(() {
       if (identical(_loadFuture, load)) _loadFuture = null;
     });
@@ -98,7 +98,7 @@ class UnifiedStore {
     return load;
   }
 
-  Future<Map<String, dynamic>> _loadFromDisk() async {
+  Future<Map<String, Object?>> _loadFromDisk() async {
     try {
       final loaded = await _backupLoader();
       if (loaded != null) {
@@ -106,9 +106,9 @@ class UnifiedStore {
           await _prefs.setString(recoveredKey, '1');
         }
         loaded[K.data] = gNorm(
-          Map<String, dynamic>.from((loaded[K.data] as Map?) ?? {}),
+          Map<String, Object?>.from((loaded[K.data] as Map?) ?? {}),
         );
-        loaded[K.ls] = Map<String, dynamic>.from((loaded[K.ls] as Map?) ?? {});
+        loaded[K.ls] = Map<String, Object?>.from((loaded[K.ls] as Map?) ?? {});
         loaded[K.ls].remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
         _env = loaded;
         // Oddiy ochilishda telefondagi yangiroq qiymat eski `ls` bilan bosilmaydi.
@@ -145,26 +145,26 @@ class UnifiedStore {
 
   /// Yuklanmagan holatda faqat o'qiladigan vaqtinchalik konvert qaytadi:
   /// unga yozish jimgina yo'qolmasdan `UnsupportedError` beradi.
-  Map<String, dynamic> get env => _env ?? _readOnlyPlaceholder();
+  Map<String, Object?> get env => _env ?? _readOnlyPlaceholder();
 
-  Map<String, dynamic> _readOnlyPlaceholder() {
+  Map<String, Object?> _readOnlyPlaceholder() {
     final e = _defaultEnvelope();
-    e[K.data] = UnmodifiableMapView<String, dynamic>(e[K.data] as Map<String, dynamic>);
-    e[K.ls] = UnmodifiableMapView<String, dynamic>(e[K.ls] as Map<String, dynamic>);
-    return UnmodifiableMapView<String, dynamic>(e);
+    e[K.data] = UnmodifiableMapView<String, Object?>(e[K.data] as Map<String, Object?>);
+    e[K.ls] = UnmodifiableMapView<String, Object?>(e[K.ls] as Map<String, Object?>);
+    return UnmodifiableMapView<String, Object?>(e);
   }
-  Map<String, dynamic> get data => (env[K.data] as Map<String, dynamic>);
-  Map<String, dynamic> get ls => (env[K.ls] as Map<String, dynamic>);
+  Map<String, Object?> get data => (env[K.data] as Map<String, Object?>);
+  Map<String, Object?> get ls => (env[K.ls] as Map<String, Object?>);
 
-  dynamic getData(String key) => data[key];
+  Object? getData(String key) => data[key];
 
-  Future<void> setData(String key, dynamic value) async {
+  Future<void> setData(String key, Object? value) async {
     await ensureLoaded();
     data[key] = value;
     await _commit();
   }
 
-  Future<void> mutateData(void Function(Map<String, dynamic> data) fn) async {
+  Future<void> mutateData(void Function(Map<String, Object?> data) fn) async {
     await ensureLoaded();
     fn(data);
     await _commit();
@@ -188,9 +188,9 @@ class UnifiedStore {
     await _commit();
   }
 
-  Future<void> replaceEnvelope(Map<String, dynamic> nextEnv) async {
-    nextEnv[K.data] = gNorm(Map<String, dynamic>.from((nextEnv[K.data] as Map?) ?? {}));
-    nextEnv[K.ls] = Map<String, dynamic>.from((nextEnv[K.ls] as Map?) ?? {});
+  Future<void> replaceEnvelope(Map<String, Object?> nextEnv) async {
+    nextEnv[K.data] = gNorm(Map<String, Object?>.from((nextEnv[K.data] as Map?) ?? {}));
+    nextEnv[K.ls] = Map<String, Object?>.from((nextEnv[K.ls] as Map?) ?? {});
     _env = nextEnv;
     await saveWork(_env!);
     await _syncLsToPrefs();
@@ -199,7 +199,7 @@ class UnifiedStore {
 
   /// Ekranda tahrirlangan nusxa (jadvallar): saqlanadi va bulutga yuborishga belgilanadi.
   /// `replaceEnvelope` faqat tashqaridan kelgan (bulut) nusxa uchun.
-  Future<void> saveEdited(Map<String, dynamic> edited) async {
+  Future<void> saveEdited(Map<String, Object?> edited) async {
     _env = edited;
     await _commit();
   }

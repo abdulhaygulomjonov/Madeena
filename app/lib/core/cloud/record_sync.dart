@@ -235,12 +235,12 @@ class RecordSync {
       final x = pack[K.x] as Map;
       final prefs = x[K.prefs] as Map;
       final oldRaw = prefs[K.syncConflicts];
-      List<dynamic> archive;
+      List<Object?> archive;
       try {
         final decoded = oldRaw is String ? jsonDecode(oldRaw) : oldRaw;
-        archive = decoded is List ? List<dynamic>.from(decoded) : <dynamic>[];
+        archive = decoded is List ? List<Object?>.from(decoded) : <Object?>[];
       } catch (_) {
-        archive = <dynamic>[];
+        archive = <Object?>[];
       }
       archive.addAll(conflictCopies);
       if (archive.length > 100) archive = archive.sublist(archive.length - 100);

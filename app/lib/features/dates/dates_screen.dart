@@ -51,7 +51,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
     final iso =
         '${_pickedDate.year.toString().padLeft(4, '0')}-${_pickedDate.month.toString().padLeft(2, '0')}-${_pickedDate.day.toString().padLeft(2, '0')}';
     await ref.read(unifiedStoreProvider).mutateData((data) {
-      final list = List<dynamic>.from((data[K.dates] as List?) ?? const []);
+      final list = List<Object?>.from((data[K.dates] as List?) ?? const []);
       list.add(DateItem(
         id: DateTime.now().millisecondsSinceEpoch,
         title: title,
@@ -158,7 +158,7 @@ class _DatesScreenState extends ConsumerState<DatesScreen> {
                 icon: Icon(Icons.delete_outline, color: t.mu),
                 onPressed: () async {
                   await ref.read(unifiedStoreProvider).mutateData((data) {
-                    final list = List<dynamic>.from((data[K.dates] as List?) ?? const []);
+                    final list = List<Object?>.from((data[K.dates] as List?) ?? const []);
                     list.removeWhere((x) => x is Map && DateItem.idOf(x) == it.id);
                     data[K.dates] = list;
                   });

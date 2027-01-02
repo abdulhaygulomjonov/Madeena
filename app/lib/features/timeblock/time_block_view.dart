@@ -69,14 +69,14 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
     super.dispose();
   }
 
-  Map<String, dynamic> get _data => ref.read(unifiedStoreProvider).data;
+  Map<String, Object?> get _data => ref.read(unifiedStoreProvider).data;
 
   void _shift(int d) {
     final cur = pk(ref.read(tbDayProvider));
     ref.read(tbDayProvider.notifier).state = keyOf(DateTime(cur.year, cur.month, cur.day + d));
   }
 
-  Future<void> _toggle(dynamic id, String day) async {
+  Future<void> _toggle(Object? id, String day) async {
     await ref.read(unifiedStoreProvider).mutateData((d) {
       final bd = d[K.bdone] as Map;
       final k = '${idStr(id)}|$day';
@@ -89,7 +89,7 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
     _resyncNotifs(ref);
   }
 
-  Future<void> _openBlock({dynamic id, String? s, String? e}) async {
+  Future<void> _openBlock({Object? id, String? s, String? e}) async {
     await showAppModal<void>(
       context: context,
       title: id == null ? 'Yangi blok' : 'Blokni tahrirlash',
@@ -98,8 +98,8 @@ class _TimeBlockViewState extends ConsumerState<TimeBlockView> {
     );
   }
 
-  Future<void> _openAct([dynamic id]) async {
-    await showAppModal<dynamic>(
+  Future<void> _openAct([Object? id]) async {
+    await showAppModal<Object?>(
       context: context,
       title: id == null ? 'Yangi faoliyat' : 'Faoliyatni tahrirlash',
       flexChild: true,

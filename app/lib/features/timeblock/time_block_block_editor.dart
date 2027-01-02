@@ -5,7 +5,7 @@ part of 'time_block_view.dart';
 // ===========================================================================
 
 class _BlockEditor extends ConsumerStatefulWidget {
-  final dynamic blockId;
+  final Object? blockId;
   final String? initS;
   final String? initE;
   final String day;
@@ -16,17 +16,17 @@ class _BlockEditor extends ConsumerStatefulWidget {
 }
 
 class _BlockEditorState extends ConsumerState<_BlockEditor> {
-  dynamic _act;
+  Object? _act;
   String _date = '';
   String _s = '09:00';
   String _e = '10:00';
-  Map<String, dynamic>? _rp;
+  Map<String, Object?>? _rp;
   int _n = -1;
   final _title = TextEditingController();
   final _desc = TextEditingController();
   String _err = '';
 
-  Map<String, dynamic> get _data => ref.read(unifiedStoreProvider).data;
+  Map<String, Object?> get _data => ref.read(unifiedStoreProvider).data;
 
   @override
   void initState() {
@@ -72,7 +72,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
   }
 
   Future<void> _newAct() async {
-    final id = await showAppModal<dynamic>(
+    final id = await showAppModal<Object?>(
       context: context,
       title: UiStr.sYangiFaoliyat,
       flexChild: true,
@@ -101,7 +101,7 @@ class _BlockEditorState extends ConsumerState<_BlockEditor> {
       return;
     }
     final rp = _rp == null ? null : rpClone(_rp!);
-    final o = <String, dynamic>{
+    final o = <String, Object?>{
       K.a: _act,
       K.d: _date,
       K.s: _s,

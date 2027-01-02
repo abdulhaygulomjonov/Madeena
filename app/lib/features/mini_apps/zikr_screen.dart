@@ -22,7 +22,7 @@ class ZikrScreen extends ConsumerStatefulWidget {
 }
 
 class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObserver {
-  StreamSubscription<dynamic>? _evSub;
+  StreamSubscription<Object?>? _evSub;
 
   int _count = 0;
   int _total = 0;

@@ -19,10 +19,10 @@ import 'legacy_migrator.dart';
 import 'record_codec.dart';
 import 'sync_data_probe.dart';
 
-/// JSON daraxtining chuqur nusxasi (`Map<String, dynamic>` / `List<dynamic>`).
+/// JSON daraxtining chuqur nusxasi (`Map<String, Object?>` / `List<Object?>`).
 Object? _copyJson(Object? v) {
-  if (v is Map) return <String, dynamic>{for (final e in v.entries) '${e.key}': _copyJson(e.value)};
-  if (v is List) return <dynamic>[for (final x in v) _copyJson(x)];
+  if (v is Map) return <String, Object?>{for (final e in v.entries) '${e.key}': _copyJson(e.value)};
+  if (v is List) return <Object?>[for (final x in v) _copyJson(x)];
   return v;
 }
 

@@ -67,7 +67,7 @@ class AssistNotifier extends StateNotifier<AssistState> {
     if (!mounted) return;
     var next = state.copyWith(native: active, loaded: true);
     try {
-      final o = jsonDecode(raw) as Map<String, dynamic>;
+      final o = jsonDecode(raw) as Map<String, Object?>;
       if (o[K.init] == 1) {
         next = next.copyWith(
           on: o[K.on] != false,

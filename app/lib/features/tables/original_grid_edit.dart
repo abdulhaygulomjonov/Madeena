@@ -22,7 +22,7 @@ extension _GridEditing on _GridState {
   }
 
   void _restore(List<_Snap> snaps, List addedRows, List addedCols) => _change(() {
-        final dropRows = Set<dynamic>.identity()..addAll(addedRows);
+        final dropRows = Set<Object?>.identity()..addAll(addedRows);
         for (final o in snaps) {
           final v = o.row[K.v] as Map;
           if (o.hadValue) {
@@ -41,11 +41,11 @@ extension _GridEditing on _GridState {
     final q = _rect;
     if (q == null) return;
     final view = _view(), shown = cols;
-    final cells = <List<List<dynamic>>>[];
+    final cells = <List<List<Object?>>>[];
     final lines = <String>[];
     for (var r = q.top; r <= q.bottom && r < view.length; r++) {
       final row = view[r].r;
-      final copied = <List<dynamic>>[];
+      final copied = <List<Object?>>[];
       final texts = <String>[];
       for (var c = q.left; c <= q.right && c < shown.length; c++) {
         final col = shown[c] as Map;
@@ -79,9 +79,9 @@ extension _GridEditing on _GridState {
     final outH = selH > h && selH % h == 0 ? selH : h;
     final outW = selW > w && selW % w == 0 ? selW : w;
     final view = [for (final o in _view()) o.r];
-    final shown = List<dynamic>.from(cols);
+    final shown = List<Object?>.from(cols);
     final snaps = <_Snap>[];
-    final addedRows = <dynamic>[], addedCols = <dynamic>[];
+    final addedRows = <Object?>[], addedCols = <Object?>[];
     await _change(() {
       while (view.length < q.top + outH) {
         final row = blankRow(t);
@@ -90,7 +90,7 @@ extension _GridEditing on _GridState {
         addedRows.add(row);
       }
       while (shown.length < q.left + outW) {
-        final col = <String, dynamic>{K.id: newId(), K.n: 'Ustun ${allCols.length + 1}', K.t: 'text', K.w: 1.6};
+        final col = <String, Object?>{K.id: newId(), K.n: 'Ustun ${allCols.length + 1}', K.t: 'text', K.w: 1.6};
         allCols.add(col);
         shown.add(col);
         addedCols.add(col);
@@ -104,7 +104,7 @@ extension _GridEditing on _GridState {
           final source = matrix[i % h];
           final x = rich != null && i % h < rich.length && k < rich[i % h].length ? rich[i % h][k] : null;
           final id = '${col[K.id]}';
-          dynamic value;
+          Object? value;
           if (x != null && x[1] == col[K.t]) {
             value = x[0];
           } else if (col[K.t] == 'image') {
@@ -146,16 +146,16 @@ extension _GridEditing on _GridState {
       MaterialPageRoute(builder: (_) => _RowForm(t, row ?? blankRow(t), isNew: row == null)),
     );
     if (result == null || !mounted) return;
-    final data = jsonDecode(result) as Map<String, dynamic>;
+    final data = jsonDecode(result) as Map<String, Object?>;
     final action = data[K.action];
-    final values = data[K.v] as Map<String, dynamic>;
+    final values = data[K.v] as Map<String, Object?>;
     await _change(() {
       if (action == 'del') {
         rows.remove(row);
       } else if (action == 'ins') {
-        rows.insert(rows.indexOf(row) + 1, <String, dynamic>{K.id: newId(), K.v: <String, dynamic>{}});
+        rows.insert(rows.indexOf(row) + 1, <String, Object?>{K.id: newId(), K.v: <String, Object?>{}});
       } else if (row == null) {
-        rows.add(<String, dynamic>{K.id: newId(), K.v: values});
+        rows.add(<String, Object?>{K.id: newId(), K.v: values});
       } else {
         row[K.v] = values;
       }

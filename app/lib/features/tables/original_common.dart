@@ -28,7 +28,7 @@ int newId() {
   return _lastId = now > _lastId ? now : _lastId + 1;
 }
 
-Color? hexColor(dynamic v) {
+Color? hexColor(Object? v) {
   if (v is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(v)) return null;
   return Color(0xFF000000 | int.parse(v.substring(1), radix: 16));
 }
@@ -57,7 +57,7 @@ String shortDate(String s) {
 }
 
 /// fmtN
-String fmtNum(dynamic v) {
+String fmtNum(Object? v) {
   final n = v is num ? v : num.tryParse('${v ?? ''}');
   if (n == null || !n.isFinite) return '';
   final r = (n * 1000).round() / 1000;
@@ -71,7 +71,7 @@ String tbGroupKey(String n) {
 }
 
 /// Yangi bo'sh qator: hech bir katak (sana, belgi va h.k.) o'zidan to'ldirilmaydi.
-Map<String, dynamic> blankRow(Map table) => {K.id: newId(), K.v: <String, dynamic>{}};
+Map<String, Object?> blankRow(Map table) => {K.id: newId(), K.v: <String, Object?>{}};
 
 /// null = bekor qilindi.
 Future<String?> askText(BuildContext context, String title, String initial, {TextInputType? keyboard}) {

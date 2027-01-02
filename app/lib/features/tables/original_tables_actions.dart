@@ -50,7 +50,7 @@ extension _TablesActions on _OriginalTablesScreenState {
         MaterialPageRoute(
           builder: (_) => OriginalGridScreen(
             _env!,
-            table as Map<String, dynamic>,
+            table as Map<String, Object?>,
             onSaved: () => ref.read(unifiedStoreProvider).saveEdited(_env!),
           ),
         ),
@@ -66,8 +66,8 @@ extension _TablesActions on _OriginalTablesScreenState {
     if (kind == null || !mounted) return;
     final name = await askText(context, 'Jadval nomi', '');
     if (name == null) return;
-    final cols = <Map<String, dynamic>>[];
-    final rows = <Map<String, dynamic>>[];
+    final cols = <Map<String, Object?>>[];
+    final rows = <Map<String, Object?>>[];
     if (kind == 'daily') {
       cols.add({K.id: newId(), K.n: 'SANA', K.t: 'date', K.w: 1.7});
       cols.add({K.id: newId(), K.n: 'No', K.t: 'amount', K.w: 1.1});
@@ -78,19 +78,19 @@ extension _TablesActions on _OriginalTablesScreenState {
       for (var i = 0; i < 30; i++) {
         rows.add({
           K.id: newId(),
-          K.v: <String, dynamic>{'${cols[0][K.id]}': isoDate(DateTime(now.year, now.month, now.day + i))},
+          K.v: <String, Object?>{'${cols[0][K.id]}': isoDate(DateTime(now.year, now.month, now.day + i))},
         });
       }
     } else {
       cols.add({K.id: newId(), K.n: 'Ustun 1', K.t: 'text', K.w: 1.6});
       for (var i = 0; i < 5; i++) {
-        rows.add({K.id: newId(), K.v: <String, dynamic>{}});
+        rows.add({K.id: newId(), K.v: <String, Object?>{}});
       }
     }
-    final table = <String, dynamic>{
+    final table = <String, Object?>{
       K.id: newId(),
       K.n: name.trim().isEmpty ? 'Jadval' : name.trim(),
-      K.tags: <dynamic>[if (_tag != null) _tag],
+      K.tags: <Object?>[if (_tag != null) _tag],
       K.cols: cols,
       K.rows: rows,
       K.m: DateTime.now().millisecondsSinceEpoch,
@@ -139,7 +139,7 @@ extension _TablesActions on _OriginalTablesScreenState {
     final parts = picked.split(':');
     final kind = parts[0];
     final cid = int.tryParse(parts[1]) ?? 0;
-    final stw = (_env![K.data][K.stw] ??= <dynamic>[]) as List;
+    final stw = (_env![K.data][K.stw] ??= <Object?>[]) as List;
     final exists = stw.any((w) => w[K.tid] == t[K.id] && w[K.k] == kind && (w[K.c] ?? 0) == cid);
     if (!exists) {
       _change(() {
@@ -194,7 +194,7 @@ extension _TablesActions on _OriginalTablesScreenState {
           });
         }
       case 'tags':
-        final chosen = List<dynamic>.from((t[K.tags] as List?) ?? const []);
+        final chosen = List<Object?>.from((t[K.tags] as List?) ?? const []);
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => StatefulBuilder(
@@ -268,7 +268,7 @@ extension _TablesActions on _OriginalTablesScreenState {
     final c = color.isEmpty ? (old?[K.c] ?? tagColors[6]) : color;
     _change(() {
       if (old == null) {
-        _tags.add(<String, dynamic>{K.id: newId(), K.n: name.trim(), K.c: c});
+        _tags.add(<String, Object?>{K.id: newId(), K.n: name.trim(), K.c: c});
       } else {
         old[K.n] = name.trim();
         old[K.c] = c;

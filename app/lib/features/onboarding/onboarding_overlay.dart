@@ -62,7 +62,7 @@ class _OnboardingOverlayState extends ConsumerState<OnboardingOverlay> {
     final store = ref.read(unifiedStoreProvider);
     await store.ensureLoaded();
     if (!mounted) return;
-    final localPack = <String, dynamic>{
+    final localPack = <String, Object?>{
       K.data: store.data,
       K.ls: prefs.exportAllRaw(),
       K.x: {K.prefs: prefs.exportAllRaw()},

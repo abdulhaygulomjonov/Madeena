@@ -54,8 +54,8 @@ class RecordMerge {
     }
   }
 
-  static Map<String, dynamic> _map(Map? b, Map l, Map r) {
-    final out = <String, dynamic>{};
+  static Map<String, Object?> _map(Map? b, Map l, Map r) {
+    final out = <String, Object?>{};
     for (final k in <Object?>{...l.keys, ...r.keys}) {
       final name = '$k';
       if (l.containsKey(k) && r.containsKey(k)) {
@@ -73,11 +73,11 @@ class RecordMerge {
   static String _id(Object? v) =>
       v is Map && v[K.id] != null ? 'id:${v[K.id]}' : RecordCodec.canonical(v);
 
-  static List<dynamic> _list(List b, List l, List r) {
+  static List<Object?> _list(List b, List l, List r) {
     final old = {for (final e in b) _id(e): e};
     final theirs = {for (final e in r) _id(e): e};
     final mine = {for (final e in l) _id(e)};
-    final out = <dynamic>[];
+    final out = <Object?>[];
     for (final e in l) {
       final k = _id(e);
       if (theirs.containsKey(k)) {

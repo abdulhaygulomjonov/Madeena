@@ -5,7 +5,7 @@ part of 'time_block_view.dart';
 // ===========================================================================
 
 class _ActEditor extends ConsumerStatefulWidget {
-  final dynamic actId;
+  final Object? actId;
   const _ActEditor({required this.actId});
 
   @override
@@ -18,7 +18,7 @@ class _ActEditorState extends ConsumerState<_ActEditor> {
   String _color = kTbDefaultCols[7];
   String _err = '';
 
-  Map<String, dynamic> get _data => ref.read(unifiedStoreProvider).data;
+  Map<String, Object?> get _data => ref.read(unifiedStoreProvider).data;
 
   @override
   void initState() {

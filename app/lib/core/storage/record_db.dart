@@ -5,7 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'env_records.dart';
 
-List<Rec> _prepare(Map<String, dynamic> env) {
+List<Rec> _prepare(Map<String, Object?> env) {
   final recs = splitEnv(env);
   if (!sameJson(env, joinEnv(recs))) throw StateError('Bo‘lish xatosi');
   return recs;
@@ -39,7 +39,7 @@ class RecordDb {
 
   /// Ko'chirish: bo'lish va tekshirish alohida oqimda; yozilgani qayta o'qib
   /// solishtiriladi, farq bo'lsa tranzaksiya bekor bo'ladi. Yozuvlar sonini qaytaradi.
-  Future<int> migrate(Map<String, dynamic> env) async {
+  Future<int> migrate(Map<String, Object?> env) async {
     final recs = await compute(_prepare, env);
     if (recs.any((r) => r.json.length > _maxChars)) {
       throw StateError('Juda katta yozuv bor');
@@ -59,7 +59,7 @@ class RecordDb {
     return recs.length;
   }
 
-  Future<Map<String, dynamic>> load() async => joinEnv(await _read(_db));
+  Future<Map<String, Object?>> load() async => joinEnv(await _read(_db));
 
   /// Bitta o'zgargan yozuvni saqlaydi.
   Future<void> put(Rec r) => _db.insert('rec', _row(r), conflictAlgorithm: ConflictAlgorithm.replace);

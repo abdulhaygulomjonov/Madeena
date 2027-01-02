@@ -23,7 +23,7 @@ class StatsScreen extends ConsumerStatefulWidget {
 
 class _StatsScreenState extends ConsumerState<StatsScreen> {
   static int _top = 0; // 0: Sectograph, 1: Time block
-  Map<String, dynamic>? _env;
+  Map<String, Object?>? _env;
   StreamSubscription<void>? _sub;
 
   @override
@@ -94,7 +94,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final d = pk(day);
     final isToday = day == todayKey();
     final env = _env;
-    final data = (env?[K.data] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    final data = (env?[K.data] as Map?)?.cast<String, Object?>() ?? <String, Object?>{};
 
     void shift(int n) =>
         ref.read(tbDayProvider.notifier).state = keyOf(DateTime(d.year, d.month, d.day + n));
@@ -156,12 +156,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   /// Jadvalni eng yangi nusxadan ochadi. Oyna ochiq turganda bulut o'zgarishi qo'llanmaydi.
-  Future<void> _openTable(dynamic tid) async {
+  Future<void> _openTable(Object? tid) async {
     final store = ref.read(unifiedStoreProvider);
     final env = store.env;
-    Map<String, dynamic>? table;
+    Map<String, Object?>? table;
     for (final x in (env[K.data][K.tb][K.tables] as List)) {
-      if (x is Map<String, dynamic> && x[K.id] == tid) table = x;
+      if (x is Map<String, Object?> && x[K.id] == tid) table = x;
     }
     if (table == null) return; // boshqa qurilmada o'chirilgan
     final found = table;
@@ -197,7 +197,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final tables = (env[K.data]?[K.tb]?[K.tables] as List?) ?? const [];
     if (stw.isEmpty) return const [];
 
-    Map? findTable(dynamic tid) {
+    Map? findTable(Object? tid) {
       for (final x in tables) {
         if (x is Map && x[K.id] == tid) return x;
       }

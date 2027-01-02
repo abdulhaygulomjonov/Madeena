@@ -10,7 +10,7 @@ class _RowForm extends StatefulWidget {
 }
 
 class _RowFormState extends State<_RowForm> {
-  late final Map<String, dynamic> v = Map<String, dynamic>.from(widget.row[K.v] as Map);
+  late final Map<String, Object?> v = Map<String, Object?>.from(widget.row[K.v] as Map);
 
   void _done(String action) => Navigator.of(context).pop(jsonEncode({K.action: action, K.v: v}));
 
@@ -40,7 +40,7 @@ class _RowFormState extends State<_RowForm> {
 
   Widget _field(Map c) {
     final id = '${c[K.id]}';
-    void put(dynamic x) => setState(() {
+    void put(Object? x) => setState(() {
           if (x == null || x == '') {
             v.remove(id);
           } else {

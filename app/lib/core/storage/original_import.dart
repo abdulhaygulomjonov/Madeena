@@ -13,11 +13,11 @@ import 'package:path_provider/path_provider.dart';
 /// SQLite ishlatilmaydi: Android'da bitta qator ~2 MB dan oshsa o'qilmaydi.
 
 /// JS dagi `if (v)` bilan bir xil.
-bool jsTruthy(dynamic v) => !(v == null || v == false || v == 0 || v == '');
+bool jsTruthy(Object? v) => !(v == null || v == false || v == 0 || v == '');
 
-Map<String, dynamic> parseBackup(Uint8List bytes) {
+Map<String, Object?> parseBackup(Uint8List bytes) {
   final env = jsonDecode(utf8.decode(bytes));
-  if (env is! Map<String, dynamic>) throw const FormatException('Fayl formati noto\'g\'ri');
+  if (env is! Map<String, Object?>) throw const FormatException('Fayl formati noto\'g\'ri');
   final data = env[K.data];
   if (data is! Map || data[K.tb] is! Map || data[K.tb][K.tables] is! List) {
     throw const FormatException('Faylda data.tb.tables yo\'q: asl ilova zaxirasi emas');
@@ -29,7 +29,7 @@ class BackupStats {
   int tables = 0, rows = 0, cols = 0, filled = 0, checked = 0, colored = 0;
   final lines = <String>[];
 
-  BackupStats(Map<String, dynamic> env) {
+  BackupStats(Map<String, Object?> env) {
     for (final t in env[K.data][K.tb][K.tables] as List) {
       final tc = t[K.cols] as List, tr = t[K.rows] as List;
       var f = 0, k = 0, c = 0;
@@ -75,7 +75,7 @@ Future<Directory> _snapDir() async {
 }
 
 /// Faylni o'qib, to'g'ri ma'lumot ekanini tekshiradi (null = yaroqsiz yoki yo'q).
-Future<Map<String, dynamic>?> _tryRead(File f) async {
+Future<Map<String, Object?>?> _tryRead(File f) async {
   try {
     if (!await f.exists()) return null;
     return parseBackup(await f.readAsBytes());
@@ -139,7 +139,7 @@ const kRecoveredMark = '_recovered';
 
 /// O'zini tiklaydigan yuklash: current.json → current.json.bak → eng yangi rescue yoki kunlik
 /// nusxa → oxirgi import. Buzilgan fayl topilsa, keyingisiga o'tadi.
-Future<Map<String, dynamic>?> loadBackup() async {
+Future<Map<String, Object?>?> loadBackup() async {
   await _queue;
   final work = await _work();
   final fromWork = await _tryRead(work);
@@ -156,7 +156,7 @@ Future<Map<String, dynamic>?> loadBackup() async {
   // Oldin saqlangan ishchi nusxa bo'lganmi (yangi o'rnatishda bularning hech biri yo'q).
   final hadWork = await work.exists() || await bak.exists() || copies.isNotEmpty;
   // Zaxiradan olingan nusxa eskirgan bo'lishi mumkin: sinxron buni bilishi shart.
-  Map<String, dynamic> mark(Map<String, dynamic> m) => hadWork ? (m..[kRecoveredMark] = true) : m;
+  Map<String, Object?> mark(Map<String, Object?> m) => hadWork ? (m..[kRecoveredMark] = true) : m;
   final fromBak = await _tryRead(bak);
   if (fromBak != null) return mark(fromBak);
   for (final f in copies) {
@@ -177,17 +177,17 @@ Future<Map<String, dynamic>?> loadBackup() async {
   return null;
 }
 
-String _encodeEnv(Map<String, dynamic> env) => jsonEncode(env);
+String _encodeEnv(Map<String, Object?> env) => jsonEncode(env);
 
 Future<void> _queue = Future.value();
-Map<String, dynamic>? _pendingEnv;
+Map<String, Object?>? _pendingEnv;
 Completer<void>? _pendingDone;
 
 /// Saqlash: ketma-ket tez o'zgarishlar bitta yozuvga birlashtiriladi (oxirgi holat yoziladi),
 /// JSON kodlash alohida oqimda bajariladi, yozuv atomik (.tmp → .bak → almashtirish).
-Future<void> saveWork(Map<String, dynamic> env) => Perf.op('saveWork', () => _saveWork(env));
+Future<void> saveWork(Map<String, Object?> env) => Perf.op('saveWork', () => _saveWork(env));
 
-Future<void> _saveWork(Map<String, dynamic> env) {
+Future<void> _saveWork(Map<String, Object?> env) {
   _pendingEnv = env;
   final existing = _pendingDone;
   if (existing != null) return existing.future;
@@ -282,7 +282,7 @@ Future<List<File>> listSnapshots() async =>
       ..sort((a, b) => b.path.compareTo(a.path));
 
 /// Tanlangan nusxani o'qiydi; avval joriy holat asrab qo'yiladi.
-Future<Map<String, dynamic>?> readSnapshot(File f) async {
+Future<Map<String, Object?>?> readSnapshot(File f) async {
   final env = await _tryRead(f);
   if (env != null) await preserveWork();
   return env;

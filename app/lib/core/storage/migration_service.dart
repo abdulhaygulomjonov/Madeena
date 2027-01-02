@@ -32,7 +32,7 @@ class MigrationService {
   /// Imports `{app, v:3, u, data, ls, x}` or legacy `{v:2, ts, ls}` JSON into `UnifiedStore`, `PrefsStore`, and `ExtrasSync`.
   Future<int> importSnapshotJson(String rawJson) async {
     final decoded = jsonDecode(rawJson);
-    if (decoded is! Map<String, dynamic>) {
+    if (decoded is! Map<String, Object?>) {
       throw const FormatException('Invalid snapshot format');
     }
 
@@ -43,7 +43,7 @@ class MigrationService {
     }
 
     if (hasV3Data) {
-      final rawData = Map<String, dynamic>.from(decoded[K.data] as Map);
+      final rawData = Map<String, Object?>.from(decoded[K.data] as Map);
       if (rawData[K.tb] is! Map || (rawData[K.tb] as Map)[K.tables] is! List) {
         throw const FormatException('Faylda data.tb.tables yo\'q: yaroqli zaxira emas');
       }
@@ -57,11 +57,11 @@ class MigrationService {
     int importedCount = 0;
 
     if (hasV3Data) {
-      final rawData = UnifiedStore.gNorm(Map<String, dynamic>.from(decoded[K.data] as Map));
+      final rawData = UnifiedStore.gNorm(Map<String, Object?>.from(decoded[K.data] as Map));
       final rawLs = decoded[K.ls] is Map
-          ? Map<String, dynamic>.from(decoded[K.ls] as Map)
-          : <String, dynamic>{};
-      final filteredLs = <String, dynamic>{};
+          ? Map<String, Object?>.from(decoded[K.ls] as Map)
+          : <String, Object?>{};
+      final filteredLs = <String, Object?>{};
       for (final e in rawLs.entries) {
         if (!_isSensitiveOrLocalKey(e.key) && e.value != null) {
           filteredLs[e.key] = e.value;
@@ -70,7 +70,7 @@ class MigrationService {
       }
 
       final now = DateTime.now().millisecondsSinceEpoch;
-      final nextEnv = <String, dynamic>{
+      final nextEnv = <String, Object?>{
         K.app: decoded[K.app]?.toString() ?? 'sanalar-va-vazifalar',
         K.v: 3,
         K.u: now,
@@ -81,9 +81,9 @@ class MigrationService {
       importedCount++;
 
       if (decoded[K.x] is Map) {
-        final rawX = Map<String, dynamic>.from(decoded[K.x] as Map);
+        final rawX = Map<String, Object?>.from(decoded[K.x] as Map);
         if (rawX[K.prefs] is Map) {
-          final xPrefs = Map<String, dynamic>.from(rawX[K.prefs] as Map);
+          final xPrefs = Map<String, Object?>.from(rawX[K.prefs] as Map);
           xPrefs.removeWhere((k, _) => _isSensitiveOrLocalKey(k.toString()));
           rawX[K.prefs] = xPrefs;
         }
@@ -93,8 +93,8 @@ class MigrationService {
     } else {
       // Eski {v: 2, ts, ls} yoki tekis {key: val} formati: mavjud jadvallarni bo'shatmaydi.
       await _store.ensureLoaded();
-      final Map<String, dynamic> kv = hasLs
-          ? Map<String, dynamic>.from(decoded[K.ls] as Map)
+      final Map<String, Object?> kv = hasLs
+          ? Map<String, Object?>.from(decoded[K.ls] as Map)
           : decoded;
 
       for (final entry in kv.entries) {
@@ -105,7 +105,7 @@ class MigrationService {
 
         if (k == PrefsKeys.prefs) {
           try {
-            final p = UserPrefs.fromJson(jsonDecode(strVal) as Map<String, dynamic>);
+            final p = UserPrefs.fromJson(jsonDecode(strVal) as Map<String, Object?>);
             await _prefs.savePrefs(p);
             _store.ls[k] = strVal;
             importedCount++;
@@ -117,7 +117,7 @@ class MigrationService {
             final parsed = jsonDecode(strVal);
             if (parsed is Map && parsed[K.tb] is Map && (parsed[K.tb] as Map)[K.tables] is List) {
               await _store.mutateData((d) {
-                final norm = UnifiedStore.gNorm(Map<String, dynamic>.from(parsed));
+                final norm = UnifiedStore.gNorm(Map<String, Object?>.from(parsed));
                 d.clear();
                 d.addAll(norm);
               });
@@ -158,7 +158,7 @@ class MigrationService {
   /// Filters out PIN hash, `g-*` keys, and email via `AccountSyncService.gSkip`.
   Future<String> exportSnapshotJson() async {
     final env = await _store.ensureLoaded();
-    final ls = <String, dynamic>{};
+    final ls = <String, Object?>{};
     for (final e in _store.ls.entries) {
       if (!_isSensitiveOrLocalKey(e.key)) {
         ls[e.key] = _prefs.raw(e.key) ?? e.value;

@@ -82,12 +82,12 @@ class PromoService {
   Future<http.Response> _net(Future<http.Response> f) =>
       f.timeout(_netTimeout, onTimeout: () => throw Exception(_slowMsg));
 
-  Map<String, dynamic> _jsonMap(String body) {
+  Map<String, Object?> _jsonMap(String body) {
     try {
       final d = jsonDecode(body);
-      if (d is Map<String, dynamic>) return d;
+      if (d is Map<String, Object?>) return d;
     } catch (err, stack) { AppLog.error(err, stack); }
-    return <String, dynamic>{};
+    return <String, Object?>{};
   }
 
   String get _root =>
@@ -128,8 +128,8 @@ class PromoService {
     _email = (j[K.email]?.toString() ?? '').toLowerCase();
   }
 
-  String _errMsg(Map<String, dynamic> j, int status) {
-    final err = j[K.error] as Map<String, dynamic>?;
+  String _errMsg(Map<String, Object?> j, int status) {
+    final err = j[K.error] as Map<String, Object?>?;
     final m = err?[K.message]?.toString() ?? err?[K.status]?.toString() ?? '';
     if (status == 403 || m.contains('PERMISSION_DENIED')) {
       return 'Ruxsat yo’q: kod yaroqsiz, limiti tugagan yoki allaqachon ishlatilgan';
@@ -140,7 +140,7 @@ class PromoService {
     return m.isEmpty ? 'Xato $status' : m;
   }
 
-  Future<Map<String, dynamic>> _api(String method, String path, [Object? body]) async {
+  Future<Map<String, Object?>> _api(String method, String path, [Object? body]) async {
     await _ensureAuth();
     final url = path.startsWith('http') ? path : '$_base$path';
     final headers = {
@@ -164,7 +164,7 @@ class PromoService {
       default:
         throw UnsupportedError(method);
     }
-    dynamic j = <String, dynamic>{};
+    Object? j = <String, Object?>{};
     if (res.body.isNotEmpty) {
       try {
         j = jsonDecode(res.body);
@@ -173,14 +173,14 @@ class PromoService {
       }
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      final errMap = j is Map<String, dynamic> ? j : <String, dynamic>{};
+      final errMap = j is Map<String, Object?> ? j : <String, Object?>{};
       throw FirestoreApiException(_errMsg(errMap, res.statusCode), res.statusCode);
     }
-    return j is Map<String, dynamic> ? j : <String, dynamic>{};
+    return j is Map<String, Object?> ? j : <String, Object?>{};
   }
 
-  static dynamic _dec(dynamic v) {
-    if (v is! Map<String, dynamic>) return null;
+  static Object? _dec(Object? v) {
+    if (v is! Map<String, Object?>) return null;
     if (v.containsKey('stringValue')) return v[K.stringValue];
     if (v.containsKey('integerValue')) return int.tryParse(v[K.integerValue].toString()) ?? 0;
     if (v.containsKey('doubleValue')) return double.tryParse(v[K.doubleValue].toString()) ?? 0.0;
@@ -191,17 +191,17 @@ class PromoService {
       return vals.map(_dec).toList();
     }
     if (v.containsKey('mapValue')) {
-      final fields = (v[K.mapValue]?[K.fields] as Map<String, dynamic>?) ?? {};
+      final fields = (v[K.mapValue]?[K.fields] as Map<String, Object?>?) ?? {};
       return fields.map((k, val) => MapEntry(k, _dec(val)));
     }
     return null;
   }
 
-  static PromoDoc _decDoc(Map<String, dynamic> doc) {
-    final fields = (doc[K.fields] as Map<String, dynamic>?) ?? {};
+  static PromoDoc _decDoc(Map<String, Object?> doc) {
+    final fields = (doc[K.fields] as Map<String, Object?>?) ?? {};
     final map = fields.map((k, val) => MapEntry(k, _dec(val)));
     final id = (doc[K.name]?.toString() ?? '').split('/').last;
-    final rwMap = (map[K.reward] as Map<String, dynamic>?) ?? {};
+    final rwMap = (map[K.reward] as Map<String, Object?>?) ?? {};
     final itemsRaw = (rwMap[K.items] as List?) ?? [];
     return PromoDoc(
       id: id,
@@ -218,7 +218,7 @@ class PromoService {
     );
   }
 
-  static Map<String, dynamic> _enc(dynamic v) {
+  static Map<String, Object?> _enc(Object? v) {
     if (v == null) return {K.nullValue: null};
     if (v is bool) return {K.booleanValue: v};
     if (v is int) return {K.integerValue: '$v'};
@@ -226,7 +226,7 @@ class PromoService {
     if (v is String) return {K.stringValue: v};
     if (v is DateTime) return {K.timestampValue: v.toUtc().toIso8601String()};
     if (v is List) return {K.arrayValue: {K.values: v.map(_enc).toList()}};
-    if (v is Map<String, dynamic>) {
+    if (v is Map<String, Object?>) {
       return {K.mapValue: {K.fields: v.map((k, val) => MapEntry(k, _enc(val)))}};
     }
     return {K.stringValue: v.toString()};
@@ -240,7 +240,7 @@ class PromoService {
       throw Exception('Kod noto’g’ri yozilgan');
     }
     await _ensureAuth();
-    final Map<String, dynamic> doc;
+    final Map<String, Object?> doc;
     try {
       doc = await _api('GET', '/promos/${Uri.encodeComponent(code)}');
     } on FirestoreApiException catch (e) {
@@ -262,7 +262,7 @@ class PromoService {
       throw Exception('Bu kod boshqa akkaunt uchun');
     }
 
-    final f = (doc[K.fields] as Map<String, dynamic>?) ?? {};
+    final f = (doc[K.fields] as Map<String, Object?>?) ?? {};
     final rid = '${code}_$_uid';
     final body = {
       K.writes: [
@@ -306,12 +306,12 @@ class PromoService {
   }
 
   Future<bool> _applyReward(String code, PromoReward rw) async {
-    Map<String, dynamic> shop = {};
+    Map<String, Object?> shop = {};
     try {
       final raw = _prefs.getString(_shopKey);
-      if (raw != null && raw.isNotEmpty) shop = jsonDecode(raw) as Map<String, dynamic>;
+      if (raw != null && raw.isNotEmpty) shop = jsonDecode(raw) as Map<String, Object?>;
     } catch (err, stack) { AppLog.error(err, stack); }
-    final grants = (shop[K.grants] as Map<String, dynamic>?) ?? {};
+    final grants = (shop[K.grants] as Map<String, Object?>?) ?? {};
     if (grants[code] != null) return false;
     final own = ((shop[K.own] as List?) ?? []).map((e) => e.toString()).toList();
     for (final k in rw.items) {
@@ -401,7 +401,7 @@ class PromoService {
       }),
     ));
     if (res.statusCode < 200 || res.statusCode >= 300) return 0;
-    dynamic arr;
+    Object? arr;
     try {
       arr = jsonDecode(res.body);
     } catch (caughtError, caughtStack) {
@@ -412,12 +412,12 @@ class PromoService {
     var count = 0;
     for (final x in arr) {
       if (x is! Map || x[K.document] is! Map) continue;
-      final doc = x[K.document] as Map<String, dynamic>;
-      final fields = (doc[K.fields] as Map<String, dynamic>?) ?? {};
+      final doc = x[K.document] as Map<String, Object?>;
+      final fields = (doc[K.fields] as Map<String, Object?>?) ?? {};
       final map = fields.map((k, val) => MapEntry(k, _dec(val)));
       final id = (doc[K.name]?.toString() ?? '').split('/').last;
       final code = (map[K.code]?.toString() ?? id.split('_').first);
-      final rwMap = (map[K.reward] as Map<String, dynamic>?) ?? {};
+      final rwMap = (map[K.reward] as Map<String, Object?>?) ?? {};
       final rw = PromoReward(
         stars: (rwMap[K.stars] as num?)?.toInt() ?? 0,
         items: ((rwMap[K.items] as List?) ?? []).map((e) => e.toString()).toList(),

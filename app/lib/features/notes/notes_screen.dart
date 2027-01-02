@@ -133,17 +133,17 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
   Future<void> _persist(NoteEntry note) async {
     final store = _store;
     await store.ensureLoaded();
-    Map<String, dynamic> doc = {K.v: 3, K.items: <dynamic>[]};
+    Map<String, Object?> doc = {K.v: 3, K.items: <Object?>[]};
     final raw = store.getLs('notes-v1');
     if (raw != null && raw.isNotEmpty) {
       try {
         final d = jsonDecode(raw);
-        if (d is Map<String, dynamic>) doc = d;
+        if (d is Map<String, Object?>) doc = d;
       } catch (err, stack) { AppLog.error(err, stack); }
     }
-    final items = List<dynamic>.from((doc[K.items] as List?) ?? const []);
+    final items = List<Object?>.from((doc[K.items] as List?) ?? const []);
     final idx = items.indexWhere((x) => x is Map && '${x[K.id]}' == note.id);
-    final entry = <String, dynamic>{
+    final entry = <String, Object?>{
       K.id: note.id,
       K.t: note.title,
       K.x: note.body,

@@ -94,18 +94,18 @@ class FirestoreSyncClient implements CloudSyncTransport {
     return out;
   }
 
-  Map<String, dynamic> _write(String uid, SyncOutboxOp op) {
+  Map<String, Object?> _write(String uid, SyncOutboxOp op) {
     final delete = op.type == OutboxOpType.delete;
-    final write = <String, dynamic>{
+    final write = <String, Object?>{
       K.update: {
         K.name: '$_root/users/$uid/${op.collection}/${op.docId}',
-        K.fields: <String, dynamic>{
+        K.fields: <String, Object?>{
           K.id: _enc(op.docId),
           K.deviceId: _enc(op.deviceId),
           K.schemaVersion: _enc(op.schemaVersion),
           K.lastOpId: _enc(op.opId),
           if (!delete) K.deletedAt: const {K.nullValue: null},
-          K.payload: _enc(delete ? <String, dynamic>{} : op.payload),
+          K.payload: _enc(delete ? <String, Object?>{} : op.payload),
           if (delete) 'expireAt': {
             'timestampValue': DateTime.now().toUtc().add(const Duration(days: 180)).toIso8601String(),
           },
@@ -148,9 +148,9 @@ class FirestoreSyncClient implements CloudSyncTransport {
     final out = <SyncRecord>[];
     // Bitta paketdagi yozuvlarning `updatedAt` i bir xil bo'ladi, shuning uchun sahifalar
     // vaqt bo'yicha emas, (updatedAt, hujjat nomi) kursori bo'yicha davom etadi.
-    List<Map<String, dynamic>>? after;
+    List<Map<String, Object?>>? after;
     while (true) {
-      final query = <String, dynamic>{
+      final query = <String, Object?>{
         K.structuredQuery: {
           K.from: [
             {K.collectionId: collection}
@@ -184,10 +184,10 @@ class FirestoreSyncClient implements CloudSyncTransport {
       final arr = jsonDecode(res.body);
       if (arr is! List) break;
       var count = 0;
-      Map<String, dynamic>? lastDoc;
+      Map<String, Object?>? lastDoc;
       for (final row in arr) {
         if (row is! Map || row[K.document] is! Map) continue;
-        final doc = row[K.document] as Map<String, dynamic>;
+        final doc = row[K.document] as Map<String, Object?>;
         count++;
         lastDoc = doc;
         out.add(_record(collection, doc));
@@ -196,20 +196,20 @@ class FirestoreSyncClient implements CloudSyncTransport {
       final stamp = (lastDoc[K.fields] as Map?)?[K.updatedAt];
       if (stamp is! Map) break;
       after = [
-        Map<String, dynamic>.from(stamp),
+        Map<String, Object?>.from(stamp),
         {K.referenceValue: lastDoc[K.name]},
       ];
     }
     return out;
   }
 
-  static SyncRecord _record(String collection, Map<String, dynamic> doc) {
-    final fields = (doc[K.fields] as Map<String, dynamic>?) ?? const {};
+  static SyncRecord _record(String collection, Map<String, Object?> doc) {
+    final fields = (doc[K.fields] as Map<String, Object?>?) ?? const {};
     final id = (doc[K.name]?.toString() ?? '').split('/').last;
     final updatedAt = _dec(fields[K.updatedAt]);
     final deletedAt = _dec(fields[K.deletedAt]);
     final payloadRaw = _dec(fields[K.payload]);
-    final payload = payloadRaw is Map ? payloadRaw.cast<String, dynamic>() : <String, dynamic>{};
+    final payload = payloadRaw is Map ? payloadRaw.cast<String, Object?>() : <String, Object?>{};
     return SyncRecord(
       id: id,
       collection: collection,
@@ -272,7 +272,7 @@ class FirestoreSyncClient implements CloudSyncTransport {
       )
       .timeout(_timeout);
 
-  static Map<String, dynamic> _enc(dynamic v) {
+  static Map<String, Object?> _enc(Object? v) {
     if (v == null) return const {K.nullValue: null};
     if (v is bool) return {K.booleanValue: v};
     if (v is int) return {K.integerValue: '$v'};
@@ -290,7 +290,7 @@ class FirestoreSyncClient implements CloudSyncTransport {
     return {K.stringValue: v.toString()};
   }
 
-  static dynamic _dec(dynamic v) {
+  static Object? _dec(Object? v) {
     if (v is! Map) return null;
     if (v.containsKey('nullValue')) return null;
     if (v.containsKey('stringValue')) return v[K.stringValue];

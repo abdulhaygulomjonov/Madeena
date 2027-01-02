@@ -43,7 +43,7 @@ int _int(Object? v, [int def = 0]) => v is num ? v.toInt() : def;
 
 class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   final PrefsStore _sp;
-  late Map<String, dynamic> d;
+  late Map<String, Object?> d;
   Timer? _timer;
   FocusEvent? event;
 
@@ -56,9 +56,9 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
   String? _liveSent;
 
   final Future<String> Function()? _takeLive;
-  StreamSubscription<dynamic>? _liveSub;
+  StreamSubscription<Object?>? _liveSub;
 
-  FocusStore(this._sp, {void Function(String json)? onLive, Future<String> Function()? takeLive, Stream<dynamic>? events})
+  FocusStore(this._sp, {void Function(String json)? onLive, Future<String> Function()? takeLive, Stream<Object?>? events})
       : _onLive = onLive,
         _takeLive = takeLive {
     _liveSub = events?.listen((e) {
@@ -154,12 +154,12 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
-  Map<String, dynamic> _read(String key) {
+  Map<String, Object?> _read(String key) {
     try {
       final v = jsonDecode(_sp.getString(key) ?? '{}');
-      if (v is Map<String, dynamic>) return v;
+      if (v is Map<String, Object?>) return v;
     } catch (err, stack) { AppLog.error(err, stack); }
-    return <String, dynamic>{};
+    return <String, Object?>{};
   }
 
   void _save() => _sp.setString('nd-v1', jsonEncode(d));
@@ -205,7 +205,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     if (src != null && identical(src, _sesSrc)) return;
     _sesSrc = src;
     final list = src is List
-        ? src.whereType<Map>().map((e) => FocusSession(e.cast<String, dynamic>())).toList()
+        ? src.whereType<Map>().map((e) => FocusSession(e.cast<String, Object?>())).toList()
         : <FocusSession>[];
     final days = <String, int>{};
     var total = 0;
@@ -225,7 +225,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
     return _sesCache;
   }
   List<FocusTask> get tasks =>
-      ((d[K.tasks] as List?) ?? const []).whereType<Map>().map((e) => FocusTask(e.cast<String, dynamic>())).toList();
+      ((d[K.tasks] as List?) ?? const []).whereType<Map>().map((e) => FocusTask(e.cast<String, Object?>())).toList();
   FocusTask? task(String? id) {
     for (final t in tasks) {
       if (t.id == id) return t;
@@ -235,7 +235,7 @@ class FocusStore extends ChangeNotifier with WidgetsBindingObserver {
 
   FocusRun? get run {
     final r = d[K.run] as Map?;
-    return r == null ? null : FocusRun(r.cast<String, dynamic>());
+    return r == null ? null : FocusRun(r.cast<String, Object?>());
   }
 
   bool get isBreak => run?.isBreak ?? false;

@@ -7,11 +7,11 @@ import 'unified_store.dart';
 /// O'chirilgan jadvallar savati: 30 kun, faqat shu telefonda.
 const _key = 'pg-trash-tb';
 
-List<Map<String, dynamic>> tableTrash(PrefsStore prefs) {
+List<Map<String, Object?>> tableTrash(PrefsStore prefs) {
   final limit = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
   return [
     for (final e in jsonDecode(prefs.getString(_key) ?? '[]') as List)
-      if (((e as Map)[K.at] as int) >= limit) Map<String, dynamic>.from(e),
+      if (((e as Map)[K.at] as int) >= limit) Map<String, Object?>.from(e),
   ];
 }
 
@@ -27,7 +27,7 @@ Future<void> restoreTable(PrefsStore prefs, UnifiedStore store, int at, Object n
   final all = tableTrash(prefs);
   final i = all.indexWhere((e) => e[K.at] == at);
   if (i < 0) return;
-  final table = Map<String, dynamic>.from(all[i][K.items] as Map);
+  final table = Map<String, Object?>.from(all[i][K.items] as Map);
   table[K.id] = newId;
   await store.mutateData((data) => ((data[K.tb] as Map)[K.tables] as List).add(table));
   all.removeAt(i);

@@ -28,17 +28,17 @@ class OriginalTablesScreen extends ConsumerStatefulWidget {
 }
 
 class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
-  Map<String, dynamic>? _env;
+  Map<String, Object?>? _env;
   StreamSubscription<void>? _sub;
   String? _error;
   String _query = '';
-  dynamic _tag;
+  Object? _tag;
   String _sort = 'name';
   bool _asc = true;
 
   Map get _tb => _env![K.data][K.tb] as Map;
   List get _tables => _tb[K.tables] as List;
-  List get _tags => (_tb[K.tags] ??= <dynamic>[]) as List;
+  List get _tags => (_tb[K.tags] ??= <Object?>[]) as List;
 
   @override
   void initState() {
@@ -320,4 +320,4 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   }
 }
 
-Map<String, dynamic> _cloneJson(Map t) => jsonDecode(jsonEncode(t)) as Map<String, dynamic>;
+Map<String, Object?> _cloneJson(Map t) => jsonDecode(jsonEncode(t)) as Map<String, Object?>;

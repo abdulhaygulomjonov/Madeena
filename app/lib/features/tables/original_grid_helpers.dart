@@ -42,7 +42,7 @@ class _Snap {
   final Map row;
   final String col;
   final bool hadValue, hadBg;
-  final dynamic value, bg;
+  final Object? value, bg;
   _Snap(this.row, this.col)
       : hadValue = (row[K.v] as Map).containsKey(col),
         value = row[K.v][col],
@@ -53,24 +53,24 @@ class _Snap {
 class _Clip {
   final String tsv;
   /// Har katak: [qiymat, ustun turi, rang]
-  final List<List<List<dynamic>>> cells;
+  final List<List<List<Object?>>> cells;
   _Clip(this.tsv, this.cells);
 }
 
 _Clip? _clip;
 
-void _setBg(Map row, String col, dynamic hex) {
+void _setBg(Map row, String col, Object? hex) {
   var bg = row[K.bg] as Map?;
   if (hex == null || hex == '') {
     bg?.remove(col);
     if (bg != null && bg.isEmpty) row.remove('bg');
   } else {
-    if (bg == null) row[K.bg] = bg = <String, dynamic>{};
+    if (bg == null) row[K.bg] = bg = <String, Object?>{};
     bg[col] = hex;
   }
 }
 
-void _setValue(Map row, String col, dynamic v) {
+void _setValue(Map row, String col, Object? v) {
   final values = row[K.v] as Map;
   if (v == null || v == '') {
     values.remove(col);

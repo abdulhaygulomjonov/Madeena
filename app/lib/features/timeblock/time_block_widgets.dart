@@ -167,7 +167,7 @@ class _DashPainter extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 class DayChart extends StatelessWidget {
-  final Map<String, dynamic> data;
+  final Map<String, Object?> data;
   final String dayKey;
   const DayChart({super.key, required this.data, required this.dayKey});
 
@@ -268,7 +268,7 @@ class DayChart extends StatelessWidget {
 }
 
 class _ChartPainter extends CustomPainter {
-  final Map<String, dynamic> data;
+  final Map<String, Object?> data;
   final List<DaySeg> segs;
   final bool isToday;
   final int free;

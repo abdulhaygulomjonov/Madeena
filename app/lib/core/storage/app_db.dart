@@ -32,7 +32,7 @@ class AppDb {
     return _db!;
   }
 
-  Future<void> putBlob(String key, dynamic value) async {
+  Future<void> putBlob(String key, Object? value) async {
     final d = await db;
     await d.insert(
       'kv_blobs',

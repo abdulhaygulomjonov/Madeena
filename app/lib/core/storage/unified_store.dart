@@ -29,6 +29,7 @@ class UnifiedStore {
   /// Lokal baza buzilib, eski yoki bo'sh holat ochilgan. Bulut bilan qayta
   /// solishtirilmaguncha o'chirish va ustidan yozish yuborilmaydi.
   static const recoveredKey = 'g-recovered';
+  static const noticeKey = 'g-recovered-notice';
 
   /// Ochiq tahrirlash oynalari soni: shu paytda bulut o'zgarishi qo'llanmaydi.
   int editing = 0;
@@ -104,7 +105,7 @@ class UnifiedStore {
       final loaded = await _backupLoader();
       if (loaded != null) {
         if (loaded.remove(kRecoveredMark) == true) {
-          await _prefs.setString(recoveredKey, '1');
+          await _prefs.setString(recoveredKey, '1'); await _prefs.setString(noticeKey, '1');
         }
         loaded[K.data] = gNorm(
           Map<String, Object?>.from((loaded[K.data] as Map?) ?? {}),
@@ -122,7 +123,7 @@ class UnifiedStore {
       AppLog.error(caughtError, caughtStack, 'unified_store');
       // Bo'sh holat keyingi saqlashda faylni bosishi mumkin: avval nusxa olamiz.
       await preserveWork();
-      await _prefs.setString(recoveredKey, '1');
+      await _prefs.setString(recoveredKey, '1'); await _prefs.setString(noticeKey, '1');
       // Saqlangan fayl o'qilmasa ham ilova ochilishi kerak; keyingi chaqiruv
       // yangi urinish qilishi uchun Future yakunlangach _loadFuture tozalanadi.
       _env = _defaultEnvelope();

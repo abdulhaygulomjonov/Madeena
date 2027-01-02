@@ -26,21 +26,39 @@ class CrashReporter {
   static DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
   static String _lastMsg = '';
 
+  static const String offKey = 'crash-report-off';
+
+  /// Foydalanuvchi sozlamalardan o'chirishi mumkin.
+  static bool enabled = true;
+
+  static final List<(String, String)> _pending = [];
+  static bool _draining = false;
+
+  static Future<void> _drain() async {
+    _draining = true;
+    while (_pending.isNotEmpty && enabled) {
+      final wait = const Duration(seconds: 15) - DateTime.now().difference(_lastSent);
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+      if (_pending.isEmpty || !enabled) break;
+      final (message, where) = _pending.removeAt(0);
+      _lastSent = DateTime.now();
+      await _send(message, where);
+    }
+    _draining = false;
+  }
+
   static void report(Object error, StackTrace? stack, [String where = 'app']) {
-    if (!kReleaseMode) return;
+    if (!kReleaseMode || !enabled) return;
     final clean = describe(error, stack);
     if (clean == _lastMsg && DateTime.now().difference(_lastSent) < const Duration(minutes: 5)) {
       return;
     }
-    if (DateTime.now().difference(_lastSent) < const Duration(seconds: 15)) {
-      return;
-    }
-    _lastSent = DateTime.now();
+    if (_pending.length >= 5) return;
     _lastMsg = clean;
-    unawaited(_send(clean, where));
+    _pending.add((clean, where));
+    if (!_draining) unawaited(_drain());
   }
 
-  /// Hisobotga ketadigan matn: foydalanuvchi ma'lumoti bo'lishi mumkin bo'lgan qismlarsiz.
   @visibleForTesting
   static String describe(Object error, StackTrace? stack) {
     // FormatException matnida o'qilayotgan ma'lumotning o'zi (`source`) bo'ladi.

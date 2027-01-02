@@ -1,28 +1,18 @@
 part of 'home_screen.dart';
 
-class _HadithCard extends StatefulWidget {
+class _HadithCard extends StatelessWidget {
   final AppTokens tokens;
   final HadithItem hadith;
   const _HadithCard({required this.tokens, required this.hadith});
 
   @override
-  State<_HadithCard> createState() => _HadithCardState();
-}
-
-class _HadithCardState extends State<_HadithCard> {
-  bool _open = false; // tarjima to'liq ochilganmi
-
-  @override
   Widget build(BuildContext context) {
-    final t = widget.tokens;
-    final hadith = widget.hadith;
+    final t = tokens;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final arabicColor = dark ? AppColors.cFFF4E8C1 : t.ac;
     final goldBorder = t.gold.withValues(alpha: dark ? 0.45 : 0.48);
 
-    return GestureDetector(
-      onTap: () => setState(() => _open = !_open),
-      child: Container(
+    return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -42,11 +32,7 @@ class _HadithCardState extends State<_HadithCard> {
           borderRadius: BorderRadius.circular(t.radius - 5),
           border: Border.all(color: goldBorder, width: 1.1),
         ),
-        child: CustomPaint(
-          painter: _GirihPainter(
-            (dark ? t.gold : t.ac).withValues(alpha: dark ? 0.06 : 0.06),
-          ),
-          child: Stack(
+        child: Stack(
             children: [
               Positioned(top: 0, left: 0, child: _CornerMark(color: t.gold)),
               Positioned(top: 0, right: 0, child: Transform.flip(flipX: true, child: _CornerMark(color: t.gold))),
@@ -93,8 +79,6 @@ class _HadithCardState extends State<_HadithCard> {
                   Text(
                     hadith.translation,
                     textAlign: TextAlign.center,
-                    maxLines: _open ? null : 3,
-                    overflow: _open ? null : TextOverflow.ellipsis,
                     style: TextStyle(
                       color: t.tx,
                       fontSize: 13.2,
@@ -124,8 +108,6 @@ class _HadithCardState extends State<_HadithCard> {
               ),
             ],
           ),
-        ),
-      ),
       ),
     );
   }
@@ -268,69 +250,6 @@ class _GreenDomePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GreenDomePainter old) => old.domeColor != domeColor || old.goldColor != goldColor;
-}
-
-/// Sarlavha ortidagi nozik Madina arkasi silueti.
-class _MadinahArchPainter extends CustomPainter {
-  final Color color;
-  const _MadinahArchPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    final cx = size.width / 2;
-    final path = Path()
-      ..moveTo(cx - 120, size.height)
-      ..lineTo(cx - 120, 72)
-      ..quadraticBezierTo(cx - 116, 18, cx, 8)
-      ..quadraticBezierTo(cx + 116, 18, cx + 120, 72)
-      ..lineTo(cx + 120, size.height);
-    canvas.drawPath(path, p);
-    final inner = Path()
-      ..moveTo(cx - 102, size.height)
-      ..lineTo(cx - 102, 76)
-      ..quadraticBezierTo(cx - 98, 30, cx, 22)
-      ..quadraticBezierTo(cx + 98, 30, cx + 102, 76)
-      ..lineTo(cx + 102, size.height);
-    canvas.drawPath(inner, p..strokeWidth = 1.1);
-  }
-
-  @override
-  bool shouldRepaint(_MadinahArchPainter old) => old.color != color;
-}
-
-/// Nozik sakkiz qirrali girih naqshi.
-class _GirihPainter extends CustomPainter {
-  final Color color;
-  const _GirihPainter(this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..color = color;
-    const step = 44.0, r = 15.0;
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    for (var y = step / 2; y < size.height + r; y += step) {
-      for (var x = step / 2; x < size.width + r; x += step) {
-        final square = Rect.fromCircle(center: Offset.zero, radius: r);
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.drawRect(square, p);
-        canvas.rotate(0.785398);
-        canvas.drawRect(square, p);
-        canvas.restore();
-      }
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_GirihPainter old) => old.color != color;
 }
 
 class _CornerMark extends StatelessWidget {

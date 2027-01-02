@@ -172,6 +172,9 @@ class NotifService {
   Future<bool> sendTestNotification() => _native.notifTest();
 }
 
+/// Android 12+: aniq budilnik ruxsati bormi.
+final exactAlarmProvider = FutureProvider<bool>((ref) => ref.watch(nativeChannelProvider).exactOk());
+
 final notifServiceProvider = Provider<NotifService>((ref) {
   return NotifService(
     ref.watch(nativeChannelProvider),

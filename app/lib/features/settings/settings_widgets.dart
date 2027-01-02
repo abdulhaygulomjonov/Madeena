@@ -138,10 +138,93 @@ void _pickCity(BuildContext context, WidgetRef ref) {
                 },
               ),
             )
-            .toList(),
+            .toList()
+          ..add(
+            ListTile(
+              title: Text('Koordinata kiritish', style: TextStyle(color: t.tx, fontWeight: FontWeight.w700)),
+              trailing: current == 'custom' ? Icon(Icons.check, color: t.ac) : null,
+              onTap: () => _enterCoords(context, ref),
+            ),
+          ),
       ),
     ),
   );
+}
+
+/// Bildirishnoma va vidjetlarni yangi vaqtlar bilan qayta rejalaydi.
+Future<void> _reschedulePrayer(NotifService svc) async {
+  try {
+    await svc.syncLivePrayerNotification();
+    await svc.syncAllNotifications();
+  } catch (err, stack) {
+    AppLog.error(err, stack);
+  }
+}
+
+Future<void> _enterCoords(BuildContext context, WidgetRef ref) async {
+  final sp = ref.read(sharedPreferencesProvider);
+  final svc = ref.read(notifServiceProvider);
+  final city = ref.read(prayerCityProvider.notifier);
+  var raw = sp.getString(PrayerLocation.customKey) ?? '';
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: const Text('Koordinata (O’zbekiston)'),
+      content: TextFormField(
+        initialValue: raw,
+        decoration: const InputDecoration(hintText: '41.31, 69.28'),
+        onChanged: (v) => raw = v,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text(UiStr.sBekor)),
+        FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Saqlash')),
+      ],
+    ),
+  );
+  final c = PrayerLocation.parseCustom(raw);
+  if (ok != true || c == null) return; // noto'g'ri qiymat qabul qilinmaydi
+  PrayerLocation.custom = c;
+  PrayerLocation.current = c;
+  await sp.setString(PrayerLocation.customKey, raw);
+  await sp.setString(PrayerLocation.prefKey, c.id);
+  city.state = c.id;
+  if (context.mounted) Navigator.of(context).pop();
+  await _reschedulePrayer(svc);
+}
+
+void _adjustPrayer(BuildContext context, WidgetRef ref) {
+  final sp = ref.read(sharedPreferencesProvider);
+  final svc = ref.read(notifServiceProvider);
+  const names = ['Bomdod', 'Peshin', 'Asr', 'Shom', 'Xufton'];
+  showAppModal<void>(
+    context: context,
+    title: 'Namoz vaqtini tuzatish (daqiqa)',
+    child: StatefulBuilder(
+      builder: (ctx, refresh) {
+        void change(int i, int by) {
+          final next = [...PrayerLocation.adjust];
+          next[i] = (next[i] + by).clamp(-30, 30);
+          refresh(() => PrayerLocation.adjust = next);
+          sp.setString(PrayerLocation.adjustKey, next.join(','));
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 5; i++)
+              Row(
+                children: [
+                  Expanded(child: Text(names[i], style: TextStyle(color: ctx.tokens.tx))),
+                  IconButton(onPressed: () => change(i, -1), icon: const Icon(Icons.remove)),
+                  Text('${PrayerLocation.adjust[i]}', style: TextStyle(color: ctx.tokens.tx)),
+                  IconButton(onPressed: () => change(i, 1), icon: const Icon(Icons.add)),
+                ],
+              ),
+          ],
+        );
+      },
+    ),
+  ).then((_) => _reschedulePrayer(svc));
 }
 
 /// `pg-` prefiksi: bu yozuv sinxronni ishga tushirmaydi.

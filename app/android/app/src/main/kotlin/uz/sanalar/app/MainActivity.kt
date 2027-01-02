@@ -27,6 +27,7 @@ class MainActivity : FlutterFragmentActivity() {
     companion object {
         const val CHANNEL = "uz.sanalar.app/native"
         const val EVENT_CHANNEL = "uz.sanalar.app/native_events"
+        const val REQ_DEVICE_AUTH = 4711
 
         @JvmField
         var HOME = false
@@ -163,6 +164,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_DEVICE_AUTH) {
+            api?.onDevAuthResult(resultCode == RESULT_OK)
+            return
+        }
         if (requestCode == GAuth.REQ_PICK) {
             GAuth.onPickResult(this, resultCode, data)
             return

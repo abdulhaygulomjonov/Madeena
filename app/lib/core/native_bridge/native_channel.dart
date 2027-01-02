@@ -57,6 +57,15 @@ class NativeChannel {
   Future<bool> bioAvail() async => (await _invoke<bool>('bioAvail')) ?? false;
   Future<void> bioAuth() => _invoke('bioAuth');
 
+  /// Telefon qulfi bilan tasdiqlash: 'ok', 'fail', 'no_lock' (xatoda null).
+  Future<String?> devAuth() => _invoke<String>('devAuth');
+
+  Future<bool> exactOk() async => (await _invoke<bool>('exactOk')) ?? true;
+  Future<void> exactSettings() => _invoke('exactSettings');
+
+  /// Telefon yoqilganidan beri o'tgan vaqt (soatni o'zgartirish ta'sir qilmaydi).
+  Future<int?> elapsed() => _invoke<int>('elapsed');
+
   /// Android Keystore'dagi PIN kaliti bilan HMAC-SHA256 (base64 → base64). Xato bo'lsa null.
   Future<String?> ksSign(String dataBase64) => _invoke<String>('ksSign', {K.data: dataBase64});
 

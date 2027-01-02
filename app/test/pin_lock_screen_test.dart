@@ -13,6 +13,7 @@ import 'helpers/test_env.dart';
 const _fails = 'g-pin-fails';
 const _lock = 'g-pin-lock';
 const _auth = 'tracker-auth';
+const _confirm = 'Telefon qulfi bilan tasdiqlash';
 const _locked = 'Ko’p xato urinish. Birozdan keyin qayta urining.';
 const _recoveryPrompt = 'Bu qurilmada eski PIN ishlamaydi. Yangi PIN o’rnating.';
 
@@ -150,8 +151,11 @@ void main() {
     final (c, _, prefs) = await pump(
       tester,
       prefsInit: {_auth: 'v3\$20000\$AAAA\$BBBB'},
-      native: const {'bioAvail': false, 'ksHas': false},
+      native: const {'bioAvail': false, 'ksHas': false, 'devAuth': 'ok'},
     );
+    expect(find.text(_recoveryPrompt), findsNothing);
+    await tester.tap(find.text(_confirm));
+    await tester.pump();
     expect(find.text(_recoveryPrompt), findsOneWidget);
     await enter(tester, '1111');
     await enter(tester, '1111');
@@ -159,6 +163,21 @@ void main() {
     final stored = prefs.getString(_auth)!;
     expect(stored.startsWith('v3\$20000\$AAAA'), isFalse);
     expect(await PinHash.check('1111', stored, (_) async => null), isTrue);
+  });
+
+  testWidgets('tiklash: telefon qulfi tasdiqlanmasa PIN almashmaydi', (tester) async {
+    const bound = 'v3\$20000\$AAAA\$BBBB';
+    final (c, _, prefs) = await pump(
+      tester,
+      prefsInit: {_auth: bound},
+      native: const {'bioAvail': false, 'ksHas': false, 'devAuth': 'fail'},
+    );
+    await tester.tap(find.text(_confirm));
+    await tester.pump();
+    await enter(tester, '1111');
+    await enter(tester, '1111');
+    expect(c.read(navProvider).unlocked, isFalse);
+    expect(prefs.getString(_auth), bound);
   });
 
   testWidgets('Keystore holati noma‘lum (xato): PIN o‘chirilmaydi va tiklash rejimi yoqilmaydi', (tester) async {

@@ -38,17 +38,21 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   // Xato urinishlar va blokirovka ilova qayta ochilsa ham saqlanadi (aylanib o'tib bo'lmaydi).
   static const _kFails = 'g-pin-fails';
   static const _kLockUntil = 'g-pin-lock';
+  static const _kLockElapsed = 'g-pin-lock-el';
   int _fails = 0;
   DateTime? _lockedUntil;
   bool _busy = false;
   // Zaxiradan boshqa qurilmaga tiklanganda Keystore kaliti yo'q: eski PIN tekshirib bo'lmaydi.
   bool _recovery = false;
+  bool _ownerOk = false; // tiklashda telefon qulfi tasdiqlandimi
+  String? _ownerError;
   StreamSubscription? _bioSub;
 
   @override
   void initState() {
     super.initState();
     _loadLockState();
+    _checkElapsedLock();
     // Tasdiqlash rejimida tiklash (yangi PIN o'rnatish) va biometriya yo'q:
     // ikkalasi ham joriy PINni bilmasdan o'tishga yo'l ochardi.
     if (widget.onVerified != null) return;
@@ -76,6 +80,24 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   }
 
   /// Har 5 ta xato urinishdan keyin kutish ikki baravar oshadi: 30 s, 60 s, 2 min ... eng ko'pi 1 soat.
+  /// Soat oldinga surilsa ham blokirovka saqlanadi.
+  Future<void> _checkElapsedLock() async {
+    final until = int.tryParse(ref.read(prefsStoreProvider).getString(_kLockElapsed) ?? '');
+    if (until == null) return;
+    final now = await ref.read(nativeChannelProvider).elapsed();
+    if (now == null || !mounted) return;
+    final left = until - now;
+    if (left <= 0 || left > 3600000) return;
+    final wall = DateTime.now().add(Duration(milliseconds: left));
+    if (_lockedUntil == null || wall.isAfter(_lockedUntil!)) setState(() => _lockedUntil = wall);
+  }
+
+  Future<void> _saveElapsedLock(Duration delay) async {
+    final prefs = ref.read(prefsStoreProvider);
+    final now = await ref.read(nativeChannelProvider).elapsed();
+    if (now != null) await prefs.setString(_kLockElapsed, '${now + delay.inMilliseconds}');
+  }
+
   Duration _lockDelay(int fails) {
     final step = (fails ~/ 5).clamp(1, 8);
     final seconds = 30 * (1 << (step - 1));
@@ -88,6 +110,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     _lockedUntil = null;
     prefs.remove(_kFails);
     prefs.remove(_kLockUntil);
+    prefs.remove(_kLockElapsed);
   }
 
   Future<String?> _sign(String b64) => ref.read(nativeChannelProvider).ksSign(b64);
@@ -118,8 +141,21 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     }
   }
 
+  Future<void> _confirmOwner() async {
+    final res = await ref.read(nativeChannelProvider).devAuth();
+    if (!mounted) return;
+    setState(() {
+      _ownerOk = res == 'ok';
+      _ownerError = switch (res) {
+        'ok' => null,
+        'no_lock' => 'Avval telefon sozlamalarida ekran qulfini o’rnating.',
+        _ => 'Tasdiqlanmadi. Qayta urining.',
+      };
+    });
+  }
+
   Future<void> _tapDigit(String d) async {
-    if (_busy) return;
+    if (_busy || (_recovery && !_ownerOk)) return;
     if (!_recovery && _lockedUntil != null && DateTime.now().isBefore(_lockedUntil!)) {
       return;
     }
@@ -195,6 +231,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
         if (_fails % 5 == 0) {
           _lockedUntil = DateTime.now().add(_lockDelay(_fails));
           prefs.setString(_kLockUntil, '${_lockedUntil!.millisecondsSinceEpoch}');
+          _saveElapsedLock(_lockDelay(_fails));
         }
       });
     }
@@ -213,6 +250,10 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
         : (_recovery && _firstPin.isEmpty
             ? 'Bu qurilmada eski PIN ishlamaydi. Yangi PIN o’rnating.'
             : (setup ? StringsUz.pinSetupPrompt : StringsUz.pinUnlockPrompt));
+    final needOwner = _recovery && !_ownerOk;
+    final shown = needOwner
+        ? (_ownerError ?? 'Eski PIN ishlamaydi. Davom etish uchun telefon qulfini tasdiqlang.')
+        : prompt;
 
     return Scaffold(
       backgroundColor: t.bg,
@@ -225,11 +266,13 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 32),
               child: Text(
-                prompt,
+                shown,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: (_error || isLockedOut) ? t.lockErr : t.mu, fontSize: 13.5),
               ),
             ),
+            if (needOwner)
+              TextButton(onPressed: _confirmOwner, child: const Text('Telefon qulfi bilan tasdiqlash')),
             const SizedBox(height: 28),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/theme/app_tokens.dart';
+import '../../core/cloud/crash_reporter.dart';
 import '../../core/cloud/cloud_sync_service.dart';
 import 'switch_account_dialog.dart';
 import '../../core/cloud/account_sync.dart';
@@ -38,6 +39,8 @@ part 'settings_widgets.dart';
 
 /// Tanlangan shahar identifikatori: qator qiymati shundan yangilanadi.
 final prayerCityProvider = StateProvider<String>((ref) => PrayerLocation.current.id);
+
+final crashReportProvider = StateProvider<bool>((ref) => CrashReporter.enabled);
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -316,7 +319,10 @@ class SettingsScreen extends ConsumerWidget {
     final zikrVolOn = ref.watch(zikrVolProvider);
     final hasPin = (prefsStore.getString('tracker-auth') ?? '').isNotEmpty;
 
-    final cityName = PrayerLocation.byId(ref.watch(prayerCityProvider)).name;
+    final cityId = ref.watch(prayerCityProvider);
+    final storedCity = ref.watch(sharedPreferencesProvider).getString(PrayerLocation.prefKey);
+    final cityName = PrayerLocation.unknown(storedCity) ? 'Qayta tanlang' : PrayerLocation.byId(cityId).name;
+    final exactOff = ref.watch(exactAlarmProvider).valueOrNull == false;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
       children: [
@@ -325,6 +331,7 @@ class SettingsScreen extends ConsumerWidget {
             MaterialPageRoute(builder: (_) => const ProfileScreen()),
           ),
         ),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -346,7 +353,12 @@ class SettingsScreen extends ConsumerWidget {
             border: Border.all(color: t.bd),
             boxShadow: t.cardShadow,
           ),
-          child: Column(
+          // Bosish effekti yumaloq burchaklardan tashqariga chiqmasin.
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
@@ -401,19 +413,40 @@ class SettingsScreen extends ConsumerWidget {
                   MaterialPageRoute(builder: (_) => const NotifSettingsScreen()),
                 ),
               ),
+              if (exactOff)
+                _PrefRow(
+                  glyph: MadeenaGlyph.notifications,
+                  title: 'Aniq eslatma',
+                  value: 'Ruxsat bering',
+                  onTap: () => ref.read(nativeChannelProvider).exactSettings(),
+                ),
+              _PrefRow(
+                glyph: MadeenaGlyph.city,
+                title: 'Namoz vaqtini tuzatish',
+                value: PrayerLocation.adjust.any((m) => m != 0) ? 'Bor' : 'Yo’q',
+                onTap: () => _adjustPrayer(context, ref),
+              ),
+              _PrefRow(
+                glyph: MadeenaGlyph.notifications,
+                title: 'Xato hisobotlari',
+                value: ref.watch(crashReportProvider) ? 'Yoqilgan' : 'O’chiq',
+                onTap: () {
+                  final on = !CrashReporter.enabled;
+                  CrashReporter.enabled = on;
+                  ref.read(crashReportProvider.notifier).state = on;
+                  if (on) {
+                    prefsStore.remove(CrashReporter.offKey);
+                  } else {
+                    prefsStore.setString(CrashReporter.offKey, '1');
+                  }
+                },
+              ),
               _PrefRow(
                 glyph: MadeenaGlyph.assistButton,
                 title: UiStr.sYordamchiTugma,
                 value: assistOn ? 'Yoqilgan' : 'O’chiq',
                 onTap: () => _toggleAssist(context, ref, !assistOn),
               ),
-              if (assistOn)
-                _PrefRow(
-                  glyph: MadeenaGlyph.assistService,
-                  title: 'Tugma xizmati (ilovadan tashqarida)',
-                  value: 'Sozlash',
-                  onTap: () => _toggleAssist(context, ref, true),
-                ),
               _PrefRow(
                 glyph: MadeenaGlyph.zikrMode,
                 title: 'Zikr rejimi (ovoz tugmasi x3)',
@@ -451,6 +484,8 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => _openTrash(context, ref),
               ),
             ],
+          ),
+            ),
           ),
         ),
         ListTile(

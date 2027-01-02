@@ -1,7 +1,6 @@
 import '../../core/models/keys.dart';
 import '../../app/theme/app_colors.dart';
 import '../../core/app_log.dart';
-import '../../core/utils/hijri_date.dart';
 import '../../core/utils/prayer_times.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -76,13 +75,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return _hadiths[dayOfYear % _hadiths.length];
   }
 
-  static const _uzMonths = [
-    'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
-    'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr',
-  ];
-
-  String _gregorianShort(DateTime d) => '${d.day}-${_uzMonths[d.month - 1]}';
-
   (String name, String time, String left) _nextPrayer(DateTime now) {
     final list = PrayerTimesCalculator.calculate(now).toLiveList();
     final curMin = now.hour * 60 + now.minute;
@@ -114,51 +106,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final hadith = _todayHadith();
-    final dateText = '${HijriDate.fromGregorian(_now).formatUz()}  •  ${_gregorianShort(_now)}';
     final next = _nextPrayer(_now);
     final notifier = ref.read(navProvider.notifier);
 
     return Stack(
       children: [
-        // Nozik Madina arkasi silueti
-        Positioned(
-          top: -8,
-          left: 0,
-          right: 0,
-          height: 180,
-          child: IgnorePointer(
-            child: CustomPaint(
-              painter: _MadinahArchPainter(
-                (dark ? t.gold : t.ac).withValues(alpha: dark ? 0.08 : 0.06),
-              ),
-            ),
-          ),
-        ),
         ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 108),
           children: [
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: t.card.withValues(alpha: dark ? 0.85 : 0.94),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: t.bd),
-                ),
-                child: Text(
-                  dateText,
-                  style: TextStyle(
-                    color: dark ? t.mu : t.tx,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.1,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             _HadithCard(tokens: t, hadith: hadith),
             const SizedBox(height: 12),
             _NextPrayerCard(

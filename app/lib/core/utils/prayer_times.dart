@@ -75,8 +75,36 @@ class PrayerLocation {
   static const String prefKey = 'prayer-city';
   static PrayerCity current = kPrayerCities.first;
 
-  static PrayerCity byId(String? id) =>
-      kPrayerCities.firstWhere((c) => c.id == id, orElse: () => kPrayerCities.first);
+  static const String customKey = 'pg-prayer-custom'; // "lat,lng"
+  static const String adjustKey = 'pg-prayer-adjust'; // 5 ta daqiqa
+
+  static PrayerCity? custom;
+
+  /// Bomdod, Peshin, Asr, Shom, Xufton uchun daqiqa tuzatishlari.
+  static List<int> adjust = List<int>.filled(5, 0);
+
+  static PrayerCity byId(String? id) => id == 'custom' && custom != null
+      ? custom!
+      : kPrayerCities.firstWhere((c) => c.id == id, orElse: () => kPrayerCities.first);
+
+  /// Saqlangan shahar topilmadi (jim Toshkentga o'tib ketmasin).
+  static bool unknown(String? id) => id != null && byId(id).id != id;
+
+  /// Hisob UTC+5 ga mo'ljallangan, shuning uchun faqat O'zbekiston hududi.
+  static PrayerCity? parseCustom(String? raw) {
+    final p = (raw ?? '').split(',');
+    if (p.length != 2) return null;
+    final lat = double.tryParse(p[0].trim()), lng = double.tryParse(p[1].trim());
+    if (lat == null || lng == null || !(lat >= 37 && lat <= 46) || !(lng >= 56 && lng <= 74)) return null;
+    return PrayerCity('custom', 'Mening joyim', lat, lng);
+  }
+
+  static void load(String? id, String? customRaw, String? adjustRaw) {
+    custom = parseCustom(customRaw);
+    final a = (adjustRaw ?? '').split(',').map(int.tryParse).toList();
+    adjust = List<int>.generate(5, (i) => a.length == 5 ? (a[i] ?? 0).clamp(-30, 30) : 0);
+    current = byId(id);
+  }
 }
 
 class PrayerTimesCalculator {
@@ -175,13 +203,15 @@ class PrayerTimesCalculator {
       return '${hh.toString().padLeft(2, '0')}:${mm.toString().padLeft(2, '0')}';
     }
 
+    final adj = lat == null && lng == null ? PrayerLocation.adjust : const [0, 0, 0, 0, 0];
+
     return PrayerTimesResult(
-      fajr: fmt(sunAngleTime(fajrAngle, true) + fajrOffsetMin / 60.0),
+      fajr: fmt(sunAngleTime(fajrAngle, true) + (fajrOffsetMin + adj[0]) / 60.0),
       sunrise: fmt(sunAngleTime(0.833, true)),
-      dhuhr: fmt(mid + dhuhrOffsetMin / 60.0),
-      asr: fmt(asrTime(2.0)), // Hanafiy Asr
-      maghrib: fmt(sunAngleTime(0.833, false) + maghribOffsetMin / 60.0),
-      isha: fmt(sunAngleTime(ishaAngle, false)),
+      dhuhr: fmt(mid + (dhuhrOffsetMin + adj[1]) / 60.0),
+      asr: fmt(asrTime(2.0) + adj[2] / 60.0), // Hanafiy Asr
+      maghrib: fmt(sunAngleTime(0.833, false) + (maghribOffsetMin + adj[3]) / 60.0),
+      isha: fmt(sunAngleTime(ishaAngle, false) + adj[4] / 60.0),
     );
   }
 }

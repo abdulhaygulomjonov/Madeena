@@ -36,10 +36,9 @@ class CrashApp : Application() {
                     base.startActivity(i)
                     Thread.sleep(200)
                 } catch (_e: Throwable) { Store.log(_e) }
-                try {
-                    Process.killProcess(Process.myPid())
-                } catch (_e: Throwable) { Store.log(_e) }
-                old?.uncaughtException(t, e)
+                // Tizim handleri xatoni qayd qiladi va jarayonni o'zi yakunlaydi.
+                if (old != null) old.uncaughtException(t, e)
+                else Process.killProcess(Process.myPid())
             }
         } catch (_e: Throwable) { Store.log(_e) }
     }

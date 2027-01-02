@@ -27,8 +27,8 @@ class StringsUz {
   static const String homeHadithAr =
       '«يَا أَيُّهَا النَّاسُ خُذُوا مِنَ الْأَعْمَالِ مَا تُطِيقُونَ، فَإِنَّ اللَّهَ لَا يَمَلُّ حَتَّى تَمَلُّوا، وَإِنَّ أَحَبَّ الْأَعْمَالِ إِلَى اللَّهِ مَا دَامَ وَإِنْ قَلَّ»';
   static const String homeHadithUz =
-      'Ey odamlar! Amallardan toqatingiz yetadiganini qilinglar. Zotan, siz malollanmasangiz, Alloh malollanmas. Alloh uchun amallarning eng suyuklisi oz bo’lsa ham, davomli bo’lganidir.';
-  static const String homeHadithSrc = 'Sahihul Buxoriy, 5861';
+      'Ey odamlar! Amallardan toqatingiz yetadiganini olinglar. Zotan, sizlar malollanmasangiz, Alloh malollanmas. Alloh uchun amallarning eng suyuklisi oz bo’lsa ham, davomli bo’lganidir.';
+  static const String homeHadithSrc = 'Sahihul Buxoriy 77-kitob, 5861-hadis';
 
   // Prayer timeline sections (ordered: Bomdoddan avval -> Bomdod -> Peshin -> Asr -> Shom -> Xufton -> Xuftondan so'ng)
   static const String secBeforeFajr = 'Bomdoddan avval';

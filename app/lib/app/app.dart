@@ -91,6 +91,8 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
       if (!mounted) return;
       await Perf.op('ensureLoaded', () => ref.read(unifiedStoreProvider).ensureLoaded());
       if (!mounted) return;
+      await _showRecoveryNotice();
+      if (!mounted) return;
       _dbTestTimer = Timer(const Duration(seconds: 15), _testDb);
       await notifSvc.syncLivePrayerNotification();
       await notifSvc.syncAllNotifications();
@@ -138,11 +140,31 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     await prefs.setString('db-test', result.length > 200 ? result.substring(0, 200) : result);
   }
 
+  /// Baza o'qilmay qolgan bo'lsa, foydalanuvchiga bir marta aytiladi.
+  Future<void> _showRecoveryNotice() async {
+    final prefs = ref.read(prefsStoreProvider);
+    if (prefs.getString(UnifiedStore.noticeKey) != '1') return;
+    await prefs.remove(UnifiedStore.noticeKey);
+    final ctx = _navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
+    unawaited(showDialog<void>(
+      context: ctx,
+      builder: (d) => AlertDialog(
+        title: const Text('Ma’lumotlar tiklandi'),
+        content: const Text(
+          'Asosiy bazani o’qib bo’lmadi. Zaxira nusxa yoki bo’sh holat ochildi. '
+          'Yozuvlaringizni tekshiring; kerak bo’lsa eksport faylidan qayta yuklang.',
+        ),
+        actions: [TextButton(onPressed: () => Navigator.of(d).pop(), child: const Text('Tushundim'))],
+      ),
+    ));
+  }
+
   String? _lastNotifKey;
 
   String _notifKey() {
     final now = DateTime.now();
-    return '${now.year}-${now.month}-${now.day}|${PrayerLocation.current.id}|'
+    return '${now.year}-${now.month}-${now.day}|${PrayerLocation.current.id}${PrayerLocation.current.lat},${PrayerLocation.current.lng}${PrayerLocation.adjust}|'
         '${[for (final k in ['dates', 'blocks', 'acts', 'bdone']) ref.read(unifiedStoreProvider).getData(k)]}|'
         '${ref.read(prefsStoreProvider).getString('home-timeline')}';
   }
@@ -167,8 +189,11 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
     if (state == AppLifecycleState.paused && mounted) {
       _pausedAt ??= DateTime.now();
       unawaited(ref.read(cloudSyncProvider.notifier).syncAll()); // yopilishdan oldin yuborish
+      ref.read(cloudSyncProvider.notifier).pauseProbe();
     }
     if (state == AppLifecycleState.resumed && mounted) {
+      ref.read(cloudSyncProvider.notifier).resumeProbe();
+      ref.invalidate(exactAlarmProvider);
       unawaited(ref.read(cloudSyncProvider.notifier).syncAll());
       // PIN: ilovadan chiqib 10 soniya ichida qaytsa, qulf so'ralmaydi
       final left = _pausedAt;

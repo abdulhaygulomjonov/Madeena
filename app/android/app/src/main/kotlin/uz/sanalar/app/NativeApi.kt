@@ -1,5 +1,7 @@
 package uz.sanalar.app
 
+import uz.sanalar.app.MainActivity.Companion.REQ_DEVICE_AUTH
+
 import android.Manifest
 import android.annotation.TargetApi
 import android.app.Activity
@@ -140,6 +142,22 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
                 call.argument<String>("projectId") ?: ""
             ) { result.success(it) }
             "bioAuth" -> { bioAuth(); result.success(null) }
+            "devAuth" -> devAuth(result)
+            "elapsed" -> result.success(android.os.SystemClock.elapsedRealtime())
+            "exactOk" -> result.success(Store.canExact(Store.am(a)))
+            "exactSettings" -> {
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) {
+                        a.startActivity(
+                            android.content.Intent(
+                                "android.settings.REQUEST_SCHEDULE_EXACT_ALARM",
+                                android.net.Uri.parse("package:" + a.packageName)
+                            )
+                        )
+                    }
+                } catch (_e: Throwable) { Store.log(_e) }
+                result.success(null)
+            }
             "exitApp" -> { exitApp(); result.success(null) }
             "astGet" -> result.success(astGet())
             "astSet" -> { astSet(call.argument<String>("json")); result.success(null) }
@@ -350,6 +368,36 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
         } catch (_: Exception) {
             null
         }
+    }
+
+    private var devPending: MethodChannel.Result? = null
+
+    /** Telefon qulfini (PIN, naqsh, parol) so'raydi: "ok", "fail" yoki "no_lock". */
+    private fun devAuth(result: MethodChannel.Result) {
+        if (devPending != null) {
+            result.success("fail")
+            return
+        }
+        try {
+            val km = a.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+            @Suppress("DEPRECATION")
+            val i = km.createConfirmDeviceCredentialIntent("Madeena", "Yangi PIN uchun telefon qulfini tasdiqlang")
+            if (i == null) {
+                result.success("no_lock")
+                return
+            }
+            devPending = result
+            a.startActivityForResult(i, REQ_DEVICE_AUTH)
+        } catch (_e: Throwable) {
+            Store.log(_e)
+            devPending = null
+            result.success("fail")
+        }
+    }
+
+    fun onDevAuthResult(ok: Boolean) {
+        devPending?.success(if (ok) "ok" else "fail")
+        devPending = null
     }
 
     fun bioAvail(): Boolean {

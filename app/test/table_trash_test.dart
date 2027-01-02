@@ -7,10 +7,13 @@ import 'package:madeena_app/core/storage/table_trash.dart';
 import 'package:madeena_app/core/storage/unified_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'helpers/test_env.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<(PrefsStore, UnifiedStore)> makeStores() async {
+    mockPathProvider(); // saqlash diskka yozadi: testda vaqtinchalik papka
     SharedPreferences.setMockInitialValues({});
     final sp = await SharedPreferences.getInstance();
     final prefs = PrefsStore(sp);

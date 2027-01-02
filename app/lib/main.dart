@@ -38,7 +38,12 @@ Future<void> main() async {
   }
 
   final sp = await SharedPreferences.getInstance();
-  PrayerLocation.current = PrayerLocation.byId(sp.getString(PrayerLocation.prefKey));
+  CrashReporter.enabled = sp.getString(CrashReporter.offKey) != '1';
+  PrayerLocation.load(
+    sp.getString(PrayerLocation.prefKey),
+    sp.getString(PrayerLocation.customKey),
+    sp.getString(PrayerLocation.adjustKey),
+  );
 
   runApp(
     ProviderScope(

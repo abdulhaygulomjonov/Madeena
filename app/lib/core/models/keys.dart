@@ -321,4 +321,14 @@ abstract final class K {
   static const zk = 'zk';
   static const zkTotal = 'zk-total';
   static const zoom = 'zoom';
+  static const lastFullSyncAtMs = 'lastFullSyncAtMs';
+  static const zkEpoch = 'zkEpoch';
+  static const syncConflicts = 'sync-conflicts';
+  static const epoch = 'epoch';
+  static const generation = 'generation';
+  static const zkResetRequest = 'zk-reset-request';
+  static const zkPending = 'zk-pending';
+  static const zkPerOwn = 'zk-per-own';
+  static const zkPerCount = 'zk-per-count';
+  static const zkPerPending = 'zk-per-pending';
 }

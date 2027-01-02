@@ -1,4 +1,5 @@
 import '../models/keys.dart';
+import '../app_log.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
@@ -47,10 +48,11 @@ class RecordSync {
     String? raw;
     try {
       raw = await storage.read();
-    } catch (_) {
+    } catch (err, st) {
+      AppLog.error(err, st, 'record_sync');
       _stateRecovered = true;
       if (storage is FileOutboxStorage) {
-        try { await (storage as FileOutboxStorage).quarantine(); } catch (_) {}
+        try { await (storage as FileOutboxStorage).quarantine(); } catch (err, st) { AppLog.error(err, st, 'record_sync'); }
       }
       await storage.write('{}');
       return <String, Object?>{K.uid: uid};
@@ -76,19 +78,20 @@ class RecordSync {
           if (m[K.total] != null && m[K.total] is! int) {
             throw const FormatException('Invalid total counter');
           }
-          if (m['lastFullSyncAtMs'] != null && m['lastFullSyncAtMs'] is! num) {
+          if (m[K.lastFullSyncAtMs] != null && m[K.lastFullSyncAtMs] is! num) {
             throw const FormatException('Invalid full-sync timestamp');
           }
-          if (m['zkEpoch'] != null && m['zkEpoch'] is! num) {
+          if (m[K.zkEpoch] != null && m[K.zkEpoch] is! num) {
             throw const FormatException('Invalid zikr generation');
           }
           return m;
         }
-      } catch (_) {
+      } catch (err, st) {
+        AppLog.error(err, st, 'record_sync');
         _stateRecovered = true;
         // Fayl saqlanib qoladi; avtomatik qayta yozishdan oldin karantinga olinadi.
         if (storage is FileOutboxStorage) {
-          try { await (storage as FileOutboxStorage).quarantine(); } catch (_) {}
+          try { await (storage as FileOutboxStorage).quarantine(); } catch (err, st) { AppLog.error(err, st, 'record_sync'); }
         }
         await storage.write('{}');
       }
@@ -118,7 +121,7 @@ class RecordSync {
     final cursors = Map<String, int>.from((wasRecovered ? null : state[K.cur] as Map?) ?? const {});
     // 180 kundan ko'p offline bo'lgan qurilma incremental cursorga ishonmaydi:
     // TTL eski tombstone'larni tozalagan bo'lishi mumkin. To'liq reconciliation qilamiz.
-    final lastFullSync = (state['lastFullSyncAtMs'] as num?)?.toInt() ?? 0;
+    final lastFullSync = (state[K.lastFullSyncAtMs] as num?)?.toInt() ?? 0;
     final staleDevice = lastFullSync == 0
         ? cursors.isNotEmpty
         : DateTime.now().millisecondsSinceEpoch - lastFullSync > const Duration(days: 180).inMilliseconds;
@@ -226,7 +229,7 @@ class RecordSync {
     if (conflictCopies.isNotEmpty) {
       final x = pack[K.x] as Map;
       final prefs = x[K.prefs] as Map;
-      final oldRaw = prefs['sync-conflicts'];
+      final oldRaw = prefs[K.syncConflicts];
       List<dynamic> archive;
       try {
         final decoded = oldRaw is String ? jsonDecode(oldRaw) : oldRaw;
@@ -236,9 +239,9 @@ class RecordSync {
       }
       archive.addAll(conflictCopies);
       if (archive.length > 100) archive = archive.sublist(archive.length - 100);
-      prefs['sync-conflicts'] = jsonEncode(archive);
+      prefs[K.syncConflicts] = jsonEncode(archive);
       final ls = pack[K.ls] as Map;
-      if (ls.containsKey('sync-conflicts')) ls['sync-conflicts'] = prefs['sync-conflicts'];
+      if (ls.containsKey('sync-conflicts')) ls[K.syncConflicts] = prefs[K.syncConflicts];
       prefKeys.add('sync-conflicts');
     }
 
@@ -253,10 +256,10 @@ class RecordSync {
     final ls = pack[K.ls] as Map;
     final remoteReset = counters
         .where((r) => r.id == 'zk_reset')
-        .map((r) => int.tryParse('${r.payload['epoch'] ?? r.payload[K.j] ?? 0}') ?? 0)
+        .map((r) => int.tryParse('${r.payload[K.epoch] ?? r.payload[K.j] ?? 0}') ?? 0)
         .fold<int>(0, (a, b) => a > b ? a : b);
-    final localEpoch = (state['zkEpoch'] as num?)?.toInt() ?? 0;
-    final resetRequest = int.tryParse('${prefs['zk-reset-request'] ?? 0}') ?? 0;
+    final localEpoch = (state[K.zkEpoch] as num?)?.toInt() ?? 0;
+    final resetRequest = int.tryParse('${prefs[K.zkResetRequest] ?? 0}') ?? 0;
     final localTotal = int.tryParse('${prefs[K.zkTotal] ?? 0}') ?? 0;
     final previousTotal = (state[K.total] as num?)?.toInt();
     // Calculate other devices' contributions before deriving a legacy local seed.
@@ -265,7 +268,7 @@ class RecordSync {
     final provisionalEpoch = remoteReset > localEpoch ? remoteReset : localEpoch;
     for (final r in counters) {
       if (!r.id.startsWith('zk_') || r.id == 'zk_reset') continue;
-      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+      final generation = (r.payload[K.generation] as num?)?.toInt() ?? 0;
       if (generation != provisionalEpoch || r.id == own) continue;
       others += _value(r);
     }
@@ -279,7 +282,7 @@ class RecordSync {
             : remoteReset + 1)
         : (remoteReset > localEpoch ? remoteReset : localEpoch);
     final remoteResetObserved = remoteReset > localEpoch;
-    var pendingTotal = int.tryParse('${prefs['zk-pending'] ?? 0}') ?? 0;
+    var pendingTotal = int.tryParse('${prefs[K.zkPending] ?? 0}') ?? 0;
     if (pendingTotal < 0) pendingTotal = 0;
     final storedOwn = (state[K.own] as num?)?.toInt();
     final previousOwn = storedOwn != null && storedOwn >= 0 ? storedOwn : null;
@@ -291,7 +294,7 @@ class RecordSync {
       others = 0;
       for (final r in counters) {
         if (!r.id.startsWith('zk_') || r.id == 'zk_reset' || r.id == own) continue;
-        final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+        final generation = (r.payload[K.generation] as num?)?.toInt() ?? 0;
         if (generation == epoch) others += _value(r);
       }
     }
@@ -312,7 +315,7 @@ class RecordSync {
     final ownRemoteValue = ownRemote.isEmpty ? -1 : _value(ownRemote.last);
     final ownRemoteEpoch = ownRemote.isEmpty
         ? -1
-        : ((ownRemote.last.payload['generation'] as num?)?.toInt() ?? 0);
+        : ((ownRemote.last.payload[K.generation] as num?)?.toInt() ?? 0);
     if (ownRemoteValue != mine || ownRemoteEpoch != epoch) {
       await outbox.enqueue(
         collection: 'counters', docId: own, type: OutboxOpType.upsert,
@@ -330,11 +333,13 @@ class RecordSync {
         if (decoded is Map) {
           return {for (final e in decoded.entries) '${e.key}': count(e.value)};
         }
-      } catch (_) {}
+      } catch (err, st) {
+        AppLog.error(err, st, 'record_sync');
+      }
       return <String, int>{};
     }
-    final ownPerZikr = readCounts(prefs['zk-per-own']);
-    final pendingPerZikr = readCounts(prefs['zk-per-pending']);
+    final ownPerZikr = readCounts(prefs[K.zkPerOwn]);
+    final pendingPerZikr = readCounts(prefs[K.zkPerPending]);
     if (resetNow || remoteResetObserved) {
       ownPerZikr
         ..clear()
@@ -344,9 +349,9 @@ class RecordSync {
     final remotePerZikrOwn = <String, int>{};
     for (final r in counters) {
       if (!r.id.startsWith('zkp_')) continue;
-      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+      final generation = (r.payload[K.generation] as num?)?.toInt() ?? 0;
       if (generation != epoch) continue;
-      final name = r.payload['name']?.toString() ?? '';
+      final name = r.payload[K.name]?.toString() ?? '';
       if (name.isEmpty) continue;
       final value = _value(r);
       perZikrTotals[name] = (perZikrTotals[name] ?? 0) + value;
@@ -368,12 +373,12 @@ class RecordSync {
     }
     // If reset occurred, old per-zikr remote docs are ignored; new totals contain
     // only this device's post-reset pending contributions plus current-generation peers.
-    prefs['zk-per-own'] = jsonEncode(ownPerZikr);
-    prefs['zk-per-count'] = jsonEncode(perZikrTotals);
-    prefs['zk-pending'] = '0';
-    prefs['zk-per-pending'] = jsonEncode(<String, int>{});
-    if (resetNow) prefs['zk-reset-request'] = '0';
-    if (ls.containsKey('zk-per-count')) ls['zk-per-count'] = prefs['zk-per-count'];
+    prefs[K.zkPerOwn] = jsonEncode(ownPerZikr);
+    prefs[K.zkPerCount] = jsonEncode(perZikrTotals);
+    prefs[K.zkPending] = '0';
+    prefs[K.zkPerPending] = jsonEncode(<String, int>{});
+    if (resetNow) prefs[K.zkResetRequest] = '0';
+    if (ls.containsKey('zk-per-count')) ls[K.zkPerCount] = prefs[K.zkPerCount];
     prefKeys.addAll(['zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending']);
     if (resetNow) prefKeys.add('zk-reset-request');
 

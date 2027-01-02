@@ -306,7 +306,11 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
       return;
     }
     await _outbox.resetBackoffs();
-    if (state.linked) {
+    if (!state.linked) return;
+    // Snapshot o'quvchisi ulanmagan bo'lsa ham navbat yuborilishi shart.
+    if (readPack == null || writePack == null) {
+      await flushNow();
+    } else {
       await syncAll(interactive: false);
     }
   }

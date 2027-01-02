@@ -32,7 +32,14 @@ class _PrefRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(value, style: TextStyle(color: t.mu, fontSize: 13.5)),
+          // Katta shriftda qiymat qatorni to'ldirib yubormasin.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.28),
+            child: Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: t.mu, fontSize: 13.5)),
+          ),
           const SizedBox(width: 4),
           Icon(Icons.chevron_right_rounded, color: t.mu, size: 20),
         ],
@@ -143,7 +150,7 @@ const _lastExportKey = 'pg-last-export';
 /// Akkauntsiz foydalanuvchiga zaxira eskirganini ko'rsatadi.
 String _backupAge(String? raw, bool linked) {
   final ms = int.tryParse(raw ?? '');
-  if (ms == null) return linked ? 'Faylga' : 'Hali olinmagan!';
+  if (ms == null) return linked ? 'Faylga' : 'Yo’q!';
   final days = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms)).inDays;
   if (!linked && days >= 14) return '$days kun oldin!';
   return days == 0 ? 'Bugun' : '$days kun oldin';

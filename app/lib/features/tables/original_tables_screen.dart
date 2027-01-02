@@ -36,7 +36,7 @@ class _OriginalTablesScreenState extends ConsumerState<OriginalTablesScreen> {
   String _sort = 'name';
   bool _asc = true;
 
-  Map get _tb => _env![K.data][K.tb] as Map;
+  Map get _tb => (_env![K.data] as Map)[K.tb] as Map;
   List get _tables => _tb[K.tables] as List;
   List get _tags => (_tb[K.tags] ??= <Object?>[]) as List;
 

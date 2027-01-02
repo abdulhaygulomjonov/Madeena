@@ -135,8 +135,8 @@ extension _GridMenus on _GridState {
               (r[K.v] as Map).remove(id);
               _setBg(r as Map, id, null);
             }
-            if (t[K.s]?[K.c] == c[K.id]) t[K.s] = null;
-            if (t[K.f]?[K.c] == c[K.id]) t[K.f] = null;
+            if ((t[K.s] as Map?)?[K.c] == c[K.id]) t[K.s] = null;
+            if ((t[K.f] as Map?)?[K.c] == c[K.id]) t[K.f] = null;
           });
         }
     }
@@ -145,8 +145,9 @@ extension _GridMenus on _GridState {
   // ---------- jadval menyusi ----------
   Future<void> _gridMenu() async {
     final hidden = allCols.length - cols.length;
-    final compact = t[K.cfg]?[K.rh] == 'c';
-    final showSum = t[K.cfg]?[K.sum] == true;
+    final cfg = t[K.cfg] as Map?;
+    final compact = cfg?[K.rh] == 'c';
+    final showSum = cfg?[K.sum] == true;
     final a = await pickMenu(context, '${t[K.n]}', {
       K.col: 'Ustun qo\'shish',
       K.select: 'Katak tanlash · nusxa olish / joylash',

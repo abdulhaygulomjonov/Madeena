@@ -280,7 +280,7 @@ void main() {
 
     test('yaroqli zaxira qaytariladi', () {
       final env = parseBackup(bytes({'data': {'tb': {'tables': []}}}));
-      expect(env['data']['tb']['tables'], isEmpty);
+      expect(((env['data'] as Map)['tb'] as Map)['tables'], isEmpty);
     });
 
     test('BackupStats: qator, ustun, to‘la katak, belgi va rang sanaladi', () {

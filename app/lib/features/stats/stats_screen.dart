@@ -160,7 +160,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final store = ref.read(unifiedStoreProvider);
     final env = store.env;
     Map<String, Object?>? table;
-    for (final x in (env[K.data][K.tb][K.tables] as List)) {
+    for (final x in (((env[K.data] as Map)[K.tb] as Map)[K.tables] as List)) {
       if (x is Map<String, Object?> && x[K.id] == tid) table = x;
     }
     if (table == null) return; // boshqa qurilmada o'chirilgan
@@ -182,7 +182,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   Future<void> _removeCard(Map card) async {
     final store = ref.read(unifiedStoreProvider);
     final env = store.env;
-    (env[K.data][K.stw] as List).removeWhere(
+    ((env[K.data] as Map)[K.stw] as List).removeWhere(
       (x) => x is Map && x[K.tid] == card[K.tid] && x[K.k] == card[K.k] && x[K.c] == card[K.c],
     );
     await store.saveEdited(env);
@@ -193,8 +193,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final tk = context.tokens;
     final env = _env;
     if (env == null) return const [];
-    final stw = (env[K.data]?[K.stw] as List?) ?? const [];
-    final tables = (env[K.data]?[K.tb]?[K.tables] as List?) ?? const [];
+    final data = env[K.data] as Map?;
+    final stw = (data?[K.stw] as List?) ?? const [];
+    final tables = ((data?[K.tb] as Map?)?[K.tables] as List?) ?? const [];
     if (stw.isEmpty) return const [];
 
     Map? findTable(Object? tid) {

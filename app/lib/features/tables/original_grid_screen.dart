@@ -74,7 +74,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     int count(String type) => allCols.where((c) => c[K.t] == type).length;
     Perf.note('jadval-tuzilishi',
         '${rows.length} qator, ${allCols.length} ustun (formula ${count('formula')}, rasm ${count('image')}, '
-        'belgi ${count('check')}), yigindi ${t[K.cfg]?[K.sum] == true}, '
+        'belgi ${count('check')}), yigindi ${(t[K.cfg] as Map?)?[K.sum] == true}, '
         'saralash ${t[K.s] != null}, filtr ${t[K.f] != null}');
     WidgetsBinding.instance.addObserver(this);
     _scroll.addListener(_posDebounced);
@@ -113,7 +113,7 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
       }
       if (last > 3) {
         final z = _zoom;
-        final rowH = (t[K.cfg]?[K.rh] == 'c' ? 34.0 : 46.0) * z;
+        final rowH = ((t[K.cfg] as Map?)?[K.rh] == 'c' ? 34.0 : 46.0) * z;
         y = (last - 3) * rowH;
       }
     }
@@ -317,9 +317,10 @@ class _GridState extends State<OriginalGridScreen> with WidgetsBindingObserver {
     final shown = cols;
     final view = _view();
     final selecting = _from != null;
-    final showSum = t[K.cfg]?[K.sum] == true;
+    final cfg = t[K.cfg] as Map?;
+    final showSum = cfg?[K.sum] == true;
     final z = _zoom;
-    final rowH = (t[K.cfg]?[K.rh] == 'c' ? 34.0 : 46.0) * z;
+    final rowH = (cfg?[K.rh] == 'c' ? 34.0 : 46.0) * z;
     final theme = Theme.of(context);
     final sums = showSum ? Perf.time('jadval.yigindi', () => _sums(view, shown)) : const <String>[];
     final textStyle = theme.textTheme.bodyMedium ?? const TextStyle(fontSize: 14);

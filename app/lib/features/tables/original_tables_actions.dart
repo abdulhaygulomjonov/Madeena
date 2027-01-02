@@ -139,7 +139,8 @@ extension _TablesActions on _OriginalTablesScreenState {
     final parts = picked.split(':');
     final kind = parts[0];
     final cid = int.tryParse(parts[1]) ?? 0;
-    final stw = (_env![K.data][K.stw] ??= <Object?>[]) as List;
+    final data = _env![K.data] as Map;
+    final stw = (data[K.stw] ??= <Object?>[]) as List;
     final exists = stw.any((w) => w[K.tid] == t[K.id] && w[K.k] == kind && (w[K.c] ?? 0) == cid);
     if (!exists) {
       _change(() {

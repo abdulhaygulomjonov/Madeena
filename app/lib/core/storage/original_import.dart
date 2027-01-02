@@ -30,7 +30,7 @@ class BackupStats {
   final lines = <String>[];
 
   BackupStats(Map<String, Object?> env) {
-    for (final t in env[K.data][K.tb][K.tables] as List) {
+    for (final t in ((env[K.data] as Map)[K.tb] as Map)[K.tables] as List) {
       final tc = t[K.cols] as List, tr = t[K.rows] as List;
       var f = 0, k = 0, c = 0;
       for (final r in tr) {

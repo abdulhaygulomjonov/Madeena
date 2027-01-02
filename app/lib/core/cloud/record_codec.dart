@@ -109,7 +109,7 @@ class RecordCodec {
     final list = tb[K.tables] is List ? tb[K.tables] as List : const [];
     final tables = <String, Object?>{for (final t in list) keyFor('tbl', t): t};
     final rows = <String, Map<String, Object?>>{
-      for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? e.value[K.rows] : null),
+      for (final e in tables.entries) e.key: _rowsOf(e.key, e.value is Map ? (e.value as Map)[K.rows] : null),
     };
     final order = <String, List<String>>{};
     final dirty = <String>{};

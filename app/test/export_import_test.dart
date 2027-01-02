@@ -118,7 +118,7 @@ void main() {
     expect(count, greaterThan(0));
 
     // Jadval, sana, vazifa, sozlama tiklanganini tekshirish
-    final tables = store2.data['tb']['tables'] as List;
+    final tables = (store2.data['tb'] as Map)['tables'] as List;
     expect(tables.length, 1);
     expect(tables.first['n'], 'Kunlik jadval');
     expect((store2.data['dates'] as List).first['t'], 'Muhim sana');
@@ -157,8 +157,9 @@ void main() {
       },
     });
     await mig.importSnapshotJson(legacyV2);
-    expect((store.data['tb']['tables'] as List).length, 1);
-    expect((store.data['tb']['tables'] as List).first['n'], 'Saqlangan jadval');
+    final loadedTables = (store.data['tb'] as Map)['tables'] as List;
+    expect(loadedTables.length, 1);
+    expect((loadedTables.first as Map)['n'], 'Saqlangan jadval');
     expect(prefs.getString('tracker-auth'), isNull);
   });
 }

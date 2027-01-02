@@ -18,7 +18,7 @@ void main() {
       'f40': 'eski'
     });
     expect(d['tasks'], [1]);
-    expect(d['tb']['tables'], isEmpty);
+    expect((d['tb'] as Map)['tables'], isEmpty);
     expect(d['cats'], isNotEmpty);
     expect(d.containsKey('f40'), isFalse);
   });

@@ -193,7 +193,8 @@ Future<void> showTaskSheet(
                         } finally {
                           c.dispose();
                         }
-                        if (v != null && v >= 0 && v <= 24 * 60) setS(() => dur = v);
+                        final picked = v;
+                        if (picked != null && picked >= 0 && picked <= 24 * 60) setS(() => dur = picked);
                       },
                     ),
                   ]),

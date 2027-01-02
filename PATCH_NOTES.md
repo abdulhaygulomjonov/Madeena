@@ -38,3 +38,22 @@ Ushbu patch `.github/workflows/patch.yml` ga to'liq mos qilib tayyorlandi (`.git
 10. **`app/lib/features/timeline_editor/task_sheet.dart:176` (+3.5 ball)**
     - `"Boshqa…"` dialogidagi `TextEditingController c` `try { ... } finally { c.dispose(); }` bilan tozalandi.
     - *Eslatma:* `promo_dialog.dart:112` va `task_sheet.dart:314` da asosiy controllerlar allaqachon `.whenComplete(...dispose)` bilan yopilgan edi — shuning uchun ular yolg'ondan qayta yozilmadi.
+
+## Build APK #278 — `flutter analyze` xatolarini tuzatish (28/28 error → 0 error)
+
+GitHub Actions `Analyze` bosqichida chiqqan barcha **28 ta `error`** (`unchecked_use_of_nullable_value`, `undefined_operator`, `invalid_assignment`) 14 ta Dart faylida aniq `as Map` / `as Map?` castlari va `task_sheet.dart` da `final picked = v;` type-promotion orqali to'liq bartaraf etildi.
+
+- `app/lib/features/timeline_editor/task_sheet.dart:196` (`invalid_assignment`)
+- `app/lib/core/cloud/record_codec.dart:112`
+- `app/lib/core/storage/original_import.dart:33`
+- `app/lib/core/storage/unified_store.dart:53,54,112`
+- `app/lib/features/promo/promo_service.dart:190,194`
+- `app/lib/features/stats/stats_screen.dart:163,185,196,197`
+- `app/lib/features/tables/original_grid_menus.dart:138,139,148,149`
+- `app/lib/features/tables/original_grid_screen.dart:77,116,320,322`
+- `app/lib/features/tables/original_tables_actions.dart:142`
+- `app/lib/features/tables/original_tables_screen.dart:39`
+- `app/test/export_import_test.dart:121,160,161`
+- `app/test/models_test.dart:21`
+- `app/test/original_tables_logic_test.dart:283`
+- `app/test/original_tables_screen_test.dart:28`

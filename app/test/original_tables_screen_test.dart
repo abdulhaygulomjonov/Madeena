@@ -25,7 +25,7 @@ void main() {
   late UnifiedStore store;
   late ProviderContainer container;
 
-  List tables() => store.data['tb']['tables'] as List;
+  List tables() => (store.data['tb'] as Map)['tables'] as List;
 
   Future<void> pumpTables(
     WidgetTester tester, {

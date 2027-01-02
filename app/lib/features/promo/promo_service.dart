@@ -187,11 +187,13 @@ class PromoService {
     if (v.containsKey('booleanValue')) return v[K.booleanValue] == true;
     if (v.containsKey('timestampValue')) return DateTime.tryParse(v[K.timestampValue].toString());
     if (v.containsKey('arrayValue')) {
-      final vals = (v[K.arrayValue]?[K.values] as List?) ?? [];
+      final arr = v[K.arrayValue] as Map?;
+      final vals = (arr?[K.values] as List?) ?? [];
       return vals.map(_dec).toList();
     }
     if (v.containsKey('mapValue')) {
-      final fields = (v[K.mapValue]?[K.fields] as Map<String, Object?>?) ?? {};
+      final mp = v[K.mapValue] as Map?;
+      final fields = (mp?[K.fields] as Map<String, Object?>?) ?? {};
       return fields.map((k, val) => MapEntry(k, _dec(val)));
     }
     return null;

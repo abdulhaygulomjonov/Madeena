@@ -50,8 +50,9 @@ class UnifiedStore {
           ];
     d[K.tb] ??= <String, Object?>{K.tags: <Object?>[], K.tables: <Object?>[], K.open: 0};
     if (d[K.tb] is Map) {
-      d[K.tb][K.tags] ??= <Object?>[];
-      d[K.tb][K.tables] ??= <Object?>[];
+      final tb = d[K.tb] as Map;
+      tb[K.tags] ??= <Object?>[];
+      tb[K.tables] ??= <Object?>[];
     }
     d[K.ttags] ??= <Object?>[];
     d[K.stw] ??= <Object?>[];
@@ -108,8 +109,9 @@ class UnifiedStore {
         loaded[K.data] = gNorm(
           Map<String, Object?>.from((loaded[K.data] as Map?) ?? {}),
         );
-        loaded[K.ls] = Map<String, Object?>.from((loaded[K.ls] as Map?) ?? {});
-        loaded[K.ls].remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
+        final lsMap = Map<String, Object?>.from((loaded[K.ls] as Map?) ?? {});
+        lsMap.remove('tracker-auth'); // PIN asosiy faylda saqlanmaydi
+        loaded[K.ls] = lsMap;
         _env = loaded;
         // Oddiy ochilishda telefondagi yangiroq qiymat eski `ls` bilan bosilmaydi.
         await _syncLsToPrefs(overwrite: _importing);

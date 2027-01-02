@@ -9,5 +9,6 @@ app/android/.gradle/
 app/android/local.properties
 app/android/key.properties
 *.jks
+*.keystore
 # Maxfiy
 .env

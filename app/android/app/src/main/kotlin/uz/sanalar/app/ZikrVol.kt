@@ -152,9 +152,12 @@ object ZikrVol {
             } else {
                 v.vibrate(12)
             }
-        } catch (_: Throwable) {
+        } catch (_e: Throwable) {
+            Store.log(_e)
         }
     }
+
+    private var wakeLock: PowerManager.WakeLock? = null
 
     @Suppress("DEPRECATION")
     private fun show(s: AssistService) {
@@ -201,10 +204,13 @@ object ZikrVol {
 
             // Ekran o'chiq bo'lsa uyg'otadi (qisqa, o'zi bo'shaydi).
             val pm = s.getSystemService(Context.POWER_SERVICE) as PowerManager
-            pm.newWakeLock(
-                PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            val wl = pm.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
                 "madeena:zikr"
-            ).acquire(3000L)
+            )
+            wl.setReferenceCounted(false)
+            wl.acquire(3000L)
+            wakeLock = wl
         } catch (_e: Throwable) {
             Store.log(_e)
             view = null
@@ -214,6 +220,13 @@ object ZikrVol {
     /** Oynani yopadi. goHome = qulf bo'lmagan telefonda Bosh ekranga qaytaradi. */
     @JvmStatic
     fun hide(s: AssistService, goHome: Boolean) {
+        try {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        } catch (_e: Throwable) {
+            Store.log(_e)
+        } finally {
+            wakeLock = null
+        }
         val v = view ?: return
         view = null
         try {

@@ -67,7 +67,7 @@ object GAuth {
                 }
                 .addOnFailureListener { e ->
                     val m = e.message ?: ""
-                    Log.e("MadeenaGAuth", "authorize failed [${e.javaClass.simpleName}]: $m APK: ${fp(a)}", e)
+                    if (isDebug(a)) Log.e("MadeenaGAuth", "authorize failed [${e.javaClass.simpleName}]: $m APK: ${fp(a)}", e)
                     val msg = if (isDebug(a)) "Google xatosi [${e.javaClass.simpleName}]: $m APK: ${fp(a)}" else "Google bilan ulanib bo‘lmadi. Qayta urinib ko‘ring."
                     done(a, false, "", msg)
                 }
@@ -200,7 +200,7 @@ object GAuth {
                         info += ", ${t2.javaClass.simpleName} ${t2.message}"
                     }
                 }
-                Log.e("MadeenaGAuth", "onResult canceled ($info) APK: ${fp(a)}")
+                if (isDebug(a)) Log.e("MadeenaGAuth", "onResult canceled ($info) APK: ${fp(a)}")
                 val msg = if (isDebug(a)) "Kirish bekor qilindi ($info) APK: ${fp(a)}" else "Google kirish bekor qilindi"
                 done(a, false, "", msg)
                 return

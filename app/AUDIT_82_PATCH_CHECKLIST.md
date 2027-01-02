@@ -1,0 +1,9 @@
+# Madeena Audit Patch Checklist (patch.zip)
+
+Ushbu patch `.github/*` dan tashqari barcha ustuvor xavfsizlik, Android/Kotlin, Dart Core, Bulut sinxroni, SQLite, Play Store, lokalizatsiya poydevori, test va hujjat tuzatishlarini o'z ichiga oladi.
+
+## Kiritilgan asosiy o'zgarishlar
+- **Xavfsizlik / Android:** `.gitignore` (`*.keystore`), `NativeApi.kt` (`setSecure`/`FLAG_SECURE`), `AppCheck.kt` (`parts.size < 4`), `ZikrVol.kt` (`wakeLock.release()`, bo'sh `catch` tuzatildi), `TimelineWidget.kt` (`setPackage`), `Logic.kt` (3× `!!` olib tashlandi), `CrashActivity.kt` (`FLAG_DEBUGGABLE`), `GAuth.kt` (`isDebug(a)`), `Store.kt` (`.apply()`), `AndroidManifest.xml` (predictive back, `LockScreenActivity` orientatsiyasi), `gradle.properties` (`enableJetifier=false`), `proguard-rules.pro`, `res/values/strings.xml`.
+- **Dart Core / Sinxron:** `token_validity.dart`, `account_sync.dart`, `google_auth_service.dart`, `promo_service.dart`, `pin_lock_screen.dart` (`SemanticsService.announce`), `firestore_sync_client.dart` (3× exponential backoff), `record_sync.dart`, `cloud_sync_service.dart`, `app.dart`, `extras_sync.dart`, `fast_grid.dart`, `original_import.dart`, `notes_screen.dart`, `zikr_screen.dart`, `promo_dialog.dart`, `app_log.dart` (`maxEntries=150`), `app_db.dart`, `record_db.dart`, `app_links.dart`.
+- **Play Store / Docs / L10n:** `docs/privacy.html`, `docs/delete-account.html`, `docs/admin/index.html` (CSP + `crossorigin`), `app/PLAY_STORE.md`, `docs/RELEASE_SIGNING.md`, `docs/DATA_SAFETY_ANSWERS.md`, `README.md`, `PATCH_NOTES.md`, `app/ARCHITECTURE.md`, `app/assets/fonts/README.md`, `app/l10n.yaml`, `app_uz.arb`, `app_en.arb`, `app/analysis_options.yaml`.
+- **Testlar va tozalash:** `NativeHygieneTest.kt`, `NativeContractsTest.kt`, `no_print_test.dart`, `xml_config_test.dart`, `app_links_test.dart`, `docs_sync_test.dart`, `token_validity_test.dart`, `code_hygiene_audit_test.dart`, `DELETE.txt` (`tk-hero.webp`).

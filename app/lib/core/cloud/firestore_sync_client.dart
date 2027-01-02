@@ -1,5 +1,7 @@
 import '../models/keys.dart';
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'app_check.dart';
@@ -261,16 +263,26 @@ class FirestoreSyncClient implements CloudSyncTransport {
     }
   }
 
-  Future<http.Response> _post(String url, String idToken, String body) async => _http
-      .post(
-        Uri.parse(url),
-        headers: await appCheckHeaders(Uri.parse(url), {
-          K.Authorization: 'Bearer $idToken',
-          K.ContentType: 'application/json',
-        }),
-        body: body,
-      )
-      .timeout(_timeout);
+  Future<http.Response> _post(String url, String idToken, String body) async {
+    final uri = Uri.parse(url);
+    final headers = await appCheckHeaders(uri, {
+      K.Authorization: 'Bearer $idToken',
+      K.ContentType: 'application/json',
+    });
+    const maxAttempts = 3;
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final res = await _http.post(uri, headers: headers, body: body).timeout(_timeout);
+        final retryable = res.statusCode == 429 || res.statusCode == 502 || res.statusCode == 503 || res.statusCode == 504;
+        if (!retryable || attempt >= maxAttempts) return res;
+      } on TimeoutException {
+        if (attempt >= maxAttempts) rethrow;
+      } on SocketException {
+        if (attempt >= maxAttempts) rethrow;
+      }
+      await Future<void>.delayed(Duration(milliseconds: 400 * (1 << (attempt - 1))));
+    }
+  }
 
   static Map<String, Object?> _enc(Object? v) {
     if (v == null) return const {K.nullValue: null};

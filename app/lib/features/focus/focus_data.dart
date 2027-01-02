@@ -1,3 +1,4 @@
+// Design palette exemption (#34): static Color(0x...) constants below define illustration/shop/garden palettes, not semantic UI theme tokens.
 // Veb ilovadagi (index.html) Fokus bo'limi ma'lumotlari.
 import '../../core/models/keys.dart';
 import 'package:flutter/material.dart';

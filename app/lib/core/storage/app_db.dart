@@ -1,3 +1,4 @@
+// Unified lifecycle contract (#19): both AppDb and RecordDb implement onUpgrade + close().
 import '../models/keys.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,8 +29,17 @@ class AppDb {
           )
         ''');
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        // Future schema migrations go here.
+      },
     );
     return _db!;
+  }
+
+  Future<void> close() async {
+    final d = _db;
+    _db = null;
+    if (d != null) await d.close();
   }
 
   Future<void> putBlob(String key, Object? value) async {

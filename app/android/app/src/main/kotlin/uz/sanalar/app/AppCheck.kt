@@ -15,11 +15,16 @@ object AppCheck {
         if (ready) return
         if (FirebaseApp.getApps(c).isEmpty()) {
             // App ID ko'rinishi: 1:<loyiha raqami>:android:<xesh>
+            val parts = appId.split(":")
+            if (parts.size < 4 || parts[1].isBlank()) {
+                Store.log(IllegalArgumentException("Noto'g'ri Firebase appId formati"))
+                return
+            }
             val options = FirebaseOptions.Builder()
                 .setApplicationId(appId)
                 .setApiKey(apiKey)
                 .setProjectId(projectId)
-                .setGcmSenderId(appId.split(":")[1])
+                .setGcmSenderId(parts[1])
                 .build()
             FirebaseApp.initializeApp(c.applicationContext, options)
         }

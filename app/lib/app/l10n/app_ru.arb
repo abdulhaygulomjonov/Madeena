@@ -1,0 +1,10 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Madeena",
+  "settingsTitle": "Настройки",
+  "syncStatusLabel": "Синхронизация",
+  "syncIdle": "Синхронизировано",
+  "syncError": "Ошибка синхронизации",
+  "cancel": "Отмена",
+  "confirm": "Подтвердить"
+}

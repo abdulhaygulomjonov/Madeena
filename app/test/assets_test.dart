@@ -88,9 +88,8 @@ void main() {
         'assets/img/garden/island.webp',
         'assets/img/splash_light.webp',
         'assets/img/splash_dark.webp',
-        'assets/img/nav_bog.webp',
         'assets/img/qalb-happy.png',
-        'assets/img/embedded-a0c6a4bf15ad.png',
+        'assets/img/drawer_brand_mark.png',
       ]),
       isEmpty,
     );

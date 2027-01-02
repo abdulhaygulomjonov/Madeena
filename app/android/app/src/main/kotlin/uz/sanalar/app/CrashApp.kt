@@ -33,8 +33,10 @@ class CrashApp : Application() {
                         putExtra("log", x)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     }
+                    try {
+                        java.io.File(base.filesDir, "last_crash.txt").writeText(x)
+                    } catch (_io: Throwable) { Store.log(_io) }
                     base.startActivity(i)
-                    Thread.sleep(200)
                 } catch (_e: Throwable) { Store.log(_e) }
                 // Tizim handleri xatoni qayd qiladi va jarayonni o'zi yakunlaydi.
                 if (old != null) old.uncaughtException(t, e)

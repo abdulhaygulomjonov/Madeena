@@ -8,7 +8,7 @@
     <color name="tl_tx">#FFF2EFE9</color>
     <color name="tl_mu">#FF9FB0A9</color>
     <color name="tl_line">#FF1D332C</color>
-    <color name="tl_on_ac">#FFF2EFE9</color>
+    <color name="tl_on_ac">#FF0C1613</color>
     <color name="tl_cur_bg">#FF14241F</color>
     <color name="tl_gold">#FFD8B467</color>
 </resources>

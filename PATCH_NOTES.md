@@ -20,3 +20,6 @@ Ushbu patch `Build APK #279` dan keyingi navbatdagi eng muhim xavfsizlik, barqar
 15. **#51 (+1.5)** `ZikrVol.kt:67` — bloklovchi `.commit()` → `.apply()`.
 
 *Eslatma:* `firestore.rules` o'zgarishlari jonli bazada kuchga kirishi uchun keyinroq `firebase deploy --only firestore:rules` bajarish kifoya.
+
+
+> Canonical detailed changelog: `app/PATCH_NOTES.md`.

@@ -160,7 +160,7 @@ object Store {
             if (x.optLong("ts", 0) >= lim) next.put(x)
         }
         next.put(o)
-        p(c).edit().putString(SNOOZE, next.toString()).commit()
+        p(c).edit().putString(SNOOZE, next.toString()).apply()
     }
 
     /** Kechiktirilganlar birinchi (WINDOW chegarasiga tushib qolmasin), keyin asosiy ro'yxat. */

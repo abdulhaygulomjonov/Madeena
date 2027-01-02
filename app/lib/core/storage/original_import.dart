@@ -219,7 +219,7 @@ Future<void> _saveWork(Map<String, Object?> env) {
     } catch (e, st) {
       done.completeError(e, st);
     }
-  }).catchError((Object _) {});
+  }).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'original_import.save'); });
   return done.future;
 }
 

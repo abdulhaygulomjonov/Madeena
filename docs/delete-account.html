@@ -1,9 +1,22 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Madeena — Akkauntni o‘chirish</title></head>
-<body style="max-width:42em;margin:auto;padding:1.2em;font-family:sans-serif;line-height:1.6">
-<h1>Akkauntni o‘chirish</h1>
-<p><b>Ilovada:</b> Sozlamalar → Akkauntni o‘chirish.</p>
-<p><b>Ilovasiz so‘rov uchun:</b> <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> manziliga ilovada ishlatilgan Google emailingizni yozib yuboring. Promo akkaunti va unga bog‘langan email yozuvlari o‘chiriladi.</p>
-<p>Ilovaning joriy versiyasi Google Drive’dan foydalanmaydi. Eski versiyalardan qolgan zaxirani Google Drive → Sozlamalar → Ilovalarni boshqarish bo‘limida o‘zingiz o‘chirasiz.</p>
-</body></html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Madeena — Akkauntni o‘chirish / Delete Account</title>
+</head>
+<body style="max-width:44em;margin:auto;padding:1.4em;font-family:system-ui,-apple-system,sans-serif;line-height:1.62;color:#111827">
+  <h1>Akkauntni o‘chirish</h1>
+  <p><b>Ilova ichidan:</b> <b>Sozlamalar → Akkauntni o‘chirish</b>. Bu amal quyidagilarni o‘chiradi:</p>
+  <ul>
+    <li>Cloud Firestore’dagi barcha <code>users/{uid}/...</code> hujjatlari (vazifalar, eslatmalar, jadval, jadvallar, fokus tarixi, sozlamalar);</li>
+    <li>Promo kod yozuvlaridagi (<code>redemptions</code>) email manzili;</li>
+    <li>Firebase Authentication akkaunti.</li>
+  </ul>
+  <p><b>Ilovasiz so‘rov:</b> <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> manziliga ilovada ishlatilgan Google emailingizni yuboring. So‘rov <b>30 kun ichida</b> bajariladi (javob — 7 ish kuni ichida). Qurilmadagi mahalliy ma’lumotlar o‘chirilmaydi; eski Google Drive zaxirasini Google Drive sozlamalaridan o‘zingiz o‘chirasiz.</p>
+  <hr style="margin:2em 0;border:none;border-top:1px solid #d1d5db">
+  <h2>Delete Your Account (English)</h2>
+  <p><b>In-app:</b> Go to <b>Settings → Delete Account</b> to permanently remove your Cloud Firestore <code>users/{uid}/...</code> data, scrub your email from promo redemption records, and delete your Firebase Authentication account.</p>
+  <p><b>Without the app:</b> Email <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> from (or specifying) the Google email used in Madeena. Deletion requests are completed within <b>30 days</b> (initial reply within 7 business days). Local on-device data remains on your phone unless you uninstall the app.</p>
+</body>
+</html>

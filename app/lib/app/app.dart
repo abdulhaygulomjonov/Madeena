@@ -1,4 +1,5 @@
 import '../core/models/keys.dart';
+import '../core/app_log.dart';
 import '../core/utils/perf.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -190,13 +191,13 @@ class _MadeenaAppState extends ConsumerState<MadeenaApp> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused && mounted) {
       _pausedAt ??= DateTime.now();
-      unawaited(ref.read(cloudSyncProvider.notifier).syncAll()); // yopilishdan oldin yuborish
+      unawaited(ref.read(cloudSyncProvider.notifier).syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'app.pause_sync'); }));
       ref.read(cloudSyncProvider.notifier).pauseProbe();
     }
     if (state == AppLifecycleState.resumed && mounted) {
       ref.read(cloudSyncProvider.notifier).resumeProbe();
       ref.invalidate(exactAlarmProvider);
-      unawaited(ref.read(cloudSyncProvider.notifier).syncAll());
+      unawaited(ref.read(cloudSyncProvider.notifier).syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'app.resume_sync'); }));
       // PIN: ilovadan chiqib 10 soniya ichida qaytsa, qulf so'ralmaydi
       final left = _pausedAt;
       _pausedAt = null;

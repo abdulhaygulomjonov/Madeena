@@ -76,7 +76,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
               ? SyncPhase.synced
               : SyncPhase.guest,
         )) {
-    unawaited(_init());
+    unawaited(_init().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.init'); }));
   }
 
   Future<void> _init() async {
@@ -122,19 +122,18 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
 
   /// Davriy sinxronni yoqadi (ilova ochiq paytda).
   void start() {
-    _cycleTimer?.cancel();
-    _cycleTimer = Timer.periodic(const Duration(minutes: 15), (_) => unawaited(syncAll()));
+    _startCycleTimer('cloud_sync.cycle');
     _startTimer?.cancel();
-    _startTimer = Timer(const Duration(seconds: 8), () => unawaited(syncAll()));
+    _startTimer = Timer(const Duration(seconds: 8), () => unawaited(syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.start'); })));
     _startProbe();
   }
 
   void _startProbe() {
     _connectivityTimer?.cancel();
     _connectivityTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      unawaited(_probeConnectivity());
+      unawaited(_probeConnectivity().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.probe_tick'); }));
     });
-    unawaited(_probeConnectivity());
+    unawaited(_probeConnectivity().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.probe_init'); }));
   }
 
   /// Ilova fonda: tarmoqni tekshirish to'xtaydi (batareya tejaladi).
@@ -145,8 +144,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
 
   void resumeProbe() {
     if (_cycleTimer == null) return;
-    _cycleTimer?.cancel();
-    _cycleTimer = Timer.periodic(const Duration(minutes: 15), (_) => unawaited(syncAll()));
+    _startCycleTimer('cloud_sync.resume_cycle');
     _startProbe();
   }
 
@@ -163,7 +161,8 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
         timeout: const Duration(seconds: 4),
       );
       if (!state.online) await onConnectivityChanged(true);
-    } catch (_) {
+    } catch (e, st) {
+      AppLog.error(e, st, 'cloud_sync.probe');
       if (state.online) await onConnectivityChanged(false);
     } finally {
       socket?.destroy();
@@ -176,7 +175,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     _mutationTimer?.cancel();
     _mutationTimer = Timer(const Duration(seconds: 4), () {
       if (!mounted || !state.linked) return;
-      unawaited(syncAll());
+      unawaited(syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.syncAll'); }));
     });
   }
 
@@ -255,7 +254,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
         // Joriy sikl yakunlangach bitta qo'shimcha sikl: ko'p mutation bitta bo'ladi.
         _mutationTimer?.cancel();
         _mutationTimer = Timer(const Duration(milliseconds: 250), () {
-          if (mounted) unawaited(syncAll());
+          if (mounted) unawaited(syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.syncAll'); }));
         });
       }
     }
@@ -311,7 +310,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     if (!state.linked) return;
     _refreshPhase(override: state.online ? SyncPhase.syncing : SyncPhase.offline);
     if (state.online) {
-      unawaited(flushNow(interactive: false));
+      unawaited(flushNow(interactive: false).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.flushNow'); }));
     }
   }
 
@@ -471,12 +470,20 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     return deleted;
   }
 
+  void _startCycleTimer(String tag) {
+    _cycleTimer?.cancel();
+    _cycleTimer = Timer.periodic(
+      const Duration(minutes: 15),
+      (_) => unawaited(syncAll().catchError((Object e, StackTrace st) { AppLog.error(e, st, tag); })),
+    );
+  }
+
   void _scheduleRetryTimer() {
     _retryTimer?.cancel();
     if (!mounted || !state.linked || _outbox.isEmpty) return;
     _retryTimer = Timer(const Duration(seconds: 15), () {
       if (mounted && state.linked && state.online) {
-        unawaited(flushNow(interactive: false));
+        unawaited(flushNow(interactive: false).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.flushNow'); }));
       }
     });
   }
@@ -519,9 +526,9 @@ final cloudSyncProvider = StateNotifierProvider<CloudSyncService, SyncStatusStat
   // Kirish/chiqish holat belgisida darhol ko'rinsin.
   ref.listen<String>(accountSyncProvider.select((d) => d.email), (_, email) {
     if (email.isEmpty) {
-      unawaited(service.onSignOut());
+      unawaited(service.onSignOut().catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.signOut'); }));
     } else {
-      unawaited(service.markLinked(email: email).then((_) => service.syncAll()));
+      unawaited(service.markLinked(email: email).then((_) => service.syncAll()).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'cloud_sync.markLinked'); }));
     }
   });
   return service;

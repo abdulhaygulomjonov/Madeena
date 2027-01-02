@@ -1,3 +1,5 @@
+<!-- Last synced with docs/privacy.html: 2027-01-02 -->
+
 # Play Console — Data safety javoblari (Madeena)
 
 ## Qisqa javoblar

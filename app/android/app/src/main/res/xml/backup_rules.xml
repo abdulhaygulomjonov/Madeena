@@ -5,6 +5,8 @@
     <include domain="sharedpref" path="." />
     <exclude domain="sharedpref" path="FlutterSharedPreferences.xml.tmp" />
     <exclude domain="sharedpref" path="gauth.xml" />
+    <exclude domain="sharedpref" path="no_backup_secrets.xml" />
+    <exclude domain="sharedpref" path="pin_secrets.xml" />
     <include domain="root" path="app_flutter/" />
     <exclude domain="root" path="app_flutter/orig/sync/" />
     <exclude domain="root" path="app_flutter/orig/work/snaps/" />

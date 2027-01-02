@@ -1,16 +1,25 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Madeena — Maxfiylik siyosati</title></head>
-<body style="max-width:42em;margin:auto;padding:1.2em;font-family:sans-serif;line-height:1.6">
-<h1>Maxfiylik siyosati</h1>
-<p><b>Ilova:</b> Madeena. <b>Aloqa:</b> <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a>. <b>Kuchga kirgan sana:</b> 2027-01-01.</p>
-<p>1. <b>Mehmon rejimi va qurilmada saqlanadigan ma’lumotlar:</b> ilova akkauntsiz to‘liq ishlaydi. Vazifalar, eslatmalar, kun jadvali, jadvallar, fokus tarixi, zikr sanagichi va sozlamalar qurilmangizda mahalliy saqlanadi. Telefoningizda Android zaxiralash yoqilgan bo‘lsa, ilova ma’lumotlari va sozlamalari Google zaxirangizga ham tushishi mumkin. PIN faqat tuzlangan xesh ko‘rinishida telefonda qoladi va hech qachon bulutga yuborilmaydi.</p>
-<p>2. <b>Google bilan kirish va bulut sinxroni (ixtiyoriy):</b> Google hisobingiz emaili va asosiy profil ma’lumoti olinadi; Google Drive ruxsati so‘ralmaydi. Akkaunt bog‘langanda ma’lumotlaringiz boshqa qurilmada tiklash uchun <b>Cloud Firestore</b>’dagi shaxsiy <code>users/{uid}/...</code> bo‘limingizda (profil rasmi va telefon sozlamalari bilan birga) saqlanadi. Akkauntdan chiqish telefondagi ma’lumotlarni o‘chirmaydi.</p>
-<p>3. <b>Firebase Firestore kontenti va promo kodlar:</b> ilova Daloil ul-Xayrot bo‘limlari va kunlik hadislarni Firebase Firestore’dan faqat o‘qish uchun yuklaydi va qurilmada keshlaydi. Promo kod ishlatilganda kod, foydalanuvchi identifikatori va email Firebase’ga yoziladi.</p>
-<p>4. <b>Xatolik hisobotlari:</b> ilova barqarorligini oshirish uchun kutilmagan texnik xatoliklar (faqat ilova versiyasi, platforma va shaxsiy ma’lumotsiz xato matni) Firebase Firestore’ga yuborilishi mumkin.</p>
-<p>5. <b>Maxsus ruxsatlar:</b> Yordamchi tugma Android "Maxsus imkoniyatlar" (Accessibility) xizmati orqali ishlaydi va faqat siz yoqsangiz ishga tushadi. U:<br>(a) boshqa ilovalar ustida tugmani ko‘rsatadi va Bosh ekran, Oxirgilar, Ekranni qulflash amallarini bajaradi;<br>(b) ekranda oyna almashganini va ochilgan ilovaning paket nomini oladi, faqat tugma panelini yopish uchun;<br>(c) qurilmaning tugma bosishlari hodisasini oladi (tugma filtrlash). Faqat Zikr rejimi yoqilganda "Ovozni oshirish" tugmasi sanaladi: 3 marta tez bosilsa qora zikr oynasi ochiladi yoki yopiladi, oyna ochiq paytida bu tugma ovozni o‘zgartirmaydi. Boshqa tugmalar o‘zgartirilmasdan o‘tkazib yuboriladi.<br>Tugma bosishlari va ilova nomlari saqlanmaydi va hech qayerga yuborilmaydi; faqat zikr oynasida sanalgan zikr soni saqlanadi. Xizmat ekrandagi matnni o‘qimaydi. Xizmatni istalgan payt telefon sozlamalaridan o‘chirish mumkin. O‘rnatilgan ilovalar ro‘yxati faqat tugmadan ilova ochish uchun qurilmada ishlatiladi.</p>
-<p>6. <b>Uchinchi tomonga berish:</b> reklama yoki ma’lumot sotish yo‘q.</p>
-<p>7. <b>O‘chirish:</b> Sozlamalar → <b>Akkauntni o‘chirish</b> orqali bulutdagi <code>users/{uid}/...</code> ma’lumotlaringiz, promo yozuvlardagi email va Firebase akkauntingiz o‘chiriladi; shuningdek <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> manziliga yozishingiz mumkin. Telefondagi ma’lumotlar qoladi. Eski versiyalar Google Drive’da yaratgan zaxirani ilova o‘chirmaydi: uni Google Drive → Sozlamalar → Ilovalarni boshqarish bo‘limida o‘zingiz o‘chirasiz.</p>
-<p>8. <b>Ilova yaxlitligi:</b> Firebase App Check: Firebase’ga so‘rovlar haqiqiy ilovadan kelayotganini tekshirish uchun Google Play Integrity qurilma va ilova yaxlitligi haqidagi ma’lumotni Google’ga yuboradi.</p>
-<p>9. <b>O‘zgarishlar:</b> siyosat yangilansa, shu sahifadagi sana o‘zgaradi.</p>
-</body></html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Madeena — Maxfiylik siyosati / Privacy Policy</title>
+</head>
+<body style="max-width:44em;margin:auto;padding:1.4em;font-family:system-ui,-apple-system,sans-serif;line-height:1.62;color:#111827">
+  <h1>Maxfiylik siyosati</h1>
+  <p><b>Ilova:</b> Madeena (<code>uz.madeena.app</code>) &middot; <b>Aloqa:</b> <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> &middot; <b>Yangilangan sana:</b> 2027-01-02.</p>
+  <p>1. <b>Mahalliy saqlash va mehmon rejimi:</b> ilova akkauntsiz to‘liq ishlaydi. Vazifalar, eslatmalar, kun jadvali, jadvallar, fokus tarixi, zikr sanagichi va sozlamalar qurilmada saqlanadi. PIN faqat tuzlangan xesh (PBKDF2 + Android Keystore) ko‘rinishida qurilmada qoladi va bulutga yuborilmaydi.</p>
+  <p>2. <b>Google bilan kirish va bulut sinxroni (ixtiyoriy):</b> akkaunt ulanganda Google email va asosiy profil ma’lumotlari olinadi. Ma’lumotlaringiz <b>Cloud Firestore</b>’dagi shaxsiy <code>users/{uid}/...</code> bo‘limingizda saqlanadi. Google Drive ruxsati so‘ralmaydi.</p>
+  <p>3. <b>Kontent va promo kodlar:</b> Daloil ul-Xayrot va kunlik hadislar Firestore’dan faqat o‘qish uchun yuklanadi. Promo kod ishlatilganda kod, UID va email qayd etiladi.</p>
+  <p>4. <b>Xatolik hisobotlari va App Check:</b> texnik xatoliklar (shaxsiy ma’lumotsiz ilova versiyasi, platforma, xato matni) hamda Firebase App Check (Play Integrity) yaxlitlik signallari faqat xavfsizlik va barqarorlik uchun ishlatiladi.</p>
+  <p>5. <b>Maxsus ruxsatlar:</b> Accessibility (Yordamchi tugma) ekrandagi matnni o‘qimaydi va tugma bosishlarini hech qayerga yubormaydi. U faqat suzuvchi tugma, Bosh ekran/Oxirgilar/Qulflash amallari va Zikr rejimi yoqilganda Ovoz+ tugmasini 3 marta bosishni aniqlash uchun ishlaydi.</p>
+  <p>6. <b>Saqlash muddati va o‘chirish:</b> ma’lumotlar akkauntingiz faol bo‘lgunga qadar saqlanadi. <b>Sozlamalar → Akkauntni o‘chirish</b> orqali yoki email so‘rovi bilan <code>users/{uid}/...</code>, promo email yozuvlari va Firebase hisobingiz <b>30 kun ichida</b> to‘liq o‘chiriladi. Email so‘rovlariga 7 ish kuni ichida javob beriladi.</p>
+  <p>7. <b>Bolalar maxfiyligi va uchinchi tomon:</b> reklama va ma’lumot sotish yo‘q. Ilova 13 yoshdan kichik bolalardan ongli ravishda shaxsiy ma’lumot yig‘maydi.</p>
+  <hr style="margin:2em 0;border:none;border-top:1px solid #d1d5db">
+  <h2>Privacy Policy (English)</h2>
+  <p><b>App:</b> Madeena (<code>uz.madeena.app</code>) &middot; <b>Contact:</b> <a href="mailto:abdulkhay.gulomjonov@gmail.com">abdulkhay.gulomjonov@gmail.com</a> &middot; <b>Effective:</b> 2027-01-02.</p>
+  <p>Madeena works offline in guest mode. Optional Google Sign-In syncs user data strictly to the authenticated owner’s private <code>users/{uid}/...</code> Cloud Firestore path. PIN hashes stay local on-device. No Google Drive permission is requested, no ads are shown, and no personal data is sold.</p>
+  <p>Optional Accessibility Service is used solely for the floating assistive button (Home/Recents/Lock actions) and opt-in Volume-Up triple-press Zikr mode. It never reads screen text and transmits zero keystrokes.</p>
+  <p><b>Data retention &amp; deletion:</b> Cloud data is retained while your account is active. You may delete your account and all <code>users/{uid}/...</code> Firestore documents, linked promo emails, and Firebase Auth record via <b>Settings → Delete Account</b> or by emailing the address above. Email requests are processed within 30 days (response within 7 business days). Madeena does not knowingly collect personal data from children under 13.</p>
+</body>
+</html>

@@ -15,6 +15,7 @@ import '../native_bridge/native_channel.dart';
 import '../storage/prefs_store.dart';
 import '../storage/unified_store.dart';
 import 'extras_sync.dart';
+import 'token_validity.dart';
 import 'legacy_migrator.dart';
 import 'record_codec.dart';
 import 'sync_data_probe.dart';
@@ -96,11 +97,7 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
     return p.isEmpty ? '' : '${p[0].toUpperCase()}${p.substring(1)}';
   }
 
-  bool get hasValidToken =>
-      _token != null &&
-      _token!.isNotEmpty &&
-      _tokenExpiry != null &&
-      DateTime.now().isBefore(_tokenExpiry!.subtract(const Duration(seconds: 60)));
+  bool get hasValidToken => isAuthTokenValid(_token, _tokenExpiry);
 
   /// `gSkip(k)` (block-01.js + block-06.js) bilan 1:1
   static bool gSkip(String k) {
@@ -116,9 +113,10 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
   static String _errStatus(Object e) => userError(e);
 
   Future<String> obtainToken({bool interactive = true, bool pickAccount = false}) async {
-    if (!pickAccount && hasValidToken) return _token!;
+    final cachedTok = _token;
+    if (!pickAccount && hasValidToken && cachedTok != null) return cachedTok;
     final done = Completer<String>();
-    late StreamSubscription sub;
+    StreamSubscription? sub;
     sub = nativeEvents.listen((raw) {
       if (done.isCompleted || raw is! Map || raw[K.type] != 'gTok') return;
       if (raw[K.ok] == true) {

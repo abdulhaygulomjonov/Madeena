@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_log.dart';
 import '../native_bridge/native_channel.dart';
+import 'token_validity.dart';
 import '../storage/prefs_store.dart';
 
 /// Google kirish holati.
@@ -58,14 +59,11 @@ class GoogleAuthService extends StateNotifier<GoogleAuthState> {
           displayName: _resolveName(_prefs),
         ));
 
-  bool get hasValidToken =>
-      _token != null &&
-      _token!.isNotEmpty &&
-      _tokenExpiry != null &&
-      DateTime.now().isBefore(_tokenExpiry!.subtract(const Duration(seconds: 60)));
+  bool get hasValidToken => isAuthTokenValid(_token, _tokenExpiry);
 
   Future<String> obtainToken({bool interactive = true, bool pickAccount = false}) async {
-    if (!pickAccount && hasValidToken) return _token!;
+    final cached = _token;
+    if (!pickAccount && cached != null && isAuthTokenValid(cached, _tokenExpiry)) return cached;
     final done = Completer<String>();
     late StreamSubscription sub;
     sub = nativeEvents.listen((raw) {

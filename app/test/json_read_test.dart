@@ -1,18 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:madeena_app/core/utils/json_read.dart';
+import 'package:madeena_app/core/cloud/json_read.dart';
 
 void main() {
-  test("to'g'ri tur o'z holicha qaytadi", () {
-    expect(asString('a'), 'a');
-    expect(asNum(2.5), 2.5);
-    expect(asBool(false), false);
-    expect(asList([1]), [1]);
-  });
+  group('JsonRead', () {
+    test('decodeMapOrNull handles valid, invalid, and non-map JSON', () {
+      expect(JsonRead.decodeMapOrNull('{"a":1}'), {'a': 1});
+      expect(JsonRead.decodeMapOrNull('[1,2]'), isNull);
+      expect(JsonRead.decodeMapOrNull('not-json'), isNull);
+      expect(JsonRead.decodeMapOrNull(''), isNull);
+      expect(JsonRead.decodeMapOrNull(null), isNull);
+    });
 
-  test("noto'g'ri tur xato bermaydi, null qaytadi", () {
-    expect(asString(1), isNull);
-    expect(asNum('1'), isNull);
-    expect(asBool('true'), isNull);
-    expect(asList(<String, int>{}), isNull);
+    test('decodeListOrEmpty handles valid, invalid, and non-list JSON', () {
+      expect(JsonRead.decodeListOrEmpty('[1,"b"]'), [1, 'b']);
+      expect(JsonRead.decodeListOrEmpty('{"a":1}'), isEmpty);
+      expect(JsonRead.decodeListOrEmpty('{bad'), isEmpty);
+      expect(JsonRead.decodeListOrEmpty(null), isEmpty);
+    });
   });
 }

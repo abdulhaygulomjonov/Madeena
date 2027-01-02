@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Madeena</string>
+    <string name="assist_label">Madeena yordamchi tugma</string>
+    <string name="notif_channel_reminders">Eslatmalar</string>
+    <string name="assist_button_label">Madeena yordamchi tugma</string>
+</resources>

@@ -21,6 +21,8 @@ typedef CollectionFetcher = Future<List<SyncRecord>> Function(String collection,
 ///
 /// `shadow` — server bilan oxirgi kelishilgan holat. U bilan farq = lokal o'zgarish.
 class RecordSync {
+  /// Oversized documents skipped on the latest sync pass (UI status indicator).
+  static int lastSkippedCount = 0;
   RecordSync({required this.outbox, required this.storage});
 
   final SyncOutbox outbox;
@@ -239,7 +241,8 @@ class RecordSync {
       try {
         final decoded = oldRaw is String ? jsonDecode(oldRaw) : oldRaw;
         archive = decoded is List ? List<Object?>.from(decoded) : <Object?>[];
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.error(e, st, 'record_sync.conflicts');
         archive = <Object?>[];
       }
       archive.addAll(conflictCopies);
@@ -450,7 +453,7 @@ class RecordSync {
     bool notRow(String k) => !k.startsWith('row-');
     final lost = gone.where(notRow).length;
     if (!replaceCloud && lost > 20 && lost > shadow.keys.where(notRow).length / 2) {
-      throw StateError('Juda ko’p yozuv yo’qolgan ($lost). Sinxron to’xtatildi.');
+      throw StateError("Juda ko'p yozuv yo'qolgan ($lost). Sinxron to'xtatildi.");
     }
     // Bulutda hozir turgan holat: yuborish o'xshamasa shunga qaytamiz.
     final server = Map<String, String>.from(shadow)..removeWhere((k, _) => legacy.contains(k));
@@ -463,12 +466,12 @@ class RecordSync {
           // Jimgina o'tkazib yuborish: foydalanuvchi ma'lumotini yo'qotmaymiz,
           // lekin Firestore 1 MiB limitcha buzilmasligi uchun yubormaymiz.
           skipped++;
-          // Debug: qaysi yozuv o'tkazib yuborilganini bilish uchun (AppLog ishlatilmaydi — core mustaqil).
-          assert(() {
-            // ignore: avoid_print
-            print('RecordSync: skipped oversized doc ${e.key} ($payloadBytes bytes > $_maxBytes)');
-            return true;
-          }());
+          lastSkippedCount = skipped;
+          AppLog.error(
+            StateError('RecordSync: skipped oversized doc ${e.key} ($payloadBytes bytes > $_maxBytes)'),
+            null,
+            'record_sync.oversized',
+          );
           continue;
         }
         await outbox.enqueue(

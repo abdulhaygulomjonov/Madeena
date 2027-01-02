@@ -115,9 +115,14 @@ class LockScreenActivity : Activity() {
                 w.isStatusBarContrastEnforced = false
                 w.isNavigationBarContrastEnforced = false
             }
-            w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false)
+            } else {
+                @Suppress("DEPRECATION")
+                w.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+            }
         } catch (_e: Throwable) { Store.log(_e) }
         build()
         rcv = object : BroadcastReceiver() {

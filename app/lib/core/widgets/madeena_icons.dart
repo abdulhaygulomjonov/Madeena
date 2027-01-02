@@ -32,6 +32,7 @@ enum MadeenaGlyph {
 class MadeenaIcon extends StatelessWidget {
   final MadeenaGlyph glyph;
   final double size;
+  final String? semanticLabel;
   final Color? primary;
   final Color? accent;
 
@@ -41,6 +42,7 @@ class MadeenaIcon extends StatelessWidget {
     this.size = 21,
     this.primary,
     this.accent,
+    this.semanticLabel,
   });
 
   @override
@@ -48,13 +50,16 @@ class MadeenaIcon extends StatelessWidget {
     final t = context.tokens;
     final p = primary ?? t.ac;
     final a = accent ?? t.gold;
-    return SizedBox(
+    final iconWidget = SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
         painter: _MadeenaIconPainter(glyph: glyph, primary: p, accent: a),
       ),
     );
+    final label = semanticLabel;
+    if (label == null || label.isEmpty) return ExcludeSemantics(child: iconWidget);
+    return Semantics(label: label, image: true, child: iconWidget);
   }
 }
 

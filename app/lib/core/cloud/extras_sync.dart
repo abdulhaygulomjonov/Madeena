@@ -71,7 +71,9 @@ class ExtrasSync {
   Object? _withoutRunningTimer(String key, Object? value) {
     if (key != PrefsKeys.ndV1 || value is! String) return value;
     try {
-      final m = jsonDecode(value) as Map<String, Object?>;
+      final decoded = jsonDecode(value);
+      if (decoded is! Map) return value;
+      final m = Map<String, Object?>.from(decoded);
       m[K.run] = null;
       return jsonEncode(m);
     } catch (caughtError, caughtStack) {
@@ -151,7 +153,9 @@ class ExtrasSync {
       K.lockScr: await _native.getLockScr(),
     };
     try {
-      final a = jsonDecode(await _native.astGet()) as Map<String, Object?>;
+      final decodedAst = jsonDecode(await _native.astGet());
+      if (decodedAst is! Map) return out;
+      final a = Map<String, Object?>.from(decodedAst);
       if (a[K.init] == 1) {
         out[K.ast] = {K.on: a[K.on], K.side: a[K.side], K.y: a[K.y], K.fav: a[K.fav]};
       }

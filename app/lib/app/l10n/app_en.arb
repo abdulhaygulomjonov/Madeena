@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Madeena",
+  "settings": "Settings",
+  "close": "Close",
+  "save": "Save",
+  "cancel": "Cancel",
+  "deleteAccount": "Delete Account",
+  "promoCode": "Promo Code",
+  "defaultNoteTitle": "Note"
+}

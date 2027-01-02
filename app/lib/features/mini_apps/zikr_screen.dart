@@ -139,7 +139,8 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
         perZikr = decoded is Map
             ? {for (final e in decoded.entries) '${e.key}': (e.value is num ? (e.value as num).toInt() : int.tryParse('${e.value}') ?? 0)}
             : <String, int>{};
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.error(e, st, 'zikr.per_own');
         perZikr = <String, int>{};
       }
       perZikr[_selected] = (perZikr[_selected] ?? 0) + n;
@@ -150,7 +151,8 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
         pendingPerZikr = decodedPending is Map
             ? {for (final e in decodedPending.entries) '${e.key}': (e.value is num ? (e.value as num).toInt() : int.tryParse('${e.value}') ?? 0)}
             : <String, int>{};
-      } catch (_) {
+      } catch (e, st) {
+        AppLog.error(e, st, 'zikr.per_pending');
         pendingPerZikr = <String, int>{};
       }
       pendingPerZikr[_selected] = (pendingPerZikr[_selected] ?? 0) + n;

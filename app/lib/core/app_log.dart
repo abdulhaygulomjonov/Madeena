@@ -9,7 +9,7 @@ import 'dart:developer' as developer;
 class AppLog {
   AppLog._();
 
-  static const int maxEntries = 50;
+  static const int maxEntries = 150;
   static final Queue<String> _recent = Queue<String>();
 
   /// Eng yangisi oxirida.

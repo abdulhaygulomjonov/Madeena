@@ -16,10 +16,10 @@ class CrashActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val rawLog = intent.getStringExtra("log").orEmpty()
-        if (rawLog.isNotEmpty()) {
-            Log.e("MadeenaCrash", rawLog)
-        }
         val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (rawLog.isNotEmpty() && isDebug) {
+            Log.e("MadeenaCrash", rawLog.take(1500))
+        }
         val shownText = if (isDebug) {
             rawLog
         } else {

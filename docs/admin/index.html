@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:;">
   <title>Madeena — Admin Panel</title>
   <style>
     :root { --bg:#f5eadb; --card:#fff9f0; --tx:#14181f; --mu:#6f6150; --ac:#7b482b; --on:#fff8ee; --bd:#e4ccb4; --rd:#a8412a; --ok:#2e6f40; }
@@ -121,10 +122,10 @@
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" crossorigin="anonymous"></script>
 <script>
 // === BU YERNI FIREBASE CONSOLE WEB APP SOZLAMALARI BILAN TO'LDIRING ===
 const FIREBASE_WEB_CONFIG = {
@@ -286,8 +287,8 @@ async function togglePublish(id, currentPub) {
   }
 }
 
-async function deleteDoc(id) {
-  if (!window.confirm("Rostdan ham bu yozuvni o‘chirmoqchimisiz?")) return;
+async async function deleteDoc(id) {
+  if (!(await showConfirmModal("Rostdan ham bu yozuvni o‘chirmoqchimisiz?"))) return;
   try {
     if (curTab === "crash_reports") {
       await db.collection("crash_reports").doc(id).delete();
@@ -385,8 +386,8 @@ function listCard(titleText, lines, buttons) {
   return card;
 }
 
-async function removeItem(col, id, question) {
-  if (!window.confirm(question)) return;
+async async function removeItem(col, id, question) {
+  if (!(await showConfirmModal(question))) return;
   try {
     await db.collection(col).doc(id).delete();
     loadList();
@@ -519,6 +520,36 @@ async function loadList() {
     box.textContent = "";
     showMsg("Ro‘yxatni olishda xato: " + (e.message || e), true);
   }
+}
+</script>
+<div id="confirmModal" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#14241f;color:#f2efe9;border:1px solid #2b453c;border-radius:14px;max-width:400px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.45)">
+    <p id="confirmModalText" style="margin:0 0 18px;font-size:15px;line-height:1.45"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" id="confirmModalCancel" style="background:#1d332c;color:#f2efe9;border:1px solid #2f4d43;border-radius:8px;padding:8px 14px;cursor:pointer">Bekor</button>
+      <button type="button" id="confirmModalOk" style="background:#c44536;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer">Tasdiqlash</button>
+    </div>
+  </div>
+</div>
+<script>
+function showConfirmModal(msg) {
+  return new Promise((resolve) => {
+    const m = document.getElementById("confirmModal");
+    const t = document.getElementById("confirmModalText");
+    const ok = document.getElementById("confirmModalOk");
+    const no = document.getElementById("confirmModalCancel");
+    if (!m || !t || !ok || !no) { resolve(false); return; }
+    t.textContent = String(msg || "");
+    m.style.display = "flex";
+    const done = (val) => {
+      m.style.display = "none";
+      ok.onclick = null;
+      no.onclick = null;
+      resolve(val);
+    };
+    ok.onclick = () => done(true);
+    no.onclick = () => done(false);
+  });
 }
 </script>
 </body>

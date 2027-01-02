@@ -172,6 +172,14 @@ class NativeApi(internal val a: Activity) : MethodChannel.MethodCallHandler {
             "gPick" -> { gPick(); result.success(null) }
             "gForget" -> { GAuth.forget(a); result.success(null) }
             "gSetAcc" -> { GAuth.setAcc(a, call.argument<String>("email")); result.success(null) }
+            "setSecure" -> {
+                val on = call.argument<Boolean>("on") ?: false
+                a.runOnUiThread {
+                    if (on) a.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    else a.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }

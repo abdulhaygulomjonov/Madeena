@@ -374,7 +374,7 @@ class TimelineWidget : AppWidgetProvider() {
 
             var fl = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= 31) fl = fl or PendingIntent.FLAG_MUTABLE
-            val ti = Intent(c, TimelineWidget::class.java).setAction(ACT_TOGGLE)
+            val ti = Intent(c, TimelineWidget::class.java).setPackage(c.packageName).setAction(ACT_TOGGLE)
             rv.setPendingIntentTemplate(R.id.tl_list, PendingIntent.getBroadcast(c, 30, ti, fl))
 
             val ex = PendingIntent.getBroadcast(

@@ -120,7 +120,7 @@ class AppDrawer extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Image.asset(
-                            'assets/img/embedded-a0c6a4bf15ad.png',
+                            'assets/img/drawer_brand_mark.png',
                             width: 32,
                             height: 32,
                             cacheWidth: 96,

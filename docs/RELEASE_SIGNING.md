@@ -29,3 +29,15 @@ Release workflow da secrets orqali keystore ulash. Debug keystore bilan Play'ga 
 
 ## 6. Play App Signing
 Play Console'da App Signing yoqilgan bo'lsa, upload key alohida bo'lishi mumkin — hujjatlashtiring.
+
+
+## Qo'shimcha CI Secrets (Release build)
+- `ML_FB_APP_ID`: Firebase Console → Project settings → Android (`uz.madeena.app`) → App ID (App Check Play Integrity uchun majburiy).
+- `ML_FB_API_KEY`: Cheklangan Android API kaliti.
+- `ML_FB_PROJECT_ID`: `madeenam`.
+
+## Play App Signing SHA-1
+Play Store'ga yuklangandan keyin Play Console → **App Integrity → App signing key certificate** dagi SHA-1 va SHA-256 barmoq izlarini Firebase Console → Android ilova sozlamalariga qo'shing, aks holda Google Sign-In ishlamaydi.
+
+## Staging build tavsiyasi
+PR va qo'lda ishga tushiriladigan debug-imzolangan sinov APK'lari uchun `release` o'rniga alohida `staging` buildType ishlatish tavsiya etiladi, shunda `release` faqat haqiqiy `release.jks` bilan yig'iladi.

@@ -11,6 +11,7 @@ import '../focus/focus_store.dart';
 import '../home/home_screen.dart';
 import '../timeline_editor/task_sheet.dart';
 import '../../app/l10n/strings_ui.dart';
+part 'tasks_screen_parts.dart';
 
 /// Vazifalar bo'limi — Timeline bilan BIR manba (`homeTimelineProvider`):
 /// bu yerda qo'shilgan / bajarilgan / o'chirilgan vazifa Timeline, vidjet va
@@ -367,72 +368,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FilterPill extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterPill({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Tappable(minTap: true, 
-      selected: selected,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? t.ac : t.card,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: selected ? Colors.transparent : t.bd),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? t.onAc : t.tx,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SectionChip({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Tappable(minTap: true, 
-      selected: selected,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? t.ac : t.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? Colors.transparent : t.bd),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? t.onAc : t.tx,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
     );
   }
 }

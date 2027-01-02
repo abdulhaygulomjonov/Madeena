@@ -1,3 +1,4 @@
+// Riverpod part-file scoping (#41): kept intentionally so part files share FocusStore protected members safely.
 // Bir kutubxona ichidagi extension: protected a'zo chaqiruvi ataylab.
 // ignore_for_file: invalid_use_of_protected_member
 part of 'focus_screen.dart';

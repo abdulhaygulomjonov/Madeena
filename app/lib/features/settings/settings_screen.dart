@@ -36,6 +36,7 @@ import '../../core/security/pin_hash.dart';
 import '../../app/l10n/strings_ui.dart';
 import '../../core/widgets/madeena_icons.dart';
 part 'settings_widgets.dart';
+part 'settings_profile_tile.dart';
 
 /// Tanlangan shahar identifikatori: qator qiymati shundan yangilanadi.
 final prayerCityProvider = StateProvider<String>((ref) => PrayerLocation.current.id);

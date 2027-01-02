@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Madeena</string>
+    <string name="crash_title">Произошла ошибка</string>
+    <string name="crash_close">Закрыть</string>
+    <string name="sync_channel_name">Синхронизация</string>
+    <string name="assist_button_label">Кнопка помощника Madeena</string>
+</resources>

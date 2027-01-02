@@ -139,7 +139,10 @@ object Logic {
         val m = RGBA.matcher(v)
         if (!m.find()) return null
         val a = m.group(4)?.let { (it.toFloat() * 255f).roundToInt() } ?: 255
-        return intArrayOf(a, m.group(1)!!.toInt(), m.group(2)!!.toInt(), m.group(3)!!.toInt())
+        val r = m.group(1)?.toIntOrNull() ?: return null
+        val g = m.group(2)?.toIntOrNull() ?: return null
+        val b = m.group(3)?.toIntOrNull() ?: return null
+        return intArrayOf(a, r, g, b)
     }
 
     private val RGBA: Pattern =

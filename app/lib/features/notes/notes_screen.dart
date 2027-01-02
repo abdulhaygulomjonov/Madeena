@@ -10,6 +10,8 @@ import '../../core/storage/unified_store.dart';
 import '../../core/widgets/rich_text_editor.dart';
 import '../../app/l10n/strings_ui.dart';
 
+const _kDefaultNoteTitle = 'Eslatma';
+
 class NoteEntry {
   final String id;
   final String title;
@@ -83,11 +85,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> with WidgetsBindingOb
     _persisted = true;
     final note = NoteEntry(
       id: cur.id,
-      title: title.isEmpty ? 'Eslatma' : title,
+      title: title.isEmpty ? _kDefaultNoteTitle : title,
       body: body,
       tags: cur.tags,
     );
-    _chain = _chain.then((_) => _persist(note)).catchError((_) {});
+    _chain = _chain.then((_) => _persist(note)).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'notes.persist'); });
     return _chain;
   }
 

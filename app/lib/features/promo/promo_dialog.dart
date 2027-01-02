@@ -1,3 +1,4 @@
+import '../../core/app_log.dart';
 import '../../core/user_error.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +26,7 @@ Future<void> showPromoDialog(BuildContext context, WidgetRef ref) {
     restoredOnce = true;
     promo.restoreRedemptions().then((n) {
       if (n > 0) ref.invalidate(focusProvider);
-    }).catchError((_) {});
+    }).catchError((Object e, StackTrace st) { AppLog.error(e, st, 'promo.restore'); });
   }
 
   return showAppModal<void>(

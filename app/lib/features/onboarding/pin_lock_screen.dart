@@ -2,6 +2,7 @@ import '../../core/models/keys.dart';
 import '../../core/security/pin_hash.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/strings_uz.dart';
 import '../../app/router.dart';
@@ -247,9 +248,12 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
         _error = true;
         _pin = '';
         if (_fails % 5 == 0) {
-          _lockedUntil = DateTime.now().add(_lockDelay(_fails));
-          prefs.setString(_kLockUntil, '${_lockedUntil!.millisecondsSinceEpoch}');
-          _saveElapsedLock(_lockDelay(_fails));
+          final delay = _lockDelay(_fails);
+          final until = DateTime.now().add(delay);
+          _lockedUntil = until;
+          prefs.setString(_kLockUntil, '${until.millisecondsSinceEpoch}');
+          _saveElapsedLock(delay);
+          SemanticsService.announce('PIN vaqtincha bloklandi', TextDirection.ltr);
         }
       });
     }

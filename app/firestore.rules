@@ -32,7 +32,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly([
           'id', 'updatedAt', 'deletedAt', 'deviceId',
-          'schemaVersion', 'lastOpId', 'payload', 'value', 'ops'
+          'schemaVersion', 'lastOpId', 'payload', 'value', 'ops', 'expireAt'
         ])
         && d.id is string
         && d.id == docId
@@ -43,6 +43,8 @@ service cloud.firestore {
         && d.deviceId.size() > 0 && d.deviceId.size() <= 64
         && d.schemaVersion is int
         && d.schemaVersion >= 1 && d.schemaVersion <= 10
+        && ((d.get('deletedAt', null) == null && d.get('expireAt', null) == null)
+            || (d.get('deletedAt', null) == request.time && d.get('expireAt', null) is timestamp))
         && d.get('lastOpId', '') is string
         && d.get('lastOpId', '').size() <= 96
         && (!('payload' in d) || d.payload is map)

@@ -15,9 +15,11 @@ abstract class OutboxStorage {
 }
 
 class FileOutboxStorage implements OutboxStorage {
-  FileOutboxStorage([this.name = 'sync_outbox.json']);
+  FileOutboxStorage([this.name = 'sync_outbox.json']) : rethrowReadErrors = false;
+  FileOutboxStorage.strict(String name) : name = name, rethrowReadErrors = true;
 
   final String name;
+  final bool rethrowReadErrors;
 
   Future<File> _file() async {
     final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/orig/sync');
@@ -33,6 +35,7 @@ class FileOutboxStorage implements OutboxStorage {
       return await f.readAsString();
     } catch (err, st) {
       AppLog.error(err, st, 'sync_outbox');
+      if (rethrowReadErrors) rethrow;
       return null;
     }
   }
@@ -43,6 +46,15 @@ class FileOutboxStorage implements OutboxStorage {
     final tmp = File('${f.path}.tmp');
     await tmp.writeAsString(json, flush: true);
     await tmp.rename(f.path);
+  }
+
+  /// Buzilgan sync holati faylini diagnostika uchun saqlab, faol faylni ajratadi.
+  Future<void> quarantine() async {
+    final f = await _file();
+    if (!await f.exists()) return;
+    final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final target = File('${f.path}.corrupt.$stamp');
+    await f.rename(target.path);
   }
 }
 
@@ -116,6 +128,14 @@ class SyncOutbox {
         }
       } catch (err, st) {
         AppLog.error(err, st, 'sync_outbox');
+        if (_storage is FileOutboxStorage) {
+          try { await (_storage as FileOutboxStorage).quarantine(); } catch (_) {}
+        }
+        _ops.clear();
+        _appliedOpIds.clear();
+        _appliedOrder.clear();
+        _seq = 0;
+        _deviceId = '';
       }
     }
     if (_deviceId.isEmpty) {

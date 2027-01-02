@@ -41,8 +41,12 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   Timer? _retryTimer;
   Timer? _cycleTimer;
   Timer? _startTimer;
+  Timer? _mutationTimer;
+  Timer? _connectivityTimer;
+  bool _probingConnectivity = false;
   bool _flushing = false;
   bool _syncing = false;
+  bool _syncAgain = false;
 
   /// Lokal snapshotni o'qish/yozish. Testda `null` bo'lsa faqat navbat ishlaydi.
   PackReader? readPack;
@@ -52,7 +56,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   bool Function()? blocked;
 
   late final RecordSync _records =
-      RecordSync(outbox: _outbox, storage: FileOutboxStorage('sync_shadow.json'));
+      RecordSync(outbox: _outbox, storage: FileOutboxStorage.strict('sync_shadow.json'));
 
   CloudSyncService({
     required PrefsStore prefs,
@@ -90,6 +94,8 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     _retryTimer?.cancel();
     _cycleTimer?.cancel();
     _startTimer?.cancel();
+    _mutationTimer?.cancel();
+    _connectivityTimer?.cancel();
     super.dispose();
   }
 
@@ -118,7 +124,43 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   void start() {
     _cycleTimer?.cancel();
     _cycleTimer = Timer.periodic(const Duration(minutes: 5), (_) => unawaited(syncAll()));
+    _startTimer?.cancel();
     _startTimer = Timer(const Duration(seconds: 8), () => unawaited(syncAll()));
+    _connectivityTimer?.cancel();
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      unawaited(_probeConnectivity());
+    });
+    unawaited(_probeConnectivity());
+  }
+
+  /// Android tarmoq holati API'sidan mustaqil, haqiqiy internet endpointiga
+  /// TCP ulanish bilan tekshiradi. Internet qaytishi 20 soniyadan kechikmay aniqlanadi.
+  Future<void> _probeConnectivity() async {
+    if (!mounted || !state.linked || _probingConnectivity) return;
+    _probingConnectivity = true;
+    Socket? socket;
+    try {
+      socket = await Socket.connect(
+        'firestore.googleapis.com',
+        443,
+        timeout: const Duration(seconds: 4),
+      );
+      if (!state.online) await onConnectivityChanged(true);
+    } catch (_) {
+      if (state.online) await onConnectivityChanged(false);
+    } finally {
+      socket?.destroy();
+      _probingConnectivity = false;
+    }
+  }
+
+  /// Lokal commit tugagach qisqa debounce bilan to'liq sinxronni boshlaydi.
+  void onLocalMutation() {
+    _mutationTimer?.cancel();
+    _mutationTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted || !state.linked) return;
+      unawaited(syncAll());
+    });
   }
 
   /// To'liq sikl: yuborish va olish.
@@ -127,7 +169,11 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   Future<void> _syncAll({bool interactive = false}) async {
     final read = readPack;
     final write = writePack;
-    if (!mounted || _syncing || read == null || write == null) return;
+    if (!mounted || read == null || write == null) return;
+    if (_syncing) {
+      _syncAgain = true;
+      return;
+    }
     final email = _prefs.getString(PrefsKeys.gEmail) ?? '';
     if (email.isEmpty) {
       state = state.copyWith(linked: false);
@@ -187,6 +233,14 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
       }
     } finally {
       _syncing = false;
+      if (_syncAgain && mounted) {
+        _syncAgain = false;
+        // Joriy sikl yakunlangach bitta qo'shimcha sikl: ko'p mutation bitta bo'ladi.
+        _mutationTimer?.cancel();
+        _mutationTimer = Timer(const Duration(milliseconds: 250), () {
+          if (mounted) unawaited(syncAll());
+        });
+      }
     }
   }
 
@@ -253,7 +307,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
     }
     await _outbox.resetBackoffs();
     if (state.linked) {
-      await flushNow(interactive: false);
+      await syncAll(interactive: false);
     }
   }
 
@@ -420,6 +474,18 @@ final cloudSyncProvider = StateNotifierProvider<CloudSyncService, SyncStatusStat
       return ref.read(promoServiceProvider).ensureSession(interactive: interactive);
     },
   );
+  ref.read(unifiedStoreProvider).onMutated = service.onLocalMutation;
+  prefs.onChanged = (key) {
+    // Local app metadata is not cloud data. All user-facing preference keys
+    // (including zikr pending counters) schedule the same debounced sync.
+    if (!key.startsWith('g-') &&
+        !key.startsWith('sync-') &&
+        !key.startsWith('tracker-') &&
+        !key.startsWith('perm-') &&
+        !key.startsWith('pg-')) {
+      service.onLocalMutation();
+    }
+  };
   service
     ..readPack = (() => ref.read(accountSyncProvider.notifier).exportPack())
     ..writePack = ((pack, keys, base) => ref.read(accountSyncProvider.notifier).applySynced(pack, keys, base))

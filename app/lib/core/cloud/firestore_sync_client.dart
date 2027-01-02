@@ -103,6 +103,9 @@ class FirestoreSyncClient implements CloudSyncTransport {
           K.lastOpId: _enc(op.opId),
           if (!delete) K.deletedAt: const {K.nullValue: null},
           K.payload: _enc(delete ? <String, dynamic>{} : op.payload),
+          if (delete) 'expireAt': {
+            'timestampValue': DateTime.now().toUtc().add(const Duration(days: 180)).toIso8601String(),
+          },
         },
       },
       K.updateTransforms: [

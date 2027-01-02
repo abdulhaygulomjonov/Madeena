@@ -1,5 +1,6 @@
 import '../models/keys.dart';
 import 'package:flutter/foundation.dart' show compute;
+import 'package:crypto/crypto.dart';
 import 'dart:convert';
 
 import 'record_codec.dart';
@@ -32,14 +33,65 @@ class RecordSync {
 
   /// Oxirgi siklda holat diskka yozildimi (shundan keyin bir martalik tanlov o'chiriladi).
   bool saved = false;
+  bool _stateRecovered = false;
+
+  static bool _stringMap(Object? value) =>
+      value is Map && value.keys.every((k) => k is String) && value.values.every((v) => v is String);
+  static bool _numberMap(Object? value) =>
+      value is Map && value.keys.every((k) => k is String) && value.values.every((v) => v is num);
 
   Future<void> reset() => storage.write('{}');
 
   Future<Map<String, Object?>> _load(String uid) async {
-    final raw = await storage.read();
-    if (raw != null && raw.isNotEmpty) {
-      final m = jsonDecode(raw) as Map<String, Object?>;
-      if (m[K.uid] == uid) return m;
+    _stateRecovered = false;
+    String? raw;
+    try {
+      raw = await storage.read();
+    } catch (_) {
+      _stateRecovered = true;
+      if (storage is FileOutboxStorage) {
+        try { await (storage as FileOutboxStorage).quarantine(); } catch (_) {}
+      }
+      await storage.write('{}');
+      return <String, Object?>{K.uid: uid};
+    }
+    if (raw != null && raw.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is! Map) throw const FormatException('Shadow root is not an object');
+        final m = Map<String, Object?>.from(decoded);
+        if (m[K.uid] == uid) {
+          if (m[K.rec] != null && !_stringMap(m[K.rec])) {
+            throw const FormatException('Invalid shadow records');
+          }
+          if (m[K.cur] != null && !_numberMap(m[K.cur])) {
+            throw const FormatException('Invalid sync cursors');
+          }
+          if (m[K.orph] != null && !_stringMap(m[K.orph])) {
+            throw const FormatException('Invalid orphan records');
+          }
+          if (m[K.own] != null && m[K.own] is! int) {
+            throw const FormatException('Invalid local counter');
+          }
+          if (m[K.total] != null && m[K.total] is! int) {
+            throw const FormatException('Invalid total counter');
+          }
+          if (m['lastFullSyncAtMs'] != null && m['lastFullSyncAtMs'] is! num) {
+            throw const FormatException('Invalid full-sync timestamp');
+          }
+          if (m['zkEpoch'] != null && m['zkEpoch'] is! num) {
+            throw const FormatException('Invalid zikr generation');
+          }
+          return m;
+        }
+      } catch (_) {
+        _stateRecovered = true;
+        // Fayl saqlanib qoladi; avtomatik qayta yozishdan oldin karantinga olinadi.
+        if (storage is FileOutboxStorage) {
+          try { await (storage as FileOutboxStorage).quarantine(); } catch (_) {}
+        }
+        await storage.write('{}');
+      }
     }
     return <String, Object?>{K.uid: uid};
   }
@@ -57,16 +109,23 @@ class RecordSync {
     saved = false;
     skipped = 0;
     await outbox.ensureLoaded();
-    // Qolgan navbat eskirgan bo'lishi mumkin. Yuborilmagan o'zgarish `shadow`da
-    // belgilanmagan, shuning uchun quyida bulut bilan birlashtirilib qayta yaratiladi.
-    await outbox.clearAll();
+    // Navbatni bulut holati o'qilmaguncha saqlaymiz. Shunda jarayon o'rtasida
+    // to'xtash eski operatsiyalarni erta yo'qotmaydi; merge'dan keyin yangidan quriladi.
     final state = await _load(uid);
+    final wasRecovered = recovered || _stateRecovered;
     // Lokal baza tiklangan bo'lsa eski kelishuv yaroqsiz: hammasi bulutdan qayta olinadi.
-    final shadow = Map<String, String>.from((recovered ? null : state[K.rec] as Map?) ?? const {});
-    final cursors = Map<String, int>.from((recovered ? null : state[K.cur] as Map?) ?? const {});
+    final shadow = Map<String, String>.from((wasRecovered ? null : state[K.rec] as Map?) ?? const {});
+    final cursors = Map<String, int>.from((wasRecovered ? null : state[K.cur] as Map?) ?? const {});
+    // 180 kundan ko'p offline bo'lgan qurilma incremental cursorga ishonmaydi:
+    // TTL eski tombstone'larni tozalagan bo'lishi mumkin. To'liq reconciliation qilamiz.
+    final lastFullSync = (state['lastFullSyncAtMs'] as num?)?.toInt() ?? 0;
+    final staleDevice = lastFullSync == 0
+        ? cursors.isNotEmpty
+        : DateTime.now().millisecondsSinceEpoch - lastFullSync > const Duration(days: 180).inMilliseconds;
+    if (staleDevice || wasRecovered) cursors.clear();
     // Jadvali hali kelmagan qatorlar keyingi siklda qayta ko'riladi.
     final remote = <String, String?>{
-      ...Map<String, String>.from((recovered ? null : state[K.orph] as Map?) ?? const {}),
+      ...Map<String, String>.from((wasRecovered ? null : state[K.orph] as Map?) ?? const {}),
     };
     // Parallel fetch: birinchi sinxronni sezilarli tezlashtiradi (har kolleksiya alohida so'rov edi).
     // Firestore free limit: parallel 8 ta so'rov hali xavfsiz (kunlik o'qish limitiga nisbatan).
@@ -105,12 +164,24 @@ class RecordSync {
     }
 
     // "Telefondagi" tanlovi faqat bulutda haqiqiy ma'lumot bo'lsa ma'noga ega.
-    final replaceCloud = preferLocal && !recovered && remote.values.any((v) => v != null);
+    final replaceCloud = preferLocal && !wasRecovered && remote.values.any((v) => v != null);
 
     final pack = await read();
     final local = await compute(RecordCodec.project, pack);
     final base = Map<String, String>.from(local);
     final changes = <String, String?>{};
+    final conflictCopies = <Map<String, Object?>>[];
+    if (staleDevice && !replaceCloud) {
+      // TTL muddati o'tib ketgan tombstone'lar endi bulutdan kelmaydi.
+      // Faqat oxirgi shadow bilan aynan bir xil bo'lgan lokal nusxani o'chiramiz;
+      // offline paytida o'zgargan lokal yozuvni saqlab, keyin bulutga yuboramiz.
+      for (final key in shadow.keys.toList()) {
+        if (!remote.containsKey(key) && local[key] == shadow[key]) {
+          changes[key] = null;
+          shadow.remove(key);
+        }
+      }
+    }
     remote.forEach((key, r) {
       final l = local[key];
       final s = shadow[key];
@@ -124,37 +195,181 @@ class RecordSync {
       } else if (r != s) {
         if (s == null && l != null) {
           // Birinchi solishtirish: ikkala tomon qo'shiladi, ziddiyatda bulut ustun.
-          if (l != r) changes[key] = RecordCodec.canonical(_fill(jsonDecode(r), jsonDecode(l)));
+          if (l != r) {
+            conflictCopies.add({
+              'key': key,
+              'at': DateTime.now().toUtc().toIso8601String(),
+              'base': null,
+              'local': l,
+              'remote': r,
+            });
+            changes[key] = RecordCodec.canonical(_fill(jsonDecode(r), jsonDecode(l)));
+          }
         } else if (l == s) {
           changes[key] = r;
         } else if (l != null && l != r) {
+          // Ikkala tomon ham oxirgi kelishilgan nusxadan o'zgargan: yutqazgan
+          // telefon nusxasini foydalanuvchi keyin tiklay olishi uchun saqlaymiz.
+          conflictCopies.add({
+            'key': key,
+            'at': DateTime.now().toUtc().toIso8601String(),
+            'base': s,
+            'local': l,
+            'remote': r,
+          });
           changes[key] = RecordMerge.merge(s, l, r);
         }
         shadow[key] = r;
       }
     });
     final prefKeys = RecordCodec.apply(pack, changes);
+    if (conflictCopies.isNotEmpty) {
+      final x = pack[K.x] as Map;
+      final prefs = x[K.prefs] as Map;
+      final oldRaw = prefs['sync-conflicts'];
+      List<dynamic> archive;
+      try {
+        final decoded = oldRaw is String ? jsonDecode(oldRaw) : oldRaw;
+        archive = decoded is List ? List<dynamic>.from(decoded) : <dynamic>[];
+      } catch (_) {
+        archive = <dynamic>[];
+      }
+      archive.addAll(conflictCopies);
+      if (archive.length > 100) archive = archive.sublist(archive.length - 100);
+      prefs['sync-conflicts'] = jsonEncode(archive);
+      final ls = pack[K.ls] as Map;
+      if (ls.containsKey('sync-conflicts')) ls['sync-conflicts'] = prefs['sync-conflicts'];
+      prefKeys.add('sync-conflicts');
+    }
 
-    // Zikr: har qurilma faqat o'z hissasini yozadi, jami = hissalar yig'indisi.
+    // Bulut holati o'qildi va record merge hisoblandi: endi eski navbatni
+    // qayta qurish mumkin. Bu nuqtadan keyin yangi counter operatsiyalari yo'qolmaydi.
+    await outbox.clearAll();
+
+    // Zikr hisoblari generation bilan yuritiladi. Jami hisobni nolga tushirish
+    // reset marker yaratadi; eski qurilma hissalari yangi avlodga qo'shilmaydi.
     final own = 'zk_${outbox.deviceId}';
+    final prefs = (pack[K.x] as Map)[K.prefs] as Map;
+    final ls = pack[K.ls] as Map;
+    final remoteReset = counters
+        .where((r) => r.id == 'zk_reset')
+        .map((r) => int.tryParse('${r.payload['epoch'] ?? r.payload[K.j] ?? 0}') ?? 0)
+        .fold<int>(0, (a, b) => a > b ? a : b);
+    final localEpoch = (state['zkEpoch'] as num?)?.toInt() ?? 0;
+    final resetRequest = int.tryParse('${prefs['zk-reset-request'] ?? 0}') ?? 0;
+    final localTotal = int.tryParse('${prefs[K.zkTotal] ?? 0}') ?? 0;
+    final previousTotal = (state[K.total] as num?)?.toInt();
+    // Old app builds reset only zk-total. Treat a backwards local move as a
+    // reset request too, preserving compatibility during rolling upgrades.
+    final legacyReset = previousTotal != null && localTotal < previousTotal && resetRequest == 0;
+    final resetNow = resetRequest > localEpoch || legacyReset;
+    final epoch = resetNow
+        ? (DateTime.now().millisecondsSinceEpoch > remoteReset
+            ? DateTime.now().millisecondsSinceEpoch
+            : remoteReset + 1)
+        : (remoteReset > localEpoch ? remoteReset : localEpoch);
+    final remoteResetObserved = remoteReset > localEpoch;
+    var pendingTotal = int.tryParse('${prefs['zk-pending'] ?? 0}') ?? 0;
+    if (pendingTotal < 0) pendingTotal = 0;
+    final storedOwn = (state[K.own] as num?)?.toInt();
+    final previousOwn = storedOwn != null && storedOwn >= 0 ? storedOwn : null;
+    final seededOwn = previousOwn ?? (localTotal > others ? localTotal - others : 0);
+    final legacyDelta = previousTotal == null ? 0 : localTotal - previousTotal;
+    final localIncrement = pendingTotal > 0 ? pendingTotal : (legacyDelta > 0 ? legacyDelta : 0);
+    final mine = (resetNow || remoteResetObserved) ? localIncrement : seededOwn + localIncrement;
     var others = 0;
     for (final r in counters) {
-      if (r.id != own) others += _value(r);
+      if (!r.id.startsWith('zk_') || r.id == 'zk_reset') continue;
+      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+      if (generation != epoch) continue;
+      final value = _value(r);
+      if (r.id == own) {
+        // Only the current generation is authoritative for this device.
+        continue;
+      }
+      others += value;
     }
-    final prefs = (pack[K.x] as Map)[K.prefs] as Map;
-    final total = int.tryParse('${prefs[K.zkTotal] ?? 0}') ?? 0;
-    final lastTotal = state[K.total] as int?;
-    var mine = (state[K.own] as int?) ?? 0;
-    mine += lastTotal == null
-        ? (total > others ? total - others : 0)
-        : total - lastTotal; // manfiy: foydalanuvchi hisobni nolga tushirgan
     final newTotal = others + mine;
-    if (newTotal != total) {
+    if (newTotal.toString() != '${prefs[K.zkTotal] ?? 0}') {
       prefs[K.zkTotal] = '$newTotal';
-      final ls = pack[K.ls] as Map;
       if (ls.containsKey('zk-total')) ls[K.zkTotal] = '$newTotal';
       prefKeys.add('zk-total');
     }
+    // A reset marker is written before/with this device's new-generation value.
+    if (resetNow) {
+      await outbox.enqueue(
+        collection: 'counters', docId: 'zk_reset', type: OutboxOpType.upsert,
+        payload: {'epoch': epoch, K.j: '$epoch'},
+      );
+    }
+    final ownRemote = counters.where((r) => r.id == own).toList();
+    final ownRemoteValue = ownRemote.isEmpty ? -1 : _value(ownRemote.last);
+    final ownRemoteEpoch = ownRemote.isEmpty
+        ? -1
+        : ((ownRemote.last.payload['generation'] as num?)?.toInt() ?? 0);
+    if (ownRemoteValue != mine || ownRemoteEpoch != epoch) {
+      await outbox.enqueue(
+        collection: 'counters', docId: own, type: OutboxOpType.upsert,
+        payload: {K.j: '$mine', 'generation': epoch},
+      );
+    }
+
+    Map<String, int> readCounts(Object? raw) {
+      int count(Object? value) {
+        final parsed = value is num ? value.toInt() : int.tryParse('$value') ?? 0;
+        return parsed < 0 ? 0 : parsed;
+      }
+      try {
+        final decoded = raw is String ? jsonDecode(raw) : raw;
+        if (decoded is Map) {
+          return {for (final e in decoded.entries) '${e.key}': count(e.value)};
+        }
+      } catch (_) {}
+      return <String, int>{};
+    }
+    final ownPerZikr = readCounts(prefs['zk-per-own']);
+    final pendingPerZikr = readCounts(prefs['zk-per-pending']);
+    if (resetNow || remoteResetObserved) {
+      ownPerZikr
+        ..clear()
+        ..addAll(pendingPerZikr);
+    }
+    final perZikrTotals = <String, int>{};
+    final remotePerZikrOwn = <String, int>{};
+    for (final r in counters) {
+      if (!r.id.startsWith('zkp_')) continue;
+      final generation = (r.payload['generation'] as num?)?.toInt() ?? 0;
+      if (generation != epoch) continue;
+      final name = r.payload['name']?.toString() ?? '';
+      if (name.isEmpty) continue;
+      final value = _value(r);
+      perZikrTotals[name] = (perZikrTotals[name] ?? 0) + value;
+      if (r.id.endsWith('_${outbox.deviceId}')) remotePerZikrOwn[name] = value;
+    }
+    for (final e in ownPerZikr.entries.toList()) {
+      final safe = e.value < 0 ? 0 : e.value;
+      final remoteValue = remotePerZikrOwn[e.key];
+      if (remoteValue != safe || (remoteValue != null && remoteResetObserved)) {
+        final digest = sha1.convert(utf8.encode(e.key)).toString().substring(0, 20);
+        await outbox.enqueue(
+          collection: 'counters', docId: 'zkp_${digest}_${outbox.deviceId}',
+          type: OutboxOpType.upsert,
+          payload: {K.j: '$safe', 'name': e.key, 'generation': epoch},
+        );
+      }
+      perZikrTotals[e.key] = (perZikrTotals[e.key] ?? 0) +
+          (safe - (remoteValue ?? 0));
+    }
+    // If reset occurred, old per-zikr remote docs are ignored; new totals contain
+    // only this device's post-reset pending contributions plus current-generation peers.
+    prefs['zk-per-own'] = jsonEncode(ownPerZikr);
+    prefs['zk-per-count'] = jsonEncode(perZikrTotals);
+    prefs['zk-pending'] = '0';
+    prefs['zk-per-pending'] = jsonEncode(<String, int>{});
+    if (resetNow) prefs['zk-reset-request'] = '0';
+    if (ls.containsKey('zk-per-count')) ls['zk-per-count'] = prefs['zk-per-count'];
+    prefKeys.addAll(['zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending']);
+    if (resetNow) prefKeys.add('zk-reset-request');
 
     if ((changes.isNotEmpty || prefKeys.isNotEmpty) && !await write(pack, prefKeys, base)) {
       return false;
@@ -172,7 +387,7 @@ class RecordSync {
         }
       }
     }
-    final gone = recovered
+    final gone = wasRecovered
         ? const <String>[]
         : shadow.keys.where((k) => !after.containsKey(k) && RecordCodec.deletable(k)).toList();
     // Buzilgan yoki bo'sh lokal baza bulutni tozalab yubormasin.
@@ -184,7 +399,6 @@ class RecordSync {
     }
     // Bulutda hozir turgan holat: yuborish o'xshamasa shunga qaytamiz.
     final server = Map<String, String>.from(shadow)..removeWhere((k, _) => legacy.contains(k));
-    var sent = (state[K.sent] as int?) ?? (state[K.own] as int?) ?? 0;
     await outbox.batch(() async {
       for (final e in after.entries) {
         if (shadow[e.key] == e.value && !legacy.contains(e.key)) continue;
@@ -219,22 +433,10 @@ class RecordSync {
         );
         shadow.remove(k);
       }
-      if (mine != sent) {
-        await outbox.enqueue(
-          collection: 'counters',
-          docId: own,
-          type: OutboxOpType.upsert,
-          payload: {K.j: '$mine'},
-        );
-      }
       await flush();
     });
-    var counterPending = false;
     for (final op in outbox.ops) {
-      if (op.collection == 'counters') {
-        counterPending = true;
-        continue;
-      }
+      if (op.collection == 'counters') continue;
       final old = server[op.docId];
       if (old == null) {
         shadow.remove(op.docId);
@@ -242,15 +444,16 @@ class RecordSync {
         shadow[op.docId] = old;
       }
     }
-    if (!counterPending) sent = mine;
     await storage.write(jsonEncode({
       K.uid: uid,
       K.rec: shadow,
       K.orph: orphans,
       K.cur: cursors,
       K.own: mine,
-      K.sent: sent,
+      K.sent: mine,
       K.total: newTotal,
+      'zkEpoch': epoch,
+      'lastFullSyncAtMs': DateTime.now().millisecondsSinceEpoch,
     }));
     saved = true;
     return outbox.isEmpty;
@@ -282,5 +485,8 @@ class RecordSync {
     return base;
   }
 
-  static int _value(SyncRecord r) => int.tryParse('${r.payload[K.j] ?? 0}') ?? 0;
+  static int _value(SyncRecord r) {
+    final value = int.tryParse('${r.payload[K.j] ?? 0}') ?? 0;
+    return value < 0 ? 0 : value;
+  }
 }

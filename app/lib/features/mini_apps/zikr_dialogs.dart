@@ -90,7 +90,14 @@ extension _ZikrDialogs on _ZikrScreenState {
       _today = 0;
       _day = _ZikrScreenState._dayKey();
     });
-    ref.read(prefsStoreProvider).setString('zk-total', '0');
+    final sp = ref.read(prefsStoreProvider);
+    await sp.setString('zk-total', '0');
+    // Global reset is a generation marker: other devices' old counters are
+    // ignored when they reconnect, rather than being subtracted as negative deltas.
+    await sp.setString('zk-reset-request', '${DateTime.now().millisecondsSinceEpoch}');
+    await sp.setString('zk-pending', '0');
+    await sp.setString('zk-per-own', '{}');
+    await sp.setString('zk-per-pending', '{}');
     _save();
   }
 

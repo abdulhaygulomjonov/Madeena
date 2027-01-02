@@ -21,6 +21,7 @@ class RecordCodec {
   /// Alohida hisoblanadigan yoki faqat shu telefonga tegishli sozlamalar.
   static const _skip = {
     'home-timeline', 'nd-memos', 'nd-v1', 'zk-total', 'zk-today', 'zk-count', 'zk-day',
+    'zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending', 'zk-reset-request',
   };
 
   static String collectionOf(String key) {

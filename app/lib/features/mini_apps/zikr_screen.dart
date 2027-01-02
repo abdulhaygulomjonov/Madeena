@@ -132,6 +132,31 @@ class _ZikrScreenState extends ConsumerState<ZikrScreen> with WidgetsBindingObse
       final sp = ref.read(prefsStoreProvider);
       _total = _int(sp.getString('zk-total'), _total) + n;
       sp.setString('zk-total', '$_total');
+      // Alohida zikrlar bo'yicha qurilma hissasi sync'da mustaqil birlashtiriladi.
+      Map<String, int> perZikr;
+      try {
+        final decoded = jsonDecode(sp.getString('zk-per-own') ?? '{}');
+        perZikr = decoded is Map
+            ? {for (final e in decoded.entries) '${e.key}': (e.value is num ? (e.value as num).toInt() : int.tryParse('${e.value}') ?? 0)}
+            : <String, int>{};
+      } catch (_) {
+        perZikr = <String, int>{};
+      }
+      perZikr[_selected] = (perZikr[_selected] ?? 0) + n;
+      sp.setString('zk-per-own', jsonEncode(perZikr));
+      Map<String, int> pendingPerZikr;
+      try {
+        final decodedPending = jsonDecode(sp.getString('zk-per-pending') ?? '{}');
+        pendingPerZikr = decodedPending is Map
+            ? {for (final e in decodedPending.entries) '${e.key}': (e.value is num ? (e.value as num).toInt() : int.tryParse('${e.value}') ?? 0)}
+            : <String, int>{};
+      } catch (_) {
+        pendingPerZikr = <String, int>{};
+      }
+      pendingPerZikr[_selected] = (pendingPerZikr[_selected] ?? 0) + n;
+      sp.setString('zk-per-pending', jsonEncode(pendingPerZikr));
+      final pendingTotal = _int(sp.getString('zk-pending'), 0) + n;
+      sp.setString('zk-pending', '$pendingTotal');
       _today += n;
     });
     _save(list: false);

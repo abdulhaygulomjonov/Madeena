@@ -150,6 +150,111 @@ void main() {
     expect(b.prefs['zk-total'], '115');
   });
 
+
+  test('alohida zikrlar qurilmalar orasida alohida jamlanadi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['zk-per-own'] = jsonEncode({'Subhanalloh': 10, 'Alhamdulillah': 3});
+    await a.run();
+    await b.run();
+    var totals = jsonDecode(b.prefs['zk-per-count'] as String) as Map;
+    expect(totals['Subhanalloh'], 10);
+    expect(totals['Alhamdulillah'], 3);
+
+    b.prefs['zk-per-own'] = jsonEncode({'Subhanalloh': 5, 'Alhamdulillah': 7});
+    await b.run();
+    await a.run();
+    totals = jsonDecode(a.prefs['zk-per-count'] as String) as Map;
+    expect(totals['Subhanalloh'], 15);
+    expect(totals['Alhamdulillah'], 10);
+  });
+
+  test('zikr reset generation eski qurilma hisoblarini qayta qo‘shmaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['zk-total'] = '100';
+    a.prefs['zk-per-own'] = jsonEncode({'Subhanalloh': 100});
+    await a.run();
+    await b.run();
+    expect(b.prefs['zk-total'], '100');
+
+    // B qurilmasi global hisobni nolga tushiradi va yangi avlodni so'raydi.
+    b.prefs['zk-total'] = '0';
+    b.prefs['zk-reset-request'] = '${DateTime.now().millisecondsSinceEpoch}';
+    b.prefs['zk-pending'] = '0';
+    b.prefs['zk-per-own'] = '{}';
+    b.prefs['zk-per-pending'] = '{}';
+    await b.run();
+    expect(b.prefs['zk-total'], '0');
+
+    // A qayta ulanganda eski 100 ta hisobni qayta kiritmasligi kerak.
+    await a.run();
+    expect(a.prefs['zk-total'], '0');
+
+    // Resetdan keyingi offline sanash yangi avlodga qo'shiladi.
+    a.prefs['zk-total'] = '3';
+    a.prefs['zk-pending'] = '3';
+    a.prefs['zk-per-own'] = jsonEncode({'Subhanalloh': 3});
+    a.prefs['zk-per-pending'] = jsonEncode({'Subhanalloh': 3});
+    await a.run();
+    await b.run();
+    expect(a.prefs['zk-total'], '3');
+    expect(b.prefs['zk-total'], '3');
+    final perZikr = jsonDecode(b.prefs['zk-per-count'] as String) as Map;
+    expect(perZikr['Subhanalloh'], 3);
+  });
+
+  test('buzilgan shadow xavfsiz tiklanadi va bulut yozuvlari o‘chirilmaydi', () async {
+    final server = _Server();
+    final seed = _Device(server);
+    seed.tasks.add({'id': 'safe', 't': 'Bulutdagi yozuv'});
+    await seed.run();
+
+    final brokenStorage = MemoryOutboxStorage();
+    await brokenStorage.write('{broken-json');
+    final outbox = SyncOutbox(storage: MemoryOutboxStorage());
+    final sync = RecordSync(outbox: outbox, storage: brokenStorage);
+    var local = <String, dynamic>{
+      'data': <String, dynamic>{'tasks': <dynamic>[]},
+      'ls': <String, dynamic>{},
+      'x': <String, dynamic>{'prefs': <String, dynamic>{}},
+    };
+    await sync.run(
+      uid: 'u1',
+      fetch: (col, since) async => server.list(col),
+      flush: () async {
+        for (final op in outbox.ops.toList()) {
+          server.put(op);
+          await outbox.markDone(op.opId);
+        }
+      },
+      read: () async => jsonDecode(jsonEncode(local)) as Map<String, dynamic>,
+      write: (next, _, __) async { local = next; return true; },
+    );
+    expect((local['data']['tasks'] as List).length, 1);
+    expect(jsonDecode((await brokenStorage.read())!)['uid'], 'u1');
+  });
+
+  test('parallel matn tahrirlarining nusxasi sync-conflicts da saqlanadi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.tasks.add({'id': 'c1', 't': 'Boshlang‘ich'});
+    await a.run();
+    await b.run();
+    a.tasks[0]['t'] = 'Telefon A';
+    b.tasks[0]['t'] = 'Telefon B';
+    await a.run();
+    await b.run();
+    expect(b.prefs['sync-conflicts'], isA<String>());
+    final archive = jsonDecode(b.prefs['sync-conflicts'] as String) as List;
+    expect(archive, isNotEmpty);
+    expect(archive.last, contains('local'));
+    expect(archive.last, contains('remote'));
+  });
+
   test('yangi telefonning standart sozlamasi bulutdagini bosib ketmaydi', () async {
     final server = _Server();
     final a = _Device(server);

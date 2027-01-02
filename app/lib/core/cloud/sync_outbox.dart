@@ -129,7 +129,7 @@ class SyncOutbox {
       } catch (err, st) {
         AppLog.error(err, st, 'sync_outbox');
         if (_storage is FileOutboxStorage) {
-          try { await (_storage as FileOutboxStorage).quarantine(); } catch (_) {}
+          try { await _storage.quarantine(); } catch (_) {}
         }
         _ops.clear();
         _appliedOpIds.clear();

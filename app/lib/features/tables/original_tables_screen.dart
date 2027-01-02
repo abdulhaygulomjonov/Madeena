@@ -12,6 +12,8 @@ import '../../app/router.dart';
 import '../../app/theme/app_tokens.dart';
 import '../../core/storage/original_import.dart';
 import '../../core/storage/unified_store.dart';
+import '../../core/storage/prefs_store.dart';
+import '../../core/storage/table_trash.dart';
 import 'original_common.dart';
 import 'original_grid_screen.dart';
 import 'original_text.dart';

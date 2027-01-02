@@ -235,7 +235,39 @@ class HomeTimelineNotifier extends StateNotifier<List<TimelineItem>> {
     await _save();
   }
 
+  static const _trashKey = 'pg-trash';
+
+  /// Savat: oxirgi 30 kunda o'chirilgan vazifalar (faqat shu telefonda).
+  List<Map<String, dynamic>> trash() {
+    final limit = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+    return [
+      for (final e in jsonDecode(_prefs.getString(_trashKey) ?? '[]') as List)
+        if (((e as Map)[K.at] as int) >= limit) Map<String, dynamic>.from(e),
+    ];
+  }
+
+  /// Yangi id beriladi: eski id bulutda o'chirilgan deb belgilangan bo'lishi mumkin.
+  Future<void> restoreTrash(int at) async {
+    final all = trash();
+    final i = all.indexWhere((e) => e[K.at] == at);
+    if (i < 0) return;
+    final json = Map<String, dynamic>.from(all[i][K.items] as Map);
+    json[K.id] = 'r${DateTime.now().microsecondsSinceEpoch}';
+    state = _sorted([...state, TimelineItem.fromJson(json)]);
+    await _saveUser();
+    all.removeAt(i);
+    await _prefs.setString(_trashKey, jsonEncode(all));
+  }
+
   Future<void> remove(String id) async {
+    final gone = [
+      for (final it in state)
+        if (it.id == id && !it.isPrayer)
+          {K.at: DateTime.now().microsecondsSinceEpoch ~/ 1000, K.items: it.toJson()},
+    ];
+    if (gone.isNotEmpty) {
+      await _prefs.setString(_trashKey, jsonEncode([...trash(), ...gone]));
+    }
     state = [
       for (final it in state)
         if (!(it.id == id && !it.isPrayer)) it,

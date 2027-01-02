@@ -16,6 +16,10 @@ import '../../core/cloud/account_sync.dart';
 import '../../core/native_bridge/native_channel.dart';
 import '../../core/storage/migration_service.dart';
 import '../../core/storage/prefs_store.dart';
+import '../../core/storage/original_import.dart';
+import '../../core/storage/unified_store.dart';
+import '../../core/storage/table_trash.dart';
+import '../../core/models/keys.dart';
 import '../../core/utils/prayer_times.dart';
 import '../notifications/notif_service.dart';
 import '../../core/widgets/modal_sheet.dart';
@@ -425,7 +429,7 @@ class SettingsScreen extends ConsumerWidget {
               _PrefRow(
                 glyph: MadeenaGlyph.backup,
                 title: UiStr.sZaxiraNusxaOlish,
-                value: 'Faylga',
+                value: _backupAge(prefsStore.getString(_lastExportKey), drive.linked),
                 onTap: () => _exportBackup(context, ref),
               ),
               _PrefRow(
@@ -433,6 +437,18 @@ class SettingsScreen extends ConsumerWidget {
                 title: UiStr.sZaxiradanTiklash,
                 value: 'Fayldan',
                 onTap: () => _importBackup(context, ref),
+              ),
+              _PrefRow(
+                glyph: MadeenaGlyph.restore,
+                title: 'Tarixdan tiklash',
+                value: '14 kun',
+                onTap: () => _restoreHistory(context, ref),
+              ),
+              _PrefRow(
+                glyph: MadeenaGlyph.restore,
+                title: 'Savat',
+                value: '30 kun',
+                onTap: () => _openTrash(context, ref),
               ),
             ],
           ),

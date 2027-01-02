@@ -230,6 +230,8 @@ extension _TablesActions on _OriginalTablesScreenState {
         _change(() => _tables.add(copy));
       case 'del':
         if (await confirmDelete(context, '"${t[K.n]}" jadvali o\'chirilsinmi?')) {
+          await trashTable(ref.read(prefsStoreProvider), t);
+          if (!mounted) return;
           _change(() => _tables.remove(t));
         }
     }

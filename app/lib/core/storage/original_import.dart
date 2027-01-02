@@ -275,3 +275,15 @@ Future<void> _pruneOld() async {
     }
   } catch (err, stack) { AppLog.error(err, stack); }
 }
+
+/// Kunlik nusxalar, eng yangisi birinchi.
+Future<List<File>> listSnapshots() async =>
+    (await _snapDir()).listSync().whereType<File>().where((f) => f.path.contains('snap_')).toList()
+      ..sort((a, b) => b.path.compareTo(a.path));
+
+/// Tanlangan nusxani o'qiydi; avval joriy holat asrab qo'yiladi.
+Future<Map<String, dynamic>?> readSnapshot(File f) async {
+  final env = await _tryRead(f);
+  if (env != null) await preserveWork();
+  return env;
+}

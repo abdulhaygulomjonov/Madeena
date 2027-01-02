@@ -72,6 +72,9 @@ class FirestoreSyncClient implements CloudSyncTransport {
   String get _base => 'https://firestore.googleapis.com/v1/$_root';
 
   /// [ops] ni `commit` paketlariga bo'ladi (soni va taxminiy hajmi bo'yicha).
+  static bool isZikr(SyncOutboxOp op) =>
+      op.collection == 'counters' || op.docId == 'data-zk' || op.docId.startsWith('pref-zk-');
+
   static List<List<SyncOutboxOp>> batches(List<SyncOutboxOp> ops) {
     final out = <List<SyncOutboxOp>>[];
     var current = <SyncOutboxOp>[];
@@ -121,7 +124,9 @@ class FirestoreSyncClient implements CloudSyncTransport {
   Future<void> applyOp(String uid, String idToken, SyncOutboxOp op) => applyOps(uid, idToken, [op]);
 
   @override
-  Future<void> applyOps(String uid, String idToken, List<SyncOutboxOp> ops) async {
+  Future<void> applyOps(String uid, String idToken, List<SyncOutboxOp> all) async {
+    // Zikr faqat telefonda qoladi: Firebase'ga yuborilmaydi.
+    final ops = [for (final op in all) if (!isZikr(op)) op];
     if (ops.isEmpty) return;
     final body = jsonEncode({
       K.writes: [for (final op in ops) _write(uid, op)],

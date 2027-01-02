@@ -137,6 +137,18 @@ void _pickCity(BuildContext context, WidgetRef ref) {
   );
 }
 
+/// `pg-` prefiksi: bu yozuv sinxronni ishga tushirmaydi.
+const _lastExportKey = 'pg-last-export';
+
+/// Akkauntsiz foydalanuvchiga zaxira eskirganini ko'rsatadi.
+String _backupAge(String? raw, bool linked) {
+  final ms = int.tryParse(raw ?? '');
+  if (ms == null) return linked ? 'Faylga' : 'Hali olinmagan!';
+  final days = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms)).inDays;
+  if (!linked && days >= 14) return '$days kun oldin!';
+  return days == 0 ? 'Bugun' : '$days kun oldin';
+}
+
 Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
@@ -145,10 +157,15 @@ Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     final d = DateTime.now();
     final file = File('${dir.path}/madeena-zaxira-${d.year}-${_two(d.month)}-${_two(d.day)}.json');
     await file.writeAsString(json);
-    await Share.shareXFiles(
+    final result = await Share.shareXFiles(
       [XFile(file.path, mimeType: 'application/json')],
       subject: 'Madeena zaxira nusxasi',
     );
+    if (result.status != ShareResultStatus.dismissed) {
+      await ref.read(prefsStoreProvider).setString(
+          _lastExportKey, '${DateTime.now().millisecondsSinceEpoch}');
+      if (context.mounted) (context as Element).markNeedsBuild();
+    }
   } catch (caughtError, caughtStack) {
     AppLog.error(caughtError, caughtStack, 'settings_screen');
     messenger.showSnackBar(const SnackBar(content: Text(UiStr.sZaxiraNusxaYaratibBolmadi)));
@@ -195,5 +212,118 @@ Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
   } catch (caughtError, caughtStack) {
     AppLog.error(caughtError, caughtStack, 'settings_screen');
     messenger.showSnackBar(const SnackBar(content: Text(UiStr.sTiklabBolmadi)));
+  }
+}
+
+String _snapLabel(File f) {
+  final m = RegExp(r'snap_(\d{4})(\d{2})(\d{2})').firstMatch(f.path);
+  return m == null ? f.path : '${m[3]}.${m[2]}.${m[1]}';
+}
+
+Future<void> _restoreHistory(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final store = ref.read(unifiedStoreProvider);
+  try {
+    final snaps = await listSnapshots();
+    if (!context.mounted) return;
+    if (snaps.isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text('Hali nusxa yo’q')));
+      return;
+    }
+    final picked = await showDialog<File>(
+      context: context,
+      builder: (c) => SimpleDialog(
+        title: const Text('Qaysi kunga qaytarilsin?'),
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Text('Sanalar, jadvallar, vaqt bloklari va zikr o’sha kundagi holatga qaytadi.'),
+          ),
+          for (final f in snaps)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(c, f),
+              child: Text(_snapLabel(f)),
+            ),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    await store.ensureLoaded();
+    final env = await readSnapshot(picked);
+    if (env == null) throw const FormatException('Nusxa o’qilmadi');
+    env[K.data] = UnifiedStore.gNorm(Map<String, dynamic>.from(env[K.data] as Map));
+    env[K.ls] = store.ls; // joriy sozlamalar o'zgarmaydi
+    await store.saveEdited(env);
+    messenger.showSnackBar(const SnackBar(content: Text('Tiklandi. Ilovani qayta oching.')));
+  } catch (err, st) {
+    AppLog.error(err, st, 'settings_screen');
+    messenger.showSnackBar(const SnackBar(content: Text('Tiklab bo’lmadi')));
+  }
+}
+
+Future<void> _openTrash(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final tasks = ref.read(homeTimelineProvider.notifier);
+  try {
+    final prefs = ref.read(prefsStoreProvider);
+    final store = ref.read(unifiedStoreProvider);
+    final tables = tableTrash(prefs).reversed.toList();
+    final items = tasks.trash().reversed.toList();
+    if (items.isEmpty && tables.isEmpty) {
+      messenger.showSnackBar(const SnackBar(content: Text('Savat bo’sh')));
+      return;
+    }
+    final at = await showDialog<int>(
+      context: context,
+      builder: (c) => SimpleDialog(
+        title: const Text('Qaytarish uchun tanlang'),
+        children: [
+          for (final e in tables)
+            SimpleDialogOption(
+              // Manfiy qiymat jadvalni bildiradi.
+              onPressed: () => Navigator.pop(c, -(e[K.at] as int)),
+              child: Text('Jadval: ${(e[K.items] as Map)[K.n]}'),
+            ),
+          for (final e in items)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(c, e[K.at] as int),
+              child: Text('${(e[K.items] as Map)[K.t]}'),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(c, 0), // 0 = savatni tozalash
+            child: const Text('Savatni tozalash', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (at == null) return;
+    if (at == 0) {
+      if (!context.mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Savat butunlay tozalansinmi?'),
+          content: const Text('Bu amalni qaytarib bo’lmaydi.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Bekor qilish')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Tozalash')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      await prefs.remove('pg-trash');
+      await prefs.remove('pg-trash-tb');
+      messenger.showSnackBar(const SnackBar(content: Text('Savat tozalandi')));
+      return;
+    }
+    if (at < 0) {
+      await restoreTable(prefs, store, -at, DateTime.now().millisecondsSinceEpoch);
+    } else {
+      await tasks.restoreTrash(at);
+    }
+    messenger.showSnackBar(const SnackBar(content: Text('Qaytarildi')));
+  } catch (err, st) {
+    AppLog.error(err, st, 'settings_screen');
+    messenger.showSnackBar(const SnackBar(content: Text('Qaytarib bo’lmadi')));
   }
 }

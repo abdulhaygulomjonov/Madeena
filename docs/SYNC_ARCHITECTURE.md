@@ -4,7 +4,7 @@ Mehmon rejimi to‘liq ishlaydi; Google akkaunt ixtiyoriy. Lokal JSON fayl (`Uni
 Firestore REST v1 ishlatiladi (Firebase SDK yo‘q), Google Drive ishlatilmaydi.
 
 ## Sikl (`CloudSyncService` → `RecordSync`)
-Ishga tushganda (8 soniyadan keyin), har 2 daqiqada, ilovadan chiqishda va qaytishda:
+Ishga tushganda (8 soniyadan keyin), har 15 daqiqada, lokal o‘zgarishdan 0,1 soniya keyin, ilovadan chiqishda va qaytishda:
 1. Har kolleksiyadan oxirgi kursordan keyin o‘zgargan yozuvlar olinadi (`updatedAt`, server vaqti).
 2. Oxirgi kelishilgan holat (`sync_shadow.json`) asosida uch tomonlama birlashtiriladi (`record_merge.dart`).
 3. Lokal o‘zgarishlar `SyncOutbox` navbatiga yoziladi va yuboriladi.

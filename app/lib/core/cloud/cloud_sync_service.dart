@@ -123,7 +123,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   /// Davriy sinxronni yoqadi (ilova ochiq paytda).
   void start() {
     _cycleTimer?.cancel();
-    _cycleTimer = Timer.periodic(const Duration(minutes: 5), (_) => unawaited(syncAll()));
+    _cycleTimer = Timer.periodic(const Duration(minutes: 15), (_) => unawaited(syncAll()));
     _startTimer?.cancel();
     _startTimer = Timer(const Duration(seconds: 8), () => unawaited(syncAll()));
     _connectivityTimer?.cancel();
@@ -157,7 +157,7 @@ class CloudSyncService extends StateNotifier<SyncStatusState> {
   /// Lokal commit tugagach qisqa debounce bilan to'liq sinxronni boshlaydi.
   void onLocalMutation() {
     _mutationTimer?.cancel();
-    _mutationTimer = Timer(const Duration(seconds: 4), () {
+    _mutationTimer = Timer(const Duration(milliseconds: 100), () {
       if (!mounted || !state.linked) return;
       unawaited(syncAll());
     });
@@ -485,6 +485,7 @@ final cloudSyncProvider = StateNotifierProvider<CloudSyncService, SyncStatusStat
     if (!key.startsWith('g-') &&
         !key.startsWith('sync-') &&
         !key.startsWith('tracker-') &&
+        !key.startsWith('zk-') &&
         !key.startsWith('perm-') &&
         !key.startsWith('pg-')) {
       service.onLocalMutation();

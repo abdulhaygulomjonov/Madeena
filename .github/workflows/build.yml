@@ -103,7 +103,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.RELEASE_KEYSTORE_PASSWORD || '' }}
           RELEASE_KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.RELEASE_KEY_ALIAS || '' }}
           RELEASE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.RELEASE_KEY_PASSWORD || '' }}
-        run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=APP_VERSION=${{ env.APP_VERSION }}
 
       - name: Verify APK signature
         if: env.RELEASE_KEYSTORE_PATH != '' || github.event_name != 'push'
@@ -122,7 +122,7 @@ jobs:
 
       # Play Market uchun AAB faqat haqiqiy release kaliti bo'lsa yig'iladi.
       - name: Build release AAB
-        if: env.RELEASE_KEYSTORE_PATH != '' && github.event_name != 'workflow_dispatch'
+        if: env.RELEASE_KEYSTORE_PATH != ''
         working-directory: app
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.RELEASE_KEYSTORE_PASSWORD || '' }}

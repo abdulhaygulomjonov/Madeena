@@ -12,7 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - id: apply
+        run: |
           if [ ! -f patch.zip ]; then echo "patch.zip yo'q"; exit 0; fi
           unzip -o -q patch.zip -x '.github/*' '.git/*'
           git rm -q patch.zip
@@ -25,12 +26,31 @@ jobs:
             rm DELETE.txt
           fi
           git add -A
+          echo "applied=true" >> "$GITHUB_OUTPUT"
+      - if: steps.apply.outputs.applied == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+          cache: true
+      # Tekshiruv o'tmasa patch main'ga yozilmaydi.
+      - name: Patch'ni tekshirish
+        if: steps.apply.outputs.applied == 'true'
+        working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Main'ga yozish
+        if: steps.apply.outputs.applied == 'true'
+        run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git commit -qm "patch qollandi"
           git push origin HEAD:main
       # Bot push'i build'ni o'zi boshlamaydi, shuning uchun qo'lda chaqiriladi.
       - name: Build va testni ishga tushirish
+        if: steps.apply.outputs.applied == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

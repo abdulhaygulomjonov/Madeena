@@ -24,6 +24,13 @@ class RecordCodec {
     'zk-per-own', 'zk-per-count', 'zk-pending', 'zk-per-pending', 'zk-reset-request',
   };
 
+  /// Sinxron paytida bosilgan zikr ustidan yozilmasligi uchun solishtiriladi.
+  static const zikrStampKey = 'zk-live';
+  static const zikrSourceKeys = [K.zkTotal, K.zkPending, K.zkPerOwn, K.zkPerPending, K.zkResetRequest];
+
+  static String zikrStamp(Object? Function(String key) value) =>
+      jsonEncode([for (final k in zikrSourceKeys) '${value(k) ?? ''}']);
+
   static String collectionOf(String key) {
     switch (key.split('-').first) {
       case 'tasks':

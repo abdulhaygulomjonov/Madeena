@@ -437,4 +437,52 @@ void main() {
     await b.run();
     expect(b.pack['data']['tb']['tables'], isEmpty);
   });
+
+  test('birinchi sinxronda kutilayotgan zikr ikki marta qo‘shilmaydi', () async {
+    final a = _Device(_Server());
+    a.prefs['zk-total'] = '10';
+    a.prefs['zk-pending'] = '10';
+    await a.run();
+    expect(a.prefs['zk-total'], '10');
+  });
+
+  test('yuborishda uzilish boshqa qurilma hissasini takrorlamaydi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    final b = _Device(server);
+    a.prefs['zk-total'] = '10';
+    await a.run();
+    await b.run();
+    b.prefs['zk-total'] = '15';
+    await b.run();
+    await expectLater(
+      a.sync.run(
+        uid: 'u1',
+        fetch: (col, since) async => server.list(col),
+        flush: () async => throw StateError('ilova yopildi'),
+        read: () async => jsonDecode(jsonEncode(a.pack)) as Map<String, dynamic>,
+        write: (next, _, __) async {
+          a.pack = next;
+          return true;
+        },
+      ),
+      throwsStateError,
+    );
+    await a.run();
+    expect(a.prefs['zk-total'], '15');
+  });
+
+  test('holat fayli yo‘qolsa resetdan keyingi hissa saqlanadi', () async {
+    final server = _Server();
+    final a = _Device(server);
+    await a.run();
+    a.prefs['zk-reset-request'] = '${DateTime.now().millisecondsSinceEpoch}';
+    await a.run();
+    a.prefs['zk-total'] = '7';
+    a.prefs['zk-pending'] = '7';
+    await a.run();
+    await a.sync.reset();
+    await a.run();
+    expect(a.prefs['zk-total'], '7');
+  });
 }

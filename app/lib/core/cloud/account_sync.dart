@@ -205,17 +205,26 @@ class AccountSyncService extends StateNotifier<AccountSyncState> {
       throw const FileSystemException('Lokal zaxira yozilmadi');
     }
     final now = RecordCodec.project(await exportPack());
-    if (_store.editing > 0 || RecordCodec.canonical(now) != RecordCodec.canonical(base)) {
+    final records = Map<String, String>.from(base)..remove(RecordCodec.zikrStampKey);
+    if (_store.editing > 0 || RecordCodec.canonical(now) != RecordCodec.canonical(records)) {
       return false;
     }
-    await _store.replaceEnvelope(Map<String, Object?>.from(pack)..remove('x'));
     final x = pack[K.x] as Map;
     final prefs = x[K.prefs] as Map;
+    // Tekshiruv va yozish orasida `await` yo'q: shu oraliqda bosish kirib qololmaydi.
+    final stamp = base[RecordCodec.zikrStampKey];
+    if (stamp != null && RecordCodec.zikrStamp(_prefs.raw) != stamp) return false;
+    final zikrWrites = [
+      for (final k in prefKeys)
+        if (k.startsWith('zk-')) _prefs.setRaw(k, prefs[k]),
+    ];
+    await Future.wait(zikrWrites);
+    await _store.replaceEnvelope(Map<String, Object?>.from(pack)..remove('x'));
     final extras = <String, Object?>{};
     for (final k in prefKeys) {
       if (k.startsWith('ext-')) {
         extras[k.substring(4)] = x[k.substring(4)];
-      } else {
+      } else if (!k.startsWith('zk-')) {
         await _prefs.setRaw(k, prefs[k]);
       }
     }

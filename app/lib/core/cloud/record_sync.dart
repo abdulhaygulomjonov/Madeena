@@ -172,6 +172,8 @@ class RecordSync {
     final pack = await read();
     final local = await compute(RecordCodec.project, pack);
     final base = Map<String, String>.from(local);
+    final readPrefs = (pack[K.x] as Map)[K.prefs] as Map;
+    base[RecordCodec.zikrStampKey] = RecordCodec.zikrStamp((k) => readPrefs[k]);
     final changes = <String, String?>{};
     final conflictCopies = <Map<String, Object?>>[];
     if (staleDevice && !replaceCloud) {
@@ -286,10 +288,23 @@ class RecordSync {
     if (pendingTotal < 0) pendingTotal = 0;
     final storedOwn = (state[K.own] as num?)?.toInt();
     final previousOwn = storedOwn != null && storedOwn >= 0 ? storedOwn : null;
-    final seededOwn = previousOwn ?? (localTotal > others ? localTotal - others : 0);
+    // `zk-total` kutilayotgan bosishlarni ham o'z ichiga oladi: ikki marta qo'shmaymiz.
+    final unsynced = localTotal - others - pendingTotal;
+    final seededOwn = previousOwn ?? (unsynced > 0 ? unsynced : 0);
     final legacyDelta = previousTotal == null ? 0 : localTotal - previousTotal;
     final localIncrement = pendingTotal > 0 ? pendingTotal : (legacyDelta > 0 ? legacyDelta : 0);
-    final mine = (resetNow || remoteResetObserved) ? localIncrement : seededOwn + localIncrement;
+    // Holat fayli yo'qolgan, lekin bulutda shu qurilmaning joriy avlod hissasi bor.
+    final ownRemote = counters.where((r) => r.id == own).toList();
+    final ownRemoteValue = ownRemote.isEmpty ? -1 : _value(ownRemote.last);
+    final ownRemoteEpoch = ownRemote.isEmpty
+        ? -1
+        : ((ownRemote.last.payload[K.generation] as num?)?.toInt() ?? 0);
+    final lostOwn = !resetNow && previousOwn == null && ownRemoteValue >= 0 && ownRemoteEpoch == epoch;
+    final mine = lostOwn
+        ? ownRemoteValue + localIncrement
+        : (resetNow || remoteResetObserved)
+            ? localIncrement
+            : seededOwn + localIncrement;
     if (epoch != provisionalEpoch) {
       others = 0;
       for (final r in counters) {
@@ -311,11 +326,6 @@ class RecordSync {
         payload: {'epoch': epoch, K.j: '$epoch'},
       );
     }
-    final ownRemote = counters.where((r) => r.id == own).toList();
-    final ownRemoteValue = ownRemote.isEmpty ? -1 : _value(ownRemote.last);
-    final ownRemoteEpoch = ownRemote.isEmpty
-        ? -1
-        : ((ownRemote.last.payload[K.generation] as num?)?.toInt() ?? 0);
     if (ownRemoteValue != mine || ownRemoteEpoch != epoch) {
       await outbox.enqueue(
         collection: 'counters', docId: own, type: OutboxOpType.upsert,
@@ -340,7 +350,15 @@ class RecordSync {
     }
     final ownPerZikr = readCounts(prefs[K.zkPerOwn]);
     final pendingPerZikr = readCounts(prefs[K.zkPerPending]);
-    if (resetNow || remoteResetObserved) {
+    if (lostOwn) {
+      for (final r in counters) {
+        if (!r.id.startsWith('zkp_') || !r.id.endsWith('_${outbox.deviceId}')) continue;
+        if (((r.payload[K.generation] as num?)?.toInt() ?? 0) != epoch) continue;
+        final name = r.payload[K.name]?.toString() ?? '';
+        final value = _value(r);
+        if (name.isNotEmpty && value > (ownPerZikr[name] ?? 0)) ownPerZikr[name] = value;
+      }
+    } else if (resetNow || remoteResetObserved) {
       ownPerZikr
         ..clear()
         ..addAll(pendingPerZikr);
@@ -385,6 +403,15 @@ class RecordSync {
     if ((changes.isNotEmpty || prefKeys.isNotEmpty) && !await write(pack, prefKeys, base)) {
       return false;
     }
+    // Zikr holatini darhol saqlaymiz: yuborish paytida ilova yopilsa,
+    // boshqa qurilmalar hissasi keyingi siklda "lokal" deb qayta qo'shilmasin.
+    await storage.write(jsonEncode({
+      ...state,
+      K.uid: uid,
+      K.own: mine,
+      K.total: newTotal,
+      'zkEpoch': epoch,
+    }));
 
     final after = await compute(RecordCodec.project, pack);
     final orphans = <String, String>{};
